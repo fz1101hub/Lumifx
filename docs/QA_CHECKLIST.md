@@ -705,6 +705,23 @@ build before every store release.
 - [ ] Scene from a photo, take a photo: nothing is left in the app's
       cache folder afterwards.
 
+## This round: lights in time with speech and music
+
+- [ ] Read aloud, a room (REST) and an area (streaming), Android and
+      iPhone: Haunted manor's lightning comes with "Lightning!"; in
+      Mischievous ghost no line is late or cut, the lights wait for it.
+      Same with a story recorded in your own voice.
+- [ ] The very first line after opening the app: the lights wait for it.
+- [ ] Set the speed to 3: the story still waits for each line.
+- [ ] Pause and resume in the middle of a line: the story goes on.
+- [ ] Music box, a tune never played before: the lamps wait, then each
+      note lights with its sound, to the last one; again after a pause.
+- [ ] Bluetooth speaker: play a tune, move Settings > Lights and sound
+      together until they match; it then matches for stories too.
+- [ ] Music Sync, a song with a steady beat: after a few seconds the pulse
+      is on the beat, not behind; stop the music: at most one more pulse.
+- [ ] Farm, colour words: the lamps are the colour while it is said.
+
 ## This round: the big ones (round 14)
 
 - [ ] Light alerts: start listening, play a smoke alarm test beep, a

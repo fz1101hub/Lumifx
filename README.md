@@ -120,6 +120,9 @@ Also done ahead of schedule:
   teeth timer can play Twinkle Twinkle on the music box meanwhile.
 - **Read aloud**: the phone's voice reads each line of a story (and the
   game calls) as the lights reach it, in the app's language.
+- **Lights in time with sound**: the lights wait for the storyteller's
+  voice and follow the music box note by note, Music Sync foretells a
+  steady beat, and a slider in Settings makes up for a Bluetooth speaker.
 - **Scene from a photo**: the scene editor takes the main colours of a
   photo, read on the phone.
 - **Birthday party**: candles on the lamps, a wish, blow them out (a tap

@@ -806,12 +806,11 @@ iOS lists the languages in `CFBundleLocalizations`.
 - Interval training (`lib/src/features/timers/interval_training*.dart`):
   10 s to get ready, work and rest in turn, a 500 ms white pulse in each
   of the last three seconds (no rapid flashes), a party at the end; the
-  screen calls each part `ReadAloud.speechLead` early.
+  screen calls each part `Speaker.startDelay` early.
 - Sync: `RateLimitedLightOutput` starts with a full burst, sends a change
   of 0.3 or more first (score × 10) with no transition, and a flash
   (`EffectPlayer.flashNow`) passes no elapsed time to the budget.
-  `ReadAloud` speaks a line `speechLead` (350 ms × speed) before its
-  moment; the captions stay exact. `SoundPlayer.prepare` makes the
+  (Speech and music: see "Lights in time with sound" below.) `SoundPlayer.prepare` makes the
   piano's notes (on opening the piano) and the thunder (on a storm, on
   opening the Halloween party) ahead; thunder follows lightning by
   150–600 ms.
@@ -838,7 +837,7 @@ iOS lists the languages in `CFBundleLocalizations`.
   every 600 ms.
 - Hide and seek (`lib/src/features/fun/hide_and_seek*.dart`): a `ramp` to
   almost dark over the count, a flash, a dim blue search with a `travel`
-  every 7 s; the screen says each number `ReadAloud.speechLead` before its
+  every 7 s; the screen says each number `Speaker.startDelay` before its
   second.
 
 ### Round 11 notes
@@ -954,4 +953,39 @@ iOS lists the languages in `CFBundleLocalizations`.
 - On the watch: the playback notification's Next favourite and Bedtime
   actions (shown on Wear OS) come back as `action` on
   `com.lumifx/background`; see `docs/WATCH.md`.
+
+### Lights in time with sound
+
+The sound is the clock and the lights follow it; every known delay is made
+up for by sending the light earlier.
+
+- Lamps: `LightOutput.latency` is what a frame takes to be seen (REST: the
+  bridge's average answer time, at most 260 ms, plus 40 ms of Zigbee;
+  streaming: 50 ms). `EffectPlayer` renders that far ahead of `position`
+  (`lead`). Rooms tick every 40 ms; slow drifts leave
+  `RateLimitedLightOutput.reserve` commands of the burst of 4 unspent, so
+  three or four lamps flash together. A `magic_flash` peaks within 120 ms
+  however long it is.
+- Voice: `Speaker.speak` and `VoicePlayer.play` report `onStart` and
+  `onDone`; `startDelay` is learned from each line said (`LearnedDelay`).
+  `ReadAloud` starts a line that much early, holds the story
+  (`EffectPlayer.holdAt`) an instant before the line until its first word
+  is heard, and does not go on to the next line, nor end the story, while
+  one is still being told. The background drifts on meanwhile (`idle`).
+  Limits: 2.5 s for a voice to start (one that never reports is not waited
+  for again), 20 s for a line. Breathing, games, Pomodoro, birthdays, tunes
+  and `gen:rt:` effects are never held (`narrationLeads`).
+- Tunes: `PlaybackController._followTune` holds the lights until the sound
+  plays, then compares with `SoundPlayer.melodyPosition` every 400 ms:
+  half of a drift over 20 ms is corrected, all of it over 150 ms.
+- Music Sync: with at least five beats agreeing within 8 %, `beatPeriod`
+  is known and `AudioFeatures.ahead` foretells one beat, by the lamps'
+  latency plus 35 ms of hearing. Irregular music is followed, not foretold.
+- `PreferencesController.soundDelay` (Settings, -200 to 600 ms) is the
+  speaker's own delay, which phones do not report for Bluetooth: it is
+  taken off the lead. The microphone hears the late sound itself, so it
+  does not apply there; for the phone's own audio a negative lead looks
+  back in `MusicSyncController`.
+- Lights that answer a tap with a word change over
+  `PlaybackController.answer` (250 ms) instead of 1.5 s.
 
