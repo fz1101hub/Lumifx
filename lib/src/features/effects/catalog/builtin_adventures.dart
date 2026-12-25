@@ -12,7 +12,7 @@ const hiddenTreasure = LightingEffect(
   events: [
     EffectEvent(
       at: Duration.zero,
-      duration: Duration(seconds: 30),
+      duration: Duration(seconds: 29),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#4A2A10', '#6B3D14', '#3A200C'],
@@ -46,8 +46,8 @@ const hiddenTreasure = LightingEffect(
       parameters: {'level': 0.05},
     ),
     EffectEvent(
-      at: Duration(seconds: 23),
-      duration: Duration(seconds: 4),
+      at: Duration(seconds: 22),
+      duration: Duration(seconds: 5),
       type: EffectEventTypes.travel,
       parameters: {'color': '#FF9A3A', 'pattern': 'sweep', 'width': 1.3},
     ),
@@ -58,8 +58,8 @@ const hiddenTreasure = LightingEffect(
       parameters: {'color': '#FFD23A', 'target': 'random_light'},
     ),
     EffectEvent(
-      at: Duration(seconds: 30),
-      duration: Duration(seconds: 12),
+      at: Duration(seconds: 29),
+      duration: Duration(seconds: 13),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#FFB800', '#FFD86B', '#E09000', '#FFF0B8'],
@@ -101,15 +101,16 @@ const krakensCove = LightingEffect(
       parameters: {'color': '#FF8A2A', 'strikes': 1, 'target': 'random_light'},
     ),
     EffectEvent(
-      at: Duration(seconds: 8),
+      at: Duration(seconds: 7),
       duration: Duration(milliseconds: 700),
       type: EffectEventTypes.lightning,
-      parameters: {
-        'color': '#FF8A2A',
-        'strikes': 2,
-        'target': 'random_light',
-        'chance': 0.8,
-      },
+      parameters: {'color': '#FF8A2A', 'strikes': 1, 'target': 'random_light'},
+    ),
+    EffectEvent(
+      at: Duration(seconds: 8),
+      duration: Duration(milliseconds: 1400),
+      type: EffectEventTypes.lightning,
+      parameters: {'color': '#FF8A2A', 'strikes': 3, 'target': 'random_light'},
     ),
     EffectEvent(
       at: Duration(seconds: 16),
@@ -137,13 +138,24 @@ const krakensCove = LightingEffect(
     ),
     EffectEvent(
       at: Duration(seconds: 30),
-      duration: Duration(milliseconds: 1600),
-      type: EffectEventTypes.lightning,
-      parameters: {'strikes': 4, 'target': 'all'},
+      duration: Duration(seconds: 2),
+      type: EffectEventTypes.magicFlash,
+      parameters: {'color': '#3AFFD0', 'target': 'all'},
     ),
     EffectEvent(
-      at: Duration(seconds: 33),
-      duration: Duration(milliseconds: 800),
+      at: Duration(seconds: 32),
+      duration: Duration(milliseconds: 1400),
+      type: EffectEventTypes.lightning,
+      parameters: {
+        'color': '#FF8A2A',
+        'strikes': 3,
+        'target': 'random_lights',
+        'count': 2,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 34),
+      duration: Duration(milliseconds: 1400),
       type: EffectEventTypes.lightning,
       parameters: {
         'color': '#FF8A2A',
@@ -183,7 +195,7 @@ final meteorShower = LightingEffect(
       type: EffectEventTypes.surprise,
       parameters: {'color': '#CFE0FF', 'count': 6, 'brightness': 0.4},
     ),
-    for (final (second, chance) in [(5, 1.0), (9, 0.8), (12, 0.8), (14, 0.6)])
+    for (final (second, chance) in [(5, 1.0), (7, 1.0), (12, 0.8), (15, 0.6)])
       EffectEvent(
         at: Duration(seconds: second),
         duration: const Duration(milliseconds: 1100),
@@ -198,7 +210,7 @@ final meteorShower = LightingEffect(
       ),
     EffectEvent(
       at: Duration(seconds: 22),
-      duration: Duration(seconds: 4),
+      duration: Duration(seconds: 3),
       type: EffectEventTypes.beat,
       parameters: {
         'bpm': 300,
@@ -209,8 +221,8 @@ final meteorShower = LightingEffect(
       },
     ),
     EffectEvent(
-      at: Duration(seconds: 26),
-      duration: Duration(seconds: 3),
+      at: Duration(seconds: 25),
+      duration: Duration(seconds: 4),
       type: EffectEventTypes.beat,
       parameters: {
         'bpm': 600,
@@ -278,24 +290,35 @@ const dinosaurValley = LightingEffect(
       parameters: {'color': '#FF3A1A', 'target': 'all'},
     ),
     EffectEvent(
-      at: Duration(milliseconds: 22200),
-      duration: Duration(seconds: 2),
+      at: Duration(seconds: 22),
+      duration: Duration(seconds: 4),
       type: EffectEventTypes.dim,
       parameters: {'level': 0.2},
     ),
     EffectEvent(
       at: Duration(seconds: 26),
-      duration: Duration(seconds: 10),
+      duration: Duration(seconds: 4),
       type: EffectEventTypes.footsteps,
       parameters: {
         'color': '#8A6A3A',
         'pattern': 'approach',
-        'steps': 7,
-        'interval': 1400,
+        'steps': 4,
+        'interval': 1000,
         'thump': 350,
-        'brightness': 0.5,
-        'crescendo': -1.0,
-        'shake': 0.5,
+        'brightness': 0.7,
+        'crescendo': 1.0,
+        'shake': 0.7,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 30),
+      duration: Duration(seconds: 9),
+      type: EffectEventTypes.travel,
+      parameters: {
+        'color': '#B7E04A',
+        'pattern': 'sweep',
+        'width': 2.2,
+        'brightness': 0.75,
       },
     ),
   ],
@@ -335,7 +358,7 @@ const deepSeaGlow = LightingEffect(
       parameters: {'color': '#C46BFF', 'count': 4, 'brightness': 0.5},
     ),
     EffectEvent(
-      at: Duration(seconds: 21),
+      at: Duration(seconds: 23),
       duration: Duration(seconds: 3),
       type: EffectEventTypes.beat,
       parameters: {
@@ -345,7 +368,6 @@ const deepSeaGlow = LightingEffect(
         'decay': 0.4,
         'brightnessMin': 0.1,
         'brightness': 0.7,
-        'chance': 0.8,
       },
     ),
     EffectEvent(

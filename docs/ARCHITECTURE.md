@@ -975,6 +975,15 @@ up for by sending the light earlier.
   Limits: 2.5 s for a voice to start (one that never reports is not waited
   for again), 20 s for a line. Breathing, games, Pomodoro, birthdays, tunes
   and `gen:rt:` effects are never held (`narrationLeads`).
+- Words and lights mean the same: a line whose light belongs to a later
+  sentence ("Oh no, the wrong ingredient! Crackle! Flash!") has its beats in
+  `storyBeats` (`PathPart.beats`, `Tale.beats`): the second each further
+  sentence is said. `spokenLinesOf` cuts the line there for the voice, and
+  each sentence is held for like a line; the caption still shows it whole.
+  Cut lines have as many sentences in every language (put a `…` where the
+  light changes). A light the words name never has a `chance`, and the
+  first strike of `lightning` and first flash of `surprise` come at once.
+  `story_words_and_lights_test.dart` checks all of it.
 - Tunes: `PlaybackController._followTune` holds the lights until the sound
   plays, then compares with `SoundPlayer.melodyPosition` every 400 ms:
   half of a drift over 20 ms is corrected, all of it over 150 ms.

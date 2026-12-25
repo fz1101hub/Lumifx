@@ -206,9 +206,34 @@ class Tale {
     final lines = narration(l10n);
     final kinds = [
       (StoryMomentKind.wander, hero.color),
-      (StoryMomentKind.sparkles, place.palette.last),
-      (StoryMomentKind.darkness, null),
-      (StoryMomentKind.spell, '#FFE7A3'),
+      switch (place) {
+        TalePlace.forest => (StoryMomentKind.sparkles, '#D4FF5C'),
+        TalePlace.sea => (StoryMomentKind.wander, '#7FDBFF'),
+        TalePlace.space => (StoryMomentKind.whoosh, '#C9E4F2'),
+        TalePlace.castle => (StoryMomentKind.wander, '#FF8AD8'),
+        TalePlace.mountain => (StoryMomentKind.sparkles, '#FFFFFF'),
+        TalePlace.jungle => (StoryMomentKind.wander, '#FF7A1A'),
+        TalePlace.island => (StoryMomentKind.sparkles, '#9FE3FF'),
+      },
+      switch (quest) {
+        TaleQuest.star => (StoryMomentKind.spark, '#FFE7A3'),
+        TaleQuest.treasure => (StoryMomentKind.spark, '#C8A165'),
+        TaleQuest.teddy => (StoryMomentKind.spark, '#FFB37A'),
+        TaleQuest.rainbow ||
+        TaleQuest.firefly ||
+        TaleQuest.dark ||
+        TaleQuest.moon =>
+          (StoryMomentKind.darkness, null),
+      },
+      switch (quest) {
+        TaleQuest.star => (StoryMomentKind.whoosh, '#FFE7A3'),
+        TaleQuest.rainbow => (StoryMomentKind.sparkles, '#FFD60A'),
+        TaleQuest.treasure => (StoryMomentKind.footsteps, hero.color),
+        TaleQuest.firefly => (StoryMomentKind.sparkles, '#D4FF5C'),
+        TaleQuest.dark => (StoryMomentKind.sparkles, '#FFD27F'),
+        TaleQuest.teddy => (StoryMomentKind.wander, '#FFD27F'),
+        TaleQuest.moon => (StoryMomentKind.spell, '#E8EEFF'),
+      },
       (StoryMomentKind.wordsOnly, null),
     ];
     return UserStory(
@@ -240,6 +265,23 @@ class Tale {
         (_ending, l10n.taleEnding(name)),
       ];
 
+  /// When the sentences after a line's first are said, by the second the
+  /// line starts at (see `storyBeats`): the lights they are about.
+  Map<int, List<int>> get beats => {
+        _solution: [
+          for (final after in switch (quest) {
+            TaleQuest.star => const [5],
+            TaleQuest.rainbow => const [3, 4, 5, 6, 7, 8, 9],
+            TaleQuest.treasure => const [5],
+            TaleQuest.firefly => const [3],
+            TaleQuest.dark => const [3],
+            TaleQuest.teddy => const [7],
+            TaleQuest.moon => const [3, 5, 7],
+          })
+            _solution + after,
+        ],
+      };
+
   LightingEffect effect(AppLocalizations l10n) => LightingEffect(
         id: id,
         name: title(l10n),
@@ -268,8 +310,8 @@ class Tale {
       TalePlace.forest => [_surprise(at, 8, '#D4FF5C', count: 6)],
       TalePlace.sea => [_travel(at, 7, '#7FDBFF', pattern: 'ping_pong')],
       TalePlace.space => [
-          _travel(at, 4, '#C9E4F2', pattern: 'sweep'),
-          _surprise(at + 4, 5, '#FFFFFF', count: 5),
+          _surprise(at, 8, '#FFFFFF', count: 5),
+          _travel(at + 2, 4, '#C9E4F2', pattern: 'sweep'),
         ],
       TalePlace.castle => [
           for (final (i, color) in _rainbow.indexed)
@@ -297,18 +339,18 @@ class Tale {
           _ambient(p, s - p, const ['#3A3A3A', '#5A5A5A', '#7A7A7A'],
               low: 0.1, high: 0.25, speed: 0.02),
           for (final (i, color) in _rainbow.indexed)
-            _flash(s + 1 + i, color,
+            _flash(s + 3 + i, color,
                 position: i / (_rainbow.length - 1), ms: 2000),
-          _ambient(s + 7, end - s - 7, _rainbow,
+          _ambient(s + 9, end - s - 9, _rainbow,
               low: 0.3, high: 0.6, speed: 0.06),
         ],
       TaleQuest.treasure => [
           _ambient(p, s - p, place.palette),
           _flash(p + 2, '#C8A165', ms: 2000),
           _ambient(s, end - s, place.palette, low: 0.1, high: 0.25),
-          _footsteps(s + 1, 5, hero.color),
-          _flash(s + 6, '#FFC94D', ms: 3000),
-          _ambient(s + 7, end - s - 7, const ['#B8860B', '#FFC94D', '#FFE7A3'],
+          _footsteps(s, 5, hero.color),
+          _flash(s + 5, '#FFC94D', ms: 3000),
+          _ambient(s + 6, end - s - 6, const ['#B8860B', '#FFC94D', '#FFE7A3'],
               low: 0.35, high: 0.7),
         ],
       TaleQuest.firefly => [
@@ -316,8 +358,9 @@ class Tale {
           for (final at in [p + 2, p + 5])
             _flash(at, '#D4FF5C', target: 'random_light', ms: 600, bright: 0.3),
           _ambient(s, end - s, place.palette),
-          _flash(s + 1, '#D4FF5C', target: 'random_light'),
-          _surprise(s + 2, end - s - 2, '#D4FF5C', count: 10),
+          _flash(s + 1, hero.color, target: 'random_light', bright: 0.5),
+          _flash(s + 3, '#D4FF5C', target: 'random_light', ms: 2500),
+          _surprise(s + 5, end - s - 5, '#D4FF5C', count: 8),
         ],
       TaleQuest.dark => [
           _ramp(p, 6, 0.3, 0.03, color: '#1C2A6B'),
@@ -325,7 +368,7 @@ class Tale {
               low: 0.02, high: 0.06),
           _ramp(s, 10, 0.03, 0.45, color: '#0B1033', toColor: '#FFB347'),
           for (var i = 0; i < 4; i++)
-            _flash(s + 1 + 2 * i, '#FFD27F', position: i / 3, ms: 2500),
+            _flash(s + 3 + 2 * i, '#FFD27F', position: i / 3, ms: 2500),
           _ambient(s + 10, end - s - 10, _fire, low: 0.3, high: 0.5),
         ],
       TaleQuest.teddy => [
@@ -341,10 +384,14 @@ class Tale {
           _ramp(p, 6, 0.25, 0.03, color: '#14195A'),
           _ambient(p + 6, s - p - 6, const ['#05081F', '#0B1033'],
               low: 0.02, high: 0.06),
-          _ramp(s, 8, 0.03, 0.45, color: '#0B1033', toColor: '#E8EEFF'),
-          _ambient(s + 8, end - s - 8, const ['#9FB4FF', '#E8EEFF', '#14195A'],
+          _ambient(s, 7, const ['#05081F', '#0B1033', '#14195A'],
+              low: 0.03, high: 0.1),
+          // One eye, then the other, then its whole light.
+          _flash(s + 3, '#E8EEFF', position: 0, ms: 4000, bright: 0.6),
+          _flash(s + 5, '#E8EEFF', position: 1, ms: 2500, bright: 0.6),
+          _flash(s + 7, '#E8EEFF', ms: 2500),
+          _ambient(s + 7, end - s - 7, const ['#9FB4FF', '#E8EEFF', '#14195A'],
               low: 0.25, high: 0.45),
-          _surprise(s + 8, end - s - 8, '#FFFFFF', count: 5),
         ],
     };
   }

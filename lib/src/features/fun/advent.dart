@@ -68,7 +68,7 @@ abstract final class Advent {
     final events = switch (day == days ? null : motifOf(day)) {
       AdventMotif.snow => [
           ambient(['#E3F2FD', '#BBDEFB', second], low: 0.3, high: 0.6),
-          for (var s = 2; s < 18; s += 4)
+          for (var s = 3; s < 18; s += 4)
             EffectEvent(
               at: Duration(seconds: s),
               duration: const Duration(seconds: 3),
@@ -92,7 +92,7 @@ abstract final class Advent {
         ],
       AdventMotif.bells => [
           ambient([first, second], low: 0.2, high: 0.45),
-          for (var s = 2; s < 18; s += 2) flash(s, '#FFD54F'),
+          for (var s = 3; s < 18; s += 2) flash(s, '#FFD54F'),
         ],
       AdventMotif.candy => [
           ambient(const ['#D50000', '#FFFFFF'],

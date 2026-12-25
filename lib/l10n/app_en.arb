@@ -1199,7 +1199,7 @@
   "@narrationHauntedManor3": {
     "description": "Read-along line of the Haunted Manor story"
   },
-  "narrationHauntedManor4": "Another flash, and the candles flicker…",
+  "narrationHauntedManor4": "Another flash… and the candles flicker…",
   "@narrationHauntedManor4": {
     "description": "Read-along line of the Haunted Manor story"
   },
@@ -1275,7 +1275,7 @@
   "@narrationDinosaurValley2": {
     "description": "Read-along line of the Dinosaur Valley story"
   },
-  "narrationDinosaurValley3": "Everything goes quiet. Hide behind the ferns!",
+  "narrationDinosaurValley3": "A roar! Then everything goes quiet. Hide behind the ferns!",
   "@narrationDinosaurValley3": {
     "description": "Read-along line of the Dinosaur Valley story"
   },
@@ -1343,7 +1343,7 @@
   "@narrationVampiresCastle3": {
     "description": "Read-along line of the Vampire's Castle story"
   },
-  "narrationVampiresCastle4": "Lightning outside, and the candles go out!",
+  "narrationVampiresCastle4": "Lightning outside… and the candles go out!",
   "@narrationVampiresCastle4": {
     "description": "Read-along line of the Vampire's Castle story"
   },
@@ -3383,7 +3383,7 @@
       }
     }
   },
-  "taleStar2": "{name} picks it up gently and carries it back up to the sky, where it shines brighter than ever.",
+  "taleStar2": "{name} picks it up gently and carries it back up to the sky… where it shines brighter than ever.",
   "@taleStar2": {
     "description": "Story line: the hero mends it; must not depend on the hero's gender",
     "placeholders": {
@@ -3401,7 +3401,7 @@
       }
     }
   },
-  "taleRainbow2": "{name} gathers the colours back one by one: red, orange, yellow, green, blue and violet, and the rainbow shines again.",
+  "taleRainbow2": "{name} gathers the colours back one by one… red… orange… yellow… green… blue… violet… and the rainbow shines again.",
   "@taleRainbow2": {
     "description": "Story line: the hero mends it; must not depend on the hero's gender",
     "placeholders": {
@@ -3419,7 +3419,7 @@
       }
     }
   },
-  "taleTreasure2": "{name} follows the map step by step and discovers a chest full of golden light.",
+  "taleTreasure2": "{name} follows the map step by step… and discovers a chest full of golden light.",
   "@taleTreasure2": {
     "description": "Story line: the hero mends it; must not depend on the hero's gender",
     "placeholders": {
@@ -3437,7 +3437,7 @@
       }
     }
   },
-  "taleFirefly2": "{name} shares a little bit of glow, and the firefly lights up again and calls all its friends.",
+  "taleFirefly2": "{name} shares a little bit of glow… and the firefly lights up again and calls all its friends.",
   "@taleFirefly2": {
     "description": "Story line: the hero mends it; must not depend on the hero's gender",
     "placeholders": {
@@ -3455,7 +3455,7 @@
       }
     }
   },
-  "taleDark2": "{name} takes a deep breath, and one by one soft little lights appear all around: the dark is full of friends.",
+  "taleDark2": "{name} takes a deep breath… and one by one soft little lights appear all around: the dark is full of friends.",
   "@taleDark2": {
     "description": "Story line: the hero mends it; must not depend on the hero's gender",
     "placeholders": {
@@ -4263,7 +4263,7 @@
       }
     }
   },
-  "taleTeddy2": "{name} follows the lights of the windows one by one and brings the teddy home, right into a warm hug.",
+  "taleTeddy2": "{name} follows the lights of the windows one by one and brings the teddy home… right into a warm hug.",
   "@taleTeddy2": {
     "description": "Story line: the hero mends it; must not depend on the hero's gender",
     "placeholders": {
@@ -4281,7 +4281,7 @@
       }
     }
   },
-  "taleMoon2": "{name} hums a soft song until the moon opens one eye, then the other, and shines on everyone.",
+  "taleMoon2": "{name} hums a soft song… until the moon opens one eye… then the other… and shines on everyone.",
   "@taleMoon2": {
     "description": "Story line: the hero mends it; must not depend on the hero's gender",
     "placeholders": {

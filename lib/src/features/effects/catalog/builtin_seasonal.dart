@@ -39,10 +39,16 @@ const pumpkinPatch = LightingEffect(
       },
     ),
     EffectEvent(
-      at: Duration(seconds: 17),
-      duration: Duration(seconds: 6),
+      at: Duration(seconds: 18),
+      duration: Duration(milliseconds: 1500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {'color': '#FFE14A', 'target': 'random_light'},
+    ),
+    EffectEvent(
+      at: Duration(seconds: 20),
+      duration: Duration(seconds: 4),
       type: EffectEventTypes.surprise,
-      parameters: {'color': '#FFE14A', 'count': 4, 'brightness': 0.9},
+      parameters: {'color': '#FFE14A', 'count': 3, 'brightness': 0.9},
     ),
     EffectEvent(
       at: Duration(seconds: 25),
@@ -112,14 +118,20 @@ const witchesCauldron = LightingEffect(
       },
     ),
     EffectEvent(
-      at: Duration(seconds: 21),
-      duration: Duration(milliseconds: 1400),
+      at: Duration(seconds: 23),
+      duration: Duration(milliseconds: 700),
       type: EffectEventTypes.lightning,
-      parameters: {'color': '#9CFF4A', 'strikes': 4, 'target': 'random_light'},
+      parameters: {'color': '#9CFF4A', 'strikes': 2, 'target': 'random_light'},
     ),
     EffectEvent(
       at: Duration(seconds: 24),
-      duration: Duration(seconds: 3),
+      duration: Duration(milliseconds: 1200),
+      type: EffectEventTypes.lightning,
+      parameters: {'color': '#E9FFD0', 'strikes': 3, 'target': 'all'},
+    ),
+    EffectEvent(
+      at: Duration(milliseconds: 25200),
+      duration: Duration(milliseconds: 1800),
       type: EffectEventTypes.dim,
       parameters: {'level': 0.0},
     ),
@@ -183,7 +195,7 @@ const vampiresCastle = LightingEffect(
     ),
     EffectEvent(
       at: Duration(seconds: 16),
-      duration: Duration(seconds: 6),
+      duration: Duration(seconds: 3),
       type: EffectEventTypes.travel,
       parameters: {
         'color': '#CFD8FF',
@@ -422,7 +434,7 @@ const silentSnowfall = LightingEffect(
     ),
     EffectEvent(
       at: Duration(seconds: 26),
-      duration: Duration(seconds: 16),
+      duration: Duration(seconds: 14),
       type: EffectEventTypes.travel,
       parameters: {
         'color': '#E8F0FF',
@@ -433,6 +445,17 @@ const silentSnowfall = LightingEffect(
     ),
     EffectEvent(
       at: Duration(seconds: 40),
+      duration: Duration(milliseconds: 1400),
+      type: EffectEventTypes.travel,
+      parameters: {
+        'color': '#F4F8FF',
+        'pattern': 'sweep',
+        'width': 0.8,
+        'brightness': 1.0,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 43),
       duration: Duration(seconds: 6),
       type: EffectEventTypes.magicFlash,
       parameters: {

@@ -19,7 +19,8 @@ import 'read_along.dart';
 /// setting is on or not.
 ///
 /// The voice leads and the lights follow, as with someone telling a story
-/// with a hand on the switch: each line starts a moment early, by as much
+/// with a hand on the switch: each line, or each sentence with lights of
+/// its own (see [storyBeats]), starts a moment early, by as much
 /// as this voice takes to begin; its lights wait for the first word; and
 /// the story does not go on to the next line while the last is still
 /// being told.
@@ -125,7 +126,7 @@ class ReadAloud {
       _effect = effect;
       _spoken = null;
       final l10n = lookupAppLocalizations(_supported(locale()));
-      _lines = narrationOf(effect, l10n, library);
+      _lines = spokenLinesOf(effect, narrationOf(effect, l10n, library));
     }
     if (_lines.isEmpty) {
       _quiet();

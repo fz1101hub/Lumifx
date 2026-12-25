@@ -33,13 +33,13 @@ const emeraldTrickster = LightingEffect(
       },
     ),
     EffectEvent(
-      at: Duration(seconds: 11),
-      duration: Duration(seconds: 9),
+      at: Duration(seconds: 10),
+      duration: Duration(seconds: 10),
       type: EffectEventTypes.travel,
       parameters: {
-        'color': '#22D763',
+        'color': '#FFD84D',
         'pattern': 'random_walk',
-        'stepDuration': 800,
+        'stepDuration': 500,
       },
     ),
     EffectEvent(
@@ -50,12 +50,15 @@ const emeraldTrickster = LightingEffect(
     ),
     EffectEvent(
       at: Duration(seconds: 23),
-      duration: Duration(seconds: 4),
+      duration: Duration(milliseconds: 700),
+      type: EffectEventTypes.magicFlash,
+      parameters: {'color': '#FFCE3A', 'target': 'all'},
+    ),
+    EffectEvent(
+      at: Duration(seconds: 24),
+      duration: Duration(seconds: 3),
       type: EffectEventTypes.surprise,
-      parameters: {
-        'color': '#FFCE3A',
-        'count': 3,
-      },
+      parameters: {'color': '#FFCE3A', 'count': 3},
     ),
     EffectEvent(
       at: Duration(seconds: 27),
@@ -156,13 +159,13 @@ const mischievousGhost = LightingEffect(
       },
     ),
     EffectEvent(
-      at: Duration(seconds: 17),
-      duration: Duration(milliseconds: 2500),
+      at: Duration(seconds: 18),
+      duration: Duration(seconds: 2),
       type: EffectEventTypes.dim,
       parameters: {'level': 0.0},
     ),
     EffectEvent(
-      at: Duration(milliseconds: 19500),
+      at: Duration(seconds: 20),
       duration: Duration(milliseconds: 500),
       type: EffectEventTypes.magicFlash,
       parameters: {
@@ -198,7 +201,7 @@ const hauntedManor = LightingEffect(
   events: [
     EffectEvent(
       at: Duration.zero,
-      duration: Duration(seconds: 20),
+      duration: Duration(seconds: 29),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#FF8A2A', '#E06A10', '#FFB060'],
@@ -212,22 +215,25 @@ const hauntedManor = LightingEffect(
       at: Duration(seconds: 5),
       duration: Duration(milliseconds: 900),
       type: EffectEventTypes.lightning,
-      parameters: {'strikes': 2, 'target': 'random_light', 'chance': 0.7},
+      parameters: {'strikes': 2, 'target': 'all'},
     ),
     EffectEvent(
       at: Duration(seconds: 10),
-      duration: Duration(seconds: 8),
-      type: EffectEventTypes.travel,
+      duration: Duration(seconds: 9),
+      type: EffectEventTypes.footsteps,
       parameters: {
-        'color': '#3A4A7A',
-        'pattern': 'sweep',
-        'width': 1.4,
-        'brightness': 0.05,
+        'color': '#FFC98A',
+        'pattern': 'approach',
+        'steps': 9,
+        'interval': 1000,
+        'thump': 350,
+        'brightness': 0.55,
+        'shake': 0.6,
       },
     ),
     EffectEvent(
-      at: Duration(seconds: 20),
-      duration: Duration(seconds: 28),
+      at: Duration(seconds: 29),
+      duration: Duration(seconds: 19),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#120A1E', '#1B1030'],
@@ -243,7 +249,25 @@ const hauntedManor = LightingEffect(
       parameters: {'strikes': 5, 'target': 'all'},
     ),
     EffectEvent(
-      at: Duration(seconds: 25),
+      at: Duration(seconds: 26),
+      duration: Duration(milliseconds: 600),
+      type: EffectEventTypes.dim,
+      parameters: {'level': 0.15},
+    ),
+    EffectEvent(
+      at: Duration(milliseconds: 26900),
+      duration: Duration(milliseconds: 500),
+      type: EffectEventTypes.dim,
+      parameters: {'level': 0.3},
+    ),
+    EffectEvent(
+      at: Duration(milliseconds: 27700),
+      duration: Duration(milliseconds: 1300),
+      type: EffectEventTypes.dim,
+      parameters: {'level': 0.05},
+    ),
+    EffectEvent(
+      at: Duration(milliseconds: 30500),
       duration: Duration(milliseconds: 600),
       type: EffectEventTypes.magicFlash,
       parameters: {
@@ -306,18 +330,24 @@ const enchantedFairy = LightingEffect(
     ),
     EffectEvent(
       at: Duration(seconds: 12),
-      duration: Duration(seconds: 5),
-      type: EffectEventTypes.surprise,
-      parameters: {'color': '#D9FFF5', 'count': 7, 'brightness': 0.8},
+      duration: Duration(milliseconds: 900),
+      type: EffectEventTypes.magicFlash,
+      parameters: {'color': '#D9FFF5', 'target': 'random_light'},
     ),
     EffectEvent(
-      at: Duration(seconds: 18),
-      duration: Duration(seconds: 5),
+      at: Duration(seconds: 13),
+      duration: Duration(seconds: 2),
+      type: EffectEventTypes.surprise,
+      parameters: {'color': '#D9FFF5', 'count': 3, 'brightness': 0.8},
+    ),
+    EffectEvent(
+      at: Duration(seconds: 15),
+      duration: Duration(seconds: 8),
       type: EffectEventTypes.travel,
       parameters: {
         'color': '#FFF2B3',
         'pattern': 'ping_pong',
-        'passes': 4,
+        'passes': 6,
         'brightness': 0.9,
       },
     ),
@@ -365,6 +395,39 @@ const goblinMine = LightingEffect(
       },
     ),
     EffectEvent(
+      at: Duration.zero,
+      duration: Duration(milliseconds: 1800),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FFB050',
+        'target': 'position',
+        'position': 0.0,
+        'brightness': 0.6,
+      },
+    ),
+    EffectEvent(
+      at: Duration(milliseconds: 900),
+      duration: Duration(milliseconds: 1800),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FFB050',
+        'target': 'position',
+        'position': 0.5,
+        'brightness': 0.6,
+      },
+    ),
+    EffectEvent(
+      at: Duration(milliseconds: 1800),
+      duration: Duration(milliseconds: 1800),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FFB050',
+        'target': 'position',
+        'position': 1.0,
+        'brightness': 0.6,
+      },
+    ),
+    EffectEvent(
       at: Duration(seconds: 3),
       duration: Duration(seconds: 7),
       type: EffectEventTypes.footsteps,
@@ -378,12 +441,24 @@ const goblinMine = LightingEffect(
     ),
     EffectEvent(
       at: Duration(seconds: 12),
+      duration: Duration(milliseconds: 500),
+      type: EffectEventTypes.lightning,
+      parameters: {'color': '#FFC46B', 'strikes': 1, 'target': 'random_light'},
+    ),
+    EffectEvent(
+      at: Duration(seconds: 13),
+      duration: Duration(milliseconds: 500),
+      type: EffectEventTypes.lightning,
+      parameters: {'color': '#FFC46B', 'strikes': 1, 'target': 'random_light'},
+    ),
+    EffectEvent(
+      at: Duration(seconds: 14),
       duration: Duration(milliseconds: 1500),
       type: EffectEventTypes.lightning,
       parameters: {'color': '#FFC46B', 'strikes': 4, 'target': 'random_light'},
     ),
     EffectEvent(
-      at: Duration(seconds: 15),
+      at: Duration(milliseconds: 16500),
       duration: Duration(milliseconds: 1200),
       type: EffectEventTypes.lightning,
       parameters: {
@@ -396,11 +471,23 @@ const goblinMine = LightingEffect(
     EffectEvent(
       at: Duration(seconds: 19),
       duration: Duration(seconds: 2),
+      type: EffectEventTypes.surprise,
+      parameters: {'color': '#FFD77A', 'count': 3, 'brightness': 0.5},
+    ),
+    EffectEvent(
+      at: Duration(seconds: 21),
+      duration: Duration(milliseconds: 2500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {'color': '#FFC21A', 'target': 'all'},
+    ),
+    EffectEvent(
+      at: Duration(seconds: 24),
+      duration: Duration(milliseconds: 1800),
       type: EffectEventTypes.magicFlash,
       parameters: {'color': '#5CFF8A', 'target': 'random_light'},
     ),
     EffectEvent(
-      at: Duration(seconds: 21),
+      at: Duration(seconds: 26),
       duration: Duration(seconds: 2),
       type: EffectEventTypes.magicFlash,
       parameters: {'color': '#B45CFF', 'target': 'random_light'},

@@ -24,6 +24,7 @@ class PathPart {
     required this.seconds,
     required this.lines,
     required this.events,
+    this.beats = const {},
     this.choices,
   });
 
@@ -31,6 +32,10 @@ class PathPart {
   final int seconds;
   final List<(int, String Function(AppLocalizations))> lines;
   final List<EffectEvent> events;
+
+  /// When the sentences after a line's first are said, by the second the
+  /// line starts at (see `storyBeats`).
+  final Map<int, List<int>> beats;
 
   /// Null for an ending.
   final (PathChoice, PathChoice)? choices;
@@ -177,8 +182,8 @@ final lostStar = PathStory(
       lines: [(0, (l) => l.pathLostStar1), (9, (l) => l.pathLostStar2)],
       events: [
         _ambient(0, 18, _night, low: 0.12, high: 0.3),
-        _travel(2, 5, '#FFE7A3', pattern: 'sweep'),
-        _flash(7, '#FFE7A3', target: 'random_light'),
+        _travel(1, 3, '#FFE7A3', pattern: 'sweep'),
+        _flash(4, '#FFE7A3', target: 'random_light'),
       ],
       choices: (
         PathChoice(
@@ -198,6 +203,9 @@ final lostStar = PathStory(
         (0, (l) => l.pathLostStarForest1),
         (9, (l) => l.pathLostStarForest2)
       ],
+      beats: const {
+        0: [2]
+      },
       events: [
         _ambient(0, 18, _forest, low: 0.15, high: 0.35),
         _surprise(2, 8, '#D4FF5C', count: 6),
@@ -217,10 +225,13 @@ final lostStar = PathStory(
       id: 'glow',
       seconds: 16,
       lines: [(0, (l) => l.pathLostStarGlow1), (8, (l) => l.pathLostStarGlow2)],
+      beats: const {
+        0: [5]
+      },
       events: [
         _ambient(0, 8, _forest, low: 0.2, high: 0.45),
-        _surprise(0, 6, '#D4FF5C', count: 6),
-        _flash(6, '#FFE7A3'),
+        _surprise(0, 5, '#D4FF5C', count: 6),
+        _flash(5, '#FFE7A3'),
         _ambient(8, 8, _starlit, low: 0.15, high: 0.45),
         _travel(9, 5, '#FFE7A3', pattern: 'sweep'),
       ],
@@ -229,10 +240,15 @@ final lostStar = PathStory(
       id: 'owl',
       seconds: 16,
       lines: [(0, (l) => l.pathLostStarOwl1), (8, (l) => l.pathLostStarOwl2)],
+      beats: const {
+        0: [5]
+      },
       events: [
         _ambient(0, 8, const ['#06140B', '#0E3B1E'], low: 0.06, high: 0.15),
-        _flash(2, '#FFD54F', target: 'random_light', ms: 800),
-        _flash(3, '#FFD54F', target: 'random_light', ms: 800),
+        // Two eyes, open and blinking.
+        _flash(1, '#FFD54F', target: 'random_lights', ms: 1500),
+        _flash(3, '#FFD54F', target: 'random_lights', ms: 1500),
+        _flash(5, '#FFE7A3', ms: 2500),
         _ambient(8, 8, _starlit, low: 0.15, high: 0.45),
         _travel(9, 5, '#FFE7A3', pattern: 'sweep'),
       ],
@@ -243,7 +259,7 @@ final lostStar = PathStory(
       lines: [(0, (l) => l.pathLostStarLake1), (9, (l) => l.pathLostStarLake2)],
       events: [
         _ambient(0, 18, _lake, low: 0.2, high: 0.45, speed: 0.02),
-        _flash(6, '#FFE7A3', target: 'random_light'),
+        _flash(9, '#FFE7A3', target: 'random_light'),
       ],
       choices: (
         PathChoice(
@@ -260,11 +276,15 @@ final lostStar = PathStory(
       id: 'dive',
       seconds: 16,
       lines: [(0, (l) => l.pathLostStarDive1), (8, (l) => l.pathLostStarDive2)],
+      beats: const {
+        0: [2, 4]
+      },
       events: [
         _ambient(0, 8, const ['#04223A', '#0B3C5D', '#1E6F9F'],
             low: 0.1, high: 0.3),
-        _surprise(1, 5, '#C9E4F2', count: 5),
-        _flash(6, '#FFE7A3'),
+        _flash(0, '#C9E4F2', ms: 900),
+        _surprise(2, 2, '#C9E4F2', count: 3),
+        _flash(4, '#FFE7A3', ms: 3000),
         _ambient(8, 8, _starlit, low: 0.15, high: 0.45),
         _surprise(9, 5, '#FFE7A3', count: 5),
       ],
@@ -273,12 +293,16 @@ final lostStar = PathStory(
       id: 'frog',
       seconds: 16,
       lines: [(0, (l) => l.pathLostStarFrog1), (8, (l) => l.pathLostStarFrog2)],
+      beats: const {
+        0: [4]
+      },
       events: [
         _ambient(0, 8, _lake, low: 0.2, high: 0.45),
-        _travel(1, 4, '#7CFF6B', pattern: 'ping_pong'),
+        _travel(0, 4, '#7CFF6B', pattern: 'ping_pong'),
+        _travel(4, 2, '#FFE7A3', pattern: 'sweep'),
         _flash(6, '#FFE7A3'),
         _ambient(8, 8, _starlit, low: 0.15, high: 0.45),
-        _travel(9, 5, '#FFE7A3', pattern: 'sweep'),
+        _surprise(8, 7, '#FFE7A3', count: 6),
       ],
     ),
   ],
@@ -296,8 +320,8 @@ final dragonEgg = PathStory(
       lines: [(0, (l) => l.pathDragonEgg1), (9, (l) => l.pathDragonEgg2)],
       events: [
         _ambient(0, 18, _cave, low: 0.1, high: 0.3),
-        _flash(4, '#FFB347', target: 'random_light'),
-        _flash(8, '#FFB347', target: 'random_light'),
+        _flash(2, '#FFB347', target: 'random_light'),
+        _flash(9, '#FFB347', target: 'random_light'),
       ],
       choices: (
         PathChoice(
@@ -317,8 +341,12 @@ final dragonEgg = PathStory(
         (0, (l) => l.pathDragonEggWarm1),
         (8, (l) => l.pathDragonEggWarm2)
       ],
+      beats: const {
+        0: [5]
+      },
       events: [
         _ambient(0, 16, _fire, low: 0.3, high: 0.7, speed: 0.06),
+        _flash(5, '#FFFFFF', ms: 800),
         _flash(6, '#FFFFFF'),
         _surprise(8, 6, '#FF7A1A', count: 6),
       ],
@@ -330,9 +358,12 @@ final dragonEgg = PathStory(
         (0, (l) => l.pathDragonEggSing1),
         (8, (l) => l.pathDragonEggSing2)
       ],
+      beats: const {
+        0: [5]
+      },
       events: [
         _ambient(0, 8, _cave, low: 0.2, high: 0.45, speed: 0.08),
-        _flash(6, '#FFD27F'),
+        _flash(5, '#FFD27F'),
         _ambient(8, 8, const ['#3A1D0A', '#5A2A0A'],
             low: 0.08, high: 0.15, speed: 0.01),
       ],

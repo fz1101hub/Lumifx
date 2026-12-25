@@ -6,6 +6,7 @@ import 'package:lumifx/src/features/bridge/bridge_controller.dart';
 import 'package:lumifx/src/features/bridge/credential_store.dart';
 import 'package:lumifx/src/features/calm/breathing.dart';
 import 'package:lumifx/src/features/effects/catalog/builtin_scenes.dart';
+import 'package:lumifx/src/features/effects/catalog/builtin_seasonal.dart';
 import 'package:lumifx/src/features/effects/catalog/builtin_stories.dart';
 import 'package:lumifx/src/features/effects/catalog/effect_catalog.dart';
 import 'package:lumifx/src/features/effects/playback_controller.dart';
@@ -111,15 +112,51 @@ void main() {
     // moment before so the voice is on time.
     playback.player!.advance(const Duration(milliseconds: 7700));
     await _wait();
+    final [spark, dash] = sentencesOf(italian.narrationEmeraldTrickster2);
     expect(speaker.said.map((s) => s.$1), [
       italian.narrationEmeraldTrickster1,
-      italian.narrationEmeraldTrickster2,
+      spark,
     ]);
 
     // More frames inside the same line say nothing new.
     playback.player!.advance(const Duration(seconds: 1));
     await _wait();
     expect(speaker.said, hasLength(2));
+
+    // It dashes off as the words say so.
+    playback.player!.advance(const Duration(seconds: 1));
+    await _wait();
+    expect(speaker.said.last.$1, dash);
+  });
+
+  test('a sentence with a light of its own is said as the light comes',
+      () async {
+    await playback.switchEffect(witchesCauldron);
+    await playback.start();
+    await _wait();
+    final [oops, crackle, flash] =
+        sentencesOf(italian.narrationWitchesCauldron3);
+    final player = playback.player!;
+    player.advance(const Duration(milliseconds: 20800));
+    await _wait();
+    expect(speaker.said.last.$1, oops);
+
+    // The voice takes its time over the next word: no lightning before it.
+    speaker.prompt = false;
+    player.advance(const Duration(seconds: 2));
+    await _wait();
+    expect(speaker.said.last.$1, crackle);
+    player.advance(const Duration(milliseconds: 900));
+    expect(player.position, lessThan(const Duration(seconds: 23)));
+
+    speaker.starts!();
+    player.advance(const Duration(milliseconds: 200));
+    expect(player.position, greaterThan(const Duration(seconds: 23)));
+
+    speaker.ends!();
+    player.advance(const Duration(milliseconds: 600));
+    await _wait();
+    expect(speaker.said.last.$1, flash);
   });
 
   test('quiet when paused, and picks up without repeating itself', () async {

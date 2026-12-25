@@ -707,6 +707,11 @@ build before every store release.
 
 ## This round: lights in time with speech and music
 
+- [ ] Words and lights: Haunted Manor flashes on every lamp at "Lightning!"
+      each time round; Witch's Cauldron stays calm at "Oh no" and flashes
+      at "Flash!"; Dinosaur Valley goes red at "A roar!", dark at the
+      silence, then the steps get louder. A made-up story with the faded
+      rainbow lights each colour as it is said. Try Italian and Japanese.
 - [ ] Read aloud, a room (REST) and an area (streaming), Android and
       iPhone: Haunted manor's lightning comes with "Lightning!"; in
       Mischievous ghost no line is late or cut, the lights wait for it.

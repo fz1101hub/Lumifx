@@ -4,6 +4,7 @@ import '../../core/effects/effect.dart';
 import '../../core/effects/engine/effect_player.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../../core/sound/soundscape.dart';
+import '../../core/speech/speaker.dart';
 import '../common/app_text.dart';
 import '../calm/breathing.dart';
 import '../fun/advent.dart';
@@ -74,7 +75,7 @@ final Map<String, List<NarrationLine>> storyNarration = {
     (0, (l) => l.narrationMischievousGhost1),
     (6, (l) => l.narrationMischievousGhost2),
     (17, (l) => l.narrationMischievousGhost3),
-    (19, (l) => l.narrationMischievousGhost4),
+    (20, (l) => l.narrationMischievousGhost4),
   ],
   'haunted_manor': [
     (0, (l) => l.narrationHauntedManor1),
@@ -109,7 +110,7 @@ final Map<String, List<NarrationLine>> storyNarration = {
   'dinosaur_valley': [
     (0, (l) => l.narrationDinosaurValley1),
     (9, (l) => l.narrationDinosaurValley2),
-    (22, (l) => l.narrationDinosaurValley3),
+    (20, (l) => l.narrationDinosaurValley3),
     (26, (l) => l.narrationDinosaurValley4),
   ],
   'deep_sea_glow': [
@@ -203,6 +204,89 @@ final Map<String, List<NarrationLine>> storyNarration = {
     (44, (l) => l.narrationCandlelightCarol4),
   ],
 };
+
+/// When the sentences after a line's first are said, by the second the line
+/// starts at: "Oh no, the wrong ingredient! Crackle! Flash!" is one line to
+/// read, but its flash comes with the last word, not with the first. Every
+/// language cuts these lines into the same number of sentences.
+const storyBeats = <String, Map<int, List<int>>>{
+  'emerald_trickster': {
+    8: [10],
+    23: [24],
+  },
+  'enchanted_fairy': {
+    12: [13, 15],
+  },
+  'goblin_mine': {
+    12: [13, 14],
+    19: [21],
+  },
+  'mischievous_ghost': {
+    17: [18],
+  },
+  'haunted_manor': {
+    24: [26],
+  },
+  'hidden_treasure': {
+    19: [22],
+  },
+  'krakens_cove': {
+    6: [7, 8],
+    30: [32],
+  },
+  'meteor_shower': {
+    5: [7, 9],
+    22: [25],
+  },
+  'dinosaur_valley': {
+    20: [22, 24],
+    26: [28, 30],
+  },
+  'deep_sea_glow': {
+    21: [23],
+  },
+  'pumpkin_patch': {
+    17: [18],
+    33: [36],
+  },
+  'witches_cauldron': {
+    21: [23, 24],
+  },
+  'vampires_castle': {
+    24: [26],
+  },
+  'silent_snowfall': {
+    40: [43],
+  },
+  'new_year_countdown': {
+    9: [10, 11, 12],
+  },
+};
+
+/// [lines] as the voice tells them: those with lights of their own further
+/// on are cut into sentences, each said when its lights come.
+List<(int, String)> spokenLinesOf(
+  LightingEffect effect,
+  List<(int, String)> lines,
+) {
+  final beats = storyBeats[effect.id] ??
+      PathStory.of(effect)?.$2.beats ??
+      Tale.of(effect)?.beats;
+  if (beats == null) {
+    return lines;
+  }
+  return [
+    for (final (at, text) in lines)
+      if ((beats[at], sentencesOf(text)) case (final later?, final sentences)
+          // A hero called "Dr. Fox" cuts a line where it should not be:
+          // it is then said whole.
+          when sentences.length == later.length + 1)
+        for (final (i, sentence) in sentences.indexed)
+          (i == 0 ? at : later[i - 1], sentence)
+      else
+        (at, text),
+  ];
+}
 
 /// The lines of [effect] to read along, with the second each appears: a
 /// built-in story's, a birthday party's, a game's calls, or the words of a
