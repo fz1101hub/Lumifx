@@ -262,6 +262,11 @@ last upload. For a build made by hand, pass `--build-number` to
   searches for a bridge. If the reviewer denies it, discovery finds
   nothing; the manual IP entry still works and the preview mode needs no
   bridge at all. This is explained in the review notes.
+- **Android's local network permission.** With target SDK 37 an app must
+  hold `ACCESS_LOCAL_NETWORK` to talk to devices on the Wi-Fi: without it
+  LumiFX could not reach the bridge. Flutter 3.47 targets 36, so nothing
+  is asked today; when an upgrade of Flutter moves to 37, add the
+  permission to the manifest and ask for it before looking for the bridge.
 - **Microphone.** Only requested when a Music Sync effect starts, when
   "Blow on the phone" is tapped at a birthday party, or when the noise
   light starts listening. Both
