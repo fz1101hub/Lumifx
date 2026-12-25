@@ -64,8 +64,10 @@ class _BoardGameScreenState extends State<BoardGameScreen> {
     _rollGeneration++;
     _say(_capitalised(l10n.boardTurn(_playerName(player))));
     playback.setSleepTimer(null);
-    await playback.switchEffect(BoardGame.turnEffect(l10n.boardGame,
-        player: player, seconds: _seconds, turn: _turn));
+    await playback.switchEffect(
+        BoardGame.turnEffect(l10n.boardGame,
+            player: player, seconds: _seconds, turn: _turn),
+        crossfade: PlaybackController.answer);
     if (playback.status == PlaybackStatus.idle) {
       await playback.start();
     } else if (playback.status == PlaybackStatus.paused) {

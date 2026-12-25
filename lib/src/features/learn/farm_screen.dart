@@ -89,7 +89,8 @@ class _FarmScreenState extends State<FarmScreen> {
     final l10n = context.l10n;
     final playback = AppScope.of(context).playback;
     await playback.switchEffect(
-        animal.effect(_capitalised(FarmScreen.nameOf(l10n, animal))));
+        animal.effect(_capitalised(FarmScreen.nameOf(l10n, animal))),
+        crossfade: PlaybackController.answer);
     if (playback.status == PlaybackStatus.idle) {
       await playback.start();
     } else if (playback.status == PlaybackStatus.paused) {

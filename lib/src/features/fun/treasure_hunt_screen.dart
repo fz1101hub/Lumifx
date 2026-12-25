@@ -187,7 +187,8 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
         '${today.day.toString().padLeft(2, '0')}:treasure');
     final playback = scope.playback;
     playback.setSleepTimer(null);
-    await playback.switchEffect(TreasureHunt.treasure(l10n.treasureHunt));
+    await playback.switchEffect(TreasureHunt.treasure(l10n.treasureHunt),
+        crossfade: PlaybackController.answer);
     if (playback.status == PlaybackStatus.idle) {
       await playback.start();
     }

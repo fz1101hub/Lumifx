@@ -89,10 +89,12 @@ class _FamilyQuizScreenState extends State<FamilyQuizScreen> {
     final l10n = context.l10n;
     final playback = AppScope.of(context).playback;
     playback.setSleepTimer(null);
-    await playback.switchEffect(switch (question) {
-      ColourQuestion(:final colour) => colour.effect(l10n.familyQuiz),
-      _ => FamilyQuiz.studio(l10n.familyQuiz),
-    });
+    await playback.switchEffect(
+        switch (question) {
+          ColourQuestion(:final colour) => colour.effect(l10n.familyQuiz),
+          _ => FamilyQuiz.studio(l10n.familyQuiz),
+        },
+        crossfade: PlaybackController.answer);
     if (playback.status == PlaybackStatus.idle) {
       await playback.start();
     } else if (playback.status == PlaybackStatus.paused) {
@@ -176,7 +178,8 @@ class _FamilyQuizScreenState extends State<FamilyQuizScreen> {
     }
     final team = FamilyQuiz.teams[winners.single];
     _say(l10n.quizWinner(team.word(_language)));
-    await playback.switchEffect(FamilyQuiz.winner(l10n.familyQuiz, team));
+    await playback.switchEffect(FamilyQuiz.winner(l10n.familyQuiz, team),
+        crossfade: PlaybackController.answer);
     if (playback.status == PlaybackStatus.idle) {
       await playback.start();
     }

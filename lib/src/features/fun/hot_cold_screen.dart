@@ -26,7 +26,7 @@ class _HotColdScreenState extends State<HotColdScreen> {
   var _found = false;
 
   Future<void> _play(PlaybackController playback, LightingEffect effect) async {
-    await playback.switchEffect(effect);
+    await playback.switchEffect(effect, crossfade: PlaybackController.answer);
     if (playback.status == PlaybackStatus.idle) {
       await playback.start();
     } else if (playback.status == PlaybackStatus.paused) {
