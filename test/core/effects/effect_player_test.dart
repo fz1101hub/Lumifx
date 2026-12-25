@@ -247,24 +247,44 @@ void main() {
   });
 
   group('RateLimitedLightOutput', () {
-    test('a failed command is retried on the next tick', () async {
+    test('a failed command is tried again, then ever more rarely', () async {
+      var now = DateTime(2026);
       var fail = true;
-      final sent = <String>[];
+      final sent = <DateTime>[];
+      final trouble = <bool>[];
       final output = RateLimitedLightOutput(
         send: (id, frame, transition) async {
-          sent.add(id);
+          sent.add(now);
           if (fail) {
             throw StateError('429');
           }
         },
+        onTrouble: trouble.add,
+        clock: () => now,
       );
       const frame = LightFrame(LightColor.white, 0.5);
-      output.update({'a': frame}, const Duration(milliseconds: 200));
-      await Future<void>.delayed(Duration.zero);
+      Future<void> run(int seconds) async {
+        for (var i = 0; i < seconds * 10; i++) {
+          output.update({'a': frame}, const Duration(milliseconds: 100));
+          await Future<void>.delayed(Duration.zero);
+          now = now.add(const Duration(milliseconds: 100));
+        }
+      }
+
+      await run(3);
+      expect(sent[1].difference(sent[0]).inMilliseconds, 300);
+      expect(trouble, isEmpty, reason: 'a hiccup is nobody\'s business');
+      await run(27);
+      // 0.3 s, 0.5, 1, 2, 4, then every five.
+      expect(sent.length, inInclusiveRange(8, 11));
+      expect(trouble, [true], reason: 'told once, not at every try');
+
       fail = false;
-      output.update({'a': frame}, const Duration(milliseconds: 200));
-      await Future<void>.delayed(Duration.zero);
-      expect(sent, ['a', 'a']);
+      await run(6);
+      expect(trouble, [true, false]);
+      final landed = sent.length;
+      await run(3);
+      expect(sent, hasLength(landed), reason: 'nothing left to send');
     });
 
     test('never exceeds the command budget', () async {

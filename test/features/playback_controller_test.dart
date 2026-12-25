@@ -58,9 +58,15 @@ class _FakeBridge {
 
   /// When set, room loading waits for it: used to stop mid-start.
   Completer<void>? holdRefresh;
+
+  /// Unplugged: no request gets through.
+  bool down = false;
   int refreshes = 0;
 
   http.Client get client => MockClient((request) async {
+        if (down) {
+          throw http.ClientException('No route to host');
+        }
         if (request.method == 'POST' && request.url.path.startsWith('/api/')) {
           v1.add((
             request.url.path,
@@ -322,6 +328,54 @@ void main() {
     expect(last['color'], off);
     expect(last['white'], off);
     expect(last, isNot(contains('plug')));
+    controller.dispose();
+  });
+
+  test('something chosen while the lights fade out brings them back', () async {
+    final sound = FakeSoundPlayer();
+    final (controller, _, _) = await _setUp(
+        sleepFade: const Duration(milliseconds: 600), sound: sound);
+    controller.setSleepTimer(const Duration(milliseconds: 300));
+    await controller.start();
+    await _wait(600);
+    expect(controller.isFadingOut, isTrue);
+    expect(controller.player!.masterLevel, lessThan(0.8));
+
+    await controller.switchEffect(fireplace);
+    expect(controller.isFadingOut, isFalse);
+    expect(controller.player!.masterLevel, 1);
+    expect(controller.status, PlaybackStatus.playing);
+    expect(controller.sleepRemaining, isNotNull,
+        reason: 'the lights still go out, later');
+
+    await _wait(500);
+    expect(controller.isFadingOut, isTrue);
+    controller.setSleepTimer(null);
+    expect(controller.player!.masterLevel, 1);
+    await _wait(700);
+    expect(controller.status, PlaybackStatus.playing);
+    await controller.stop(restore: false);
+    controller.dispose();
+  });
+
+  test('a bridge that stops answering is noticed while playing', () async {
+    final (controller, fake, _) = await _setUp();
+    final notices = <PlaybackNoticeKind>[];
+    controller.notices.listen((n) => notices.add(n.kind));
+    await controller.start();
+    await _wait(200);
+    fake.down = true;
+    controller.player!
+        .flashNow(LightColor.white, length: const Duration(minutes: 1));
+    await _wait(9500);
+    expect(controller.bridgeUnreachable, isTrue);
+    expect(notices, [PlaybackNoticeKind.bridgeUnreachable]);
+    expect(controller.status, PlaybackStatus.playing);
+
+    fake.down = false;
+    await _wait(6000);
+    expect(controller.bridgeUnreachable, isFalse);
+    await controller.stop(restore: false);
     controller.dispose();
   });
 

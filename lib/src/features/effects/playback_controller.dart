@@ -757,6 +757,11 @@ class PlaybackController extends ChangeNotifier {
       _endPlaylist();
       _notify();
     }
+    if (_fadingOut) {
+      // Something else was chosen as the lights were going out: they come
+      // back for it, and the timer counts again from now.
+      _armSleepTimer();
+    }
     _endBedtime();
     await _switchEffect(next, crossfade: crossfade);
   }
@@ -856,8 +861,10 @@ class PlaybackController extends ChangeNotifier {
         if (_offAtEnd && _status == PlaybackStatus.playing) {
           // Hold the last instant while it fades, then switch off.
           _offAtEnd = false;
-          _cancelSleepTimer();
-          _onSleepElapsed();
+          if (!_fadingOut) {
+            _cancelSleepTimer();
+            _onSleepElapsed();
+          }
           return;
         }
         unawaited(stop());
@@ -1141,7 +1148,12 @@ class PlaybackController extends ChangeNotifier {
             ));
           }
           restore = _snapshot(home, {for (final id in usable) lightOfSlot(id)});
-          output = hueRestOutput(client, home.lights);
+          output = hueRestOutput(
+            // The bridge may be found again at another address meanwhile.
+            () => _bridge.client ?? client,
+            home.lights,
+            onTrouble: _onBridgeTrouble,
+          );
           lightIds = usable;
           names = _slotLabels(home, usable);
           before = [
@@ -1259,7 +1271,8 @@ class PlaybackController extends ChangeNotifier {
     _offAtEnd = false;
     _endWatch?.cancel();
     _endWatch = null;
-    _cancelSleepTimer();
+    // Faded out, the lights stay so while the player closes.
+    _cancelSleepTimer(undoFade: false);
     _endPlaylist();
     _stopSound();
     // A piano note or a clap of thunder still ringing stops with the rest.
@@ -1386,7 +1399,9 @@ class PlaybackController extends ChangeNotifier {
         Timer.periodic(const Duration(seconds: 15), (_) => _notify());
   }
 
-  void _cancelSleepTimer() {
+  /// Cancels the timer and, when the lights were already fading out, brings
+  /// them (and the sound) back.
+  void _cancelSleepTimer({bool undoFade = true}) {
     _sleepTimer?.cancel();
     _sleepTimer = null;
     _sleepTicker?.cancel();
@@ -1394,6 +1409,12 @@ class PlaybackController extends ChangeNotifier {
     _fadeTimer?.cancel();
     _fadeTimer = null;
     _sleepEndsAt = null;
+    if (_fadingOut && undoFade) {
+      _player?.masterLevel = 1;
+      if (_soundPlaying) {
+        unawaited(_sound.setVolume(_preferences.soundVolume));
+      }
+    }
     _fadingOut = false;
   }
 
@@ -1590,6 +1611,22 @@ class PlaybackController extends ChangeNotifier {
 
   void _onBridgeChanged() => _notify();
 
+  /// The lamps have not answered for a while, or answer again: a fresh look
+  /// at the bridge finds it at a new address, or says that it is gone.
+  Future<void> _onBridgeTrouble(bool failing) async {
+    if (_disposed) {
+      return;
+    }
+    final known = bridgeUnreachable;
+    await _bridge.refresh();
+    if (failing && !known && bridgeUnreachable && isPlaying) {
+      _notice(PlaybackNotice(
+        PlaybackNoticeKind.bridgeUnreachable,
+        problem: _bridge.problem,
+      ));
+    }
+  }
+
   /// Settings changed while playing (e.g. soften flashes from the warning
   /// dialog): apply them to the running player.
   void _onPreferencesChanged() {
@@ -1657,7 +1694,7 @@ class PlaybackController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _cancelSleepTimer();
+    _cancelSleepTimer(undoFade: false);
     _bedtimeTimer?.cancel();
     _endWatch?.cancel();
     _endPlaylist();
@@ -1797,18 +1834,20 @@ Map<String, HueLightCommand> lightCommands(
 /// to what the light supports. Gradient segments are sent together as one
 /// gradient command per light, within the same command budget.
 LightOutput hueRestOutput(
-  HueBridgeClient client,
-  Map<String, HueLight> lights,
-) {
+  HueBridgeClient Function() client,
+  Map<String, HueLight> lights, {
+  void Function(bool failing)? onTrouble,
+}) {
   final segments = <String, Map<String, LightFrame>>{};
   final limited = RateLimitedLightOutput(
     // A slow command still on its way when the effect stops is waited for
     // until it has landed or failed, so it never undoes the restore.
     closeTimeout: HueBridgeClient.requestTimeout + const Duration(seconds: 1),
+    onTrouble: onTrouble,
     send: (lightId, frame, transition) {
       final parts = segments[lightId] ?? {lightId: frame};
       final command = lightCommands(lights, parts, transition: transition);
-      return client.setLight(lightId, command[lightId]!);
+      return client().setLight(lightId, command[lightId]!);
     },
   );
   return GradientLightOutput(limited, segments);

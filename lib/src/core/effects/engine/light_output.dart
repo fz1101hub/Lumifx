@@ -50,6 +50,7 @@ class RateLimitedLightOutput implements LightOutput {
     this.reserve = 2,
     this.maxInFlight = 4,
     this.closeTimeout = const Duration(seconds: 3),
+    this.onTrouble,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
@@ -69,6 +70,22 @@ class RateLimitedLightOutput implements LightOutput {
   /// [send] itself may take, a command can never land after the restore.
   final Duration closeTimeout;
   final DateTime Function() _clock;
+
+  /// Told when no command has gone through for [troubleAfter] (and every
+  /// [troubleAgain] from then on), and when one does again.
+  final void Function(bool failing)? onTrouble;
+
+  static const troubleAfter = Duration(seconds: 4);
+  static const troubleAgain = Duration(seconds: 30);
+
+  DateTime? _failingSince;
+  DateTime? _toldAt;
+
+  /// A light whose command failed is tried again after a wait that doubles
+  /// each time, so a bridge in trouble is not flooded.
+  static const _firstRetry = Duration(milliseconds: 250);
+  static const _longestRetry = Duration(seconds: 5);
+  final _retries = <String, ({Duration wait, DateTime at})>{};
 
   final _lastSent = <String, LightFrame>{};
   final _lastSentAt = <String, DateTime>{};
@@ -92,9 +109,6 @@ class RateLimitedLightOutput implements LightOutput {
   @override
   Duration get latency => _roundTrip + _lampDelay;
 
-  /// The most recent error from [send], if any.
-  Object? lastError;
-
   /// Smallest change worth a command.
   static const _threshold = 0.01;
 
@@ -113,6 +127,9 @@ class RateLimitedLightOutput implements LightOutput {
     final candidates =
         <({String id, double score, bool sudden, bool urgent})>[];
     frames.forEach((id, frame) {
+      if (_retries[id] case final retry? when now.isBefore(retry.at)) {
+        return;
+      }
       final previous = _lastSent[id];
       final difference = previous == null ? 1.0 : _difference(previous, frame);
       if (difference < _threshold) {
@@ -161,19 +178,45 @@ class RateLimitedLightOutput implements LightOutput {
     final sentAt = _clock();
     try {
       await send(id, frame, transition);
-      lastError = null;
+      _retries.remove(id);
+      _failingSince = null;
+      if (_toldAt != null) {
+        _toldAt = null;
+        if (!_closed) {
+          onTrouble?.call(false);
+        }
+      }
       final took = _clock().difference(sentAt);
       if (!took.isNegative) {
         final sample = took > _maxRoundTrip ? _maxRoundTrip : took;
         _roundTrip += (sample - _roundTrip) * 0.2;
       }
-    } on Object catch (error) {
-      lastError = error;
-      // Forget what we thought the light showed, so the next tick retries
-      // even if the desired frame has not moved.
+    } on Object {
+      // Forget what we thought the light showed, so it is sent again even
+      // if the desired frame has not moved.
       _lastSent.remove(id);
+      _failed(id);
     } finally {
       _inFlight--;
+    }
+  }
+
+  void _failed(String id) {
+    final now = _clock();
+    final last = _retries[id]?.wait;
+    final wait = last == null
+        ? _firstRetry
+        : last * 2 > _longestRetry
+            ? _longestRetry
+            : last * 2;
+    _retries[id] = (wait: wait, at: now.add(wait));
+    final since = _failingSince ??= now;
+    final told = _toldAt;
+    if (!_closed &&
+        now.difference(since) >= troubleAfter &&
+        (told == null || now.difference(told) >= troubleAgain)) {
+      _toldAt = now;
+      onTrouble?.call(true);
     }
   }
 
