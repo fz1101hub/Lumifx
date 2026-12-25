@@ -54,11 +54,18 @@ class ReadAloud {
   static const _longestStart = Duration(milliseconds: 2500);
   static const _longestLine = Duration(seconds: 20);
 
+  /// A line in the user's own voice may be longer.
+  static const _longestRecording =
+      Duration(seconds: 3 + VoiceRecordings.longest);
+  Duration _patience = _longestLine;
+
   StreamSubscription<List<LightFrame>>? _frames;
   EffectPlayer? _player;
   LightingEffect? _effect;
   List<(int, String)> _lines = const [];
-  int? _spoken;
+
+  /// The last line said, and on which pass of the story.
+  (int, int)? _spoken;
   bool _started = false;
 
   /// The language the voice was made ready for.
@@ -104,6 +111,9 @@ class ReadAloud {
     final effect = playback.effect;
     final wanted = (preferences.readAloud || voices.hasAny(effect.id)) &&
         player != null &&
+        // Chosen, but the lights are still on the last effect while its
+        // camera or microphone closes: its time is not this story's.
+        player.effect.id == effect.id &&
         playback.status == PlaybackStatus.playing;
     if (player == null) {
       // Stopped: played again, the story starts from its first words.
@@ -157,8 +167,12 @@ class ReadAloud {
     // to begin on time.
     final lead = (delay + _margin) * speed;
     final ahead = player.position + lead;
+    final cycle = effect.cycleLength;
+    final pass = effect.isLooping && cycle > Duration.zero
+        ? ahead.inMicroseconds ~/ cycle.inMicroseconds
+        : 0;
     final index = narrationIndexAt(effect, _lines, ahead);
-    if (index == null || index == _spoken) {
+    if (index == null || (pass, index) == _spoken) {
       if (waits && _telling != null && _endsSoon(effect, player, lead)) {
         // The story does not end in the middle of its last words.
         _hold(player, player.position);
@@ -171,7 +185,7 @@ class ReadAloud {
       return;
     }
 
-    _spoken = index;
+    _spoken = (pass, index);
     final (at, text) = _lines[index];
     final recorded = voices.pathOf(effect.id, at);
     if (recorded == null && !preferences.readAloud) {
@@ -180,15 +194,12 @@ class ReadAloud {
     }
     final line = ++_line;
     _heard = false;
+    _patience = recorded == null ? _longestLine : _longestRecording;
     if (waits) {
       _telling = Stopwatch()..start();
       // When the line comes, counted from the story's first pass; a line
       // joined half-way has its lights already.
-      final cycle = effect.cycleLength;
-      final passed = effect.isLooping && cycle > Duration.zero
-          ? cycle * (ahead.inMicroseconds ~/ cycle.inMicroseconds)
-          : Duration.zero;
-      final moment = passed + Duration(seconds: at);
+      final moment = cycle * pass + Duration(seconds: at);
       if (moment < player.position) {
         _release();
       } else {
@@ -234,7 +245,7 @@ class ReadAloud {
     if (!voices.hasAny(effect.id)) {
       return false;
     }
-    final next = ((_spoken ?? -1) + 1) % _lines.length;
+    final next = ((_spoken?.$2 ?? -1) + 1) % _lines.length;
     return voices.pathOf(effect.id, _lines[next].$1) != null;
   }
 
@@ -254,7 +265,7 @@ class ReadAloud {
       _reports = false;
       _telling = null;
       _release();
-    } else if (telling.elapsed > _longestLine) {
+    } else if (telling.elapsed > _patience) {
       _telling = null;
       _release();
     }
@@ -280,12 +291,16 @@ class ReadAloud {
     _release();
   }
 
-  /// Stops speaking; the place in the story is kept for a resume.
+  /// Stops speaking; the place in the story is kept for a resume, which
+  /// tells again the line this cuts short.
   void _quiet() {
     final wasListening = _frames != null;
     unawaited(_frames?.cancel());
     _frames = null;
     if (wasListening) {
+      if (_telling != null) {
+        _spoken = null;
+      }
       _forgetLine();
     }
     _player = null;

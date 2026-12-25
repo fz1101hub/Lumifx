@@ -5,6 +5,7 @@ import 'package:lumifx/src/core/speech/speaker.dart';
 import 'package:lumifx/src/features/bridge/bridge_controller.dart';
 import 'package:lumifx/src/features/bridge/credential_store.dart';
 import 'package:lumifx/src/features/calm/breathing.dart';
+import 'package:lumifx/src/features/effects/catalog/builtin_interactive.dart';
 import 'package:lumifx/src/features/effects/catalog/builtin_scenes.dart';
 import 'package:lumifx/src/features/effects/catalog/builtin_seasonal.dart';
 import 'package:lumifx/src/features/effects/catalog/builtin_stories.dart';
@@ -13,6 +14,7 @@ import 'package:lumifx/src/features/effects/playback_controller.dart';
 import 'package:lumifx/src/features/effects/read_aloud.dart';
 import 'package:lumifx/src/features/library/effect_library.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
+import 'package:lumifx/src/features/library/user_story.dart';
 
 import '../support/fake_audio_input.dart';
 import '../support/fake_camera_input.dart';
@@ -170,6 +172,50 @@ void main() {
     expect(speaker.said, hasLength(1), reason: 'the same line, not again');
   });
 
+  test('a line cut short by a pause is told again', () async {
+    speaker.prompt = false;
+    await playback.start();
+    await _wait();
+    speaker.starts!();
+    await playback.pause();
+    await playback.resume();
+    await _wait();
+    expect(speaker.said, hasLength(2));
+    expect(speaker.said.last, speaker.said.first);
+  });
+
+  test('after TV Sync a story starts from its own first words', () async {
+    await playback.switchEffect(tvSync);
+    await playback.start();
+    await _wait();
+    playback.player!.advance(const Duration(seconds: 33));
+    await playback.switchEffect(emeraldTrickster);
+    await _wait();
+    expect(speaker.said.map((s) => s.$1), [italian.narrationEmeraldTrickster1]);
+  });
+
+  test('a story of one line tells it on every pass', () async {
+    await preferences.saveUserStory(UserStory(
+      id: 'story:1',
+      name: 'Short',
+      colors: const ['#000033', '#112266'],
+      length: 20,
+      moments: const [
+        StoryMoment(at: 5, kind: StoryMomentKind.spark, words: 'A star'),
+        StoryMoment(at: 5, kind: StoryMomentKind.spell, words: 'and a moon'),
+      ],
+    ));
+    await playback.switchEffect(EffectLibrary(preferences).byId('story:1')!);
+    await playback.start();
+    await _wait();
+    for (var i = 0; i < 9; i++) {
+      playback.player!.advance(const Duration(seconds: 5));
+      await _wait(5);
+    }
+    // Both moments of the same second, at 5, 25 and 45 s.
+    expect(speaker.said.map((s) => s.$1), List.filled(3, 'A star and a moon'));
+  });
+
   test('says nothing with the setting off, and stops when turned off',
       () async {
     await preferences.setReadAloud(false);
@@ -276,6 +322,7 @@ void main() {
       await playback.pause();
       await playback.resume();
       await _wait();
+      speaker.starts!();
       final player = playback.player!;
       final before = player.position;
       player.advance(const Duration(seconds: 1));

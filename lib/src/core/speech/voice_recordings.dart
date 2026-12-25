@@ -12,6 +12,9 @@ import 'speaker.dart';
 /// moment, keyed by the story and the second the moment comes at. The
 /// files stay on the phone.
 abstract class VoiceRecordings extends ChangeNotifier {
+  /// The most seconds a line may last.
+  static const longest = 30;
+
   Future<void> load();
 
   /// The file of the line at [at] seconds into [storyId], if recorded.
@@ -25,6 +28,10 @@ abstract class VoiceRecordings extends ChangeNotifier {
   void saved(String storyId, int at);
 
   Future<void> delete(String storyId, int at);
+
+  /// The story was edited: each line recorded at a key of [moves] now comes
+  /// at its value. Recordings of lines no longer there are deleted.
+  Future<void> rearrange(String storyId, Map<int, int> moves);
 
   Future<void> deleteStory(String storyId);
 }
@@ -49,6 +56,9 @@ class NoVoiceRecordings extends VoiceRecordings {
 
   @override
   Future<void> delete(String storyId, int at) async {}
+
+  @override
+  Future<void> rearrange(String storyId, Map<int, int> moves) async {}
 
   @override
   Future<void> deleteStory(String storyId) async {}
@@ -134,6 +144,35 @@ class FileVoiceRecordings extends VoiceRecordings {
       await file.delete();
     }
     _index[folderOf(storyId)]?.remove(at);
+    notifyListeners();
+  }
+
+  @override
+  Future<void> rearrange(String storyId, Map<int, int> moves) async {
+    final recorded = _index[folderOf(storyId)];
+    if (recorded == null ||
+        recorded.every((at) => moves[at] == at && moves.containsKey(at))) {
+      return;
+    }
+    final dir = await _ready();
+    // Aside first: two lines may trade places.
+    final aside = <int, File>{};
+    for (final at in recorded) {
+      final file = File(_path(dir, storyId, at));
+      final to = moves[at];
+      if (!file.existsSync()) {
+        continue;
+      }
+      if (to == null || aside.containsKey(to)) {
+        await file.delete();
+      } else {
+        aside[to] = await file.rename('${file.path}.moving');
+      }
+    }
+    for (final MapEntry(key: to, value: file) in aside.entries) {
+      await file.rename(_path(dir, storyId, to));
+    }
+    _index[folderOf(storyId)] = aside.keys.toSet();
     notifyListeners();
   }
 

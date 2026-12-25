@@ -30,6 +30,14 @@ class _StoryEditorState extends State<StoryEditor> {
   late SceneMotion _motion = widget.story?.motion ?? SceneMotion.drift;
   late int _length = widget.story?.length ?? UserStory.defaultLength;
   late List<StoryMoment> _moments = widget.story?.moments ?? const [];
+
+  /// Where each moment was in the saved story, to take its recording along
+  /// when it moves.
+  late final _origins = Map<StoryMoment, int>.identity()
+    ..addAll({
+      for (final moment in widget.story?.moments ?? const <StoryMoment>[])
+        moment: moment.at,
+    });
   final _preview = GlobalKey<EffectPreviewState>();
 
   @override
@@ -57,6 +65,11 @@ class _StoryEditorState extends State<StoryEditor> {
     final scope = AppScope.of(context);
     final story = _story(widget.story?.id ?? UserStory.newId());
     await scope.preferences.saveUserStory(story);
+    await scope.voices?.rearrange(story.id, {
+      for (final moment in _moments)
+        if (moment.words.trim().isNotEmpty)
+          if (_origins[moment] case final before?) before: moment.at,
+    });
     // Chosen or playing right now: the edit is what shows on the lights
     // (at once while playing, at the next Play otherwise).
     final playback = scope.playback;
@@ -128,9 +141,7 @@ class _StoryEditorState extends State<StoryEditor> {
   Future<void> _editMoment(int? index) async {
     final moment = index == null
         ? StoryMoment(
-            at: _moments.isEmpty
-                ? 0
-                : (_moments.last.at + 5).clamp(0, _length - 1),
+            at: _freeSecond(),
             kind: StoryMomentKind.spark,
           )
         : _moments[index];
@@ -152,6 +163,11 @@ class _StoryEditorState extends State<StoryEditor> {
       }
       if (result.moment case final edited?) {
         moments.add(edited);
+        if (index != null) {
+          if (_origins[moment] case final before?) {
+            _origins[edited] = before;
+          }
+        }
       }
       moments.sort((a, b) => a.at.compareTo(b.at));
       _moments = moments;
@@ -159,6 +175,22 @@ class _StoryEditorState extends State<StoryEditor> {
     if (result.moment case final edited?) {
       _preview.currentState?.seek(Duration(seconds: edited.at));
     }
+  }
+
+  /// Where a new moment starts: five seconds after the last, or when the
+  /// story ends before that, the nearest second with nothing in it.
+  int _freeSecond() {
+    if (_moments.isEmpty) {
+      return 0;
+    }
+    final taken = {for (final moment in _moments) moment.at};
+    final wanted = (_moments.last.at + 5).clamp(0, _length - 1);
+    for (var at = wanted; at >= 0; at--) {
+      if (!taken.contains(at)) {
+        return at;
+      }
+    }
+    return wanted;
   }
 
   /// The story can be no shorter than its last moment.

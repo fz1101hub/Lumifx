@@ -106,6 +106,25 @@ void main() {
     expect(Directory('${temp.path}/story_7').existsSync(), isFalse);
   });
 
+  test('recordings follow their lines when the story is edited', () async {
+    final voices = FileVoiceRecordings(() async => temp);
+    await voices.load();
+    for (final at in [0, 5, 9]) {
+      await File(await voices.newPath('story:7', at)).writeAsBytes([at + 1]);
+      voices.saved('story:7', at);
+    }
+    // The first two trade places; the third is no longer there.
+    await voices.rearrange('story:7', {0: 5, 5: 0});
+    Future<List<int>> at(int second) =>
+        File(voices.pathOf('story:7', second)!).readAsBytes();
+    expect(await at(5), [1]);
+    expect(await at(0), [6]);
+    expect(voices.pathOf('story:7', 9), isNull);
+    expect(Directory('${temp.path}/story_7').listSync(), hasLength(2));
+    await voices.rearrange('story:8', {0: 5});
+    expect(voices.hasAny('story:8'), isFalse);
+  });
+
   test('a recorded line plays in its place, read aloud or not', () async {
     final bridge = BridgeController(store: InMemoryCredentialStore());
     await bridge.initialize();
