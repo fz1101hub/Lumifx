@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/features/bedtime/dream_diary.dart';
 import 'package:lumifx/src/core/audio/audio_input.dart';
 import 'package:lumifx/src/core/effects/engine/effect_renderer.dart';
+import 'package:lumifx/src/features/fun/countdown.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
 import 'package:lumifx/src/features/library/user_scene.dart';
 import 'package:lumifx/src/features/playlists/playlist.dart';
@@ -190,6 +192,106 @@ void main() {
     expect(preferences.favorites, isEmpty);
   });
 
+  test('what cannot be understood is put aside, not written over', () async {
+    const broken = '{"favorites":["ocean"],"children":[{';
+    final store = InMemoryKeyValueStore()
+      ..values['lumifx.preferences.v1'] = broken;
+    final preferences = PreferencesController(store: store);
+    await preferences.load();
+    await preferences.toggleFavorite('aurora');
+    expect(store.values[PreferencesController.brokenKey], broken);
+    expect(store.values['lumifx.preferences.v1'], contains('aurora'));
+  });
+
+  test('a value of the wrong kind costs that value only', () async {
+    final store = InMemoryKeyValueStore();
+    final first = PreferencesController(store: store);
+    await first.toggleFavorite('ocean');
+    await first.addChild('Mia');
+    await first.setKidsLocked(true);
+    final json = jsonDecode(store.values['lumifx.preferences.v1']!) as Map;
+    for (final key in json.keys.toList()) {
+      if (['favorites', 'children', 'kidsLocked'].contains(key)) {
+        continue;
+      }
+      final second = PreferencesController(
+          store: InMemoryKeyValueStore()
+            ..values['lumifx.preferences.v1'] = jsonEncode({
+              ...json,
+              key: json[key] is String ? 42 : 'nonsense',
+            }));
+      await second.load();
+      expect(second.favorites, ['ocean'], reason: '$key');
+      expect(second.children.single.name, 'Mia', reason: '$key');
+      expect(second.kidsLocked, isTrue, reason: '$key');
+    }
+  });
+
+  test('a store that cannot be read is tried again, never written over',
+      () async {
+    final store = _FailingStore(2)
+      ..values['lumifx.preferences.v1'] = '{"favorites":["ocean"]}';
+    final lucky = PreferencesController(store: store);
+    await lucky.load();
+    expect(lucky.favorites, ['ocean'], reason: 'the third time it answers');
+
+    store.failures = 99;
+    final unlucky = PreferencesController(store: store);
+    await unlucky.load();
+    expect(unlucky.isLoaded, isTrue);
+    expect(unlucky.isFirstRun, isFalse);
+    await unlucky.toggleFavorite('aurora');
+    expect(unlucky.favorites, ['aurora'], reason: 'works for this session');
+    expect(store.values['lumifx.preferences.v1'], '{"favorites":["ocean"]}');
+  });
+
+  test('the phone\'s own mark is random and stays the same', () async {
+    final store = InMemoryKeyValueStore();
+    final first = PreferencesController(store: store);
+    await first.load();
+    final id = first.phoneId;
+    expect(id, matches(RegExp(r'^[0-9a-z]{6}$')));
+    await Future<void>.delayed(Duration.zero);
+    final second = PreferencesController(store: store);
+    await second.load();
+    expect(second.phoneId, id);
+    expect(PreferencesController(store: InMemoryKeyValueStore()).phoneId,
+        isNot(id));
+  });
+
+  test('the countdown there is no room for is refused, none is lost', () async {
+    final preferences = PreferencesController(store: InMemoryKeyValueStore());
+    Countdown at(int i) =>
+        Countdown(id: 'c$i', name: 'Trip $i', date: DateTime(2027, 1, 1 + i));
+    for (var i = 0; i < Countdown.maxCountdowns; i++) {
+      expect(await preferences.saveCountdown(at(i)), isTrue);
+    }
+    expect(await preferences.saveCountdown(at(99)), isFalse);
+    expect(preferences.countdowns, hasLength(Countdown.maxCountdowns));
+    expect(preferences.countdowns.first.name, 'Trip 0');
+    expect(await preferences.saveCountdown(at(3)), isTrue, reason: 'an edit');
+  });
+
+  test('a routine left without steps has all of them again', () async {
+    final preferences = PreferencesController(store: InMemoryKeyValueStore());
+    final step = await preferences.addCustomStep('Violin', 0, '#FF0000');
+    await preferences.setRoutineSteps('evening', ['custom:${step!.id}']);
+    expect(preferences.routineSteps('evening'), hasLength(1));
+    await preferences.removeCustomStep(step.id);
+    expect(preferences.routineSteps('evening'), isNull);
+  });
+
+  test('a dream told at length is cut, not lost', () {
+    final dream = Dream.fromJson({
+      ...Dream.told(id: 'd', child: '', date: DateTime(2026), words: 'x')
+          .toJson(),
+      'words': '\u{1F98A}' * (Dream.maxWords + 10),
+    })!;
+    expect(dream.words.runes, hasLength(Dream.maxWords));
+    expect(dream.words.runes.every((r) => r == 0x1F98A), isTrue,
+        reason: 'no half character at the cut');
+  });
+
   test('a change while loading never wipes what was saved', () async {
     final store = _SlowStore();
     final first = PreferencesController(store: store);
@@ -215,6 +317,22 @@ void main() {
     expect(third.children.map((c) => c.name), contains('Mia'));
     expect(third.kidsLocked, isTrue);
   });
+}
+
+class _FailingStore extends InMemoryKeyValueStore {
+  _FailingStore(this.failures);
+
+  /// How many reads still fail.
+  int failures;
+
+  @override
+  Future<String?> read(String key) async {
+    if (failures > 0) {
+      failures--;
+      throw StateError('the disk is busy');
+    }
+    return values[key];
+  }
 }
 
 class _SlowStore extends InMemoryKeyValueStore {

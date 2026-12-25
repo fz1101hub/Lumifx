@@ -79,7 +79,7 @@ void main() {
     final many = SharedBundle.decode(linkData({
       'v': 1,
       'scenes': [
-        for (var i = 0; i < 1000; i++)
+        for (var i = 0; i < 1100; i++)
           {
             'id': 'user:x',
             'name': 'N',
@@ -87,7 +87,7 @@ void main() {
           },
       ],
       'playlists': [
-        for (var i = 0; i < 150; i++)
+        for (var i = 0; i < 550; i++)
           {
             'id': 'p',
             'name': 'P' * 500,

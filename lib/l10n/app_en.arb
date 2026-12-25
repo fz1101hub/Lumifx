@@ -1027,7 +1027,7 @@
   "@shareAll": {
     "description": "Settings: share all own scenes and playlists"
   },
-  "shareAllSubtitle": "One link with everything you made, for another phone or to keep.",
+  "shareAllSubtitle": "One link with your scenes, stories and playlists, for another phone or to keep.",
   "@shareAllSubtitle": {
     "description": "Explains sharing everything"
   },
@@ -4207,7 +4207,7 @@
   "@childRename": {
     "description": "Dialog: rename a child"
   },
-  "childRemoveConfirm": "Remove {name} with their routines and stars?",
+  "childRemoveConfirm": "Remove {name} with their routines, stars and dreams?",
   "@childRemoveConfirm": {
     "description": "Confirm removing a child's profile",
     "placeholders": {
@@ -7121,5 +7121,103 @@
         "type": "String"
       }
     }
+  },
+  "linkRoomUnknown": "There's no room or area called “{room}”.",
+  "@linkRoomUnknown": {
+    "description": "A link asked for a room or area that does not exist",
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "tuneAddQuestion": "Add the tune “{name}”?",
+  "@tuneAddQuestion": {
+    "description": "Before keeping a tune received with a link",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tuneReplaceQuestion": "You already have a tune called “{name}”. Replace it?",
+  "@tuneReplaceQuestion": {
+    "description": "Before saving a piano tune under a name already used",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "replace": "Replace",
+  "@replace": {
+    "description": "Button: replace what is there"
+  },
+  "familySyncWhat": "This phone sends its scenes, stories, playlists, favourites and the children's names to {address}, and receives the same. Go on only with a phone of your family.",
+  "@familySyncWhat": {
+    "description": "Before syncing with another phone from a link: what is sent and where",
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "familySyncBlocked": "Too many wrong codes: sharing has stopped. Leave this page and open it again for a new code.",
+  "@familySyncBlocked": {
+    "description": "Sharing stopped because someone kept trying wrong codes"
+  },
+  "familySyncNotHome": "That address is not on the home Wi-Fi.",
+  "@familySyncNotHome": {
+    "description": "The address to sync with is not a private one"
+  },
+  "familySyncLeftOut": "There's room for {count} children: {names} not added.",
+  "@familySyncLeftOut": {
+    "description": "After syncing: children beyond the limit were not added",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownsFull": "There's room for {count} countdowns: delete one first.",
+  "@countdownsFull": {
+    "description": "No more countdowns can be added",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timerStopped": "Timer stopped",
+  "@timerStopped": {
+    "description": "A timer was stopped before its end"
+  },
+  "shareTooMuch": "Too much for one link: share scenes, stories and playlists one at a time.",
+  "@shareTooMuch": {
+    "description": "What the user made does not fit in one link"
+  },
+  "pictureNumber": "Picture {number}",
+  "@pictureNumber": {
+    "description": "Screen reader label of a picture to choose",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "fewerStars": "Fewer stars",
+  "@fewerStars": {
+    "description": "Button: the reward costs fewer stars"
+  },
+  "moreStars": "More stars",
+  "@moreStars": {
+    "description": "Button: the reward costs more stars"
+  },
+  "houseIncomplete": "The bridge did not answer: something set may be missing here.",
+  "@houseIncomplete": {
+    "description": "Around the house: the bridge did not answer some questions"
   }
 }

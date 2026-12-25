@@ -5,10 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../app_scope.dart';
+import '../../core/speech/voice_recordings.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../guests/guest_remote.dart';
+import '../library/preferences_controller.dart';
 import '../links/app_link.dart';
+import '../routines/child.dart';
 import 'family_sync.dart';
 
 /// Joins the phone sharing at [host]:[port] and merges both ways; shows
@@ -17,13 +20,12 @@ Future<bool> joinFamily(
     BuildContext context, String host, int port, String code) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
-  final preferences = AppScope.of(context).preferences;
+  final AppScope(:preferences, :voices) = AppScope.of(context);
   try {
     final theirs =
         await FamilySync.join(host, port, code, FamilyBundle.of(preferences));
-    final changes = await FamilyBundle.mergeInto(preferences, theirs);
-    messenger
-        .showSnackBar(SnackBar(content: Text(l10n.familySyncDone(changes))));
+    final result = await _merge(preferences, voices, theirs);
+    messenger.showSnackBar(SnackBar(content: Text(_outcome(l10n, result))));
     return true;
   } on Object catch (error) {
     debugPrint('Family sync: $error');
@@ -31,6 +33,23 @@ Future<bool> joinFamily(
     return false;
   }
 }
+
+/// Merges [theirs] into this phone's things; the voices recorded for the
+/// stories deleted on the other phone go with them.
+Future<FamilyMerge> _merge(PreferencesController preferences,
+    VoiceRecordings? voices, FamilyBundle theirs) async {
+  final result = await FamilyBundle.mergeInto(preferences, theirs);
+  for (final story in result.goneStories) {
+    await voices?.deleteStory(story);
+  }
+  return result;
+}
+
+String _outcome(AppLocalizations l10n, FamilyMerge result) => [
+      l10n.familySyncDone(result.changes),
+      if (result.leftOut.isNotEmpty)
+        l10n.familySyncLeftOut(Child.maxChildren, result.leftOut.join(', ')),
+    ].join('\n');
 
 /// Family in sync: this phone shares (a QR code with its address and a
 /// code) while the screen is open, or joins another phone sharing.
@@ -48,6 +67,7 @@ class _FamilySyncScreenState extends State<FamilySyncScreen> {
   FamilySyncHost? _host;
   InternetAddress? _address;
   var _noWifi = false;
+  var _blocked = false;
   var _started = false;
   final _joinAddress = TextEditingController();
   final _joinCode = TextEditingController();
@@ -71,15 +91,22 @@ class _FamilySyncScreenState extends State<FamilySyncScreen> {
   }
 
   Future<void> _share() async {
-    final preferences = AppScope.of(context).preferences;
+    final AppScope(:preferences, :voices) = AppScope.of(context);
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final host = FamilySyncHost(
       mine: () => FamilyBundle.of(preferences),
       onJoined: (theirs) async {
-        final changes = await FamilyBundle.mergeInto(preferences, theirs);
-        messenger.showSnackBar(
-            SnackBar(content: Text(l10n.familySyncDone(changes))));
+        final result = await _merge(preferences, voices, theirs);
+        messenger.showSnackBar(SnackBar(content: Text(_outcome(l10n, result))));
+      },
+      onBlocked: () {
+        if (mounted) {
+          setState(() {
+            _host = null;
+            _blocked = true;
+          });
+        }
       },
     );
     final address = widget.address ?? await GuestRemote.lanAddress();
@@ -115,6 +142,11 @@ class _FamilySyncScreenState extends State<FamilySyncScreen> {
     if (host.isEmpty || number == null || code.isEmpty) {
       return;
     }
+    if (!FamilySync.isHome(host)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.familySyncNotHome)));
+      return;
+    }
     setState(() => _joining = true);
     await joinFamily(context, host, number, code);
     if (mounted) {
@@ -138,6 +170,9 @@ class _FamilySyncScreenState extends State<FamilySyncScreen> {
           const SizedBox(height: 16),
           if (_noWifi)
             Text(l10n.familySyncNoWifi,
+                textAlign: TextAlign.center, style: theme.textTheme.bodyLarge)
+          else if (_blocked)
+            Text(l10n.familySyncBlocked,
                 textAlign: TextAlign.center, style: theme.textTheme.bodyLarge)
           else if (host == null || address == null || port == null)
             const LinearProgressIndicator()

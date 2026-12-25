@@ -102,6 +102,11 @@ class GuestRemote {
     await server?.close(force: true);
   }
 
+  /// Wrong codes by guest: after [maxWrongCodes] that phone is not
+  /// listened to any more, so the code cannot be guessed.
+  static const maxWrongCodes = 20;
+  final _wrongCodes = <String, int>{};
+
   Future<void> _handle(HttpRequest request) async {
     final response = request.response;
     response.headers
@@ -109,7 +114,14 @@ class GuestRemote {
       ..set('x-content-type-options', 'nosniff');
     try {
       final query = request.uri.queryParameters;
+      final guest = request.connectionInfo?.remoteAddress.address ?? '';
+      final wrong = _wrongCodes[guest] ?? 0;
+      if (wrong >= maxWrongCodes) {
+        response.statusCode = HttpStatus.tooManyRequests;
+        return;
+      }
       if (query['c'] != code) {
+        _wrongCodes[guest] = wrong + 1;
         response.statusCode = HttpStatus.forbidden;
         response.headers.contentType = ContentType.html;
         response.write(_page(text.wrongCode, body: ''));

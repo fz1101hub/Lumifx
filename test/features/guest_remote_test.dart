@@ -82,6 +82,15 @@ void main() {
         [for (final p in picks) p.effectId ?? p.color], ['ocean', '#FF2020']);
   });
 
+  test('a phone that keeps trying codes is not listened to', () async {
+    for (var i = 0; i < GuestRemote.maxWrongCodes; i++) {
+      final (status, _) = await send('GET', at('/', {'c': 'wrong$i'}));
+      expect(status, HttpStatus.forbidden);
+    }
+    final (status, _) = await send('GET', link);
+    expect(status, HttpStatus.tooManyRequests);
+  });
+
   test('stopped, nothing answers any more', () async {
     await remote.stop();
     expect(remote.isRunning, isFalse);
