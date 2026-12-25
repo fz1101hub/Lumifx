@@ -1,6 +1,7 @@
 import '../../core/effects/effect.dart';
 import '../library/sentence_scene.dart';
 import '../library/user_scene.dart';
+import '../library/user_story.dart';
 
 /// A dream told in the morning: its words (and maybe the child's voice),
 /// and the colours they paint, to show in the room.
@@ -105,7 +106,6 @@ class Dream {
         child.length > 40 ||
         date is! int ||
         words is! String ||
-        words.length > maxWords ||
         colors is! List ||
         colors.length < UserScene.minColors ||
         colors.length > UserScene.maxColors ||
@@ -116,7 +116,7 @@ class Dream {
       id: id,
       child: child,
       date: DateTime.fromMillisecondsSinceEpoch(date),
-      words: words,
+      words: UserStory.clip(words, maxWords),
       colors: colors.cast<String>(),
       motion:
           SceneMotion.values.asNameMap()[json['motion']] ?? SceneMotion.calm,

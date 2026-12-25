@@ -1,10 +1,16 @@
 class HueException implements Exception {
-  const HueException(this.message, {this.statusCode});
+  const HueException(this.message, {this.statusCode, this.type});
 
   final String message;
 
   /// HTTP status of the failed request, when there was one.
   final int? statusCode;
+
+  /// The bridge's own number for the error (its older API), when it gave one.
+  final int? type;
+
+  /// What was asked for is not on the bridge (any more).
+  bool get isGone => type == 3 || statusCode == 404;
 
   @override
   String toString() => 'HueException: $message';

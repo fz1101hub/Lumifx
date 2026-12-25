@@ -58,9 +58,15 @@ class _FakeBridge {
 
   /// When set, room loading waits for it: used to stop mid-start.
   Completer<void>? holdRefresh;
+
+  /// Unplugged: no request gets through.
+  bool down = false;
   int refreshes = 0;
 
   http.Client get client => MockClient((request) async {
+        if (down) {
+          throw http.ClientException('No route to host');
+        }
         if (request.method == 'POST' && request.url.path.startsWith('/api/')) {
           v1.add((
             request.url.path,
@@ -325,6 +331,54 @@ void main() {
     controller.dispose();
   });
 
+  test('something chosen while the lights fade out brings them back', () async {
+    final sound = FakeSoundPlayer();
+    final (controller, _, _) = await _setUp(
+        sleepFade: const Duration(milliseconds: 600), sound: sound);
+    controller.setSleepTimer(const Duration(milliseconds: 300));
+    await controller.start();
+    await _wait(600);
+    expect(controller.isFadingOut, isTrue);
+    expect(controller.player!.masterLevel, lessThan(0.8));
+
+    await controller.switchEffect(fireplace);
+    expect(controller.isFadingOut, isFalse);
+    expect(controller.player!.masterLevel, 1);
+    expect(controller.status, PlaybackStatus.playing);
+    expect(controller.sleepRemaining, isNotNull,
+        reason: 'the lights still go out, later');
+
+    await _wait(500);
+    expect(controller.isFadingOut, isTrue);
+    controller.setSleepTimer(null);
+    expect(controller.player!.masterLevel, 1);
+    await _wait(700);
+    expect(controller.status, PlaybackStatus.playing);
+    await controller.stop(restore: false);
+    controller.dispose();
+  });
+
+  test('a bridge that stops answering is noticed while playing', () async {
+    final (controller, fake, _) = await _setUp();
+    final notices = <PlaybackNoticeKind>[];
+    controller.notices.listen((n) => notices.add(n.kind));
+    await controller.start();
+    await _wait(200);
+    fake.down = true;
+    controller.player!
+        .flashNow(LightColor.white, length: const Duration(minutes: 1));
+    await _wait(9500);
+    expect(controller.bridgeUnreachable, isTrue);
+    expect(notices, [PlaybackNoticeKind.bridgeUnreachable]);
+    expect(controller.status, PlaybackStatus.playing);
+
+    fake.down = false;
+    await _wait(6000);
+    expect(controller.bridgeUnreachable, isFalse);
+    await controller.stop(restore: false);
+    controller.dispose();
+  });
+
   test('a lullaby told to switch off fades out and switches off at its end',
       () async {
     const tune = LightingEffect(
@@ -370,6 +424,25 @@ void main() {
     controller.dispose();
   });
 
+  test('timers and breathing keep real time, scenes follow the speed', () {
+    LightingEffect named(String id) => LightingEffect(
+        id: '${LightingEffect.generatedPrefix}$id',
+        name: 'x',
+        kind: EffectKind.interactive,
+        loopDuration: const Duration(minutes: 1),
+        events: const []);
+    for (final id in [
+      'timer:x',
+      'pomodoro:1',
+      'nap:20',
+      'breathe:x',
+      'board:1',
+    ]) {
+      expect(named(id).keepsRealTime, isTrue, reason: id);
+    }
+    expect(named('countdown:x').keepsRealTime, isFalse);
+  });
+
   test('a tune keeps its own pace whatever the speed set', () async {
     final tune = melodyEffect(twinkle, times: 1, name: 'Twinkle');
     final (controller, _, _) = await _setUp(effect: tune);
@@ -380,6 +453,60 @@ void main() {
     expect(controller.controls.speed, 3, reason: 'the setting is kept');
     await controller.switchEffect(fireplace);
     expect(controller.player!.controls.speed, 3);
+    await controller.stop(restore: false);
+    controller.dispose();
+  });
+
+  test('the lights of a tune wait for its sound, then keep to it', () async {
+    final sound = FakeSoundPlayer();
+    final made = Completer<void>();
+    sound.starting = made.future;
+    final (controller, _, _) = await _setUp(
+        effect: melodyEffect(twinkle, times: 1, name: 'Twinkle'), sound: sound);
+    await controller.changeTarget(null);
+    await controller.start();
+    await _wait(300);
+    final player = controller.player!;
+    expect(player.position, Duration.zero, reason: 'the tune is being made');
+
+    // It plays, a little ahead by the time the phone says so.
+    final clock = Stopwatch()..start();
+    var from = const Duration(milliseconds: 60);
+    sound.tuneAt = () => from + clock.elapsed;
+    made.complete();
+    await _wait(300);
+    int apart() =>
+        (player.position - (from + clock.elapsed)).inMilliseconds.abs();
+    expect(apart(), lessThan(60));
+
+    // The sound skips: the lights go with it.
+    from += const Duration(milliseconds: 600);
+    await _wait(600);
+    expect(apart(), lessThan(60));
+    await controller.stop(restore: false);
+    controller.dispose();
+  });
+
+  test('a tune without sound plays its lights all the same', () async {
+    final (controller, _, _) =
+        await _setUp(effect: melodyEffect(twinkle, times: 1, name: 'Twinkle'));
+    await controller.changeTarget(null);
+    await controller.start();
+    await _wait(300);
+    expect(controller.player!.position, greaterThan(Duration.zero));
+    await controller.stop(restore: false);
+    controller.dispose();
+  });
+
+  test('the lights wait as much as the speaker is late', () async {
+    final preferences = PreferencesController(store: InMemoryKeyValueStore());
+    final (controller, _, _) = await _setUp(preferences: preferences);
+    await preferences.setSoundDelay(const Duration(milliseconds: 200));
+    await controller.changeTarget(null);
+    await controller.start();
+    expect(controller.player!.lead, const Duration(milliseconds: -200));
+    await preferences.setSoundDelay(Duration.zero);
+    expect(controller.player!.lead, Duration.zero, reason: 'while it plays');
     await controller.stop(restore: false);
     controller.dispose();
   });

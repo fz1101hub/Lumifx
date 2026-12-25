@@ -70,6 +70,9 @@ class _ShortcutsBridgeState extends State<ShortcutsBridge> {
       return;
     }
     final preferences = widget.preferences;
+    if (_pendingLaunch != null && preferences.isLoaded) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _launchPending());
+    }
     final ids = (preferences.favorites.isNotEmpty
             ? preferences.favorites
             : preferences.recents)
@@ -109,8 +112,26 @@ class _ShortcutsBridgeState extends State<ShortcutsBridge> {
     );
   }
 
+  void _launchPending() {
+    final pending = _pendingLaunch;
+    _pendingLaunch = null;
+    if (pending != null) {
+      _onLaunch(pending);
+    }
+  }
+
   void _onLaunch(String id) {
     if (!id.startsWith(ShortcutsBridge._prefix)) {
+      return;
+    }
+    final navigator = widget.navigatorKey.currentState;
+    if (navigator == null || !widget.preferences.isLoaded) {
+      // Launched from the shortcut: the navigator is not built yet, or
+      // whether kids mode is on is not known yet.
+      _pendingLaunch = id;
+      if (navigator == null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _launchPending());
+      }
       return;
     }
     final effect =
@@ -118,17 +139,8 @@ class _ShortcutsBridgeState extends State<ShortcutsBridge> {
     if (effect == null) {
       return;
     }
-    final navigator = widget.navigatorKey.currentState;
-    if (navigator == null) {
-      // Launched from the shortcut: the navigator is not built yet.
-      _pendingLaunch = id;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final pending = _pendingLaunch;
-        _pendingLaunch = null;
-        if (pending != null) {
-          _onLaunch(pending);
-        }
-      });
+    // The player would open over kids mode, for any effect.
+    if (widget.preferences.kidsLocked) {
       return;
     }
     navigator.push(playerRoute(effect));

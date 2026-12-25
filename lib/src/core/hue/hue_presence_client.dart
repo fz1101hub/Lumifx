@@ -35,13 +35,7 @@ extension HuePresence on HueBridgeClient {
     return id;
   }
 
-  Future<void> deletePresenceSensor(String id) async {
-    try {
-      await _deleteV1('/sensors/$id');
-    } on HueException {
-      // Gone already.
-    }
-  }
+  Future<void> deletePresenceSensor(String id) => _deleteAll(['/sensors/$id']);
 
   Future<void> setPresence(String id, bool present) =>
       _sendV1('PUT', '/sensors/$id/state', {'presence': present});

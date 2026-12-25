@@ -22,8 +22,19 @@ class _FakeSpeaker implements Speaker {
 
   @override
   Future<void> speak(String text, String language,
-          {SpeechStyle style = SpeechStyle.call}) async =>
-      said.add(text);
+      {SpeechStyle style = SpeechStyle.call,
+      VoidCallback? onStart,
+      VoidCallback? onDone}) async {
+    said.add(text);
+    onStart?.call();
+    onDone?.call();
+  }
+
+  @override
+  Future<void> prepare(String language) async {}
+
+  @override
+  Duration get startDelay => const Duration(milliseconds: 350);
 
   @override
   Future<void> stop() async {}
@@ -37,7 +48,15 @@ class _FakeVoicePlayer implements VoicePlayer {
   int stops = 0;
 
   @override
-  Future<void> play(String path) async => played.add(path);
+  Future<void> play(String path,
+      {VoidCallback? onStart, VoidCallback? onDone}) async {
+    played.add(path);
+    onStart?.call();
+    onDone?.call();
+  }
+
+  @override
+  Duration get startDelay => const Duration(milliseconds: 100);
 
   @override
   Future<void> stop() async => stops++;
@@ -85,6 +104,25 @@ void main() {
     await again.newPath('story:7', 1);
     await again.deleteStory('story:7');
     expect(Directory('${temp.path}/story_7').existsSync(), isFalse);
+  });
+
+  test('recordings follow their lines when the story is edited', () async {
+    final voices = FileVoiceRecordings(() async => temp);
+    await voices.load();
+    for (final at in [0, 5, 9]) {
+      await File(await voices.newPath('story:7', at)).writeAsBytes([at + 1]);
+      voices.saved('story:7', at);
+    }
+    // The first two trade places; the third is no longer there.
+    await voices.rearrange('story:7', {0: 5, 5: 0});
+    Future<List<int>> at(int second) =>
+        File(voices.pathOf('story:7', second)!).readAsBytes();
+    expect(await at(5), [1]);
+    expect(await at(0), [6]);
+    expect(voices.pathOf('story:7', 9), isNull);
+    expect(Directory('${temp.path}/story_7').listSync(), hasLength(2));
+    await voices.rearrange('story:8', {0: 5});
+    expect(voices.hasAny('story:8'), isFalse);
   });
 
   test('a recorded line plays in its place, read aloud or not', () async {

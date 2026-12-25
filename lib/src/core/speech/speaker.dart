@@ -169,14 +169,46 @@ List<String> sentencesOf(String text) => [
           sentence,
     ];
 
+/// How long a voice takes from being asked to being heard. It differs a
+/// lot between phones, voices and languages, so it is learned from each
+/// time it speaks instead of guessed once for all.
+class LearnedDelay {
+  LearnedDelay([this._value = const Duration(milliseconds: 350)]);
+
+  Duration _value;
+  Duration get value => _value;
+
+  /// Beyond this something else was going on (the engine was starting).
+  static const _longest = Duration(milliseconds: 1200);
+
+  void add(Duration sample) {
+    if (sample.isNegative || sample > _longest) {
+      return;
+    }
+    _value += (sample - _value) * 0.4;
+  }
+}
+
 /// Reads text aloud with the phone's own voice.
 abstract interface class Speaker {
   /// Queues [text] in [language] (a BCP 47 tag such as `it-IT`).
+  ///
+  /// [onStart] is called as the voice begins to be heard and [onDone] when
+  /// it has said everything, so lights can keep to it. Both are called
+  /// when it cannot speak too, and neither after a [stop].
   Future<void> speak(
     String text,
     String language, {
     SpeechStyle style = SpeechStyle.call,
+    VoidCallback? onStart,
+    VoidCallback? onDone,
   });
+
+  /// Gets the voice for [language] ready, so its first words are not late.
+  Future<void> prepare(String language);
+
+  /// How long the voice takes to begin, as learned so far.
+  Duration get startDelay;
 
   /// Stops speaking and drops what is queued.
   Future<void> stop();
@@ -195,13 +227,36 @@ class NoSpeaker implements Speaker {
     String text,
     String language, {
     SpeechStyle style = SpeechStyle.call,
-  }) async {}
+    VoidCallback? onStart,
+    VoidCallback? onDone,
+  }) async {
+    onStart?.call();
+    onDone?.call();
+  }
+
+  @override
+  Future<void> prepare(String language) async {}
+
+  @override
+  Duration get startDelay => Duration.zero;
 
   @override
   Future<void> stop() async {}
 
   @override
   Future<List<SpeechVoice>> voices(String language) async => const [];
+}
+
+/// One sentence given to the system's voice.
+class _Utterance {
+  _Utterance({this.onStart, this.onDone, this.asked});
+
+  final VoidCallback? onStart;
+  final VoidCallback? onDone;
+
+  /// Runs since it was asked for, when nothing was being said before it.
+  final Stopwatch? asked;
+  bool started = false;
 }
 
 /// The system's text-to-speech with the voice chosen in Settings, else
@@ -215,6 +270,14 @@ class TtsSpeaker implements Speaker {
   final String? Function(String language)? voiceFor;
 
   final _tts = FlutterTts();
+
+  /// The sentences given to the system and not finished, in their order:
+  /// it reports a start and an end for each, without saying which.
+  final _queue = <_Utterance>[];
+  final _startDelay = LearnedDelay();
+
+  @override
+  Duration get startDelay => _startDelay.value;
   Future<void>? _setUp;
   Future<List<SpeechVoice>>? _all;
   String? _language;
@@ -228,7 +291,37 @@ class TtsSpeaker implements Speaker {
   static const _rate = {SpeechStyle.call: 0.45, SpeechStyle.story: 0.42};
   static const _pitch = {SpeechStyle.call: 1.0, SpeechStyle.story: 1.05};
 
+  void _onStart() {
+    final next = _queue.where((u) => !u.started).firstOrNull;
+    if (next == null) {
+      return;
+    }
+    next.started = true;
+    if (next.asked case final asked?) {
+      _startDelay.add(asked.elapsed);
+    }
+    next.onStart?.call();
+  }
+
+  void _onDone() {
+    if (_queue.isEmpty) {
+      return;
+    }
+    final done = _queue.removeAt(0);
+    if (!done.started) {
+      // Its start was never reported.
+      done.onStart?.call();
+    }
+    done.onDone?.call();
+  }
+
   Future<void> _ready() => _setUp ??= () async {
+        _tts.setStartHandler(_onStart);
+        _tts.setCompletionHandler(_onDone);
+        _tts.setErrorHandler((message) {
+          debugPrint('Speech: $message');
+          _onDone();
+        });
         if (Platform.isAndroid) {
           await _tts.setQueueMode(1);
         }
@@ -271,14 +364,12 @@ class TtsSpeaker implements Speaker {
     return voices.where((v) => v.id == chosen).firstOrNull ?? bestVoice(voices);
   }
 
-  @override
-  Future<void> speak(
-    String text,
-    String language, {
-    SpeechStyle style = SpeechStyle.call,
-  }) async {
-    final generation = _generation;
-    try {
+  Future<void> _configuring = Future.value();
+
+  /// Sets the system's voice up for [language] and [style], one caller at
+  /// a time.
+  Future<void> _configure(String language, SpeechStyle style) {
+    final configured = _configuring.then((_) async {
       await _ready();
       final voice = await _voiceFor(language);
       if (_language != language || _voice != voice) {
@@ -295,21 +386,71 @@ class TtsSpeaker implements Speaker {
         await _tts.setSpeechRate(_rate[style]!);
         await _tts.setPitch(_pitch[style]!);
       }
-      for (final part
-          in style == SpeechStyle.story ? sentencesOf(text) : [text]) {
-        if (generation != _generation) {
-          return;
-        }
-        await _tts.speak(part);
-      }
+    });
+    _configuring = configured.catchError((Object _) {});
+    return configured;
+  }
+
+  @override
+  Future<void> prepare(String language) async {
+    try {
+      await _configure(language, _style ?? SpeechStyle.call);
     } on Object catch (error) {
       debugPrint('Speech: $error');
     }
   }
 
   @override
+  Future<void> speak(
+    String text,
+    String language, {
+    SpeechStyle style = SpeechStyle.call,
+    VoidCallback? onStart,
+    VoidCallback? onDone,
+  }) async {
+    final generation = _generation;
+    // Only a voice that was silent tells how long it takes to begin.
+    final asked = _queue.isEmpty ? (Stopwatch()..start()) : null;
+    final parts = style == SpeechStyle.story ? sentencesOf(text) : [text];
+    final sentences = [
+      for (final (i, _) in parts.indexed)
+        _Utterance(
+          asked: i == 0 ? asked : null,
+          onStart: i == 0 ? onStart : null,
+          onDone: i == parts.length - 1 ? onDone : null,
+        ),
+    ];
+    if (parts.isEmpty) {
+      onStart?.call();
+      onDone?.call();
+      return;
+    }
+    try {
+      await _configure(language, style);
+      for (final (i, part) in parts.indexed) {
+        if (generation != _generation) {
+          return;
+        }
+        _queue.add(sentences[i]);
+        await _tts.speak(part);
+      }
+    } on Object catch (error) {
+      debugPrint('Speech: $error');
+      if (generation == _generation) {
+        // Nobody waits for a voice that will not come.
+        _queue.removeWhere(sentences.contains);
+        if (!sentences.first.started) {
+          onStart?.call();
+        }
+        onDone?.call();
+      }
+    }
+  }
+
+  @override
   Future<void> stop() async {
     _generation++;
+    _queue.clear();
     try {
       await _tts.stop();
     } on Object {

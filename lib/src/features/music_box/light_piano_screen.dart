@@ -107,11 +107,40 @@ class _LightPianoScreenState extends State<LightPianoScreen> {
   Future<void> _saveTune() async {
     final l10n = context.l10n;
     final preferences = AppScope.of(context).preferences;
+    final taken = {for (final t in preferences.myTunes) t.name};
+    var number = 1;
+    while (taken.contains(l10n.pianoTuneDefaultName(number))) {
+      number++;
+    }
     final name = await showDialog<String>(
       context: context,
-      builder: (_) => _TuneNameDialog(
-          initial: l10n.pianoTuneDefaultName(preferences.myTunes.length + 1)),
+      builder: (_) =>
+          _TuneNameDialog(initial: l10n.pianoTuneDefaultName(number)),
     );
+    if (!mounted) {
+      return;
+    }
+    if (name != null && taken.contains(name.trim())) {
+      final replace = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.tuneReplaceQuestion(name.trim())),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.replace),
+            ),
+          ],
+        ),
+      );
+      if (replace != true) {
+        return;
+      }
+    }
     final tune = name == null
         ? null
         : MyTune.decode(

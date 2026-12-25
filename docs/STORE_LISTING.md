@@ -27,7 +27,11 @@ artifact, see RELEASE.md § 1b).
 
 ## English
 
-**Subtitle / short description (max 30 chars App Store, 80 Play)**
+**Subtitle (App Store, max 30 chars)**
+
+> Stories and scenes for Hue
+
+**Short description (Play, max 80 chars)**
 
 > Stories and scenes for Philips Hue
 
@@ -101,8 +105,7 @@ artifact, see RELEASE.md § 1b).
 > the end; NFC stickers that start an effect or bedtime with a touch of
 > the phone; on Android, Quick Settings tiles to stop the effect or start
 > bedtime, and lights that flash in an app's colour when it notifies you,
-> even with LumiFX closed; on iPhone, the effect playing and a Stop
-> button on the lock screen.
+> even with LumiFX closed; on iPhone, Siri starts bedtime or an effect.
 >
 > MADE FOR HUE
 > • Finds and pairs with your Hue Bridge on your Wi-Fi, no account needed.
@@ -128,13 +131,13 @@ artifact, see RELEASE.md § 1b).
 
 **What's new (1.0.0)**
 
-> First release: 7 scenes with colour variants, 26 stories including
+> First release: 12 scenes with colour variants, 40 stories including
 > Halloween, Christmas and holidays, 4 Music Sync effects, Entertainment
 > streaming with an area editor, your own scenes, playlists, Hue scenes,
 > links, NFC stickers and quick settings tiles, family time (a bedtime
 > ritual, a story maker, lullabies, a profile and stars for each child, a
 > star shop, games, a light piano, kids mode), cinema mode, notification
-> lights on Android, the lock screen on iPhone, and eight languages.
+> lights on Android, Siri on iPhone, and eight languages.
 
 ## Italiano
 
@@ -211,8 +214,8 @@ artifact, see RELEASE.md § 1b).
 > fine; adesivi NFC che avviano un effetto o la nanna con un tocco; su
 > Android, i riquadri delle impostazioni rapide per fermare l'effetto o
 > avviare la nanna, e le luci che lampeggiano nel colore dell'app che ti
-> notifica, anche a LumiFX chiusa; su iPhone, l'effetto in corso e lo
-> Stop nella schermata di blocco.
+> notifica, anche a LumiFX chiusa; su iPhone, Siri avvia la nanna o un
+> effetto.
 >
 > FATTA PER HUE
 > • Trova e collega il tuo Bridge Hue sul Wi-Fi, senza account.
@@ -237,13 +240,13 @@ artifact, see RELEASE.md § 1b).
 
 **Novità (1.0.0)**
 
-> Prima versione: 7 scene con varianti di colore, 26 storie (Halloween,
+> Prima versione: 12 scene con varianti di colore, 40 storie (Halloween,
 > Natale, feste), 4 effetti Music Sync, streaming Entertainment ed editor
 > delle aree, scene tue, playlist, link, adesivi NFC e riquadri delle
 > impostazioni rapide, in famiglia (rituale della nanna, storie inventate,
 > ninne nanne, profili dei bambini con le stelline, negozio delle stelle,
 > giochi, pianoforte luminoso, modalità bambini), modalità cinema, luci per
-> le notifiche su Android, schermata di blocco su iPhone, otto lingue.
+> le notifiche su Android, Siri su iPhone, otto lingue.
 
 ## Google Play: Data safety form
 
@@ -265,6 +268,11 @@ artifact, see RELEASE.md § 1b).
     monitoring on iOS) watches a circle around it; the location never
     leaves the phone. Only "home" or "away" reaches the user's own Hue
     Bridge on the local network.
+  - **Family in sync is not collection either:** when the user asks, two
+    phones of the family swap what the user made and the children's
+    profiles directly over the home Wi-Fi, end-to-end encrypted with a
+    code read from the other phone's screen. Nothing reaches us or
+    anybody else.
   - If Play insists on a "shared" answer, declare it shared with purpose
     App functionality; nothing else changes.
 - Is all of the user data collected by your app encrypted in transit?
@@ -290,13 +298,15 @@ artifact, see RELEASE.md § 1b).
   **not** declare "Calendar events".
 - Photos: "From a photo" (scene editor) uses the system photo picker or
   camera; the picture is read once on the device to take its colours and
-  is never stored or sent (the picker's temporary copy is deleted). Do **not** declare "Photos". Android needs no
-  storage permission (the photo picker is used).
+  is never stored or sent (the picker's temporary copies are deleted).
+  Do **not** declare "Photos". Android needs no storage permission (the
+  photo picker is used).
 - Camera: the app uses CAMERA for TV Sync but does not collect images.
   Do **not** declare "Photos" or "Videos"; frames are averaged ephemerally
   on device and never stored or sent. A camera is not required to install
-  (`android.hardware.camera.any` is marked not required) and the camera
-  plugin's WRITE_EXTERNAL_STORAGE is removed from the manifest.
+  (every camera feature is marked not required, like the microphone and
+  the GPS) and the storage permissions the camera plugin brings are
+  removed from the manifest.
 - Notification listener (Notification lights): a
   `NotificationListenerService`, active only after the user allows
   notification access in Android's settings. **No data collected or
@@ -322,10 +332,12 @@ on: Play's background location declaration needs a short video of that
 flow and this text: "LumiFX switches the lights off when the last person
 leaves home and lights the hall when someone comes home after dark, also
 when the app is closed. It uses the system's geofencing around the home
-the user set; the location never leaves the device." The in-app
-description shown before the permission says the same. None of the
-other sensitive permissions (SMS, call log, all files) are requested. RECORD_AUDIO and CAMERA need no
-separate declaration form. The notification listener has no declaration
+the user set; the location never leaves the device." The video must show
+the screen Home › Your home › Leaving and coming home before the system
+asks: it is the prominent disclosure Play looks for ("LumiFX collects
+location data to … even when the app is closed or not in use"). None of
+the other sensitive permissions (SMS, call log, all files) are requested.
+RECORD_AUDIO and CAMERA need no separate declaration form. The notification listener has no declaration
 form: the in-app disclosure and the review notes below cover it.
 `QUERY_ALL_PACKAGES` is not used (the apps to choose from come from a
 `<queries>` entry for launcher activities), and NFC needs no form
@@ -390,8 +402,9 @@ answer that it is designed for adults who play with their families.
 
 **Export compliance:** `ITSAppUsesNonExemptEncryption` is `false`, so
 TestFlight does not ask on every build. The app uses only standard
-algorithms: TLS to the bridge (OS), OS secure storage, and AES-128-GCM for
-the Hue DTLS stream, implemented with the open-source `pointycastle`
+algorithms: TLS to the bridge (OS), OS secure storage, AES-128-GCM for
+the Hue DTLS stream and AES-256-GCM (key from PBKDF2) between the phones
+of a family, implemented with the open-source `pointycastle`
 library rather than taken from the OS. Standard, non-proprietary
 encryption falls under mass-market category 5D992.c: exempt from Apple's
 documentation requirements, but US law expects an annual self-
@@ -401,8 +414,8 @@ time, remove the key from `ios/Runner/Info.plist` and answer in App Store
 Connect: uses encryption → yes; proprietary algorithms → no; standard
 algorithms → yes; not a French app.
 
-**Mac availability:** the app is iPhone-only (`TARGETED_DEVICE_FAMILY = 1`)
-but App Store Connect offers it on Apple-silicon Macs by default. Untick
+**Mac availability:** the app is for iPhone and iPad
+(`TARGETED_DEVICE_FAMILY = 1,2`), but App Store Connect offers it on Apple-silicon Macs by default. Untick
 "Make this app available on Mac" (Pricing and Availability) unless you have
 tested microphone and local-network access on a Mac.
 
@@ -524,7 +537,11 @@ preview mode works for the player shots):
 
 ## Deutsch
 
-**Untertitel / Kurzbeschreibung**
+**Untertitel (App Store, max. 30 Zeichen)**
+
+> Geschichten & Szenen für Hue
+
+**Kurzbeschreibung (Play)**
 
 > Geschichten und Szenen für Philips Hue
 
@@ -588,8 +605,8 @@ preview mode works for the player shots):
 > Schlafenszeit starten; unter Android Kacheln in den Schnelleinstellungen,
 > die den Effekt stoppen oder die Schlafenszeit starten, und Licht, das in
 > der Farbe einer App blinkt, wenn sie dich benachrichtigt, auch wenn
-> LumiFX geschlossen ist; auf dem iPhone der laufende Effekt und eine
-> Stopp-Taste auf dem Sperrbildschirm.
+> LumiFX geschlossen ist; auf dem iPhone startet Siri die Schlafenszeit
+> oder einen Effekt.
 >
 > FÜR HUE GEMACHT
 > • Findet und koppelt deine Hue Bridge im WLAN, ohne Konto.
@@ -618,7 +635,11 @@ preview mode works for the player shots):
 
 ## Français
 
-**Sous-titre / description courte**
+**Sous-titre (App Store, 30 caractères max.)**
+
+> Histoires et scènes pour Hue
+
+**Description courte (Play)**
 
 > Histoires et scènes pour Philips Hue
 
@@ -683,8 +704,8 @@ preview mode works for the player shots):
 > contact du téléphone ; sur Android, des tuiles de réglages rapides pour
 > arrêter l'effet ou lancer le coucher, et des lumières qui clignotent dans
 > la couleur d'une app quand elle vous envoie une notification, même quand
-> LumiFX est fermée ; sur iPhone, l'effet en cours et un bouton Stop sur
-> l'écran verrouillé.
+> LumiFX est fermée ; sur iPhone, Siri lance l'heure du coucher ou un
+> effet.
 >
 > CONÇU POUR HUE
 > • Trouve et associe votre Hue Bridge sur votre Wi-Fi, sans compte.
@@ -713,7 +734,11 @@ preview mode works for the player shots):
 
 ## Español
 
-**Subtítulo / descripción breve**
+**Subtítulo (App Store, máx. 30 caracteres)**
+
+> Historias y escenas para Hue
+
+**Descripción breve (Play)**
 
 > Historias y escenas para Philips Hue
 
@@ -778,8 +803,8 @@ preview mode works for the player shots):
 > pegatinas NFC que inician un efecto o la hora de dormir con solo acercar
 > el teléfono; en Android, botones de Ajustes rápidos para detener el
 > efecto o iniciar la hora de dormir, y luces que parpadean con el color
-> de una app cuando te avisa, incluso con LumiFX cerrada; en iPhone, el
-> efecto en curso y un botón Detener en la pantalla de bloqueo.
+> de una app cuando te avisa, incluso con LumiFX cerrada; en iPhone,
+> Siri inicia la hora de dormir o un efecto.
 >
 > HECHA PARA HUE
 > • Encuentra y vincula tu Hue Bridge en tu Wi-Fi, sin cuenta.
@@ -809,7 +834,11 @@ preview mode works for the player shots):
 
 ## Nederlands
 
-**Ondertitel / korte beschrijving**
+**Ondertitel (App Store, max. 30 tekens)**
+
+> Verhalen en scènes voor Hue
+
+**Korte beschrijving (Play)**
 
 > Verhalen en scènes voor Philips Hue
 
@@ -872,8 +901,7 @@ preview mode works for the player shots):
 > effect of bedtijd starten; op Android tegels in Snelle instellingen om
 > het effect te stoppen of bedtijd te starten, en lampen die knipperen in
 > de kleur van een app als die je een melding stuurt, ook als LumiFX dicht
-> is; op de iPhone het effect dat speelt en een stopknop op het
-> vergrendelscherm.
+> is; op de iPhone start Siri bedtijd of een effect.
 >
 > GEMAAKT VOOR HUE
 > • Vindt en koppelt je Hue Bridge op je wifi, zonder account.
@@ -902,7 +930,11 @@ preview mode works for the player shots):
 
 ## Português (Brasil)
 
-**Subtítulo / descrição curta**
+**Subtítulo (App Store, máx. 30 caracteres)**
+
+> Histórias e cenas para Hue
+
+**Descrição curta (Play)**
 
 > Histórias e cenas para Philips Hue
 
@@ -964,8 +996,8 @@ preview mode works for the player shots):
 > fim; adesivos NFC que começam um efeito ou a hora de dormir com um toque
 > do celular; no Android, blocos de configurações rápidas para parar o
 > efeito ou começar a hora de dormir, e luzes que piscam na cor de um app
-> quando ele te notifica, mesmo com o LumiFX fechado; no iPhone, o efeito
-> tocando e um botão Parar na tela de bloqueio.
+> quando ele te notifica, mesmo com o LumiFX fechado; no iPhone, a Siri
+> inicia a hora de dormir ou um efeito.
 >
 > FEITO PARA HUE
 > • Encontra e pareia com a sua Hue Bridge no Wi-Fi, sem conta.
@@ -986,13 +1018,13 @@ preview mode works for the player shots):
 
 **Novidades (1.0.0)**
 
-> Primeira versão: 7 cenas com variações de cor, 26 histórias, 4 efeitos
+> Primeira versão: 12 cenas com variações de cor, 40 histórias, 4 efeitos
 > Music Sync, streaming Entertainment, cenas suas, playlists, links para
 > automações, adesivos NFC e blocos de configurações rápidas, momentos em
 > família (ritual da hora de dormir, histórias inventadas, canções de
 > ninar, perfis e estrelinhas para cada criança, loja de estrelas, jogos,
 > piano de luz, modo infantil), modo cinema, luzes de notificação no
-> Android, a tela de bloqueio no iPhone e oito idiomas.
+> Android, a Siri no iPhone e oito idiomas.
 
 ## 日本語
 
@@ -1047,8 +1079,8 @@ preview mode works for the player shots):
 > 映画に合わせて照明を落とし、終わると元に戻すシアターモード。スマートフォンを
 > かざすだけで演出やおやすみモードを始める NFC シール。Android では、クイック設定
 > タイルから演出の停止やおやすみモードの開始ができ、アプリから通知が届くとそのア
-> プリの色で照明が点滅します（LumiFX を閉じていても）。iPhone では、再生中の演出
-> と停止ボタンをロック画面に表示します。
+> プリの色で照明が点滅します（LumiFX を閉じていても）。iPhone では、Siri で
+> おやすみモードや演出を始められます。
 >
 > HUE のために
 > • アカウント不要。Wi-Fi 上の Hue ブリッジを見つけてペアリングします。
@@ -1069,9 +1101,9 @@ preview mode works for the player shots):
 
 **新機能（1.0.0）**
 
-> 最初のリリース：色のバリエーション付きシーン 7 種、ストーリー 26 種、Music Sync
+> 最初のリリース：色のバリエーション付きシーン 12 種、ストーリー 40 種、Music Sync
 > 演出 4 種、エンターテインメント ストリーミング、オリジナルシーン、プレイリスト、
 > オートメーション用リンクと NFC シール、Android のクイック設定タイル、家族で楽しむ
 > 機能（おやすみモードとおやすみの儀式、おはなしづくり、子守歌、子どもごとの星がも
 > らえるしたくリストと星のおみせ、ゲームと学べるゲーム、ひかりのピアノ、キッズモー
-> ド）、シアターモード、Android の通知ライト、iPhone のロック画面表示、8 言語に対応。
+> ド）、シアターモード、Android の通知ライト、iPhone の Siri、8 言語に対応。

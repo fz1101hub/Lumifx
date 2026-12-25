@@ -1,0 +1,430 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSCalendarsFullAccessUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX can light a room softly a few minutes before your appointments. Only the times are handed to your Hue Bridge; titles stay on your phone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX può accendere piano una stanza qualche minuto prima dei tuoi appuntamenti. Al Bridge Hue passano solo gli orari; i titoli restano sul telefono."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX kann einige Minuten vor deinen Terminen sanft das Licht in einem Raum einschalten. Nur die Uhrzeiten gehen an deine Hue Bridge; die Titel bleiben auf dem Telefon."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX peut allumer doucement une pièce quelques minutes avant vos rendez-vous. Seules les heures sont transmises au Hue Bridge ; les titres restent sur le téléphone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX puede encender suavemente una habitación unos minutos antes de tus citas. Al Hue Bridge solo le llegan las horas; los títulos se quedan en el teléfono."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX kan een paar minuten voor je afspraken zacht een kamer verlichten. Alleen de tijden gaan naar je Hue Bridge; de titels blijven op je telefoon."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O LumiFX pode acender suavemente um cômodo alguns minutos antes dos seus compromissos. Só os horários vão para a sua Hue Bridge; os títulos ficam no telefone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFXは予定の数分前に部屋のライトをやさしく点けられます。Hueブリッジに渡すのは時刻だけで、予定の名前はスマホの中に残ります。"
+          }
+        }
+      }
+    },
+    "NSCalendarsUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX can light a room softly a few minutes before your appointments. Only the times are handed to your Hue Bridge; titles stay on your phone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX può accendere piano una stanza qualche minuto prima dei tuoi appuntamenti. Al Bridge Hue passano solo gli orari; i titoli restano sul telefono."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX kann einige Minuten vor deinen Terminen sanft das Licht in einem Raum einschalten. Nur die Uhrzeiten gehen an deine Hue Bridge; die Titel bleiben auf dem Telefon."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX peut allumer doucement une pièce quelques minutes avant vos rendez-vous. Seules les heures sont transmises au Hue Bridge ; les titres restent sur le téléphone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX puede encender suavemente una habitación unos minutos antes de tus citas. Al Hue Bridge solo le llegan las horas; los títulos se quedan en el teléfono."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX kan een paar minuten voor je afspraken zacht een kamer verlichten. Alleen de tijden gaan naar je Hue Bridge; de titels blijven op je telefoon."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O LumiFX pode acender suavemente um cômodo alguns minutos antes dos seus compromissos. Só os horários vão para a sua Hue Bridge; os títulos ficam no telefone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFXは予定の数分前に部屋のライトをやさしく点けられます。Hueブリッジに渡すのは時刻だけで、予定の名前はスマホの中に残ります。"
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV Sync looks at your TV so your lights can take its colours, and a photo you take can become a scene. Pictures are analysed on your phone and never sent."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV Sync guarda la TV perché le luci ne prendano i colori, e una foto che scatti può diventare una scena. Le immagini sono analizzate sul telefono e mai inviate."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV Sync schaut auf deinen Fernseher, damit die Lampen seine Farben annehmen, und aus einem Foto kann eine Szene werden. Bilder werden auf dem Telefon ausgewertet und nie gesendet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV Sync regarde votre téléviseur pour que les lumières en prennent les couleurs, et une photo que vous prenez peut devenir une scène. Les images sont analysées sur le téléphone et jamais envoyées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV Sync mira tu televisor para que las luces tomen sus colores, y una foto que hagas puede convertirse en una escena. Las imágenes se analizan en el teléfono y nunca se envían."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV Sync kijkt naar je tv zodat de lampen de kleuren overnemen, en een foto die je maakt kan een scène worden. Beelden worden op je telefoon bekeken en nooit verstuurd."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O TV Sync olha para a sua TV para que as luzes peguem as cores dela, e uma foto que você tira pode virar uma cena. As imagens são analisadas no telefone e nunca enviadas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV Syncはテレビを見て、その色をライトに映します。撮った写真をシーンにすることもできます。画像はスマホの中で解析され、送信されません。"
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX finds and controls your Philips Hue Bridge on your local network, can show your guests a remote on the same Wi-Fi, and can keep your family's phones alike."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX trova e controlla il tuo Philips Hue Bridge sulla rete locale, può mostrare agli ospiti un telecomando sullo stesso Wi-Fi e può allineare i telefoni della famiglia."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX findet und steuert deine Philips Hue Bridge im lokalen Netzwerk, kann Gästen im selben WLAN eine Fernbedienung zeigen und die Telefone der Familie abgleichen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX trouve et contrôle votre Philips Hue Bridge sur le réseau local, peut montrer une télécommande à vos invités sur le même Wi-Fi et synchroniser les téléphones de la famille."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX encuentra y controla tu Philips Hue Bridge en la red local, puede mostrar un mando a tus invitados en el mismo wifi e igualar los teléfonos de la familia."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX vindt en bedient je Philips Hue Bridge in je lokale netwerk, kan je gasten op dezelfde wifi een afstandsbediening tonen en de telefoons van je gezin gelijk houden."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O LumiFX encontra e controla a sua Philips Hue Bridge na rede local, pode mostrar um controle aos convidados no mesmo Wi-Fi e igualar os telefones da família."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFXはローカルネットワーク上のPhilips Hueブリッジを見つけて操作します。同じWi-Fiのお客さまにリモコンを見せたり、家族のスマホの内容をそろえたりもできます。"
+          }
+        }
+      }
+    },
+    "NSLocationAlwaysAndWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To switch the lights off when the last one leaves and light the hall when you come home in the evening, LumiFX lets your iPhone watch a circle around home, also when the app is closed. Your location stays on your phone; only \"home\" or \"away\" reaches your Hue Bridge."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per spegnere le luci quando esce l'ultimo e accendere l'ingresso quando rientri la sera, LumiFX fa sorvegliare all'iPhone un cerchio intorno a casa, anche con l'app chiusa. La tua posizione resta sul telefono; al Bridge Hue arriva solo \"in casa\" o \"fuori\"."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um das Licht auszuschalten, wenn der Letzte geht, und den Flur zu beleuchten, wenn du abends heimkommst, lässt LumiFX dein iPhone einen Kreis ums Zuhause überwachen, auch bei geschlossener App. Dein Standort bleibt auf dem Telefon; die Hue Bridge erfährt nur „zu Hause“ oder „unterwegs“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour éteindre les lumières quand le dernier part et allumer l'entrée quand vous rentrez le soir, LumiFX fait surveiller à l'iPhone un cercle autour de la maison, même app fermée. Votre position reste sur le téléphone ; seul « à la maison » ou « absent » parvient au Hue Bridge."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para apagar las luces cuando sale el último y encender la entrada cuando vuelves por la noche, LumiFX hace que el iPhone vigile un círculo alrededor de casa, también con la app cerrada. Tu ubicación se queda en el teléfono; al Hue Bridge solo le llega «en casa» o «fuera»."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om de lampen uit te doen als de laatste weggaat en de gang te verlichten als je 's avonds thuiskomt, laat LumiFX je iPhone een cirkel rond je huis bewaken, ook als de app gesloten is. Je locatie blijft op je telefoon; de Hue Bridge krijgt alleen 'thuis' of 'weg'."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para apagar as luzes quando o último sai e acender a entrada quando você volta à noite, o LumiFX faz o iPhone vigiar um círculo ao redor de casa, mesmo com o app fechado. Sua localização fica no telefone; a Hue Bridge só recebe \"em casa\" ou \"fora\"."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後の人が出かけたらライトを消し、夜に帰ると玄関を点けるために、アプリを閉じていてもiPhoneが家の周りの円を見守ります。位置情報はスマホの中に残り、Hueブリッジに伝わるのは「在宅」か「外出」だけです。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX sets home where you are now, to switch the lights off when the last one leaves and light the hall when you come home in the evening. Your location stays on your phone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX imposta casa dove sei adesso, per spegnere le luci quando esce l'ultimo e accendere l'ingresso quando rientri la sera. La tua posizione resta sul telefono."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX legt dein Zuhause dort fest, wo du gerade bist, um das Licht auszuschalten, wenn der Letzte geht, und den Flur zu beleuchten, wenn du abends heimkommst. Dein Standort bleibt auf dem Telefon."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX définit la maison là où vous êtes, pour éteindre les lumières quand le dernier part et allumer l'entrée quand vous rentrez le soir. Votre position reste sur le téléphone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX fija tu casa donde estás ahora, para apagar las luces cuando sale el último y encender la entrada cuando vuelves por la noche. Tu ubicación se queda en el teléfono."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX stelt je huis in waar je nu bent, om de lampen uit te doen als de laatste weggaat en de gang te verlichten als je 's avonds thuiskomt. Je locatie blijft op je telefoon."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O LumiFX define a casa onde você está agora, para apagar as luzes quando o último sai e acender a entrada quando você volta à noite. Sua localização fica no telefone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFXはいまいる場所を「家」に設定し、最後の人が出かけたらライトを消し、夜に帰ると玄関を点けます。位置情報はスマホの中に残ります。"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music Sync listens to the music in the room so your lights can move with it, at a birthday party the microphone hears the candles being blown out, the noise light measures how loud the room is, sing and colour hears how high you sing, light alerts hear a smoke alarm, the doorbell or a baby crying, and you can record your own voice reading your stories or telling your dreams. Audio never leaves your phone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music Sync ascolta la musica nella stanza per muovere le luci a tempo; alla festa di compleanno il microfono sente soffiare sulle candeline; la luce del rumore misura quanto è rumorosa la stanza; \"Canta e colora\" sente quanto è alta la voce; gli avvisi luminosi riconoscono un allarme fumo, il campanello o il pianto di un bimbo; e puoi registrare la tua voce per le storie o i sogni. L'audio non lascia mai il telefono."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music Sync hört die Musik im Raum, damit sich die Lampen dazu bewegen; bei der Geburtstagsparty hört das Mikrofon, wie die Kerzen ausgepustet werden; das Lautstärkelicht misst, wie laut es ist; beim Singen hört es die Tonhöhe; die Lichtsignale erkennen Rauchmelder, Türklingel oder Babyweinen; und du kannst deine Stimme für Geschichten oder Träume aufnehmen. Ton verlässt nie das Telefon."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music Sync écoute la musique de la pièce pour faire bouger les lumières ; à la fête d'anniversaire, le micro entend souffler les bougies ; la lumière du bruit mesure le volume de la pièce ; le chant en couleurs entend la hauteur de la voix ; les alertes lumineuses reconnaissent un détecteur de fumée, la sonnette ou un bébé qui pleure ; et vous pouvez enregistrer votre voix pour vos histoires ou vos rêves. Le son ne quitte jamais le téléphone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music Sync escucha la música de la habitación para mover las luces a su ritmo; en la fiesta de cumpleaños el micrófono oye cómo se soplan las velas; la luz del ruido mide cuánto ruido hay; al cantar en colores oye el tono de la voz; los avisos de luz reconocen una alarma de humo, el timbre o el llanto de un bebé; y puedes grabar tu voz para tus cuentos o sueños. El audio nunca sale del teléfono."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music Sync luistert naar de muziek in de kamer zodat de lampen meebewegen; op het verjaardagsfeest hoort de microfoon dat de kaarsjes worden uitgeblazen; het geluidslicht meet hoe luid het is; bij zingen in kleur hoort hij de toonhoogte; lichtmeldingen herkennen een rookmelder, de deurbel of een huilende baby; en je kunt je stem opnemen voor verhalen of dromen. Geluid verlaat je telefoon nooit."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Music Sync ouve a música do ambiente para mover as luzes no ritmo; na festa de aniversário o microfone ouve as velas sendo sopradas; a luz do barulho mede o volume do ambiente; ao cantar em cores ouve a altura da voz; os alertas de luz reconhecem um alarme de fumaça, a campainha ou o choro de um bebê; e você pode gravar sua voz para histórias ou sonhos. O áudio nunca sai do telefone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music Syncは部屋の音楽を聞いてライトを動かします。誕生日パーティーではろうそくを吹き消す音を、騒音ライトでは部屋の音の大きさを、歌の色では声の高さを、光のお知らせでは火災警報器・ドアベル・赤ちゃんの泣き声を聞き取ります。おはなしや夢を自分の声で録音することもできます。音声がスマホの外に出ることはありません。"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a photo and LumiFX makes a light scene from its colours. The photo is analysed on your phone and never sent."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli una foto e LumiFX crea una scena di luce dai suoi colori. La foto è analizzata sul telefono e mai inviata."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle ein Foto, und LumiFX macht aus seinen Farben eine Lichtszene. Das Foto wird auf dem Telefon ausgewertet und nie gesendet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez une photo et LumiFX crée une scène de lumière à partir de ses couleurs. La photo est analysée sur le téléphone et jamais envoyée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige una foto y LumiFX crea una escena de luz con sus colores. La foto se analiza en el teléfono y nunca se envía."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies een foto en LumiFX maakt een lichtscène van de kleuren. De foto wordt op je telefoon bekeken en nooit verstuurd."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha uma foto e o LumiFX cria uma cena de luz com as cores dela. A foto é analisada no telefone e nunca enviada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真を選ぶと、LumiFXがその色から光のシーンを作ります。写真はスマホの中で解析され、送信されません。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

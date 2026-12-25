@@ -705,6 +705,28 @@ build before every store release.
 - [ ] Scene from a photo, take a photo: nothing is left in the app's
       cache folder afterwards.
 
+## This round: lights in time with speech and music
+
+- [ ] Words and lights: Haunted Manor flashes on every lamp at "Lightning!"
+      each time round; Witch's Cauldron stays calm at "Oh no" and flashes
+      at "Flash!"; Dinosaur Valley goes red at "A roar!", dark at the
+      silence, then the steps get louder. A made-up story with the faded
+      rainbow lights each colour as it is said. Try Italian and Japanese.
+- [ ] Read aloud, a room (REST) and an area (streaming), Android and
+      iPhone: Haunted manor's lightning comes with "Lightning!"; in
+      Mischievous ghost no line is late or cut, the lights wait for it.
+      Same with a story recorded in your own voice.
+- [ ] The very first line after opening the app: the lights wait for it.
+- [ ] Set the speed to 3: the story still waits for each line.
+- [ ] Pause and resume in the middle of a line: the story goes on.
+- [ ] Music box, a tune never played before: the lamps wait, then each
+      note lights with its sound, to the last one; again after a pause.
+- [ ] Bluetooth speaker: play a tune, move Settings > Lights and sound
+      together until they match; it then matches for stories too.
+- [ ] Music Sync, a song with a steady beat: after a few seconds the pulse
+      is on the beat, not behind; stop the music: at most one more pulse.
+- [ ] Farm, colour words: the lamps are the colour while it is said.
+
 ## This round: the big ones (round 14)
 
 - [ ] Light alerts: start listening, play a smoke alarm test beep, a
@@ -725,8 +747,9 @@ build before every store release.
       room lights up. After restarting the phone it still works. Stop
       watching: the "LumiFX phone" sensor is gone from the bridge.
 - [ ] Watch: with an effect playing (screen off setting on), a Wear OS
-      watch shows Stop, Next favourite and Bedtime, and each works. An
-      Apple Watch on watchOS 11 shows the effect in the Smart Stack.
+      watch shows Stop, Next favourite and Bedtime, and each works. With
+      the iOS widget extension added, an Apple Watch on watchOS 11 shows
+      the effect in the Smart Stack.
 
 ## This round: bigger games and the family (round 13)
 
@@ -769,7 +792,7 @@ build before every store release.
       turns its colour; in each language the sound is that language's.
       Quiz: "Who says…?", a wrong animal says try again, the right one
       lights the room and a new question follows.
-- [ ] Around the world: the four stories play and their fact is read
+- [ ] Around the world: the six stories play and their fact is read
       aloud with the lights; "Hey Siri, … northern lights" works on iOS.
 - [ ] My tune: record a few keys on the light piano, Keep, name it: it is
       in My tunes, plays back with the lamps; Share shows a QR code that
@@ -862,6 +885,73 @@ build before every store release.
 - [ ] Fresh install: the three welcome pages show once; "Connect now"
       pairs and finishes; reinstalling over an existing install with data
       (an update) does not show them.
+
+## This round: independent audit
+
+- [ ] Speed at its highest, "Soften flashes" off: Cinderella, the three
+      little pigs and counting sheep never flicker; Thunderstorm still does,
+      after its warning.
+- [ ] Sleep timer: while the lights are fading out, choose another effect.
+      The lights come back at once and the timer starts again.
+- [ ] Read aloud: pause in the middle of a sentence, then resume: the
+      sentence is told again from its start.
+- [ ] TV Sync playing, then a story chosen: the first words are the story's
+      first words.
+- [ ] A story of your own with recorded lines: move a line to another
+      second, save, play: the recording comes at the new second. A recording
+      of 30 seconds is heard to its end.
+- [ ] Unplug the bridge while a scene plays: within some ten seconds the app
+      says it cannot be reached; plug it back in and the lights go on.
+- [ ] Tooth fairy, bridge unplugged: cancelling says it could not, and the
+      visit is still shown.
+- [ ] Automations: a new ok-to-wake light saves, and that room glows at the
+      times chosen.
+- [ ] Kids mode on, app closed: a home-screen shortcut (long press on the
+      icon) opens kids mode, not the player.
+- [ ] Two phones, each with a different first child: after a sync both
+      phones show both children, each with their own stars. Rename a scene
+      on one and delete another: after the next sync the other phone agrees.
+- [ ] Two phones with lights before appointments: each phone's lights stay
+      when the other one updates its own.
+- [ ] Set the speed to its highest, then start the two-minute teeth timer:
+      it still takes two minutes. Stopped early, it says "Timer stopped".
+- [ ] Forget the bridge while a scene plays: the lamps go back as they were.
+- [ ] Family in sync: the code has ten letters and digits; typed in small
+      letters with a dash it works. A wrong code says so and nothing changes
+      on either phone.
+- [ ] Leaving and coming home, Android: open the app, then restart the
+      phone, at home after dark: the hall does not light up by itself. Come
+      home with the phone's Wi-Fi off and switch it on in the house: within
+      a few minutes the bridge says "home".
+- [ ] Leaving and coming home, iPhone: allowed only "While using", the
+      screen says "Always" is needed.
+- [ ] iPhone with iOS 17 or later: the bridge is found, paired and used
+      (the app now declares local networking).
+- [ ] Two bridges, home set with the first: change to the second; leaving
+      still switches off the first home's lights.
+- [ ] Notification lights on: open the app with the bridge unplugged, close
+      it, plug the bridge in: a message still flashes the lights.
+- [ ] Settings › Privacy policy opens without internet, in Italian on an
+      Italian phone and in English otherwise; the licences open too.
+- [ ] iPhone in Italian: the questions for microphone, camera, photos,
+      calendar, location and local network are in Italian.
+- [ ] Android: start an effect and stop it at once, several times: the app
+      never closes by itself.
+- [ ] Largest font size on a small phone: routines, feelings, farm, advent
+      calendar and weekly report cut nothing off.
+
+## This round: fuller stories and ten new ones
+
+- [ ] Play three or four stories you know with Read aloud on: each goes on
+      after the part it used to stop at, reaches an ending, and the lamps do
+      something with every sentence.
+- [ ] Classic Tales: Cinderella (a flash with each stroke of midnight), the
+      three little pigs (three houses, three lamps), Jack and the beanstalk.
+- [ ] Bedtime: the lighthouse, the sleepy train and counting sheep are first
+      in the list; by their last line the room is almost dark.
+- [ ] Rocket to the Moon: a flash with each number, lift-off with "Lift-off!".
+- [ ] The toy box, the savanna and Stromboli play to the end; "Hey Siri" finds
+      the new names on iOS.
 
 ## iPad and tablets
 

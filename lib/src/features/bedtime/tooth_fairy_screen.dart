@@ -34,7 +34,7 @@ class _ToothFairyScreenState extends State<ToothFairyScreen> {
     final now = scope.clock();
     var at = DateTime(now.year, now.month, now.day, _time.hour, _time.minute);
     if (!at.isAfter(now)) {
-      at = at.add(const Duration(days: 1));
+      at = DateTime(now.year, now.month, now.day + 1, _time.hour, _time.minute);
     }
     setState(() => _busy = true);
     try {
@@ -42,7 +42,10 @@ class _ToothFairyScreenState extends State<ToothFairyScreen> {
       final room = _room;
       if (client != null && room != null) {
         await client.createFairyVisit(
-            groupId: room, hour: _time.hour, minute: _time.minute);
+            groupId: room,
+            phone: scope.preferences.phoneId,
+            hour: _time.hour,
+            minute: _time.minute);
       }
       await scope.preferences.setToothFairy((
         child: _child ?? scope.preferences.activeChildId,
@@ -61,10 +64,17 @@ class _ToothFairyScreenState extends State<ToothFairyScreen> {
 
   Future<void> _cancel() async {
     final scope = AppScope.of(context);
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
     try {
-      await scope.bridge.client?.cancelFairyVisits();
-    } on Object {
-      // Gone already, or the bridge is away: forget the visit anyway.
+      await scope.bridge.client
+          ?.cancelFairyVisits(phone: scope.preferences.phoneId);
+    } on Object catch (error) {
+      // Still on the bridge: the lights would come on without her.
+      messenger.showSnackBar(SnackBar(
+        content: Text(l10n.couldNotSaveRoutine(describeError(l10n, error))),
+      ));
+      return;
     }
     await scope.preferences.setToothFairy(null);
   }

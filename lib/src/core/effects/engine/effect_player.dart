@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import '../../audio/audio_analyzer.dart';
 import '../../camera/screen_sampler.dart';
 import '../../color/light_color.dart';
 import '../effect.dart';
 import 'effect_renderer.dart';
+import 'flash_guard.dart';
 import 'light_frame.dart';
 import 'light_output.dart';
 
@@ -54,6 +56,10 @@ class EffectPlayer {
   /// Limits how fast each light may change, so lightning and beats become
   /// soft pulses instead of flashes (for photosensitive users).
   bool softFlashes = false;
+
+  /// Never more than three flashes a second, at any speed: for every effect
+  /// that is not announced as flashing, and for those too when softened.
+  final _flashGuard = FlashGuard();
 
   /// Largest brightness change per second with [softFlashes] on: the full
   /// range takes 400 ms, far slower than any flash in the catalog.
@@ -111,6 +117,9 @@ class EffectPlayer {
       controls: _renderer.controls,
     );
     _effectTime = Duration.zero;
+    holdAt = null;
+    _idle = Duration.zero;
+    _shownAt = Duration.zero;
     _shown = null;
     if (_state == PlaybackState.playing) {
       advance(Duration.zero);
@@ -147,6 +156,32 @@ class EffectPlayer {
 
   /// Emits the frames rendered on every tick.
   Stream<List<LightFrame>> get frames => _frames.stream;
+
+  /// The user's own correction: how much later than the phone plays it a
+  /// sound is heard (a Bluetooth speaker), so the lights wait for it.
+  Duration soundDelay = Duration.zero;
+
+  /// How far ahead of [position] the frames are rendered, so the lamps
+  /// show each moment as it is heard. Negative when the sound is later
+  /// than the lamps.
+  Duration get lead => output.latency - soundDelay;
+
+  Duration _idle = Duration.zero;
+
+  /// The instant last rendered, [lead] ahead of [position].
+  Duration _shownAt = Duration.zero;
+
+  /// While set, effect time stops when it reaches this instant, as a
+  /// storyteller waits: the voice is still on its last words, or the tune
+  /// has not started. The background keeps moving. Null lets it go on.
+  Duration? holdAt;
+
+  /// Moves effect time to [position], where the sound it goes with is: the
+  /// two run on different clocks and drift apart.
+  void syncTo(Duration position) {
+    _effectTime = position.isNegative ? Duration.zero : position;
+    _shownAt = _effectTime;
+  }
 
   EffectControls get controls => _renderer.controls;
   set controls(EffectControls value) => _renderer.controls = value;
@@ -190,9 +225,29 @@ class EffectPlayer {
       return;
     }
     final speed = controls.speed.clamp(0.05, 5.0);
-    _effectTime += wallTime * speed;
+    final step = wallTime * speed;
+    var next = _effectTime + step;
+    var shownAt = next + lead * speed;
+    if (holdAt case final hold?) {
+      if (next > hold) {
+        // Never back in time, if it was already past the instant.
+        next = hold > _effectTime ? hold : _effectTime;
+        _idle += _effectTime + step - next;
+      }
+      // What follows the instant is not to be seen before it is let go.
+      if (shownAt > hold) {
+        shownAt = next > hold ? next : hold;
+        // Nor is what has been seen to be taken back.
+        if (_shownAt > shownAt) {
+          shownAt = _shownAt;
+        }
+      }
+    }
+    _effectTime = next;
+    _shownAt = shownAt;
     var rendered = _renderer.render(
-      _effectTime,
+      shownAt,
+      idle: _idle,
       audio: audio?.call(),
       screen: screen?.call(),
     );
@@ -229,10 +284,13 @@ class EffectPlayer {
         ];
       }
     }
-    final step = wallTime == Duration.zero ? tick : wallTime;
-    final shown = softFlashes
-        ? softenFrames(_shown, rendered, step.inMicroseconds / 1e6)
+    final frameTime = wallTime == Duration.zero ? tick : wallTime;
+    var shown = softFlashes
+        ? softenFrames(_shown, rendered, frameTime.inMicroseconds / 1e6)
         : rendered;
+    if (softFlashes || !effect.hasRapidFlashes) {
+      shown = _flashGuard.apply(shown, wallTime);
+    }
     _shown = shown;
     final level = masterLevel.clamp(0.0, 1.0);
     _current = level == 1
@@ -266,10 +324,11 @@ LightFrame blendFrames(LightFrame a, LightFrame b, double t) => LightFrame(
     );
 
 /// Moves each light from [previous] towards [target] by at most
-/// [maxRate] (brightness units per second) times [seconds]. The colour
-/// follows the same fraction of the way, so a white strike on a dark blue
-/// background cannot jump in perceived brightness either. With no
-/// [previous] frame the target is shown as is.
+/// [maxRate] (per second, of its brightness or of any of its three colours)
+/// times [seconds]. Colour and brightness go the same fraction of the way,
+/// so neither a white strike on a dark blue background nor a jump from blue
+/// to white of the same brightness is seen as a flash. With no [previous]
+/// frame the target is shown as is.
 List<LightFrame> softenFrames(
   List<LightFrame>? previous,
   List<LightFrame> target,
@@ -287,18 +346,15 @@ List<LightFrame> softenFrames(
 }
 
 LightFrame _approach(LightFrame from, LightFrame to, double maxStep) {
-  final delta = to.brightness - from.brightness;
-  if (delta.abs() <= maxStep) {
-    return to;
-  }
-  final fraction = maxStep / delta.abs();
-  LightColor lerp(LightColor a, LightColor b) => LightColor(
-        a.r + (b.r - a.r) * fraction,
-        a.g + (b.g - a.g) * fraction,
-        a.b + (b.b - a.b) * fraction,
-      );
-  return LightFrame(
-    lerp(from.color, to.color),
-    from.brightness + delta.sign * maxStep,
-  );
+  double step(double Function(LightColor) channel) =>
+      (to.brightness * channel(to.color) -
+              from.brightness * channel(from.color))
+          .abs();
+  final distance = [
+    (to.brightness - from.brightness).abs(),
+    step((c) => c.r),
+    step((c) => c.g),
+    step((c) => c.b),
+  ].reduce(math.max);
+  return distance <= maxStep ? to : blendFrames(from, to, maxStep / distance);
 }

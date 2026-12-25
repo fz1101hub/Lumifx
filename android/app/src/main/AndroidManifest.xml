@@ -16,8 +16,30 @@
         android:name="android.hardware.camera.any"
         android:required="false"
         tools:replace="android:required" />
+    <!-- The permissions above and below would make these required too. -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.autofocus"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.network"
+        android:required="false" />
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
         tools:node="remove" />
     <!-- Music Sync from the phone's own audio (Android 10+): the capture
          runs in a foreground service of the media-projection kind, with a
@@ -44,13 +66,17 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Telling the bridge once the phone is on the home Wi-Fi. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-feature
         android:name="android.hardware.nfc"
         android:required="false" />
-    <!-- No cloud backup: the bridge keys in secure storage are wrapped by
-         this device's keystore and would be unreadable after a restore. -->
+    <!-- No cloud backup, nor copy to a new phone (Android 12+ asks for the
+         rules too): the bridge keys in secure storage are wrapped by this
+         device's keystore and would be unreadable after a restore. -->
     <application
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:label="LumiFX"
         android:localeConfig="@xml/locales_config"
         android:name="${applicationName}"
@@ -156,6 +182,10 @@
         <receiver
             android:name=".HomeAwayReceiver"
             android:exported="false" />
+        <service
+            android:name=".HomeAwayJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <receiver
             android:name=".HomeAwayBootReceiver"
             android:exported="true">

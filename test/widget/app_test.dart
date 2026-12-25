@@ -27,7 +27,15 @@ import 'package:lumifx/src/core/screen_wake.dart';
 import 'package:lumifx/src/core/hue/hue_models.dart';
 import 'package:lumifx/src/core/photos/photo_picker.dart';
 import 'package:lumifx/src/core/weather/weather.dart';
+import 'package:lumifx/src/core/speech/voice_recordings.dart';
+import 'package:lumifx/src/features/automations/ok_to_wake_editor.dart';
+import 'package:lumifx/src/features/bedtime/dream_diary.dart';
 import 'package:lumifx/src/features/bridge/bridge_controller.dart';
+import 'package:lumifx/src/features/bridge/bridge_setup_screen.dart';
+import 'package:lumifx/src/features/bridge/forget_bridge_dialog.dart';
+import 'package:lumifx/src/features/house/home_away.dart';
+import 'package:lumifx/src/features/links/app_link.dart';
+import 'package:lumifx/src/features/music_box/my_tune.dart';
 import 'package:lumifx/src/features/calm/breathing.dart';
 import 'package:lumifx/src/features/calm/breathing_screen.dart';
 import 'package:lumifx/src/features/bridge/credential_store.dart';
@@ -114,6 +122,8 @@ import 'package:lumifx/src/features/routines/star_shop_screen.dart';
 import 'package:lumifx/src/features/timers/light_timer.dart';
 import 'package:lumifx/src/features/timers/pomodoro_screen.dart';
 import 'package:lumifx/src/features/timers/timers_screen.dart';
+import 'package:lumifx/src/features/settings/privacy_screen.dart';
+import 'package:lumifx/src/features/settings/settings_screen.dart';
 import 'package:lumifx/src/features/weather/weather_screen.dart';
 import 'package:lumifx/src/features/library/user_scene.dart';
 import 'package:lumifx/src/features/library/sharing.dart';
@@ -137,10 +147,20 @@ class _RecordingSpeaker implements Speaker {
 
   @override
   Future<void> speak(String text, String language,
-      {SpeechStyle style = SpeechStyle.call}) async {
+      {SpeechStyle style = SpeechStyle.call,
+      VoidCallback? onStart,
+      VoidCallback? onDone}) async {
     spoken.add((text, language));
     styles.add(style);
+    onStart?.call();
+    onDone?.call();
   }
+
+  @override
+  Future<void> prepare(String language) async {}
+
+  @override
+  Duration get startDelay => const Duration(milliseconds: 350);
 
   @override
   Future<void> stop() async {}
@@ -327,6 +347,7 @@ Future<void> _pumpApp(
 void main() {
   usePhoneWindow();
   _tabletTests();
+  _auditTests();
 
   testWidgets('home offers bridge setup and the three experience types',
       (tester) async {
@@ -430,7 +451,13 @@ void main() {
     await tester.tap(find.text('Sleeping Dragon'));
     await tester.pumpAndSettle();
     expect(find.text('Haunted Manor'), findsNothing);
-    expect(find.text('Silent Snowfall'), findsWidgets);
+    // The stories to fall asleep to are at the top of the list.
+    await tester.scrollUntilVisible(find.text('Counting Sheep'), -200,
+        scrollable: find.byType(Scrollable).last);
+    expect(tester.getTopLeft(find.text('Counting Sheep')).dy,
+        lessThan(tester.getTopLeft(find.text('Enchanted Fairy')).dy));
+    await tester.scrollUntilVisible(find.text('Silent Snowfall'), 200,
+        scrollable: find.byType(Scrollable).last);
     await tester.tap(find.text('Silent Snowfall').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('5 min').first);
@@ -477,7 +504,8 @@ void main() {
 
     await tester.tap(find.text('Stop'));
     await tester.pump();
-    expect(find.text("Time's up!"), findsOneWidget);
+    expect(find.text('Timer stopped'), findsOneWidget);
+    expect(find.text("Time's up!"), findsNothing, reason: 'it is not');
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
     expect(find.text('Brush your teeth'), findsOneWidget);
@@ -804,7 +832,8 @@ void main() {
 
     await tester.tap(find.text('Stop'));
     await tester.pump();
-    expect(find.text('Well done, all rounds finished!'), findsOneWidget);
+    expect(find.text('Timer stopped'), findsOneWidget);
+    expect(find.text('Well done, all rounds finished!'), findsNothing);
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
   });
@@ -920,6 +949,9 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
 
     await tester.tap(find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete "Grandma"?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(find.text('7 sleeps to Grandma!'), findsNothing);
   });
@@ -1575,7 +1607,9 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Team blue!'));
     await tester.pump();
     await tester.tap(find.text('Right'));
+    await tester.tap(find.text('Right'));
     await tester.pump();
+    expect(find.text('2'), findsNothing, reason: 'one point, not two');
     await tester.pump(const Duration(milliseconds: 1600));
     expect(find.text('Question 2 of 10'), findsOneWidget);
 
@@ -1767,6 +1801,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(BoardGame.of(playback.effect)?.player, 1);
     expect(speaker.spoken.last.$1, "Blue's turn!");
+
+    // Opened again from the mini-player: still three play.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    unawaited(tester.state<NavigatorState>(find.byType(Navigator).first).push(
+        MaterialPageRoute<void>(builder: (_) => const BoardGameScreen())));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next turn'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(BoardGame.of(playback.effect)?.player, 2, reason: 'not the first');
 
     await tester.tap(find.text('Roll the die'));
     await tester.pump();
@@ -2095,7 +2139,7 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 200)));
     await tester.pump();
     expect(find.byType(QrImageView), findsOneWidget);
-    expect(find.textContaining(RegExp(r'^Code \d{6}$')), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Code [2-9A-Z]{10}$')), findsOneWidget);
     await tester.runAsync(() async {
       await tester.pageBack();
       await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -2593,8 +2637,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Delete').last);
     await tester.pumpAndSettle();
-    expect(
-        find.text('Remove Leo with their routines and stars?'), findsOneWidget);
+    expect(find.text('Remove Leo with their routines, stars and dreams?'),
+        findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     expect([for (final c in preferences.children) c.name], ['Anna']);
@@ -3685,6 +3729,25 @@ void main() {
     expect(slider.value, 0);
   });
 
+  testWidgets('settings make up for a speaker that is late', (tester) async {
+    await _pumpApp(tester);
+    final preferences =
+        tester.widget<LumiFxApp>(find.byType(LumiFxApp)).preferences;
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('0 ms'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('0 ms'));
+    await tester.pumpAndSettle();
+    final slider = find.descendant(
+        of: find.ancestor(of: find.text('0 ms'), matching: find.byType(Row)),
+        matching: find.byType(Slider));
+    await tester.drag(slider, const Offset(1000, 0));
+    await tester.pumpAndSettle();
+    expect(preferences.soundDelay, PreferencesController.maxSoundDelay);
+    expect(find.text('+600 ms'), findsOneWidget);
+  });
+
   testWidgets('Music Sync listens while playing and stops on pause',
       (tester) async {
     final input = FakeAudioInput();
@@ -3926,6 +3989,7 @@ void main() {
     await tester.runAsync(bridge.initialize);
     final preferences = PreferencesController(store: InMemoryKeyValueStore());
     await preferences.recordPlayed('fireplace');
+    await preferences.load();
     final shortcuts = FakeShortcuts();
     final widgets = FakeHomeWidgets();
     await tester.pumpWidget(LumiFxApp(
@@ -3964,6 +4028,13 @@ void main() {
 
     // Unknown ids are ignored.
     shortcuts.launch('effect:nope');
+    await tester.pumpAndSettle();
+    expect(find.text('Riproduci'), findsNothing);
+
+    // Nor does a player open over kids mode.
+    await preferences.setKidsLocked(true);
+    await tester.pumpAndSettle();
+    shortcuts.launch('effect:aurora');
     await tester.pumpAndSettle();
     expect(find.text('Riproduci'), findsNothing);
   });
@@ -4049,6 +4120,7 @@ Future<BridgeController> _connectedBridge(
   WidgetTester tester, {
   String? clientKey,
   List<String>? puts,
+  List<Object?>? bodies,
   List<HueCredentials> others = const [],
   String? fingerprint,
 }) async {
@@ -4074,6 +4146,7 @@ Future<BridgeController> _connectedBridge(
         }
         if (request.method == 'POST') {
           puts?.add('POST ${request.url.path}');
+          bodies?.add(jsonDecode(request.body));
           if (request.url.path.startsWith('/api/')) {
             return json([
               {
@@ -5034,4 +5107,283 @@ void _tabletTests() {
     expect(play.dx, greaterThan(target.dx + 200));
     expect(find.text('Brightness'), findsOneWidget);
   });
+}
+
+/// Opens [location] as the system does with a tapped link.
+Future<void> _openLink(WidgetTester tester, String location) async {
+  await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      SystemChannels.navigation.name,
+      const JSONMethodCodec().encodeMethodCall(
+          MethodCall('pushRouteInformation', {'location': location})),
+      (_) {});
+}
+
+Future<void> _open(WidgetTester tester, Widget screen) async {
+  unawaited(tester
+      .state<NavigatorState>(find.byType(Navigator).first)
+      .push(MaterialPageRoute<void>(builder: (_) => screen)));
+  await tester.pumpAndSettle();
+}
+
+/// The app with a bridge; what is sent to it goes in [puts].
+Future<(BridgeController, PreferencesController)> _pumpWithBridge(
+    WidgetTester tester, List<String> puts,
+    {HomeAwayPlatform homeAway = const NoHomeAway()}) async {
+  final bridge =
+      await _connectedBridge(tester, puts: puts, fingerprint: 'ab' * 32);
+  final preferences = PreferencesController(store: InMemoryKeyValueStore());
+  await preferences.setOnboardingDone();
+  await preferences.load();
+  await tester.pumpWidget(LumiFxApp(
+    clock: () => DateTime(2026, 6, 15, 12),
+    bridge: bridge,
+    discovery: _FakeDiscovery(),
+    preferences: preferences,
+    audioInput: FakeAudioInput(),
+    homeAway: homeAway,
+  ));
+  await tester.pumpAndSettle();
+  return (bridge, preferences);
+}
+
+void _auditTests() {
+  testWidgets('a link that names nothing opens no second home', (tester) async {
+    final bridge = BridgeController(store: InMemoryCredentialStore());
+    await tester.runAsync(bridge.initialize);
+    final preferences = PreferencesController(store: InMemoryKeyValueStore());
+    await preferences.setOnboardingDone();
+    await preferences.setKidsLocked(true);
+    await preferences.load();
+    await tester.pumpWidget(LumiFxApp(
+      clock: () => DateTime(2026, 6, 15, 12),
+      bridge: bridge,
+      discovery: _FakeDiscovery(),
+      preferences: preferences,
+      audioInput: FakeAudioInput(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(KidsModeScreen), findsOneWidget);
+    for (final link in ['lumifx://app/', 'lumifx://app/nothing', '/other']) {
+      await _openLink(tester, link);
+      await tester.pumpAndSettle();
+      expect(find.byType(KidsModeScreen), findsOneWidget, reason: link);
+      expect(find.byType(HomeScreen), findsNothing, reason: link);
+    }
+  });
+
+  testWidgets('a link to a room the bridge does not have plays nowhere',
+      (tester) async {
+    await _pumpWithBridge(tester, []);
+    final playback =
+        AppScope.of(tester.element(find.byType(HomeScreen))).playback;
+    await _openLink(tester, 'lumifx://app/play/aurora?room=Attic');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(playback.status, PlaybackStatus.idle);
+    expect(find.text('There\u2019s no room or area called “Attic”.'),
+        findsNothing);
+    expect(find.textContaining('called “Attic”'), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets(
+      'a shared tune is added once a grown-up agrees, beside one\'s own',
+      (tester) async {
+    await _pumpApp(tester);
+    final preferences =
+        AppScope.of(tester.element(find.byType(HomeScreen))).preferences;
+    const mine = MyTune(name: 'Song', notes: [(Duration.zero, 1)]);
+    const theirs = MyTune(name: 'Song', notes: [(Duration.zero, 5)]);
+    await preferences.saveTune(mine);
+    final link = AppLink.tune(theirs.name, theirs.encoded);
+    await _openLink(tester, link);
+    await tester.pumpAndSettle();
+    expect(find.text('Add the tune “Song”?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(preferences.myTunes, hasLength(1));
+
+    await _openLink(tester, link);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+    await tester.pumpAndSettle();
+    expect(preferences.myTunes, hasLength(2));
+    expect(preferences.myTunes.firstWhere((t) => t.name == 'Song').encoded,
+        mine.encoded,
+        reason: 'one\'s own is still there');
+    expect(find.byType(LightPianoScreen), findsOneWidget);
+  });
+
+  testWidgets('a sync link says what goes where, only within the home',
+      (tester) async {
+    await _pumpApp(tester);
+    await _openLink(tester, AppLink.sync('8.8.8.8', 4000, '123456'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('That address is not on the home Wi-Fi.'), findsOneWidget);
+    await _openLink(tester, AppLink.sync('192.168.1.9', 4000, '123456'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('192.168.1.9'), findsOneWidget);
+    expect(find.textContaining('children\'s names'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a new ok-to-wake light goes to the room the old API knows',
+      (tester) async {
+    final posts = <Object?>[];
+    final bridge = await _connectedBridge(tester, bodies: posts);
+    await tester.pumpWidget(LumiFxApp(
+      clock: () => DateTime(2026, 6, 15, 12),
+      bridge: bridge,
+      discovery: _FakeDiscovery(),
+      preferences: PreferencesController(store: InMemoryKeyValueStore()),
+      audioInput: FakeAudioInput(),
+    ));
+    await tester.pumpAndSettle();
+    await _open(tester, const OkToWakeEditor());
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Save'));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pumpAndSettle();
+    expect(posts, isNotEmpty);
+    for (final body in posts) {
+      expect(jsonEncode(body), contains('/groups/1/action'));
+    }
+  });
+
+  testWidgets('forgetting the bridge stops the lights and the watching',
+      (tester) async {
+    final platform = _FakeHomeAway();
+    final (bridge, preferences) =
+        await _pumpWithBridge(tester, [], homeAway: platform);
+    await preferences.setHomeAway(
+        const HomeAwaySettings(latitude: 45, longitude: 7, sensorId: '5'));
+    await tester.pump();
+    expect(platform.configs.last?['sensor'], '5');
+    final context = tester.element(find.byType(HomeScreen));
+    final playback = AppScope.of(context).playback;
+    await tester.runAsync(() async {
+      await playback.start();
+    });
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(playback.status, isNot(PlaybackStatus.idle));
+
+    unawaited(confirmForgetBridge(context, bridge));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.runAsync(() async {
+      await tester.tap(find.widgetWithText(FilledButton, 'Forget'));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    for (var i = 0; i < 10 && bridge.credentials != null; i++) {
+      await tester.pump(const Duration(seconds: 1));
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+    }
+    await tester.pumpAndSettle();
+    expect(playback.status, PlaybackStatus.idle);
+    expect(bridge.credentials, isNull);
+    expect(preferences.homeAway, isNull);
+    expect(platform.configs.last, isNull, reason: 'the phone stops watching');
+  });
+
+  testWidgets('a child removed takes the voices of their dreams along',
+      (tester) async {
+    final voices = _DeletedVoices();
+    final bridge = BridgeController(store: InMemoryCredentialStore());
+    await tester.runAsync(bridge.initialize);
+    final preferences = PreferencesController(store: InMemoryKeyValueStore());
+    await preferences.setOnboardingDone();
+    await preferences.load();
+    await preferences.addChild('Anna');
+    final leo = await preferences.addChild('Leo');
+    final dream = Dream.told(
+        id: 'd1', child: leo, date: DateTime(2026, 6, 14), words: 'snow');
+    await preferences.saveDream(dream);
+    await tester.pumpWidget(LumiFxApp(
+      clock: () => DateTime(2026, 6, 15, 12),
+      bridge: bridge,
+      discovery: _FakeDiscovery(),
+      preferences: preferences,
+      audioInput: FakeAudioInput(),
+      voices: voices,
+    ));
+    await tester.pumpAndSettle();
+    await _open(tester, const RoutinesScreen());
+    await tester.tap(find.byTooltip('Children'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Delete').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(preferences.children.single.name, 'Anna');
+    expect(voices.deleted, [dream.recordingKey]);
+  });
+
+  testWidgets('the privacy policy can be read in the app, in one language',
+      (tester) async {
+    await _pumpApp(tester);
+    await _open(tester, const SettingsScreen());
+    await tester.scrollUntilVisible(find.text('Open-source licences'), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Privacy policy'));
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pumpAndSettle();
+    expect(find.text('LumiFX Privacy Policy'), findsOneWidget);
+    final document = File(PrivacyScreen.asset).readAsStringSync();
+    final english = PrivacyScreen.textFor(document, 'de');
+    final italian = PrivacyScreen.textFor(document, 'it');
+    expect(english, contains('## Children'));
+    expect(english, isNot(contains('## Minori')));
+    expect(italian, startsWith('# Informativa sulla privacy'));
+    expect(PrivacyScreen.blocksOf('One\ntwo\n\n- a\n  b\n- c'),
+        ['One two', '- a b', '- c']);
+  });
+
+  // Overflows are errors in tests: the page only has to be shown.
+  for (final (name, screen) in <(String, Widget)>[
+    ('routines', const RoutinesScreen()),
+    ('feelings', const FeelingsScreen()),
+    ('the farm', const FarmScreen(seed: 1)),
+    ('the weekly report', const WeeklyReportScreen()),
+    ('the advent calendar', const AdventScreen()),
+    ('the monster spray', const MonsterSprayScreen()),
+    ('the bridge set-up', const BridgeSetupScreen()),
+    ('the star shop', const StarShopScreen()),
+    ('the referee', const BoardGameScreen()),
+    ('counting', const CountingScreen(seed: 1)),
+  ]) {
+    testWidgets('$name fits a small phone with large text', (tester) async {
+      tester.view.physicalSize = const Size(640, 1136);
+      tester.view.devicePixelRatio = 2;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.8;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _pumpApp(tester, clock: () => DateTime(2026, 12, 15, 12));
+      await tester.pumpAndSettle();
+      // The home is not what is looked at here.
+      tester.takeException();
+      await _open(tester, screen);
+      expect(tester.takeException(), isNull);
+      for (var i = 0; i < 3; i++) {
+        final page = find.byType(Scrollable);
+        if (page.evaluate().isEmpty) {
+          break;
+        }
+        await tester.drag(page.last, const Offset(0, -400),
+            warnIfMissed: false);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+      }
+    });
+  }
+}
+
+class _DeletedVoices extends NoVoiceRecordings {
+  final deleted = <String>[];
+
+  @override
+  Future<void> deleteStory(String storyId) async => deleted.add(storyId);
 }

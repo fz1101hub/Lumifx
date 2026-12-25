@@ -66,7 +66,8 @@ class _ColourWordsScreenState extends State<ColourWordsScreen> {
 
   Future<void> _light(LearnColour colour) async {
     final playback = AppScope.of(context).playback;
-    await playback.switchEffect(colour.effect(context.l10n.colourWords));
+    await playback.switchEffect(colour.effect(context.l10n.colourWords),
+        crossfade: PlaybackController.answer);
     if (playback.status == PlaybackStatus.idle) {
       await playback.start();
     } else if (playback.status == PlaybackStatus.paused) {

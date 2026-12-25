@@ -19,8 +19,11 @@ class _Bridge {
   final smartScenes = <String, Map<String, Object?>>{};
   var next = 10;
 
-  /// Paths whose creation fails, to test the clean-up.
+  /// Requests that fail: to test the clean-up, or a bridge that refuses.
   final failing = <String>{};
+
+  /// Too many requests: nothing is done.
+  final busy = <String>{};
 
   late final client = HueBridgeClient(
     host: '10.0.0.5',
@@ -35,6 +38,9 @@ class _Bridge {
               'success': {'id': id},
             },
           ];
+      if (busy.contains('${request.method} $path')) {
+        return http.Response('', 429);
+      }
       if (failing.contains('${request.method} $path')) {
         return ok([
           {
@@ -92,6 +98,15 @@ class _Bridge {
       if (request.method == 'PUT' && path.startsWith('/clip/v2/')) {
         return ok({'data': [], 'errors': []});
       }
+      if (request.method == 'DELETE' &&
+          !schedules.containsKey(path.split('/').last) &&
+          !rules.containsKey(path.split('/').last)) {
+        return ok([
+          {
+            'error': {'type': 3, 'description': 'resource not available'},
+          },
+        ]);
+      }
       if (request.method == 'DELETE') {
         schedules.remove(path.split('/').last);
         rules.remove(path.split('/').last);
@@ -109,6 +124,26 @@ class _Bridge {
 }
 
 void main() {
+  test('each phone keeps its own lights before appointments', () async {
+    final bridge = _Bridge();
+    final now = DateTime(2026, 10, 27, 8);
+    Future<int> sync(String phone, int hour) =>
+        bridge.client.syncCalendarLights(
+            phone: phone,
+            times: [DateTime(2026, 10, 27, hour)],
+            groupId: '1',
+            color: '#FF9040',
+            now: now);
+    expect(await sync('aaaaaa', 10), 1);
+    expect(await sync('bbbbbb', 11), 1);
+    expect(bridge.schedules, hasLength(2));
+    expect(await sync('aaaaaa', 12), 1);
+    expect(bridge.schedules, hasLength(2), reason: 'only its own replaced');
+    await bridge.client.clearCalendarLights(phone: 'aaaaaa');
+    expect(jsonEncode(bridge.schedules), contains('calbbbbbb'));
+    expect(bridge.schedules, hasLength(1));
+  });
+
   final evening = DateTime(2026, 10, 16, 18, 30);
 
   test('random times are written and read back', () {
@@ -157,8 +192,8 @@ void main() {
       expect(mode.name, 'Away');
       expect(mode.groupIds, ['1', '4']);
       expect((mode.onHour, mode.onMinute), (19, 0));
-      expect((mode.offHour, mode.offMinute), (0, 5),
-          reason: 'the earliest off by the clock');
+      expect((mode.offHour, mode.offMinute), (23, 50),
+          reason: 'the first room of the evening, not of the day');
       expect(mode.days, [0, 1, 2, 3, 4, 5, 6]);
       expect(mode.scheduleIds, hasLength(4));
       expect(await bridge.client.fetchOkToWake(), isEmpty);
@@ -552,6 +587,57 @@ void main() {
       await bridge.client.setSchedulesEnabled(second.scheduleIds, false);
       expect(bridge.requests.last.$3, {'status': 'disabled'});
     });
+  });
+
+  test('a refused deletion is told, one already gone is not', () async {
+    final bridge = _Bridge();
+    for (final hour in [22, 23]) {
+      await bridge.client.setNightOff(
+        HueNightOffDraft(groupIds: const ['1', '2'], hour: hour, minute: 0),
+        now: evening.add(Duration(seconds: hour)),
+      );
+    }
+    final ids = bridge.schedules.keys.toList();
+    bridge.schedules.remove(ids.first);
+    bridge.busy.add('DELETE /api/key/schedules/${ids[1]}');
+    await expectLater(
+        bridge.client.deleteSchedules(ids), throwsA(isA<HueException>()));
+    expect(bridge.schedules.keys, [ids[1]], reason: 'the others are gone');
+
+    bridge.busy.clear();
+    await bridge.client.deleteSchedules(ids);
+    expect(bridge.schedules, isEmpty);
+  });
+
+  test('an away mode begun around midnight reads back as it was made',
+      () async {
+    final bridge = _Bridge();
+    await bridge.client.createAwayMode(
+      const HueAwayModeDraft(
+        name: 'Late',
+        groupIds: ['1', '4'],
+        onHour: 23,
+        onMinute: 50,
+        offHour: 2,
+        offMinute: 0,
+        days: [5],
+      ),
+      now: evening,
+    );
+    final mode = (await bridge.client.fetchAwayModes()).single;
+    expect((mode.onHour, mode.onMinute), (23, 50));
+    expect(mode.days, [5]);
+    expect(mode.groupIds, ['1', '4']);
+  });
+
+  test('the tooth fairy planned just after her hour comes and goes tomorrow',
+      () async {
+    final bridge = _Bridge();
+    await bridge.client.createFairyVisit(
+        groupId: '2', hour: 6, minute: 0, now: DateTime(2026, 10, 16, 6, 5));
+    final [on, off] = bridge.posted('/api/key/schedules');
+    expect(on['localtime'], '2026-10-17T06:00:00');
+    expect(off['localtime'], '2026-10-17T06:15:00');
   });
 
   test('the tooth fairy glows once near dawn, and can be cancelled', () async {

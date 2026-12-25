@@ -79,7 +79,18 @@ the scenes made in the Hue app (`PUT scene/{id}` with `recall: active`).
 - `EffectPlayer` advances effect time by wall time × speed and feeds a
   `LightOutput`. `RateLimitedLightOutput` keeps REST traffic within ~10
   commands per second, giving the budget to the lights whose state changed
-  most, with transitions matching the time since their last update.
+  most, with transitions matching the time since their last update. A lamp
+  whose command failed is tried again after 250 ms, then twice as long each
+  time up to 5 s. When nothing has gone through for 4 s it calls `onTrouble`
+  (again every 30 s, and once when the lamps answer): `PlaybackController`
+  refreshes the bridge, which finds it at a new address or says it is gone.
+- `FlashGuard` keeps every lamp, and the room as a whole, under three
+  flashes a second: after a clear rise in light, colour-weighted light or
+  redness the next one waits 400 ms, whatever the speed slider says. It is
+  off only for effects with `hasRapidFlashes` (lightning, beats, music),
+  which warn before they play, and on for those too with "Soften flashes".
+  `flash_safety_test.dart` plays every other built-in effect at three times
+  its speed and counts.
 - Hue Entertainment streaming is just another `LightOutput`, so effects do
   not change when the transport does.
 
@@ -260,11 +271,21 @@ Routines the bridge runs by itself, created and read back by the
 Everything is removed together, and a refused part removes what was
 already created.
 
+### What is saved (`lib/src/features/library/preferences_controller.dart`)
+
+One JSON text holds every preference. Each value is read on its own: one
+of the wrong kind falls back to its default, the others stay. A text that
+is no JSON at all is copied to `lumifx.preferences.v1.broken` before
+anything is written over it; a store that cannot be read is tried three
+times, and if it still fails nothing is written until the next start.
+
 ### Kids mode (`lib/src/features/kids`)
 
 `KidsModeScreen` is a route named `/kids` under a `PopScope` that cannot
 pop; `PlaybackShell` hides the mini-player under it and `LinkHandler`
-neither opens screens nor imports while `preferences.kidsLocked`. The
+neither opens screens nor imports while `preferences.kidsLocked`, nor
+does a home-screen shortcut open the player; a link that means nothing is
+swallowed, or the navigator would open a second home over it. The
 app reopens it at start while locked. Leaving takes a sum (11–19 plus
 6–14) in `GrownUpGate`; `GrownUpGate.ask(context, title:)` puts the same
 sum in front of grown-up actions elsewhere (the star shop), asked there
@@ -276,7 +297,9 @@ the kids mode ones.
 `FileVoiceRecordings` keeps one AAC file per line of a user story under
 the app support directory (`voices/<story>/<second>.m4a`), indexed at
 start; `ReadAloud` plays a recorded line in place of the system voice,
-and plays recordings even with Read aloud off.
+and plays recordings even with Read aloud off. When a story is edited,
+`rearrange` moves each recording to its line's new second and deletes those
+of lines taken out. Moments at the same second are one line.
 
 ### Speech and photos
 
@@ -303,6 +326,9 @@ and plays recordings even with Read aloud off.
   with the one tapped, and says where to download a better voice when
   only basic ones are installed; tested in
   `test/core/speech/speaker_test.dart` and the app tests.
+- `PhotoPicker` deletes what the system picker copied into the app's
+  temporary folder: the small copy it hands over and, on Android, the
+  whole photo in a folder of its own (`discardPickedOriginal`).
 - `paletteFromImage` (`lib/src/core/color/photo_palette.dart`) decodes a
   photo at 64 px wide and groups its pixels into 24 hue bins plus whites;
   vivid pixels weigh more, dark and grey ones are ignored, close hues are
@@ -583,8 +609,11 @@ and plays recordings even with Read aloud off.
   (`routineSteps`) and the stars (`yyyy-mm-dd:routine`). The first child
   has an empty id and keeps bare keys, so the stars and steps saved
   before profiles existed become theirs without a migration; the others
-  get `c<microseconds>` (an id never contains `|`). Removing a child
-  drops their keys and their spent stars. Up to 800 stars per possible
+  get a random `c…` id (it never contains `|`). `Child.uid` is the same
+  child on every phone of the family (every phone has an empty `id`): it
+  equals `id` except for the first child, who gets a random one. Removing
+  a child drops their keys, their spent stars and the voices of their
+  dreams. Up to 800 stars per possible
   child (4,800) are kept in all, the oldest dropped first.
 - `starsSpent` counts what each child spent; the balance is the stars
   earned minus those. The rewards (at most 20; a name, one of eight
@@ -777,7 +806,8 @@ iOS lists the languages in `CFBundleLocalizations`.
 
 ### Round 9 notes
 
-- `LightingEffect.keepsRealTime` (`gen:rt:` ids): effects tied to the
+- `LightingEffect.keepsRealTime` (`gen:rt:` ids, and the timers', naps',
+  breathing's and the referee's): effects tied to the
   clock on the wall run at speed 1 whatever the speed set (as tunes do),
   in `PlaybackController._playerControls`.
 - Light clock (`lib/src/features/timers/light_clock*.dart`): green until
@@ -806,12 +836,11 @@ iOS lists the languages in `CFBundleLocalizations`.
 - Interval training (`lib/src/features/timers/interval_training*.dart`):
   10 s to get ready, work and rest in turn, a 500 ms white pulse in each
   of the last three seconds (no rapid flashes), a party at the end; the
-  screen calls each part `ReadAloud.speechLead` early.
+  screen calls each part `Speaker.startDelay` early.
 - Sync: `RateLimitedLightOutput` starts with a full burst, sends a change
   of 0.3 or more first (score × 10) with no transition, and a flash
   (`EffectPlayer.flashNow`) passes no elapsed time to the budget.
-  `ReadAloud` speaks a line `speechLead` (350 ms × speed) before its
-  moment; the captions stay exact. `SoundPlayer.prepare` makes the
+  (Speech and music: see "Lights in time with sound" below.) `SoundPlayer.prepare` makes the
   piano's notes (on opening the piano) and the thunder (on a storm, on
   opening the Halloween party) ahead; thunder follows lightning by
   150–600 ms.
@@ -824,7 +853,7 @@ iOS lists the languages in `CFBundleLocalizations`.
   `PreferencesController.goalTeam` (a `GoalTeam` name or `#RRGGBB,…`).
   A white flash, `surprise` pops and `travel` sweeps, no rapid flashes.
 - Tooth fairy (`lib/src/features/bedtime/tooth_fairy*.dart`): two one-time
-  older-API schedules (`lumifx:<token>:fairy-on|fairy-off`, autodelete)
+  older-API schedules (`lumifx:<token>:fairy<phone>-on|-off`, autodelete)
   glow the room at `bri` 60 with `lselect` and switch it off 15 minutes
   later; the visit is kept in `PreferencesController.toothFairy`
   (`<child>|<minutes since the epoch>`), and reading the letter earns the
@@ -833,12 +862,12 @@ iOS lists the languages in `CFBundleLocalizations`.
   `Occasions`); "guests in 10 minutes" is a 10-minute `ramp` then a warm
   ambient, three hours long.
 - Board game referee (`lib/src/features/fun/board_game*.dart`): one effect
-  per turn (`gen:board:<player>:<seconds>:<turn>`), a `countdown` from the
+  per turn (`gen:board:<player>:<seconds>:<players>:<turn>`), a `countdown` from the
   player's colour to red when timed; the die is `playback.flash` once
   every 600 ms.
 - Hide and seek (`lib/src/features/fun/hide_and_seek*.dart`): a `ramp` to
   almost dark over the count, a flash, a dim blue search with a `travel`
-  every 7 s; the screen says each number `ReadAloud.speechLead` before its
+  every 7 s; the screen says each number `Speaker.startDelay` before its
   second.
 
 ### Round 11 notes
@@ -848,13 +877,14 @@ iOS lists the languages in `CFBundleLocalizations`.
   effect per animal (`gen:farm:<animal>`), and the quiz offers three
   animals.
 - Around the world (`lib/src/features/effects/catalog/builtin_world.dart`):
-  four built-in stories (collection `Around the world`) whose narration
+  six built-in stories (collection `Around the world`) whose narration
   lives in `read_along.dart`; their Siri intents are generated by
   `tool/gen_ios_intents.py` from the `effectName…` keys.
 - My tune (`lib/src/features/music_box/my_tune.dart`): a tune is the
   piano's keys and their gaps, encoded as text and kept in
-  `PreferencesController.myTunes` (ten at most); `TuneLink`
-  (`lumifx://app/tune?n=&d=`) brings a shared one in.
+  `PreferencesController.myTunes` (fifty at most); `TuneLink`
+  (`lumifx://app/tune?n=&d=`) brings a shared one in, once a grown-up
+  agrees and never in place of one with the same name.
 - Sing and colour (`lib/src/features/music/sing_colour*.dart`): `PitchWatch`
   finds the pitch by YIN over 1024-sample windows, maps MIDI 40–84 to hues
   0–280° and brightens a held note over two seconds; each reading is a
@@ -911,8 +941,9 @@ iOS lists the languages in `CFBundleLocalizations`.
   `lib/src/features/house/calendar_lights*.dart`): a small channel,
   `com.lumifx/calendar` (CalendarChannel.kt, `CalendarBridge` in
   AppDelegate.swift), reads the next day's appointments; `CalendarLightsSync`
-  replaces the bridge's one-time `cal` schedules (at most eight, named
-  "LumiFX calendar", no titles) when the bridge connects, the settings
+  replaces this phone's one-time `cal<phone>` schedules (at most eight,
+  named "LumiFX calendar", no titles; `PreferencesController.phoneId`, a
+  random mark, tells the family's phones apart) when the bridge connects, the settings
   change or the app comes back, at most every five minutes.
 - Several bridges (`BridgeController.otherBridges`, `switchTo`): the
   others are kept in the keychain next to the bridge in use
@@ -937,10 +968,21 @@ iOS lists the languages in `CFBundleLocalizations`.
   words' colours) and spaced 1.5 s apart.
 - Family in sync (`lib/src/features/family/`): the bridge has no room for
   an app's data (its free text fields hold 16 to 64 characters), so phones
-  swap over a plain TCP socket on the home Wi-Fi (`LUMIFX-SYNC/1 <code>
-  <length>`, then `OK <length>`), after a `lumifx://app/sync?h=&p=&c=` link
-  or the address and code typed. `FamilyBundle.merge` settles an item
-  both phones have the same way on both (the one whose JSON sorts last).
+  swap over a TCP socket on the home Wi-Fi, after a
+  `lumifx://app/sync?h=&p=&c=` link or the address and the ten-character
+  code typed. `LUMIFX-SYNC/2`: each side sends a random number, the joiner
+  proves it knows the code (HMAC), then the host does, and only then are
+  the two bundles sent, sealed with AES-256-GCM under a key made from the
+  code and both numbers (PBKDF2). The code itself is never sent, so a
+  phone that only pretends to be the host gets nothing. Only private addresses are joined
+  (`FamilySync.isHome`), the dialog says what is sent and where, and the
+  host stops after five wrong codes. `FamilyBundle.merge` settles an item
+  both phones have the same way on both: the later change wins, and one
+  deleted after its last change stays deleted. The times are kept by
+  `PreferencesController` (`familyTimes`, `familyGone`, keys such as
+  `scene:<id>`), stamped in `_changed` for whatever differs from the last
+  look. Children match by `uid`, or by name when each phone made its own
+  profile; one removed on a phone stays on the others, with their stars.
 - Leaving and coming home (`lib/src/features/house/home_away*.dart`,
   `lib/src/core/home_away_platform.dart`, HomeAway.kt, `HomeAwayBridge` in
   AppDelegate.swift): a proximity alert (Android, re-set after a restart)
@@ -950,8 +992,69 @@ iOS lists the languages in `CFBundleLocalizations`.
   `Geofence` sensor says home; coming home with the Daylight sensor dark,
   it lights the chosen room. `leftHome`/`cameHome` in Dart describe the
   same steps (and are what the tests check). The bridge key is kept with
-  the Android keystore / iOS keychain, the certificate pinned.
+  the Android keystore / iOS keychain, the certificate pinned. The settings
+  carry the `bridgeId` of that home: with another home's bridge in use,
+  its credentials are taken from `otherBridges`. Android remembers whether
+  the phone was in the circle, so an alert set again (app opened, phone
+  restarted) is not a homecoming; a crossing the bridge did not hear is
+  told by `HomeAwayJob` once on an unmetered network, leaving only within
+  five minutes and the hall light within fifteen. iOS tries four times in
+  the half minute it gives. Leaving needs the home Wi-Fi to reach the
+  circle: the Hue remote API would be the only way around that.
 - On the watch: the playback notification's Next favourite and Bedtime
   actions (shown on Wear OS) come back as `action` on
   `com.lumifx/background`; see `docs/WATCH.md`.
+
+### Lights in time with sound
+
+The sound is the clock and the lights follow it; every known delay is made
+up for by sending the light earlier.
+
+- Lamps: `LightOutput.latency` is what a frame takes to be seen (REST: the
+  bridge's average answer time, at most 260 ms, plus 40 ms of Zigbee;
+  streaming: 50 ms). `EffectPlayer` renders that far ahead of `position`
+  (`lead`). Rooms tick every 40 ms; slow drifts leave
+  `RateLimitedLightOutput.reserve` commands of the burst of 4 unspent, so
+  three or four lamps flash together. A `magic_flash` peaks within 120 ms
+  however long it is.
+- Voice: `Speaker.speak` and `VoicePlayer.play` report `onStart` and
+  `onDone`; `startDelay` is learned from each line said (`LearnedDelay`).
+  `ReadAloud` starts a line that much early, holds the story
+  (`EffectPlayer.holdAt`) an instant before the line until its first word
+  is heard, and does not go on to the next line, nor end the story, while
+  one is still being told. The background drifts on meanwhile (`idle`).
+  Limits: 2.5 s for a voice to start (one that never reports is not waited
+  for again), 20 s for a line (33 s for a recorded one). A line cut short by
+  a pause is told again on resume. Breathing, games, Pomodoro, birthdays, tunes
+  and `gen:rt:` effects are never held (`narrationLeads`).
+- Words and lights mean the same: a line whose light belongs to a later
+  sentence ("Oh no, the wrong ingredient! Crackle! Flash!") has its beats in
+  `storyBeats` (`PathPart.beats`, `Tale.beats`): the second each further
+  sentence is said. `spokenLinesOf` cuts the line there for the voice, and
+  each sentence is held for like a line; the caption still shows it whole.
+  Cut lines have as many sentences in every language (put a `…` where the
+  light changes). A light the words name never has a `chance`, and the
+  first strike of `lightning` and first flash of `surprise` come at once.
+  No line is told in silence: each has an event at its second, except the
+  few listed in the test (a pause, or the fact at the end).
+  `story_words_and_lights_test.dart` checks all of it.
+- A new built-in story needs: its effect in `catalog/` (`builtin_tales.dart`
+  has the classic tales and the `Sweet Dreams` ones, which Bedtime lists
+  first), its `effectName`, `effectDescription` and `narration` keys in the
+  eight ARB files, the entries in `app_text.dart`, `storyNarration`,
+  `storyBeats` and, for a sound, `soundscape.dart`; then `flutter gen-l10n`
+  and `python3 tool/gen_ios_intents.py`.
+- Tunes: `PlaybackController._followTune` holds the lights until the sound
+  plays, then compares with `SoundPlayer.melodyPosition` every 400 ms:
+  half of a drift over 20 ms is corrected, all of it over 150 ms.
+- Music Sync: with at least five beats agreeing within 8 %, `beatPeriod`
+  is known and `AudioFeatures.ahead` foretells one beat, by the lamps'
+  latency plus 35 ms of hearing. Irregular music is followed, not foretold.
+- `PreferencesController.soundDelay` (Settings, -200 to 600 ms) is the
+  speaker's own delay, which phones do not report for Bluetooth: it is
+  taken off the lead. The microphone hears the late sound itself, so it
+  does not apply there; for the phone's own audio a negative lead looks
+  back in `MusicSyncController`.
+- Lights that answer a tap with a word change over
+  `PlaybackController.answer` (250 ms) instead of 1.5 s.
 

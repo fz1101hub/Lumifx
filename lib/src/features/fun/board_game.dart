@@ -28,17 +28,18 @@ abstract final class BoardGame {
 
   /// [player]'s turn (an index in [players]) with [seconds] on the clock
   /// (0: none); [turn] makes each turn its own effect, so the clock starts
-  /// again.
+  /// again. [of] is how many play.
   static LightingEffect turnEffect(
     String name, {
     required int player,
     required int seconds,
     required int turn,
+    int of = 2,
   }) {
     final colour = players[player % players.length].hex;
     final time = Duration(seconds: seconds);
     return LightingEffect(
-      id: '$_prefix$player:$seconds:$turn',
+      id: '$_prefix$player:$seconds:$of:$turn',
       name: name,
       kind: EffectKind.interactive,
       isLooping: seconds == 0,
@@ -79,8 +80,9 @@ abstract final class BoardGame {
     );
   }
 
-  /// Whose turn a referee effect shows, with its timer, or null.
-  static ({int player, int seconds})? of(LightingEffect effect) {
+  /// Whose turn a referee effect shows, with its timer and how many play,
+  /// or null.
+  static ({int player, int seconds, int of})? of(LightingEffect effect) {
     if (!effect.id.startsWith(_prefix)) {
       return null;
     }
@@ -88,12 +90,12 @@ abstract final class BoardGame {
       for (final p in effect.id.substring(_prefix.length).split(':'))
         int.tryParse(p),
     ];
-    if (parts.length != 3 || parts.contains(null)) {
+    if (parts.length != 4 || parts.contains(null)) {
       return null;
     }
-    final [player!, seconds!, _] = parts;
-    return player < 0 || player >= players.length || seconds < 0
+    final [player!, seconds!, of!, _] = parts;
+    return player < 0 || player >= of || of > players.length || seconds < 0
         ? null
-        : (player: player, seconds: seconds);
+        : (player: player, seconds: seconds, of: of);
   }
 }

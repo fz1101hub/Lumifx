@@ -82,6 +82,15 @@ void main() {
         [for (final p in picks) p.effectId ?? p.color], ['ocean', '#FF2020']);
   });
 
+  test('a phone that keeps trying codes is not listened to', () async {
+    for (var i = 0; i < GuestRemote.maxWrongCodes; i++) {
+      final (status, _) = await send('GET', at('/', {'c': 'wrong$i'}));
+      expect(status, HttpStatus.forbidden);
+    }
+    final (status, _) = await send('GET', link);
+    expect(status, HttpStatus.tooManyRequests);
+  });
+
   test('stopped, nothing answers any more', () async {
     await remote.stop();
     expect(remote.isRunning, isFalse);
@@ -96,5 +105,13 @@ void main() {
     expect(private('172.32.1.1'), isFalse);
     expect(private('8.8.8.8'), isFalse);
     expect(private('127.0.0.1'), isFalse);
+  });
+
+  test('the Wi-Fi address comes before any other, mobile ones never', () {
+    List<String> order(List<String> names) =>
+        GuestRemote.byWifiFirst(names, (n) => n);
+    expect(order(['rmnet_data0', 'tun0', 'eth0', 'wlan0']), ['wlan0', 'eth0']);
+    expect(order(['lo0', 'pdp_ip0', 'en0', 'utun3', 'en1']),
+        ['en0', 'lo0', 'en1']);
   });
 }

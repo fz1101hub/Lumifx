@@ -201,12 +201,12 @@ class _MonsterSprayScreenState extends State<MonsterSprayScreen> {
                   foregroundColor: Colors.black87,
                 ),
                 onPressed: _hunt.isDone ? null : _spray,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                child: FitTile(
                   children: [
                     const Icon(Icons.sanitizer_outlined, size: 64),
                     const SizedBox(height: 8),
                     Text(l10n.monsterSprayButton,
+                        textAlign: TextAlign.center,
                         style: theme.textTheme.titleLarge
                             ?.copyWith(color: Colors.black87)),
                   ],

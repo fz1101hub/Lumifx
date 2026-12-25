@@ -220,11 +220,17 @@ class UserStory {
         : String.fromCharCodes(runes.take(max)).trim();
   }
 
-  /// The words to read along, with the second each one appears.
-  List<(int, String)> get narration => [
-        for (final moment in moments)
-          if (moment.words.isNotEmpty) (moment.at, moment.words),
-      ];
+  /// The words to read along, with the second each one appears. Those of
+  /// the same second are shown, read and recorded as one line.
+  List<(int, String)> get narration {
+    final words = <int, List<String>>{};
+    for (final moment in moments) {
+      if (moment.words.trim() case final text when text.isNotEmpty) {
+        (words[moment.at] ??= []).add(text);
+      }
+    }
+    return [for (final e in words.entries) (e.key, e.value.join(' '))];
+  }
 
   /// The effect the player plays: the background as a scene, the moments
   /// on top, starting over every [length] seconds.

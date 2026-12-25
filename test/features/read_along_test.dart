@@ -56,15 +56,16 @@ void main() {
 
   test('the line follows the story time and starts over with each loop', () {
     final trickster = story('emerald_trickster');
-    expect(trickster.cycleLength, const Duration(seconds: 40));
+    expect(trickster.cycleLength, const Duration(seconds: 52));
     expect(lineAt(trickster, Duration.zero), 0);
     expect(lineAt(trickster, const Duration(seconds: 7)), 0);
     // The golden spark at 8 s arrives with the line about it.
     expect(lineAt(trickster, const Duration(seconds: 8)), 1);
     expect(lineAt(trickster, const Duration(seconds: 21)), 2);
-    expect(lineAt(trickster, const Duration(seconds: 39)), 3);
-    expect(lineAt(trickster, const Duration(seconds: 40)), 0);
-    expect(lineAt(trickster, const Duration(seconds: 48)), 1);
+    expect(lineAt(trickster, const Duration(seconds: 29)), 3);
+    expect(lineAt(trickster, const Duration(seconds: 51)), 5);
+    expect(lineAt(trickster, const Duration(seconds: 52)), 0);
+    expect(lineAt(trickster, const Duration(seconds: 60)), 1);
   });
 
   test('effects without words and finished one-shot stories show nothing', () {
@@ -80,8 +81,8 @@ void main() {
       loopDuration: looping.loopDuration,
       isLooping: false,
     );
-    expect(lineAt(once, const Duration(seconds: 30)), 3);
-    expect(lineAt(once, const Duration(seconds: 41)), isNull);
+    expect(lineAt(once, const Duration(seconds: 29)), 3);
+    expect(lineAt(once, const Duration(seconds: 53)), isNull);
   });
 
   test('locales resolve', () {

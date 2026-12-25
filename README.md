@@ -30,8 +30,9 @@ The project is intentionally built around an original effects engine and origina
 2. ✅ Read rooms, zones and lights
 3. ✅ Basic light controls (room/zone on/off and brightness)
 4. ✅ Shared effect engine (renderer, player, rate-limited Hue output)
-5. ✅ First set of animated scenes and narrative Stories (7 scenes, 23 stories
-   including Halloween, Christmas and holiday collections, colour variants for scenes)
+5. ✅ First set of animated scenes and narrative Stories (12 scenes, 40 stories
+   including classic tales, bedtime, Halloween, Christmas and holiday collections,
+   colour variants for scenes)
 6. ✅ Favorites, recently played and playback defaults
 
 Also done ahead of schedule:
@@ -120,6 +121,9 @@ Also done ahead of schedule:
   teeth timer can play Twinkle Twinkle on the music box meanwhile.
 - **Read aloud**: the phone's voice reads each line of a story (and the
   game calls) as the lights reach it, in the app's language.
+- **Lights in time with sound**: the lights wait for the storyteller's
+  voice and follow the music box note by note, Music Sync foretells a
+  steady beat, and a slider in Settings makes up for a Bluetooth speaker.
 - **Scene from a photo**: the scene editor takes the main colours of a
   photo, read on the phone.
 - **Birthday party**: candles on the lamps, a wish, blow them out (a tap
@@ -190,9 +194,10 @@ Also done ahead of schedule:
   room in their own colour when they post a notification, even with
   LumiFX closed; only the app's name is seen, never what it says; quiet
   hours at night.
-- **Lock screen on iPhone** (iOS 16.1+): the effect playing, its room,
-  colours and a Stop on the lock screen and in the Dynamic Island;
-  effects with sounds or a tune keep playing with the iPhone locked.
+- **With the iPhone locked**, effects with sounds or a tune keep playing.
+  The effect, its room and a Stop on the lock screen and in the Dynamic
+  Island (iOS 16.1+) are written but need the widget extension added in
+  Xcode ([docs/IOS_WIDGET.md](docs/IOS_WIDGET.md)).
 - **Quick Settings tiles** (Android): "Stop effect" and "Bedtime", added
   from the quick settings edit panel; on a locked phone they act after
   unlocking.
@@ -269,8 +274,13 @@ Also done ahead of schedule:
   "Ready or not, here I come!" and a searchlight sweeps the room.
 - **Light farm**: tap an animal and the room takes its colour as the
   voice makes its sound, or hear a sound and find who makes it.
-- **Around the world in light**: four short stories of places (northern
-  lights, cherry blossom, Sahara, Amazon), each with a fact read aloud.
+- **Around the world in light**: six short stories of places (northern
+  lights, cherry blossom, Sahara, Amazon, savanna, Stromboli), each with a
+  fact read aloud.
+- **Classic tales and bedtime stories**: Cinderella, the three little pigs,
+  Jack and the beanstalk; and three to fall asleep to (a lighthouse, a
+  sleepy train, counting sheep), first in the Bedtime list. Every story has
+  a beginning, a middle and an end, with a light for each line.
 - **My tune**: keep what was played on the light piano (up to ten tunes),
   play it back and share it with a link or QR code.
 - **Sing and colour**: the pitch of the voice picks the colour of the
@@ -304,12 +314,14 @@ Also done ahead of schedule:
 - **Remote for guests**: a QR code opens a page on the home Wi-Fi where
   guests pick a colour or a calm effect, behind a code.
 - **Family in sync**: two phones swap their scenes, stories, playlists,
-  favourites and profiles over the home Wi-Fi and end up alike.
+  favourites and profiles over the home Wi-Fi, encrypted with the code on
+  the other phone's screen, and end up alike.
 - **Leaving and coming home**: the last one out switches every light off,
-  coming home after dark lights the hall, with the app closed.
+  coming home after dark lights the hall, with the app closed. It goes
+  through the home Wi-Fi: where that ends before the circle does, leaving
+  may not switch the lights off.
 - **On the watch**: Stop, the next favourite and bedtime from a Wear OS
-  watch; the effect playing in the Apple Watch's Smart Stack (see
-  `docs/WATCH.md`).
+  watch; on the Apple Watch, the Siri phrases (see `docs/WATCH.md`).
 
 ## Development
 

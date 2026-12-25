@@ -11,6 +11,7 @@ import 'package:lumifx/src/features/bridge/bridge_controller.dart';
 import 'package:lumifx/src/features/bridge/credential_store.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
 import 'package:lumifx/src/features/library/user_scene.dart';
+import 'package:lumifx/src/features/library/story_editor.dart';
 import 'package:lumifx/src/features/library/user_story.dart';
 import 'package:lumifx/src/features/library/voice_recording_screen.dart';
 
@@ -54,6 +55,18 @@ class _MemoryVoices extends VoiceRecordings {
   }
 
   @override
+  Future<void> rearrange(String storyId, Map<int, int> moves) async {
+    final before = {...recorded.where((r) => r.$1 == storyId)};
+    recorded
+      ..removeAll(before)
+      ..addAll([
+        for (final (_, at) in before)
+          if (moves[at] case final to?) (storyId, to),
+      ]);
+    notifyListeners();
+  }
+
+  @override
   Future<void> deleteStory(String storyId) async {
     recorded.removeWhere((r) => r.$1 == storyId);
     notifyListeners();
@@ -81,7 +94,15 @@ class _FakePlayer implements VoicePlayer {
   final played = <String>[];
 
   @override
-  Future<void> play(String path) async => played.add(path);
+  Future<void> play(String path,
+      {VoidCallback? onStart, VoidCallback? onDone}) async {
+    played.add(path);
+    onStart?.call();
+    onDone?.call();
+  }
+
+  @override
+  Duration get startDelay => const Duration(milliseconds: 100);
 
   @override
   Future<void> stop() async {}
@@ -161,6 +182,44 @@ void main() {
     await tester.tap(find.byTooltip('Delete recording'));
     await tester.pumpAndSettle();
     expect(find.text('Recorded'), findsNothing);
+  });
+
+  testWidgets('a line moved in the editor keeps its recording', (tester) async {
+    final voices = _MemoryVoices()
+      ..recorded.addAll({('story:7', 0), ('story:7', 5)});
+    await _open(tester, voices, _FakeRecorder(), _FakePlayer());
+    // ignore: unawaited_futures
+    tester.state<NavigatorState>(find.byType(Navigator).first).push(
+        MaterialPageRoute<void>(builder: (_) => StoryEditor(story: _story)));
+    // The editor's preview animates, so the screen never settles.
+    Future<void> step() async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    await step();
+    await step();
+    final line = find.descendant(
+        of: find.byType(StoryEditor), matching: find.text('a time'));
+    await tester.scrollUntilVisible(line, 300,
+        scrollable: find
+            .descendant(
+                of: find.byType(StoryEditor), matching: find.byType(Scrollable))
+            .first);
+    await tester.ensureVisible(line);
+    await tester.pump();
+    await tester.tap(line);
+    await step();
+    final slider = find.descendant(
+        of: find.byType(AlertDialog), matching: find.byType(Slider));
+    tester.widget<Slider>(slider).onChanged!(12);
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await step();
+    await tester.tap(find.widgetWithText(TextButton, 'Save'));
+    await step();
+    await tester.pumpAndSettle();
+    expect(voices.recorded, {('story:7', 0), ('story:7', 12)});
   });
 
   testWidgets('a line stops by itself after 30 seconds', (tester) async {

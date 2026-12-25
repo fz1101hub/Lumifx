@@ -17,7 +17,7 @@ class VoiceRecordingScreen extends StatefulWidget {
   final UserStory story;
 
   /// The longest a line may be.
-  static const maxLength = Duration(seconds: 30);
+  static const maxLength = Duration(seconds: VoiceRecordings.longest);
 
   @override
   State<VoiceRecordingScreen> createState() => _VoiceRecordingScreenState();
@@ -93,10 +93,7 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final lines = [
-      for (final moment in widget.story.moments)
-        if (moment.words.trim().isNotEmpty) moment,
-    ]..sort((a, b) => a.at.compareTo(b.at));
+    final lines = widget.story.narration;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.recordVoices)),
       body: ListenableBuilder(
@@ -108,10 +105,10 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
                 style: theme.textTheme.bodyMedium),
             const SizedBox(height: 16),
             if (lines.isEmpty) Text(l10n.recordingNoWords),
-            for (final moment in lines)
+            for (final (at, words) in lines)
               Builder(builder: (context) {
-                final path = _voices.pathOf(widget.story.id, moment.at);
-                final recording = _recording == moment.at;
+                final path = _voices.pathOf(widget.story.id, at);
+                final recording = _recording == at;
                 return Card(
                   color: recording ? theme.colorScheme.errorContainer : null,
                   child: Padding(
@@ -122,7 +119,7 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
                         Row(
                           children: [
                             Text(
-                              formatClock(Duration(seconds: moment.at)),
+                              formatClock(Duration(seconds: at)),
                               style: theme.textTheme.labelMedium,
                             ),
                             if (path != null && !recording) ...[
@@ -136,7 +133,7 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Text(moment.words, style: theme.textTheme.titleMedium),
+                        Text(words, style: theme.textTheme.titleMedium),
                         Align(
                           alignment: AlignmentDirectional.centerEnd,
                           child: Wrap(
@@ -164,12 +161,12 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
                                   IconButton(
                                     tooltip: l10n.deleteRecording,
                                     icon: const Icon(Icons.delete_outline),
-                                    onPressed: () => _voices.delete(
-                                        widget.story.id, moment.at),
+                                    onPressed: () =>
+                                        _voices.delete(widget.story.id, at),
                                   ),
                                 ],
                                 FilledButton.tonalIcon(
-                                  onPressed: () => _start(moment.at),
+                                  onPressed: () => _start(at),
                                   icon: const Icon(Icons.mic),
                                   label: Text(l10n.recordLine),
                                 ),

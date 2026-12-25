@@ -62,11 +62,15 @@ keytool -genkey -v -keystore ~/lumifx-upload.jks -keyalg RSA -keysize 2048 \
 and `android/key.properties`:
 
 ```properties
-storeFile=/absolute/path/to/lumifx-upload.jks   # or relative to android/
+storeFile=/absolute/path/to/lumifx-upload.jks
 storePassword=********
 keyAlias=upload
 keyPassword=********
 ```
+
+`storeFile` may also be relative to `android/`. No comments after a value
+(they become part of it), and a backslash in the password is written
+twice.
 
 ## 1b. Screenshots (every release)
 
@@ -100,13 +104,15 @@ The screens, the demo bridge they show and the sizes live in
 tool/tag_release.sh 1.0.1
 ```
 
-sets the version in `pubspec.yaml`, commits, tags `v1.0.1` and pushes.
-`.github/workflows/release.yml` then:
+from an up-to-date `main`, sets the version in `pubspec.yaml`, commits
+(unless it is there already, as for the first release), tags `v1.0.1` and
+pushes. `.github/workflows/release.yml` then:
 
-1. checks that the tag matches `pubspec.yaml`;
+1. checks that the tag matches `pubspec.yaml`, analyses and tests;
 2. builds the Android bundle and APK signed with the upload key (§ 1),
-   with the workflow's run number as build number, so every release has
-   a higher build number than the last;
+   with the workflow's run number plus 100 as build number, so every
+   release has a higher build number than the last and than the first
+   ones uploaded by hand (keep those below 101);
 3. attaches them to a GitHub Release named after the version;
 4. with `PLAY_SERVICE_ACCOUNT_JSON` set, uploads the bundle to Google
    Play's **internal testing** track;
@@ -139,6 +145,12 @@ the *App Manager* role (`.p8` file, key id, issuer id). Then set:
 | `APP_STORE_CONNECT_ISSUER_ID` | the issuer id |
 | `APP_STORE_CONNECT_API_KEY_BASE64` | `base64 < AuthKey_XXXX.p8 \| tr -d '\n'` |
 
+The actions the workflows use are pinned to a commit, except
+`r0adkll/upload-google-play`: before setting the Play secret, pin it too
+(open its release page, copy the commit of the v1 release you have looked
+at, and write it in `release.yml` in place of `v1`), because it is given
+the key of the Play account. To update a pinned one, do the same.
+
 The first tagged release is the test of this setup: if the `ios` job
 fails, its log says which of the three steps (signing, archive, upload)
 needs attention; the Android half is independent.
@@ -162,7 +174,12 @@ needs attention; the Android half is independent.
    playback service with the answers and the demo videos described in
    `docs/STORE_LISTING.md` (Play blocks the release until this is done,
    because the app targets Android 14+ and declares those service types).
-6. The notification listener (Notification lights), NFC and the two
+6. App content › Sensitive app permissions › Location: declare background
+   location for "Leaving and coming home" with the text and the video
+   described in `docs/STORE_LISTING.md` (Permissions declaration). Play
+   reviews it by hand: allow some days, and send it with the first
+   internal testing release.
+7. The notification listener (Notification lights), NFC and the two
    Quick Settings tiles need no declaration form: answer the data safety
    form and paste the review notes from `docs/STORE_LISTING.md`, which
    explain the notification access. `QUERY_ALL_PACKAGES` is not used.
@@ -208,7 +225,6 @@ then promote to Production.
 ```sh
 flutter clean
 flutter pub get
-cd ios && pod install && cd ..
 open ios/Runner.xcworkspace
 ```
 
@@ -235,7 +251,7 @@ phone with a Hue Bridge, run through `docs/QA_CHECKLIST.md`, then
 `pubspec.yaml` holds `version: 1.0.0+1` → marketing version 1.0.0, build 1.
 Bump the version (1.0.1, 1.1.0) when the app changes for users and release
 it with `tool/tag_release.sh` (§ 1c): the build number is set by the
-Release workflow from its run number, so it is always higher than the
+Release workflow from its run number (plus 100), so it is always higher than the
 last upload. For a build made by hand, pass `--build-number` to
 `flutter build` with a number above the last one in the stores.
 
@@ -246,10 +262,23 @@ last upload. For a build made by hand, pass `--build-number` to
   searches for a bridge. If the reviewer denies it, discovery finds
   nothing; the manual IP entry still works and the preview mode needs no
   bridge at all. This is explained in the review notes.
+- **Android's local network permission.** With target SDK 37 an app must
+  hold `ACCESS_LOCAL_NETWORK` to talk to devices on the Wi-Fi: without it
+  LumiFX could not reach the bridge. Flutter 3.47 targets 36, so nothing
+  is asked today; when an upgrade of Flutter moves to 37, add the
+  permission to the manifest and ask for it before looking for the bridge.
 - **Microphone.** Only requested when a Music Sync effect starts, when
   "Blow on the phone" is tapped at a birthday party, or when the noise
   light starts listening. Both
   stores accept this as long as the purpose string explains it (it does).
+- **Location (background).** Asked only on Home › Your home › Leaving and
+  coming home, after the text that says what for. On an iPhone it works
+  only with "Always": with "While using" the app says so. The bridge can
+  only be told over the home Wi-Fi, which may already be gone when the
+  phone crosses the circle: the screen says that too.
+- **Privacy policy in the app.** Settings › Privacy policy shows
+  `docs/PRIVACY_POLICY.md` itself (it is an asset), so the app and the
+  published page never differ. Update its date with the text.
 - **Camera.** Only requested when TV Sync starts; the purpose string
   (`NSCameraUsageDescription`) explains it. On Android the camera is
   marked not required, so phones and tablets without one can still
@@ -288,7 +317,8 @@ last upload. For a build made by hand, pass `--build-number` to
   locked; App Review checks that the app really plays audible sound in
   the background, which the review notes explain.
   `NSSupportsLiveActivities` lets the app show the effect on the lock
-  screen; it is drawn by the widget extension (`docs/IOS_WIDGET.md`).
+  screen; nothing shows until the widget extension that draws it is added
+  (`docs/IOS_WIDGET.md`), so the listing does not promise it.
 - **Export compliance.** See STORE_LISTING.md; `ITSAppUsesNonExemptEncryption`
   is set to false so TestFlight does not ask every time.
 - **Trademark.** The listing says the app is not affiliated with Signify.

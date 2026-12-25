@@ -145,7 +145,7 @@ class PhoneAudioCaptureService : Service() {
         val record = AudioRecord.Builder()
             .setAudioFormat(format)
             .setAudioPlaybackCaptureConfig(config)
-            .setBufferSizeInBytes(maxOf(minBuffer * 2, CHUNK_BYTES * 4))
+            .setBufferSizeInBytes(maxOf(minBuffer * 2, CHUNK_BYTES * 8))
             .build()
         if (record.state != AudioRecord.STATE_INITIALIZED) {
             record.release()
@@ -203,7 +203,7 @@ class PhoneAudioCaptureService : Service() {
         @Volatile var listener: Listener? = null
 
         const val SAMPLE_RATE = 44100
-        private const val CHUNK_BYTES = 4096
+        private const val CHUNK_BYTES = 2048
         private const val CHANNEL_ID = "phone_audio"
         private const val NOTIFICATION_ID = 0x4C46
         private const val ACTION_START = "com.lumifx.lumifx.PHONE_AUDIO_START"

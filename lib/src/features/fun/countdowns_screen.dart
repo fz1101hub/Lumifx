@@ -28,12 +28,42 @@ class CountdownsScreen extends StatelessWidget {
 
   Future<void> _add(BuildContext context) async {
     final scope = AppScope.of(context);
+    if (scope.preferences.countdowns.length >= Countdown.maxCountdowns) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(context.l10n.countdownsFull(Countdown.maxCountdowns)),
+      ));
+      return;
+    }
     final countdown = await showDialog<Countdown>(
       context: context,
       builder: (_) => _CountdownDialog(today: scope.clock()),
     );
     if (countdown != null) {
       await scope.preferences.saveCountdown(countdown);
+    }
+  }
+
+  Future<void> _delete(BuildContext context, Countdown countdown) async {
+    final l10n = context.l10n;
+    final preferences = AppScope.of(context).preferences;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteRoutineQuestion(countdown.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (sure == true) {
+      await preferences.deleteCountdown(countdown.id);
     }
   }
 
@@ -93,8 +123,7 @@ class CountdownsScreen extends StatelessWidget {
                           IconButton(
                             tooltip: l10n.delete,
                             icon: const Icon(Icons.delete_outline),
-                            onPressed: () =>
-                                scope.preferences.deleteCountdown(countdown.id),
+                            onPressed: () => _delete(context, countdown),
                           ),
                         ],
                       ),

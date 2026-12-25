@@ -245,8 +245,12 @@ extension HueReminderRoutines on HueBridgeClient {
   /// glows soft pink and violet, breathing a little, and goes off a
   /// quarter of an hour later. One-time schedules, deleted by the bridge
   /// once done.
+  ///
+  /// [phone] marks whose they are: each phone of the family only takes
+  /// back its own.
   Future<void> createFairyVisit({
     required String groupId,
+    String phone = '',
     required int hour,
     required int minute,
     DateTime? now,
@@ -256,11 +260,17 @@ extension HueReminderRoutines on HueBridgeClient {
     final xy = LightColor.fromHex('#E0A0FF').toXy();
     final action = '/api/$applicationKey/groups/$groupId/action';
     final end = hour * 60 + minute + 15;
+    // They go off after they come on, not at the next such time from now:
+    // planned at 6:05 for 6:00, that would be today.
+    var visit = DateTime(at.year, at.month, at.day, hour, minute);
+    if (!visit.isAfter(at)) {
+      visit = DateTime(at.year, at.month, at.day + 1, hour, minute);
+    }
     final created = <String>[];
     try {
       created.add(await _postSchedule({
         'name': 'LumiFX tooth fairy',
-        'description': '${HueEffectSchedule.tag}$token:fairy-on',
+        'description': '${HueEffectSchedule.tag}$token:fairy$phone-on',
         'command': {
           'address': action,
           'method': 'PUT',
@@ -282,14 +292,14 @@ extension HueReminderRoutines on HueBridgeClient {
       }));
       created.add(await _postSchedule({
         'name': 'LumiFX tooth fairy',
-        'description': '${HueEffectSchedule.tag}$token:fairy-off',
+        'description': '${HueEffectSchedule.tag}$token:fairy$phone-off',
         'command': {
           'address': action,
           'method': 'PUT',
           'body': {'on': false, 'transitiontime': 300},
         },
         'localtime': scheduleLocaltime(
-            hour: end ~/ 60 % 24, minute: end % 60, days: const [], now: at),
+            hour: end ~/ 60 % 24, minute: end % 60, days: const [], now: visit),
         'status': 'enabled',
         'autodelete': true,
       }));
@@ -301,18 +311,19 @@ extension HueReminderRoutines on HueBridgeClient {
     }
   }
 
-  /// Cancels the tooth fairy's visits not made yet.
-  Future<void> cancelFairyVisits() async {
-    final byToken = await _taggedSchedules((role) => role.startsWith('fairy'));
+  /// Cancels the tooth fairy's visits [phone] planned, not made yet.
+  Future<void> cancelFairyVisits({String phone = ''}) async {
+    final byToken =
+        await _taggedSchedules((role) => role.startsWith('fairy$phone-'));
     await deleteSchedules([
       for (final parts in byToken.values)
         for (final (_, id, _) in parts) id,
     ]);
   }
 
-  /// The times of the lights before appointments now on the bridge.
-  Future<List<String>> _calendarSchedules() async {
-    final byToken = await _taggedSchedules((role) => role == 'cal');
+  /// The lights before [phone]'s appointments now on the bridge.
+  Future<List<String>> _calendarSchedules(String phone) async {
+    final byToken = await _taggedSchedules((role) => role == 'cal$phone');
     return [
       for (final parts in byToken.values)
         for (final (_, id, _) in parts) id,
@@ -322,15 +333,17 @@ extension HueReminderRoutines on HueBridgeClient {
   /// Replaces the lights before appointments: at each of [times] (within
   /// the next day) the room [groupId] glows [color] softly and breathes.
   /// Only the times reach the bridge, never what the appointment is.
+  /// Those of the family's other phones ([phone] tells them apart) stay.
   /// Returns how many were set.
   Future<int> syncCalendarLights({
+    String phone = '',
     required List<DateTime> times,
     required String groupId,
     required String color,
     DateTime? now,
   }) async {
     final at = now ?? DateTime.now();
-    await deleteSchedules(await _calendarSchedules());
+    await deleteSchedules(await _calendarSchedules(phone));
     final xy = LightColor.fromHex(color).toXy();
     final action = '/api/$applicationKey/groups/$groupId/action';
     var made = 0;
@@ -342,7 +355,7 @@ extension HueReminderRoutines on HueBridgeClient {
           '${at.microsecondsSinceEpoch.toRadixString(36)}${made.toString()}';
       await _postSchedule({
         'name': 'LumiFX calendar',
-        'description': '${HueEffectSchedule.tag}$token:cal',
+        'description': '${HueEffectSchedule.tag}$token:cal$phone',
         'command': {
           'address': action,
           'method': 'PUT',
@@ -367,9 +380,9 @@ extension HueReminderRoutines on HueBridgeClient {
     return made;
   }
 
-  /// Takes away every light before an appointment.
-  Future<void> clearCalendarLights() async =>
-      deleteSchedules(await _calendarSchedules());
+  /// Takes away every light before [phone]'s appointments.
+  Future<void> clearCalendarLights({String phone = ''}) async =>
+      deleteSchedules(await _calendarSchedules(phone));
 
   /// Switches a reminder or the night switch-off on or off.
   Future<void> setSchedulesEnabled(List<String> ids, bool enabled) async {
@@ -386,14 +399,8 @@ extension HueReminderRoutines on HueBridgeClient {
   }
 
   /// Deletes a reminder or the night switch-off; schedules already gone
-  /// (deleted in the Hue app) are skipped.
-  Future<void> deleteSchedules(List<String> ids) async {
-    for (final id in ids) {
-      try {
-        await _deleteV1('/schedules/$id');
-      } on HueException {
-        // Already gone.
-      }
-    }
-  }
+  /// (deleted in the Hue app) are skipped. Throws when the bridge refused
+  /// one, after trying them all.
+  Future<void> deleteSchedules(List<String> ids) =>
+      _deleteAll([for (final id in ids) '/schedules/$id']);
 }

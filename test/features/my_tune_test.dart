@@ -26,24 +26,24 @@ void main() {
     expect(link.data, tune.encoded);
   });
 
-  test('tunes are kept, the same name replaced, ten at most', () async {
+  test('tunes are kept, the same name replaced, up to a limit', () async {
     final store = InMemoryKeyValueStore();
     final first = PreferencesController(store: store);
     await first.saveTune(tune);
     await first.saveTune(const MyTune(name: 'Mia song', notes: [
       (Duration.zero, 7),
     ]));
-    for (var i = 0; i < 12; i++) {
+    for (var i = 0; i < MyTune.maxTunes + 2; i++) {
       await first.saveTune(MyTune(name: 'T$i', notes: const [
         (Duration.zero, 1),
       ]));
     }
     expect(first.myTunes, hasLength(MyTune.maxTunes));
-    expect(first.myTunes.last.name, 'T11');
-    await first.deleteTune('T11');
+    expect(first.myTunes.last.name, 'T51');
+    await first.deleteTune('T51');
     final second = PreferencesController(store: store);
     await second.load();
-    expect(second.myTunes.map((t) => t.name), isNot(contains('T11')));
+    expect(second.myTunes.map((t) => t.name), isNot(contains('T51')));
     expect(second.myTunes, hasLength(MyTune.maxTunes - 1));
   });
 }

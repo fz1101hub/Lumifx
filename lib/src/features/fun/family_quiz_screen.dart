@@ -67,6 +67,9 @@ class _FamilyQuizScreenState extends State<FamilyQuizScreen> {
   /// The team answering now.
   int? _buzzed;
 
+  /// The question was answered right: the next one is coming.
+  var _answered = false;
+
   /// Teams that got this question wrong.
   final _out = <int>{};
   var _generation = 0;
@@ -89,10 +92,12 @@ class _FamilyQuizScreenState extends State<FamilyQuizScreen> {
     final l10n = context.l10n;
     final playback = AppScope.of(context).playback;
     playback.setSleepTimer(null);
-    await playback.switchEffect(switch (question) {
-      ColourQuestion(:final colour) => colour.effect(l10n.familyQuiz),
-      _ => FamilyQuiz.studio(l10n.familyQuiz),
-    });
+    await playback.switchEffect(
+        switch (question) {
+          ColourQuestion(:final colour) => colour.effect(l10n.familyQuiz),
+          _ => FamilyQuiz.studio(l10n.familyQuiz),
+        },
+        crossfade: PlaybackController.answer);
     if (playback.status == PlaybackStatus.idle) {
       await playback.start();
     } else if (playback.status == PlaybackStatus.paused) {
@@ -114,6 +119,7 @@ class _FamilyQuizScreenState extends State<FamilyQuizScreen> {
     setState(() {
       _index = index;
       _buzzed = null;
+      _answered = false;
       _out.clear();
     });
     if (index >= questions.length) {
@@ -140,12 +146,15 @@ class _FamilyQuizScreenState extends State<FamilyQuizScreen> {
 
   Future<void> _judge(bool right) async {
     final team = _buzzed;
-    if (team == null) {
+    if (team == null || _answered) {
       return;
     }
     final l10n = context.l10n;
     if (right) {
-      setState(() => _scores[team]++);
+      setState(() {
+        _answered = true;
+        _scores[team]++;
+      });
       _say(l10n.colourWordsRight);
       final generation = ++_generation;
       await Future<void>.delayed(const Duration(milliseconds: 1500));
@@ -176,7 +185,8 @@ class _FamilyQuizScreenState extends State<FamilyQuizScreen> {
     }
     final team = FamilyQuiz.teams[winners.single];
     _say(l10n.quizWinner(team.word(_language)));
-    await playback.switchEffect(FamilyQuiz.winner(l10n.familyQuiz, team));
+    await playback.switchEffect(FamilyQuiz.winner(l10n.familyQuiz, team),
+        crossfade: PlaybackController.answer);
     if (playback.status == PlaybackStatus.idle) {
       await playback.start();
     }

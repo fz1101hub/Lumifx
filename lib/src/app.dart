@@ -410,10 +410,11 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
   @override
   Future<bool> didPushRouteInformation(RouteInformation routeInformation) {
     final link = AppLink.parse(routeInformation.uri.toString());
-    if (link == null) {
-      return Future.value(false);
+    if (link != null) {
+      unawaited(_links.handle(link));
     }
-    unawaited(_links.handle(link));
+    // A link that means nothing goes no further: the navigator would take
+    // it for a page, and open a second home (over kids mode, too).
     return Future.value(true);
   }
 

@@ -231,7 +231,12 @@ class PlaybackController extends ChangeNotifier {
       return;
     }
     _soundPlaying = true;
-    unawaited(_sound.play(scape, volume: _preferences.soundVolume));
+    final started = _sound.play(scape, volume: _preferences.soundVolume);
+    if (scape.melody != null && _effect.id.startsWith(melodyEffectPrefix)) {
+      unawaited(_followTune(player, scape, started));
+    } else {
+      unawaited(started);
+    }
     if (scape.thunder) {
       unawaited(_sound.prepare(thunder: true));
       double? previous;
@@ -248,6 +253,93 @@ class PlaybackController extends ChangeNotifier {
         }
         previous = mean;
       });
+    }
+  }
+
+  /// Bumped when the tune the lights follow stops or changes.
+  int _tune = 0;
+  Timer? _tuneTimer;
+  bool _waitingForTune = false;
+
+  /// How often the lights check where the tune is.
+  static const _tuneCheck = Duration(milliseconds: 400);
+
+  /// Has the lights of a tune follow its sound: they wait for its first
+  /// note (the phone may take seconds to make the sound the first time),
+  /// then keep to where the sound is, since a player starts late, stalls,
+  /// and runs on a clock of its own.
+  Future<void> _followTune(
+      EffectPlayer player, Soundscape scape, Future<void> started) async {
+    final tune = ++_tune;
+    bool over() => _disposed || tune != _tune || !identical(player, _player);
+    player.holdAt = player.position;
+    _waitingForTune = true;
+    try {
+      await started;
+      // Playing, but not heard yet: a moment more.
+      for (var i = 0; i < 20 && !over(); i++) {
+        final at = await _sound.melodyPosition();
+        if (at == null) {
+          break;
+        }
+        if (at > Duration.zero) {
+          if (!over()) {
+            player.syncTo(at);
+          }
+          break;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
+    } on Object {
+      // No sound: the lights play on their own.
+    }
+    if (over()) {
+      return;
+    }
+    _waitingForTune = false;
+    player.holdAt = null;
+    // Not at the very end, where a finished player may say anything.
+    final end = scape.melody!.length * scape.melodyTimes -
+        const Duration(milliseconds: 500);
+    var asking = false;
+    _tuneTimer?.cancel();
+    _tuneTimer = Timer.periodic(_tuneCheck, (timer) async {
+      if (over() || player.position >= end) {
+        timer.cancel();
+        return;
+      }
+      if (asking || _status != PlaybackStatus.playing) {
+        return;
+      }
+      asking = true;
+      final before = player.position;
+      final at = await _sound.melodyPosition();
+      asking = false;
+      if (at == null ||
+          at <= Duration.zero ||
+          over() ||
+          _status != PlaybackStatus.playing) {
+        return;
+      }
+      // Asked for between two moments: take the middle one.
+      final now = player.position;
+      final drift = at - (before + (now - before) * 0.5);
+      final off = drift.inMilliseconds.abs();
+      if (off > 20 && off < 10000) {
+        // A little at a time, the phone's answer being rough; at once
+        // when it stalled or was late.
+        player.syncTo(now + (off > 150 ? drift : drift * 0.5));
+      }
+    });
+  }
+
+  void _stopFollowingTune() {
+    _tune++;
+    _tuneTimer?.cancel();
+    _tuneTimer = null;
+    if (_waitingForTune) {
+      _waitingForTune = false;
+      _player?.holdAt = null;
     }
   }
 
@@ -270,6 +362,7 @@ class PlaybackController extends ChangeNotifier {
   }
 
   void _stopSound() {
+    _stopFollowingTune();
     unawaited(_lightningWatch?.cancel());
     _lightningWatch = null;
     _thunderTimer?.cancel();
@@ -568,6 +661,19 @@ class PlaybackController extends ChangeNotifier {
           ? MusicSource.phoneAudio
           : MusicSource.microphone;
 
+  /// How far ahead of the lamps Music Sync has to look. The microphone
+  /// hears the music as the room does; the phone's own audio is caught
+  /// before a slow speaker plays it.
+  Duration get _musicLead {
+    final player = _player;
+    if (player == null) {
+      return Duration.zero;
+    }
+    return _musicSourceInUse == MusicSource.phoneAudio
+        ? player.lead
+        : player.output.latency;
+  }
+
   /// The source the current Music Sync controller listens to, if any.
   MusicSource? _musicSourceInUse;
 
@@ -640,14 +746,29 @@ class PlaybackController extends ChangeNotifier {
   /// or bedtime. When idle it is only selected; while playing or paused
   /// the lights cross-fade to it without being put back in between, and
   /// Music Sync starts or stops as needed.
-  Future<void> switchEffect(LightingEffect next) async {
+  ///
+  /// [crossfade] is how long the change takes: short when it answers a
+  /// tap or a word (see [answer]).
+  Future<void> switchEffect(
+    LightingEffect next, {
+    Duration crossfade = const Duration(milliseconds: 1500),
+  }) async {
     if (_playlist != null) {
       _endPlaylist();
       _notify();
     }
+    if (_fadingOut) {
+      // Something else was chosen as the lights were going out: they come
+      // back for it, and the timer counts again from now.
+      _armSleepTimer();
+    }
     _endBedtime();
-    await _switchEffect(next);
+    await _switchEffect(next, crossfade: crossfade);
   }
+
+  /// The change of lights that goes with a word: "yellow!" is yellow
+  /// while it is being said, not after.
+  static const answer = Duration(milliseconds: 250);
 
   /// The night glow bedtime ends with.
   static const bedtimeGlowId = 'goodnight_glow';
@@ -718,6 +839,15 @@ class PlaybackController extends ChangeNotifier {
     }
   }
 
+  ({String id, Duration position})? _lastPlayed;
+
+  /// How far [effect] had come when it was last stopped, by itself at its
+  /// end or before; zero when something else played since.
+  Duration playedFor(LightingEffect effect) => switch (_lastPlayed) {
+        (:final id, :final position) when id == effect.id => position,
+        _ => Duration.zero,
+      };
+
   /// A one-shot effect (a timer, a game) stops by itself at its end and
   /// puts the lights back; looping effects play until stopped.
   void _watchEnd() {
@@ -740,8 +870,10 @@ class PlaybackController extends ChangeNotifier {
         if (_offAtEnd && _status == PlaybackStatus.playing) {
           // Hold the last instant while it fades, then switch off.
           _offAtEnd = false;
-          _cancelSleepTimer();
-          _onSleepElapsed();
+          if (!_fadingOut) {
+            _cancelSleepTimer();
+            _onSleepElapsed();
+          }
           return;
         }
         unawaited(stop());
@@ -966,7 +1098,8 @@ class PlaybackController extends ChangeNotifier {
       var lightIds = [for (var i = 0; i < previewLightCount; i++) 'p$i'];
       List<SlotLabel>? names;
       LightOutput output = const NullLightOutput();
-      var tick = const Duration(milliseconds: 100);
+      // A change waits for the next tick: often enough not to be noticed.
+      var tick = const Duration(milliseconds: 40);
       var restore = <String, HueLightCommand>{};
       // What each slot shows before the effect, to fade in from; the
       // preview's lamps start dark.
@@ -1024,7 +1157,12 @@ class PlaybackController extends ChangeNotifier {
             ));
           }
           restore = _snapshot(home, {for (final id in usable) lightOfSlot(id)});
-          output = hueRestOutput(client, home.lights);
+          output = hueRestOutput(
+            // The bridge may be found again at another address meanwhile.
+            () => _bridge.client ?? client,
+            home.lights,
+            onTrouble: _onBridgeTrouble,
+          );
           lightIds = usable;
           names = _slotLabels(home, usable);
           before = [
@@ -1056,11 +1194,13 @@ class PlaybackController extends ChangeNotifier {
         audio: () {
           final music = _music;
           return _effect.usesMicrophone && music != null && music.isListening
-              ? music.features
+              ? music.featuresIn(_musicLead)
               : null;
         },
         screen: () => _effect.usesCamera ? _tv?.colors : null,
-      )..softFlashes = softFlashes;
+      )
+        ..softFlashes = softFlashes
+        ..soundDelay = _preferences.soundDelay;
       if (_preferences.gentleStart) {
         player
             .fadeInFrom(before ?? List.filled(lightIds.length, LightFrame.off));
@@ -1136,11 +1276,15 @@ class PlaybackController extends ChangeNotifier {
 
   /// Stops playback and, unless [restore] is false, puts the lights back.
   Future<void> stop({bool restore = true}) {
+    if (_player case final player?) {
+      _lastPlayed = (id: _effect.id, position: player.position);
+    }
     _generation++;
     _offAtEnd = false;
     _endWatch?.cancel();
     _endWatch = null;
-    _cancelSleepTimer();
+    // Faded out, the lights stay so while the player closes.
+    _cancelSleepTimer(undoFade: false);
     _endPlaylist();
     _stopSound();
     // A piano note or a clap of thunder still ringing stops with the rest.
@@ -1267,7 +1411,9 @@ class PlaybackController extends ChangeNotifier {
         Timer.periodic(const Duration(seconds: 15), (_) => _notify());
   }
 
-  void _cancelSleepTimer() {
+  /// Cancels the timer and, when the lights were already fading out, brings
+  /// them (and the sound) back.
+  void _cancelSleepTimer({bool undoFade = true}) {
     _sleepTimer?.cancel();
     _sleepTimer = null;
     _sleepTicker?.cancel();
@@ -1275,6 +1421,12 @@ class PlaybackController extends ChangeNotifier {
     _fadeTimer?.cancel();
     _fadeTimer = null;
     _sleepEndsAt = null;
+    if (_fadingOut && undoFade) {
+      _player?.masterLevel = 1;
+      if (_soundPlaying) {
+        unawaited(_sound.setVolume(_preferences.soundVolume));
+      }
+    }
     _fadingOut = false;
   }
 
@@ -1471,10 +1623,27 @@ class PlaybackController extends ChangeNotifier {
 
   void _onBridgeChanged() => _notify();
 
+  /// The lamps have not answered for a while, or answer again: a fresh look
+  /// at the bridge finds it at a new address, or says that it is gone.
+  Future<void> _onBridgeTrouble(bool failing) async {
+    if (_disposed) {
+      return;
+    }
+    final known = bridgeUnreachable;
+    await _bridge.refresh();
+    if (failing && !known && bridgeUnreachable && isPlaying) {
+      _notice(PlaybackNotice(
+        PlaybackNoticeKind.bridgeUnreachable,
+        problem: _bridge.problem,
+      ));
+    }
+  }
+
   /// Settings changed while playing (e.g. soften flashes from the warning
   /// dialog): apply them to the running player.
   void _onPreferencesChanged() {
     _player?.softFlashes = softFlashes;
+    _player?.soundDelay = _preferences.soundDelay;
     _applySoundPreferences();
     final defaults = _preferences.defaultControls;
     if (defaults != _defaults) {
@@ -1537,7 +1706,7 @@ class PlaybackController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _cancelSleepTimer();
+    _cancelSleepTimer(undoFade: false);
     _bedtimeTimer?.cancel();
     _endWatch?.cancel();
     _endPlaylist();
@@ -1677,18 +1846,20 @@ Map<String, HueLightCommand> lightCommands(
 /// to what the light supports. Gradient segments are sent together as one
 /// gradient command per light, within the same command budget.
 LightOutput hueRestOutput(
-  HueBridgeClient client,
-  Map<String, HueLight> lights,
-) {
+  HueBridgeClient Function() client,
+  Map<String, HueLight> lights, {
+  void Function(bool failing)? onTrouble,
+}) {
   final segments = <String, Map<String, LightFrame>>{};
   final limited = RateLimitedLightOutput(
     // A slow command still on its way when the effect stops is waited for
     // until it has landed or failed, so it never undoes the restore.
     closeTimeout: HueBridgeClient.requestTimeout + const Duration(seconds: 1),
+    onTrouble: onTrouble,
     send: (lightId, frame, transition) {
       final parts = segments[lightId] ?? {lightId: frame};
       final command = lightCommands(lights, parts, transition: transition);
-      return client.setLight(lightId, command[lightId]!);
+      return client().setLight(lightId, command[lightId]!);
     },
   );
   return GradientLightOutput(limited, segments);
@@ -1702,6 +1873,9 @@ class GradientLightOutput implements LightOutput {
 
   final LightOutput _inner;
   final Map<String, Map<String, LightFrame>> segments;
+
+  @override
+  Duration get latency => _inner.latency;
 
   @override
   void update(Map<String, LightFrame> frames, Duration tick) {

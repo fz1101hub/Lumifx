@@ -10,6 +10,9 @@ import 'package:lumifx/src/core/effects/engine/light_output.dart';
 import 'package:lumifx/src/features/effects/catalog/builtin_scenes.dart';
 
 class _RecordingOutput implements LightOutput {
+  @override
+  Duration latency = Duration.zero;
+
   final updates = <Map<String, LightFrame>>[];
 
   @override
@@ -192,13 +195,18 @@ void main() {
       const dark = LightFrame(LightColor(0, 0, 0.2), 0.1);
       const strike = LightFrame(LightColor.white, 1);
       final eased = softenFrames([dark], [strike], 0.02).single;
-      expect(eased.brightness, closeTo(0.15, 1e-9));
-      // 5.6% of the way from dark blue to white.
-      expect(eased.color.r, closeTo(0.0556, 1e-3));
-      expect(eased.color.b, closeTo(0.2 + 0.8 * 0.0556, 1e-3));
+      // A twentieth of the way from dark blue to white.
+      expect(eased.brightness, closeTo(0.145, 1e-9));
+      expect(eased.color.r, closeTo(0.05, 1e-9));
+      expect(eased.color.b, closeTo(0.24, 1e-9));
       // Small changes pass through untouched.
-      const almost = LightFrame(LightColor.white, 0.12);
+      const almost = LightFrame(LightColor(0, 0, 0.3), 0.12);
       expect(softenFrames([dark], [almost], 0.02).single, almost);
+      // A jump of colour alone is eased too: blue to white, as bright.
+      const blue = LightFrame(LightColor(0, 0, 1), 0.8);
+      const white = LightFrame(LightColor.white, 0.8);
+      expect(softenFrames([blue], [white], 0.02).single.color.r,
+          closeTo(0.0625, 1e-9));
       // No previous frame: nothing to ease from.
       expect(softenFrames(null, [strike], 0.02).single, strike);
     });
@@ -239,24 +247,44 @@ void main() {
   });
 
   group('RateLimitedLightOutput', () {
-    test('a failed command is retried on the next tick', () async {
+    test('a failed command is tried again, then ever more rarely', () async {
+      var now = DateTime(2026);
       var fail = true;
-      final sent = <String>[];
+      final sent = <DateTime>[];
+      final trouble = <bool>[];
       final output = RateLimitedLightOutput(
         send: (id, frame, transition) async {
-          sent.add(id);
+          sent.add(now);
           if (fail) {
             throw StateError('429');
           }
         },
+        onTrouble: trouble.add,
+        clock: () => now,
       );
       const frame = LightFrame(LightColor.white, 0.5);
-      output.update({'a': frame}, const Duration(milliseconds: 200));
-      await Future<void>.delayed(Duration.zero);
+      Future<void> run(int seconds) async {
+        for (var i = 0; i < seconds * 10; i++) {
+          output.update({'a': frame}, const Duration(milliseconds: 100));
+          await Future<void>.delayed(Duration.zero);
+          now = now.add(const Duration(milliseconds: 100));
+        }
+      }
+
+      await run(3);
+      expect(sent[1].difference(sent[0]).inMilliseconds, 300);
+      expect(trouble, isEmpty, reason: 'a hiccup is nobody\'s business');
+      await run(27);
+      // 0.3 s, 0.5, 1, 2, 4, then every five.
+      expect(sent.length, inInclusiveRange(8, 11));
+      expect(trouble, [true], reason: 'told once, not at every try');
+
       fail = false;
-      output.update({'a': frame}, const Duration(milliseconds: 200));
-      await Future<void>.delayed(Duration.zero);
-      expect(sent, ['a', 'a']);
+      await run(6);
+      expect(trouble, [true, false]);
+      final landed = sent.length;
+      await run(3);
+      expect(sent, hasLength(landed), reason: 'nothing left to send');
     });
 
     test('never exceeds the command budget', () async {
@@ -278,7 +306,7 @@ void main() {
         await Future<void>.delayed(Duration.zero);
       }
       // 5 seconds at 10 commands per second, plus the initial burst.
-      expect(sent.length, lessThanOrEqualTo(52));
+      expect(sent.length, lessThanOrEqualTo(54));
       expect(sent.toSet(), {'a', 'b', 'c', 'd', 'e'});
     });
 
@@ -340,5 +368,153 @@ void main() {
       }
       expect(sent, ['a']);
     });
+  });
+
+  group('in time with a sound', () {
+    const flash = LightingEffect(
+      id: 'flash',
+      name: 'Flash',
+      kind: EffectKind.story,
+      events: [
+        EffectEvent(
+          at: Duration.zero,
+          duration: Duration(seconds: 10),
+          type: EffectEventTypes.ambientPalette,
+          parameters: {
+            'palette': ['#000020', '#200000'],
+            'brightnessMin': 0.1,
+            'brightnessMax': 0.3,
+            'speed': 0.5,
+          },
+        ),
+        EffectEvent(
+          at: Duration(seconds: 2),
+          duration: Duration(seconds: 1),
+          type: EffectEventTypes.magicFlash,
+          parameters: {'color': '#FFFFFF', 'target': 'all'},
+        ),
+      ],
+    );
+    const step = Duration(milliseconds: 20);
+
+    /// When (by the effect's own time) the lamps are told to flash.
+    Duration flashesAt(EffectPlayer player) {
+      while (player.currentFrames.isEmpty ||
+          player.currentFrames.first.brightness < 0.6) {
+        player.advance(step);
+      }
+      return player.position;
+    }
+
+    EffectPlayer playerWith(Duration latency) => EffectPlayer(
+          effect: flash,
+          lightIds: const ['a'],
+          output: _RecordingOutput()..latency = latency,
+        );
+
+    test('frames leave ahead by what the lamps take', () {
+      final prompt = flashesAt(playerWith(Duration.zero));
+      final slow = flashesAt(playerWith(const Duration(milliseconds: 200)));
+      expect(prompt - slow, const Duration(milliseconds: 200));
+      // However long the flash, it is there within a tenth of a second.
+      expect(prompt, lessThan(const Duration(milliseconds: 2120)));
+    });
+
+    test('and wait for a speaker that is late', () {
+      final player = playerWith(const Duration(milliseconds: 100))
+        ..soundDelay = const Duration(milliseconds: 300);
+      final prompt = flashesAt(playerWith(Duration.zero));
+      expect(flashesAt(player) - prompt, const Duration(milliseconds: 200));
+    });
+
+    test('held, the story waits while the background moves on', () {
+      final player = playerWith(const Duration(milliseconds: 100));
+      const hold = Duration(milliseconds: 1999);
+      player.holdAt = hold;
+      final shown = <LightFrame>{};
+      for (var i = 0; i < 200; i++) {
+        player.advance(step);
+        expect(player.currentFrames.first.brightness, lessThan(0.4),
+            reason: 'the flash is not given away');
+        if (i > 150) {
+          shown.add(player.currentFrames.first);
+        }
+      }
+      expect(player.position, hold);
+      expect(shown.length, greaterThan(20), reason: 'not frozen');
+      // Let go, the flash comes at once.
+      player.holdAt = null;
+      final waited = flashesAt(player) - hold;
+      expect(waited, lessThan(const Duration(milliseconds: 100)));
+    });
+
+    test('syncTo moves it to where the sound is', () {
+      final player = playerWith(Duration.zero)..advance(step);
+      player.syncTo(const Duration(seconds: 5));
+      player.advance(step);
+      expect(player.position, const Duration(milliseconds: 5020));
+    });
+  });
+
+  test('slow drifts leave room for four lamps to flash together', () async {
+    final sent = <(String, Duration)>[];
+    var now = DateTime(2026);
+    final output = RateLimitedLightOutput(
+      send: (id, frame, transition) async => sent.add((id, transition)),
+      clock: () => now,
+    );
+    const tick = Duration(milliseconds: 40);
+    const ids = ['a', 'b', 'c', 'd'];
+    // Ten seconds of a drift that would take every command there is.
+    for (var i = 0; i < 250; i++) {
+      now = now.add(tick);
+      output.update({
+        for (final id in ids)
+          id: LightFrame(LightColor(0.5 + 0.1 * (i % 10) / 10, 0, 0), 0.3),
+      }, tick);
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(sent.length, greaterThan(80), reason: 'the drift keeps its pace');
+    sent.clear();
+    // The worst moment: right after a drift was sent.
+    for (var i = 0; i < 3; i++) {
+      now = now.add(tick);
+      output.update(
+          {for (final id in ids) id: const LightFrame(LightColor.white, 1)},
+          tick);
+      await Future<void>.delayed(Duration.zero);
+    }
+    final flashed = {
+      for (final (id, transition) in sent)
+        if (transition == Duration.zero) id
+    };
+    expect(flashed.length, greaterThanOrEqualTo(3),
+        reason: 'within a tenth of a second');
+  });
+
+  test('learns how long the bridge takes to answer', () async {
+    var now = DateTime(2026);
+    var takes = const Duration(milliseconds: 20);
+    final output = RateLimitedLightOutput(
+      send: (id, frame, transition) async => now = now.add(takes),
+      clock: () => now,
+    );
+    Future<Duration> settled() async {
+      for (var i = 0; i < 40; i++) {
+        output.update({
+          'a': LightFrame(LightColor.white, i.isEven ? 1 : 0.2),
+        }, const Duration(milliseconds: 500));
+        await Future<void>.delayed(Duration.zero);
+      }
+      return output.latency;
+    }
+
+    final quick = await settled();
+    takes = const Duration(milliseconds: 150);
+    final slow = await settled();
+    expect((slow - quick).inMilliseconds, closeTo(130, 5));
+    // A bridge in trouble does not throw the lights seconds ahead.
+    takes = const Duration(seconds: 4);
+    expect(await settled(), lessThan(const Duration(milliseconds: 350)));
   });
 }

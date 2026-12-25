@@ -190,6 +190,10 @@ class EntertainmentLightOutput implements LightOutput {
   Map<int, LightFrame>? _last;
   DateTime _lastSentAt = DateTime.fromMillisecondsSinceEpoch(0);
 
+  /// The bridge passes frames on to the lamps at 25 Hz, over Zigbee.
+  @override
+  Duration get latency => const Duration(milliseconds: 50);
+
   @override
   void update(Map<String, LightFrame> frames, Duration tick) {
     _send({

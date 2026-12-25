@@ -58,8 +58,9 @@ class _ColourMixingScreenState extends State<ColourMixingScreen> {
 
   Future<void> _mix(LearnColour a, LearnColour b) async {
     final playback = AppScope.of(context).playback;
-    await playback
-        .switchEffect(ColourMix.effect(context.l10n.colourMixing, a, b));
+    await playback.switchEffect(
+        ColourMix.effect(context.l10n.colourMixing, a, b),
+        crossfade: PlaybackController.answer);
     if (playback.status == PlaybackStatus.idle) {
       await playback.start();
     } else if (playback.status == PlaybackStatus.paused) {

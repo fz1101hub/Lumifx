@@ -37,9 +37,9 @@ class SharedBundle {
   /// stream can expand a thousandfold) or flood the library.
   static const maxLinkData = 128 * 1024;
   static const maxJsonBytes = 2 * 1024 * 1024;
-  static const maxScenes = 200;
-  static const maxStories = 100;
-  static const maxPlaylists = 100;
+  static const maxScenes = 1000;
+  static const maxStories = 500;
+  static const maxPlaylists = 500;
 
   String encode() {
     final json = jsonEncode({
@@ -52,6 +52,13 @@ class SharedBundle {
         .encode(ZLibCodec(level: 9).encode(utf8.encode(json)))
         .replaceAll('=', '');
   }
+
+  /// Whether [encode] makes a link that brings everything back.
+  bool get fitsInLink =>
+      scenes.length <= maxScenes &&
+      stories.length <= maxStories &&
+      playlists.length <= maxPlaylists &&
+      encode().length <= maxLinkData;
 
   /// Null when [data] is not a bundle (truncated link, other app...).
   static SharedBundle? decode(String data) {
@@ -124,11 +131,17 @@ class _LimitedSink implements Sink<List<int>> {
 }
 
 /// Shows [bundle] as a QR code and a link to copy.
-Future<void> showShareDialog(BuildContext context, SharedBundle bundle) =>
-    showDialog<void>(
-      context: context,
-      builder: (_) => ShareDialog(link: bundle.link),
-    );
+Future<void> showShareDialog(BuildContext context, SharedBundle bundle) async {
+  if (!bundle.fitsInLink) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.l10n.shareTooMuch)));
+    return;
+  }
+  await showDialog<void>(
+    context: context,
+    builder: (_) => ShareDialog(link: bundle.link),
+  );
+}
 
 /// A link as a QR code and a button to copy it.
 class ShareDialog extends StatelessWidget {

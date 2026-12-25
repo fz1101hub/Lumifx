@@ -73,7 +73,7 @@ class _ChildrenDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final preferences = AppScope.of(context).preferences;
+    final AppScope(:preferences, :voices) = AppScope.of(context);
     return AlertDialog(
       title: Text(l10n.childrenEdit),
       content: ListenableBuilder(
@@ -117,6 +117,10 @@ class _ChildrenDialog extends StatelessWidget {
                         ),
                       );
                       if (sure == true) {
+                        // The voices telling their dreams go too.
+                        for (final dream in preferences.dreamsOf(child.id)) {
+                          await voices?.deleteStory(dream.recordingKey);
+                        }
                         await preferences.removeChild(child.id);
                       }
                     },

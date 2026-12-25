@@ -28,10 +28,8 @@ extension HueHouseRoutines on HueBridgeClient {
     }
     final modes = <HueAwayMode>[];
     for (final MapEntry(key: token, value: parts) in byToken.entries) {
-      final ons = <(int, String, String)>[];
+      final ons = <(int, String, String, List<int>)>[];
       final offs = <(int, String)>[];
-      ({int hour, int minute, List<int> days})? first;
-      ({int hour, int minute})? firstOff;
       var name = '';
       var enabled = true;
       for (final (role, id, value) in parts) {
@@ -48,10 +46,7 @@ extension HueHouseRoutines on HueBridgeClient {
         }
         final minutes = at.hour * 60 + at.minute;
         if (role == 'away-on') {
-          ons.add((minutes, id, group));
-          if (first == null || minutes < first.hour * 60 + first.minute) {
-            first = (hour: at.hour, minute: at.minute, days: at.days);
-          }
+          ons.add((minutes, id, group, at.days));
           final label = value['name'];
           if (label is String) {
             name = label;
@@ -59,33 +54,51 @@ extension HueHouseRoutines on HueBridgeClient {
           enabled = enabled && value['status'] == 'enabled';
         } else if (role == 'away-off') {
           offs.add((minutes, id));
-          if (firstOff == null ||
-              minutes < firstOff.hour * 60 + firstOff.minute) {
-            firstOff = (hour: at.hour, minute: at.minute);
-          }
         }
       }
-      if (first == null || firstOff == null || ons.isEmpty) {
+      if (ons.isEmpty || offs.isEmpty) {
         continue;
       }
-      ons.sort((a, b) => a.$1.compareTo(b.$1));
+      // One room after the other, maybe past midnight: 23:50 comes before
+      // 0:05.
+      final on = _firstOfEvening([for (final part in ons) part.$1]);
+      final off = _firstOfEvening([for (final part in offs) part.$1]);
+      ons.sort((a, b) => ((a.$1 - on) % _day).compareTo((b.$1 - on) % _day));
       modes.add(HueAwayMode(
         token: token,
         name: name,
-        groupIds: [for (final (_, _, group) in ons) group],
-        onHour: first.hour,
-        onMinute: first.minute,
-        offHour: firstOff.hour,
-        offMinute: firstOff.minute,
-        days: first.days,
+        groupIds: [for (final (_, _, group, _) in ons) group],
+        onHour: on ~/ 60,
+        onMinute: on % 60,
+        offHour: off ~/ 60,
+        offMinute: off % 60,
+        days: ons.first.$4,
         enabled: enabled,
         scheduleIds: [
-          for (final (_, id, _) in ons) id,
+          for (final (_, id, _, _) in ons) id,
           for (final (_, id) in offs) id,
         ],
       ));
     }
     return modes;
+  }
+
+  static const _day = 24 * 60;
+
+  /// The first of [minutes] of the day, close together but perhaps on both
+  /// sides of midnight: the one after the longest pause.
+  static int _firstOfEvening(List<int> minutes) {
+    final sorted = [...minutes]..sort();
+    var first = sorted.first;
+    var longest = (sorted.first - sorted.last) % _day;
+    for (var i = 1; i < sorted.length; i++) {
+      final pause = sorted[i] - sorted[i - 1];
+      if (pause > longest) {
+        longest = pause;
+        first = sorted[i];
+      }
+    }
+    return first;
   }
 
   /// Stores an away mode: each room on at the start (one after the other,
@@ -176,11 +189,8 @@ extension HueHouseRoutines on HueBridgeClient {
     }
   }
 
-  Future<void> deleteAwayMode(HueAwayMode mode) async {
-    for (final id in mode.scheduleIds) {
-      await _deleteV1('/schedules/$id');
-    }
-  }
+  Future<void> deleteAwayMode(HueAwayMode mode) =>
+      _deleteAll([for (final id in mode.scheduleIds) '/schedules/$id']);
 
   /// The Hue motion sensors.
   Future<List<HueMotionSensor>> fetchMotionSensors() async {
@@ -371,11 +381,8 @@ extension HueHouseRoutines on HueBridgeClient {
     }
   }
 
-  Future<void> deleteNightPath(HueNightPath path) async {
-    for (final id in path.ruleIds) {
-      await _deleteV1('/rules/$id');
-    }
-  }
+  Future<void> deleteNightPath(HueNightPath path) =>
+      _deleteAll([for (final id in path.ruleIds) '/rules/$id']);
 
   Future<String> _postRule(Map<String, Object> body) async {
     final response = await _client

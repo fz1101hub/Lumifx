@@ -53,6 +53,7 @@ class _HomeAwayScreenState extends State<HomeAwayScreen> {
         latitude: here.latitude,
         longitude: here.longitude,
         sensorId: sensor,
+        bridgeId: scope.bridge.credentials?.bridge.id,
       ));
       messenger.showSnackBar(SnackBar(content: Text(l10n.homeAwayIsSet)));
     } on Object catch (error) {
@@ -66,9 +67,14 @@ class _HomeAwayScreenState extends State<HomeAwayScreen> {
   }
 
   Future<void> _stop(HomeAwaySettings settings) async {
-    final scope = AppScope.of(context);
-    await scope.bridge.client?.deletePresenceSensor(settings.sensorId);
-    await scope.preferences.setHomeAway(null);
+    final AppScope(:bridge, :preferences) = AppScope.of(context);
+    // The phone stops watching whatever the bridge answers; the sensor
+    // goes when it does (HomeAwaySync).
+    if (settings.bridgeId ?? bridge.credentials?.bridge.id case final id?) {
+      await preferences
+          .setHomeAwayLeftover((bridgeId: id, sensorId: settings.sensorId));
+    }
+    await preferences.setHomeAway(null);
   }
 
   @override
@@ -79,7 +85,7 @@ class _HomeAwayScreenState extends State<HomeAwayScreen> {
     final preferences = scope.preferences;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.homeAway)),
-      body: scope.bridge.client == null
+      body: scope.bridge.client == null && preferences.homeAway == null
           ? Center(child: Text(l10n.noBridgeConnected))
           : ListenableBuilder(
               listenable: preferences,
@@ -100,7 +106,9 @@ class _HomeAwayScreenState extends State<HomeAwayScreen> {
                       FilledButton.icon(
                         style: FilledButton.styleFrom(
                             minimumSize: const Size.fromHeight(56)),
-                        onPressed: _busy || !scope.homeAway.isSupported
+                        onPressed: _busy ||
+                                scope.bridge.client == null ||
+                                !scope.homeAway.isSupported
                             ? null
                             : _setHere,
                         icon: const Icon(Icons.home_outlined),
@@ -123,30 +131,35 @@ class _HomeAwayScreenState extends State<HomeAwayScreen> {
                         onChanged: (on) => preferences
                             .setHomeAway(settings.copyWith(offOnLeave: on)),
                       ),
-                      const SizedBox(height: 8),
-                      Text(l10n.homeAwayHall,
-                          style: theme.textTheme.titleSmall),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: [
-                          ChoiceChip(
-                            label: Text(l10n.homeAwayHallNone),
-                            selected: settings.hallGroupId == null,
-                            onSelected: (_) => preferences.setHomeAway(
-                                settings.copyWith(hallGroupId: () => null)),
-                          ),
-                          for (final room in rooms)
+                      // The rooms of this home, not of another bridge's.
+                      if (settings.bridgeId == null ||
+                          settings.bridgeId ==
+                              scope.bridge.credentials?.bridge.id) ...[
+                        const SizedBox(height: 8),
+                        Text(l10n.homeAwayHall,
+                            style: theme.textTheme.titleSmall),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
                             ChoiceChip(
-                              label: Text(room.name),
-                              selected: settings.hallGroupId == room.idV1,
+                              label: Text(l10n.homeAwayHallNone),
+                              selected: settings.hallGroupId == null,
                               onSelected: (_) => preferences.setHomeAway(
-                                  settings.copyWith(
-                                      hallGroupId: () => room.idV1)),
+                                  settings.copyWith(hallGroupId: () => null)),
                             ),
-                        ],
-                      ),
+                            for (final room in rooms)
+                              ChoiceChip(
+                                label: Text(room.name),
+                                selected: settings.hallGroupId == room.idV1,
+                                onSelected: (_) => preferences.setHomeAway(
+                                    settings.copyWith(
+                                        hallGroupId: () => room.idV1)),
+                              ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       Text(l10n.homeAwayRadius,
                           style: theme.textTheme.titleSmall),
@@ -163,6 +176,8 @@ class _HomeAwayScreenState extends State<HomeAwayScreen> {
                             ),
                         ],
                       ),
+                      const SizedBox(height: 8),
+                      Text(l10n.homeAwayWifi, style: theme.textTheme.bodySmall),
                       const SizedBox(height: 24),
                       Center(
                         child: OutlinedButton.icon(

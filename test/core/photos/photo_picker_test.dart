@@ -29,4 +29,19 @@ void main() {
     // Already gone: nothing to do, and nothing thrown.
     await discardPickedCopy('${temporary.path}/missing.jpg', temporary);
   });
+
+  test('the whole photo the picker copied goes with the small one', () async {
+    final temporary = Directory('${root.path}/cache')..createSync();
+    final folder =
+        Directory('${temporary.path}/0b0e7a66-2c1d-4a64-9c58-6f7a0c7f1a11')
+          ..createSync();
+    final whole = File('${folder.path}/holiday.jpg')..writeAsBytesSync([1]);
+    final another = Directory('${temporary.path}/other')..createSync();
+    final kept = File('${another.path}/holiday.jpg')..writeAsBytesSync([1]);
+    await discardPickedOriginal(
+        '${temporary.path}/scaled_holiday.jpg', temporary);
+    expect(whole.existsSync(), isFalse);
+    expect(folder.existsSync(), isFalse);
+    expect(kept.existsSync(), isTrue, reason: 'not one of the picker\'s');
+  });
 }

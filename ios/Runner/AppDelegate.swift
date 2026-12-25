@@ -294,8 +294,8 @@ class HomeAwayBridge: NSObject, FlutterPlugin, CLLocationManagerDelegate,
   private func answerAccess() {
     guard let reply = accessReply else { return }
     accessReply = nil
-    let status = manager?.authorizationStatus
-    reply(status == .authorizedAlways || status == .authorizedWhenInUse)
+    // "While using" is not enough: iOS would not wake the app at the circle.
+    reply(manager?.authorizationStatus == .authorizedAlways)
   }
 
   func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
@@ -320,21 +320,32 @@ class HomeAwayBridge: NSObject, FlutterPlugin, CLLocationManagerDelegate,
   /// Watches the circle around home, or stops without settings.
   private func watch() {
     guard let manager = manager else { return }
-    for region in manager.monitoredRegions where region.identifier == Self.region {
-      manager.stopMonitoring(for: region)
+    let watched = manager.monitoredRegions.first { $0.identifier == Self.region }
+    func stop() {
+      if let watched = watched { manager.stopMonitoring(for: watched) }
     }
     guard let config = Self.load(),
       let latitude = config["latitude"] as? Double,
       let longitude = config["longitude"] as? Double,
       let radius = config["radius"] as? Double,
       CLLocationManager.isMonitoringAvailable(for: CLCircularRegion.self)
-    else { return }
+    else {
+      stop()
+      return
+    }
     let region = CLCircularRegion(
       center: CLLocationCoordinate2D(latitude: latitude, longitude: longitude),
       radius: min(radius, manager.maximumRegionMonitoringDistance),
       identifier: Self.region)
     region.notifyOnEntry = true
     region.notifyOnExit = true
+    if let same = watched as? CLCircularRegion, same.radius == region.radius,
+      same.center.latitude == latitude, same.center.longitude == longitude
+    {
+      // Set again on each launch, it could miss the crossing that woke us.
+      return
+    }
+    stop()
     manager.startMonitoring(for: region)
   }
 
@@ -370,7 +381,7 @@ class HomeAwayBridge: NSObject, FlutterPlugin, CLLocationManagerDelegate,
       }
       func call(_ method: String, _ path: String, _ body: String? = nil) async -> Data? {
         guard let url = URL(string: "https://\(host)/api/\(key)\(path)") else { return nil }
-        var request = URLRequest(url: url, timeoutInterval: 5)
+        var request = URLRequest(url: url, timeoutInterval: 4)
         request.httpMethod = method
         if let body = body {
           request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -381,7 +392,14 @@ class HomeAwayBridge: NSObject, FlutterPlugin, CLLocationManagerDelegate,
         else { return nil }
         return data
       }
-      _ = await call("PUT", "/sensors/\(sensor)/state", "{\"presence\":\(entering)}")
+      // The home Wi-Fi may take a moment: iOS gives about half a minute.
+      var told = false
+      for attempt in 0..<4 where !told {
+        if attempt > 0 { try? await Task.sleep(nanoseconds: 3_000_000_000) }
+        told =
+          await call("PUT", "/sensors/\(sensor)/state", "{\"presence\":\(entering)}") != nil
+      }
+      guard told else { return }
       guard let data = await call("GET", "/sensors"),
         let sensors = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
       else { return }

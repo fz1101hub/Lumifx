@@ -12,8 +12,27 @@ class MyTune {
   final List<(Duration, int)> notes;
 
   static const maxNotes = 400;
-  static const maxTunes = 10;
+  static const maxTunes = 50;
   static const maxName = 30;
+
+  MyTune renamed(String name) => MyTune(name: name, notes: notes);
+
+  /// [name], or with the first free number after it when it is one of
+  /// [taken].
+  static String freeName(String name, Iterable<String> taken) {
+    final used = taken.toSet();
+    if (!used.contains(name)) {
+      return name;
+    }
+    for (var n = 2;; n++) {
+      final end = ' ($n)';
+      final room = maxName - end.length;
+      final start = name.length > room ? name.substring(0, room) : name;
+      if (!used.contains('$start$end')) {
+        return '$start$end';
+      }
+    }
+  }
 
   String get encoded {
     final parts = <String>[];

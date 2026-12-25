@@ -13,6 +13,7 @@ class AudioFeatures {
     this.beatCount = 0,
     this.secondsSinceBeat = double.infinity,
     this.bpm,
+    this.beatPeriod,
   });
 
   static const silent = AudioFeatures();
@@ -36,6 +37,38 @@ class AudioFeatures {
   /// Estimated tempo, once a few regular beats have been heard.
   final double? bpm;
 
+  /// Seconds between beats while they come regularly enough to know when
+  /// the next one falls; null otherwise.
+  final double? beatPeriod;
+
+  /// The features as they will be in [seconds], for lights that take that
+  /// long to show them: on a regular beat the next one is due then, so it
+  /// can be sent before it is heard. One beat at most is foretold, and
+  /// nothing without a regular beat: a light late by a blink is better
+  /// than one for a beat that never comes.
+  AudioFeatures ahead(double seconds) {
+    final period = beatPeriod;
+    if (period == null || seconds <= 0 || seconds >= period / 2) {
+      return this;
+    }
+    final since = secondsSinceBeat + seconds;
+    // Two beats missed: the music has stopped or changed.
+    if (secondsSinceBeat > period * 2) {
+      return this;
+    }
+    final next = since >= period;
+    return AudioFeatures(
+      level: level,
+      bass: bass,
+      mid: mid,
+      treble: treble,
+      beatCount: next ? beatCount + 1 : beatCount,
+      secondsSinceBeat: next ? since - period : since,
+      bpm: bpm,
+      beatPeriod: period,
+    );
+  }
+
   AudioFeatures aged(double seconds) => AudioFeatures(
         level: level,
         bass: bass,
@@ -44,6 +77,7 @@ class AudioFeatures {
         beatCount: beatCount,
         secondsSinceBeat: secondsSinceBeat + seconds,
         bpm: bpm,
+        beatPeriod: beatPeriod,
       );
 
   AudioFeatures scaled(double gain) => AudioFeatures(
@@ -54,6 +88,7 @@ class AudioFeatures {
         beatCount: beatCount,
         secondsSinceBeat: secondsSinceBeat,
         bpm: bpm,
+        beatPeriod: beatPeriod,
       );
 }
 
@@ -220,6 +255,7 @@ class AudioAnalyzer {
       beatCount: _beatCount,
       secondsSinceBeat: lastBeat == null ? double.infinity : _now - lastBeat,
       bpm: _tempo(),
+      beatPeriod: _regularPeriod(),
     );
   }
 
@@ -254,6 +290,24 @@ class AudioAnalyzer {
     if (_fluxHistory.length > historyLength) {
       _fluxHistory.removeAt(0);
     }
+  }
+
+  /// The time between beats, when nearly all the recent ones agree on it.
+  double? _regularPeriod() {
+    if (_beatIntervals.length < 5) {
+      return null;
+    }
+    final sorted = [..._beatIntervals]..sort();
+    final median = sorted[sorted.length ~/ 2];
+    final close = [
+      for (final interval in _beatIntervals)
+        if ((interval - median).abs() <= median * 0.08) interval,
+    ];
+    if (close.length < _beatIntervals.length - 1) {
+      return null;
+    }
+    // Finer than one analysis step, which the median alone is not.
+    return close.reduce((a, b) => a + b) / close.length;
   }
 
   double? _tempo() {

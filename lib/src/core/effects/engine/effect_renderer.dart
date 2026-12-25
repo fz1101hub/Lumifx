@@ -94,9 +94,11 @@ class EffectRenderer {
 
   /// Renders the instant [elapsed]. [audio] feeds `music` events and
   /// [screen] `screen` events; without them those render nothing and only
-  /// the background shows.
+  /// the background shows. [idle] is time spent waiting at one instant
+  /// (for the voice, say): the background drifts on through it.
   List<LightFrame> render(
     Duration elapsed, {
+    Duration idle = Duration.zero,
     AudioFeatures? audio,
     ScreenColors? screen,
   }) {
@@ -114,7 +116,8 @@ class EffectRenderer {
     }
 
     final frames = List<LightFrame>.filled(slotCount, LightFrame.off);
-    final seconds = total.inMicroseconds / Duration.microsecondsPerSecond;
+    final seconds =
+        (total + idle).inMicroseconds / Duration.microsecondsPerSecond;
 
     final background = _backgroundAt(local);
     if (background != null) {
@@ -243,7 +246,8 @@ class EffectRenderer {
       _color(p, 'color', LightColor.white),
       _number(p, 'brightness', 1),
     );
-    final alpha = _flashEnvelope(context.progress) * controls.intensity;
+    final alpha = _flashEnvelope(context.progress, context.event.duration) *
+        controls.intensity;
     for (final slot in _targets(p, context.random)) {
       frames[slot] = frames[slot].blend(overlay, alpha);
     }
@@ -256,7 +260,9 @@ class EffectRenderer {
       _number(p, 'brightness', 0.9),
     );
     final pattern = p['pattern'] as String? ?? 'sweep';
-    final edge = _edgeFade(context.progress, 0.1) * controls.intensity;
+    final edge =
+        _edgeFade(context.progress, 0.1, attack: _soon(context, 0.1, 300)) *
+            controls.intensity;
 
     if (pattern == 'random_walk') {
       final step = _millis(p, 'stepDuration', 900);
@@ -308,11 +314,14 @@ class EffectRenderer {
     // Draw every random value up front so the sequence does not depend on
     // which flash is currently active.
     for (var k = 0; k < count; k++) {
-      final start = slice * (k + context.random.nextDouble() * 0.4);
+      // The first comes at once: it is what the words are about.
+      final wait = context.random.nextDouble() * 0.4;
+      final start = k == 0 ? 0.0 : slice * (k + wait);
       final length = slice * 0.55;
       final slot = context.random.nextInt(slotCount);
       if (now >= start && now < start + length) {
-        final alpha = _flashEnvelope((now - start) / length);
+        final alpha = _flashEnvelope(
+            (now - start) / length, Duration(microseconds: length.round()));
         frames[slot] = frames[slot].blend(overlay, alpha * controls.intensity);
       }
     }
@@ -320,7 +329,8 @@ class EffectRenderer {
 
   void _renderDim(_EventContext context, List<LightFrame> frames) {
     final level = _number(context.event.parameters, 'level', 0.1);
-    final amount = _edgeFade(context.progress, 0.15);
+    final amount =
+        _edgeFade(context.progress, 0.15, attack: _soon(context, 0.15, 450));
     final factor = 1 + (level - 1) * amount;
     for (var slot = 0; slot < slotCount; slot++) {
       frames[slot] =
@@ -328,7 +338,7 @@ class EffectRenderer {
     }
   }
 
-  /// A few very short, uneven strikes. Built for streaming: on the REST
+  /// A few very short, uneven strikes, the first at once. Built for streaming: on the REST
   /// API the strikes blur into a single flash.
   void _renderLightning(_EventContext context, List<LightFrame> frames) {
     final p = context.event.parameters;
@@ -341,7 +351,8 @@ class EffectRenderer {
     final plan = [
       for (var k = 0; k < strikes; k++)
         (
-          start: duration * 0.7 * context.random.nextDouble(),
+          start:
+              duration * 0.7 * context.random.nextDouble() * (k == 0 ? 0 : 1),
           length: (40 + context.random.nextInt(90)) * 1000.0,
           peak: 0.6 + 0.4 * context.random.nextDouble(),
           targets: _targets(p, context.random).toList(),
@@ -696,21 +707,30 @@ double _smoothstep(double t) {
 }
 
 /// Fast attack (15%), smooth decay.
-double _flashEnvelope(double progress) {
+double _flashEnvelope(double progress, Duration length) {
   if (progress <= 0 || progress >= 1) {
     return 0;
   }
-  if (progress < 0.15) {
-    return _smoothstep(progress / 0.15);
+  // However long the flash, it is there with the word that names it.
+  final attack = math.min(0.15, 120000 / math.max(1, length.inMicroseconds));
+  if (progress < attack) {
+    return _smoothstep(progress / attack);
   }
-  final decay = 1 - (progress - 0.15) / 0.85;
+  final decay = 1 - (progress - attack) / (1 - attack);
   return decay * decay;
 }
 
-/// 0 at the edges, 1 in the middle, with linear ramps of [ramp] each side.
-double _edgeFade(double progress, double ramp) {
-  if (progress < ramp) {
-    return _smoothstep(progress / ramp);
+/// The part of the event an attack may take: [ramp] of it, and never more
+/// than [ms], so a long event is seen as soon as it is named.
+double _soon(_EventContext context, double ramp, int ms) => math.min(
+    ramp, ms * 1000 / math.max(1, context.event.duration.inMicroseconds));
+
+/// 0 at the edges, 1 in the middle, with smooth ramps of [ramp] each side;
+/// the first takes [attack] when given.
+double _edgeFade(double progress, double ramp, {double? attack}) {
+  final rise = attack ?? ramp;
+  if (progress < rise) {
+    return _smoothstep(progress / rise);
   }
   if (progress > 1 - ramp) {
     return _smoothstep((1 - progress) / ramp);

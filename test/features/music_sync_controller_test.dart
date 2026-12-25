@@ -128,4 +128,25 @@ void main() {
     await music.stop();
     expect(music.status, MusicSyncStatus.idle);
   });
+
+  test('looks ahead for slow lamps, and back for a slow speaker', () async {
+    var now = DateTime(2026);
+    final music = MusicSyncController(FakeAudioInput(), clock: () => now);
+    await music.start();
+    await Future<void>.delayed(Duration.zero);
+    final heard = music.features;
+    final period = heard.beatPeriod!;
+    // Just before the next beat is due.
+    now = now.add(Duration(
+        microseconds:
+            ((period - heard.secondsSinceBeat - 0.05) * 1e6).round()));
+    expect(music.features.beatCount, heard.beatCount);
+    expect(music.featuresIn(const Duration(milliseconds: 100)).beatCount,
+        heard.beatCount + 1);
+    // Heard only later: what came in is not shown yet.
+    final late = music.featuresIn(const Duration(milliseconds: -300));
+    expect(late.beatCount, lessThanOrEqualTo(heard.beatCount));
+    await music.stop();
+    expect(music.featuresIn(const Duration(milliseconds: -300)).beatCount, 0);
+  });
 }

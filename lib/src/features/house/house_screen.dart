@@ -33,6 +33,9 @@ class _HouseScreenState extends State<HouseScreen> {
   HueNightOff? _nightOff;
   bool _loading = false;
 
+  /// The bridge did not answer something: the lists may be incomplete.
+  bool _incomplete = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -49,19 +52,21 @@ class _HouseScreenState extends State<HouseScreen> {
     }
     setState(() => _loading = true);
     final ids = scope.preferences.naturalLightIds;
+    var failed = false;
+    Future<List<T>> list<T>(Future<List<T>> answer) =>
+        answer.catchError((Object _) {
+          failed = true;
+          return <T>[];
+        });
     final results = await Future.wait<Object>([
-      client.fetchAwayModes().catchError((Object _) => <HueAwayMode>[]),
-      client.fetchNightPaths().catchError((Object _) => <HueNightPath>[]),
-      client.fetchMotionSensors().catchError((Object _) => <HueMotionSensor>[]),
-      client
-          .fetchNaturalLights(ids)
-          .catchError((Object _) => <HueNaturalLight>[]),
-      client
-          .fetchLightReminders()
-          .catchError((Object _) => <HueLightReminder>[]),
-      client.fetchNightOff().then<Object>(
-          (off) => <HueNightOff>[if (off != null) off],
-          onError: (Object _) => <HueNightOff>[]),
+      list(client.fetchAwayModes()),
+      list(client.fetchNightPaths()),
+      list(client.fetchMotionSensors()),
+      list(client.fetchNaturalLights(ids)),
+      list(client.fetchLightReminders()),
+      list(client
+          .fetchNightOff()
+          .then((off) => <HueNightOff>[if (off != null) off])),
     ]);
     if (!mounted) {
       return;
@@ -73,6 +78,7 @@ class _HouseScreenState extends State<HouseScreen> {
       _natural = results[3] as List<HueNaturalLight>;
       _reminders = results[4] as List<HueLightReminder>;
       _nightOff = (results[5] as List<HueNightOff>).firstOrNull;
+      _incomplete = failed;
       _loading = false;
     });
   }
@@ -201,6 +207,18 @@ class _HouseScreenState extends State<HouseScreen> {
                 children: [
                   if (_loading && _away == null)
                     const LinearProgressIndicator(),
+                  if (_incomplete)
+                    Card(
+                      color: theme.colorScheme.errorContainer,
+                      child: ListTile(
+                        leading: const Icon(Icons.cloud_off_outlined),
+                        title: Text(l10n.houseIncomplete),
+                        trailing: TextButton(
+                          onPressed: _loading ? null : _load,
+                          child: Text(l10n.retry),
+                        ),
+                      ),
+                    ),
                   header(Icons.flight_takeoff, l10n.awayMode,
                       l10n.awayModeDescription),
                   for (final mode in _away ?? const <HueAwayMode>[])

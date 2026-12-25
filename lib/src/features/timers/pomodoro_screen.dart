@@ -36,16 +36,23 @@ class PomodoroRunningScreen extends StatelessWidget {
               player != null &&
               playback.status != PlaybackStatus.idle;
           if (!running) {
+            final (_, at, length) = pomodoro.phases.last;
+            final finished = playback.playedFor(effect) >= at + length;
             return Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.emoji_events_outlined,
-                      size: 64, color: theme.colorScheme.primary),
+                  Icon(
+                      finished
+                          ? Icons.emoji_events_outlined
+                          : Icons.timer_off_outlined,
+                      size: 64,
+                      color: theme.colorScheme.primary),
                   const SizedBox(height: 16),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Text(l10n.pomodoroDone,
+                    child: Text(
+                        finished ? l10n.pomodoroDone : l10n.timerStopped,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.titleLarge),
                   ),

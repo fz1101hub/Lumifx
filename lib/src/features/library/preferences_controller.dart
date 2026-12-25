@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -142,6 +143,7 @@ class PreferencesController extends ChangeNotifier {
   bool _gentleStart = true;
   bool _soundOn = true;
   double _soundVolume = 0.6;
+  Duration _soundDelay = Duration.zero;
   bool _readAlong = true;
   bool _readAloud = false;
 
@@ -183,17 +185,19 @@ class PreferencesController extends ChangeNotifier {
   /// Days to wait for, soonest first.
   List<Countdown> get countdowns => List.unmodifiable(_countdowns);
 
-  Future<void> saveCountdown(Countdown countdown) {
+  /// Saves [countdown]; false when there is no room for another.
+  Future<bool> saveCountdown(Countdown countdown) async {
+    if (_countdowns.length >= Countdown.maxCountdowns &&
+        !_countdowns.any((c) => c.id == countdown.id)) {
+      return false;
+    }
     _countdowns = [
       for (final c in _countdowns)
         if (c.id != countdown.id) c,
       countdown,
     ]..sort((a, b) => a.date.compareTo(b.date));
-    if (_countdowns.length > Countdown.maxCountdowns) {
-      _countdowns =
-          _countdowns.sublist(_countdowns.length - Countdown.maxCountdowns);
-    }
-    return _changed();
+    await _changed();
+    return true;
   }
 
   Future<void> deleteCountdown(String id) {
@@ -220,9 +224,9 @@ class PreferencesController extends ChangeNotifier {
 
   /// Adds a child, who becomes the active one, and gives back their id.
   Future<String> addChild(String name) async {
-    final id =
-        _children.isEmpty ? '' : 'c${DateTime.now().microsecondsSinceEpoch}';
-    final child = Child.fromJson({'id': id, 'name': name});
+    final uid = 'c${_randomId(12)}';
+    final id = _children.isEmpty ? '' : uid;
+    final child = Child.fromJson({'id': id, 'name': name, 'uid': uid});
     if (child == null || _children.length >= Child.maxChildren) {
       return activeChildId;
     }
@@ -233,12 +237,23 @@ class PreferencesController extends ChangeNotifier {
   }
 
   Future<void> renameChild(String id, String name) {
-    final renamed = Child.fromJson({'id': id, 'name': name});
-    if (renamed == null) {
-      return Future.value();
-    }
-    _children = [for (final c in _children) c.id == id ? renamed : c];
+    _children = [
+      for (final c in _children) c.id == id ? c.renamed(name) ?? c : c
+    ];
     return _changed();
+  }
+
+  /// Before there was sync the first child had no id of their own.
+  void _nameFirstChild() {
+    if (_children.any((c) => c.uid.isEmpty)) {
+      _children = [
+        for (final c in _children)
+          c.uid.isEmpty
+              ? Child(id: c.id, name: c.name, uid: 'c${_randomId(12)}')
+              : c,
+      ];
+      _changedWhileLoading = true;
+    }
   }
 
   /// Removes a child with their stars, routine steps, bedtimes, dreams
@@ -315,10 +330,12 @@ class PreferencesController extends ChangeNotifier {
     ];
     _routineSteps = {
       for (final MapEntry(key: routine, value: steps) in _routineSteps.entries)
-        routine: [
-          for (final s in steps)
-            if (s != key) s
-        ],
+        // One left without steps could never be finished: all of them again.
+        if (steps.any((s) => s != key))
+          routine: [
+            for (final s in steps)
+              if (s != key) s
+          ],
     };
     return _changed();
   }
@@ -452,8 +469,10 @@ class PreferencesController extends ChangeNotifier {
   /// The effects offered in kids mode; null until a grown-up chooses.
   List<String>? get kidsEffects => _kidsEffects;
 
+  static const maxKidsEffects = 200;
+
   Future<void> setKidsEffects(List<String> ids) {
-    _kidsEffects = ids.take(24).toList();
+    _kidsEffects = ids.take(maxKidsEffects).toList();
     return _changed();
   }
 
@@ -475,6 +494,8 @@ class PreferencesController extends ChangeNotifier {
   /// The smart scenes LumiFX made for natural light (the bridge does not
   /// say who made one).
   Set<String> get naturalLightIds => _naturalLights.toSet();
+
+  static const _maxNaturalLights = 200;
 
   Future<void> addNaturalLight(String id) {
     _naturalLights = [..._naturalLights.where((i) => i != id), id];
@@ -592,6 +613,41 @@ class PreferencesController extends ChangeNotifier {
     _homeAway = settings?.encode();
     return _changed();
   }
+
+  String? _homeAwayLeftover;
+
+  /// The presence sensor still to be deleted from its bridge, which did
+  /// not answer when leaving and coming home was switched off.
+  ({String bridgeId, String sensorId})? get homeAwayLeftover =>
+      switch (_homeAwayLeftover?.split('|')) {
+        [final bridge, final sensor] => (bridgeId: bridge, sensorId: sensor),
+        _ => null,
+      };
+
+  Future<void> setHomeAwayLeftover(
+      ({String bridgeId, String sensorId})? sensor) {
+    _homeAwayLeftover =
+        sensor == null ? null : '${sensor.bridgeId}|${sensor.sensorId}';
+    return _changed();
+  }
+
+  String _phoneId = '';
+
+  /// Tells this phone's own schedules on the bridge from those of the
+  /// family's other phones: random, never leaves the home.
+  String get phoneId {
+    if (_phoneId.isEmpty) {
+      _phoneId = _randomId(6);
+      unawaited(_changed());
+    }
+    return _phoneId;
+  }
+
+  static final _random = math.Random.secure();
+
+  static String _randomId(int length) =>
+      List.generate(length, (_) => _random.nextInt(36).toRadixString(36))
+          .join();
 
   String? _calendarLights;
 
@@ -834,6 +890,23 @@ class PreferencesController extends ChangeNotifier {
     return _changed();
   }
 
+  /// How much later than the phone plays it a sound is heard, for the
+  /// lights to wait: a Bluetooth speaker adds a fifth of a second or more
+  /// that the phone does not tell apps about. Negative brings the lights
+  /// forward.
+  Duration get soundDelay => _soundDelay;
+  static const minSoundDelay = Duration(milliseconds: -200);
+  static const maxSoundDelay = Duration(milliseconds: 600);
+
+  Future<void> setSoundDelay(Duration value) {
+    _soundDelay = _clampDelay(value);
+    return _changed();
+  }
+
+  static Duration _clampDelay(Duration value) => value < minSoundDelay
+      ? minSoundDelay
+      : (value > maxSoundDelay ? maxSoundDelay : value);
+
   /// Effects fade in from what the lights show instead of jumping.
   bool get gentleStart => _gentleStart;
 
@@ -864,29 +937,62 @@ class PreferencesController extends ChangeNotifier {
     return _changed();
   }
 
+  /// What is stored could not be read: nothing is written over it, and the
+  /// next launch finds it as it was.
+  bool _unread = false;
+
+  /// Where preferences that make no sense are put aside, instead of being
+  /// written over by the next change.
+  static const brokenKey = '$_key.broken';
+
+  Future<String?> _read() async {
+    for (var attempt = 0;; attempt++) {
+      try {
+        return await _store.read(_key);
+      } on Object catch (error) {
+        debugPrint('Preferences: $error');
+        if (attempt == 2) {
+          _unread = true;
+          return null;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    }
+  }
+
   Future<void> load() async {
     _loading = true;
+    String? raw;
     try {
-      final raw = await _store.read(_key);
+      raw = await _read();
       if (raw == null) {
-        _firstRun = !_dirty;
+        _firstRun = !_dirty && !_unread;
+        // Not the welcome pages of a first launch either.
+        _onboardingDone = _onboardingDone || _unread;
         return;
       }
       // What was saved wins over anything changed before it was read: the
       // saved scenes, stories, profiles and stars must never be lost.
       final json = (jsonDecode(raw) as Map).cast<String, Object?>();
+      _kidsLocked = json['kidsLocked'] == true;
       _favorites = _strings(json['favorites']);
       _recents = _strings(json['recents']);
-      _lastTarget = json['lastTarget'] as String?;
-      _restoreLights = json['restoreLights'] as bool? ?? true;
-      _softFlashes = json['softFlashes'] as bool? ?? false;
-      _flashWarningShown = json['flashWarningShown'] as bool? ?? false;
-      _onboardingDone = json['onboardingDone'] as bool? ?? true;
-      _keepPlayingScreenOff = json['keepPlayingScreenOff'] as bool? ?? true;
-      _gentleStart = json['gentleStart'] as bool? ?? true;
-      _soundOn = json['soundOn'] as bool? ?? true;
+      final target = json['lastTarget'];
+      _lastTarget = target is String ? target : null;
+      _restoreLights = _flag(json['restoreLights'], or: true);
+      _softFlashes = _flag(json['softFlashes'], or: false);
+      _flashWarningShown = _flag(json['flashWarningShown'], or: false);
+      _onboardingDone = _flag(json['onboardingDone'], or: true);
+      _keepPlayingScreenOff = _flag(json['keepPlayingScreenOff'], or: true);
+      _gentleStart = _flag(json['gentleStart'], or: true);
+      _soundOn = _flag(json['soundOn'], or: true);
       _soundVolume = _unit(json['soundVolume'], 0.6);
-      _readAlong = json['readAlong'] as bool? ?? true;
+      _soundDelay = switch (json['soundDelay']) {
+        final num ms when ms.isFinite =>
+          _clampDelay(Duration(milliseconds: ms.round())),
+        _ => Duration.zero,
+      };
+      _readAlong = _flag(json['readAlong'], or: true);
       _readAloud = json['readAloud'] == true;
       _weatherPlace = WeatherPlace.fromJson(json['weatherPlace']);
       _adventOpened = _strings(json['adventOpened']).take(60).toList();
@@ -937,11 +1043,11 @@ class PreferencesController extends ChangeNotifier {
       _kidsActivities =
           activities is List ? _strings(activities).take(10).toList() : null;
       final kids = json['kidsEffects'];
-      _kidsEffects = kids is List ? _strings(kids).take(24).toList() : null;
-      _kidsLocked = json['kidsLocked'] == true;
+      _kidsEffects =
+          kids is List ? _strings(kids).take(maxKidsEffects).toList() : null;
       _naturalLights = _strings(json['naturalLights'])
           .where((id) => id.length <= 80)
-          .take(20)
+          .take(_maxNaturalLights)
           .toList();
       final counting = json['countingBest'];
       _countingBest =
@@ -968,6 +1074,13 @@ class PreferencesController extends ChangeNotifier {
       final homeAway = json['homeAway'];
       _homeAway =
           homeAway is String && homeAway.length <= 300 ? homeAway : null;
+      final leftover = json['homeAwayLeftover'];
+      _homeAwayLeftover =
+          leftover is String && leftover.length <= 100 ? leftover : null;
+      final phone = json['phoneId'];
+      _phoneId = phone is String && RegExp(r'^[0-9a-z]{6}$').hasMatch(phone)
+          ? phone
+          : '';
       final calendar = json['calendarLights'];
       _calendarLights =
           calendar is String && calendar.length <= 80 ? calendar : null;
@@ -1061,12 +1174,28 @@ class PreferencesController extends ChangeNotifier {
         _defaultControls = EffectControls(
           brightness: _unit(controls['brightness'], 1),
           intensity: _unit(controls['intensity'], 1),
-          speed: ((controls['speed'] as num?)?.toDouble() ?? 1).clamp(0.25, 3),
+          speed: switch (controls['speed']) {
+            final num speed when speed.isFinite =>
+              speed.toDouble().clamp(0.25, 3.0),
+            _ => 1,
+          },
         );
       }
-    } on Object {
-      // Unreadable preferences are not worth failing over; start fresh.
+      _familyTimes = _times(json['familyTimes']);
+      _familyGone = _times(json['familyGone']);
+      _nameFirstChild();
+    } on Object catch (error) {
+      // Not worth failing over; but what was there is kept.
+      debugPrint('Preferences: $error');
+      if (raw != null) {
+        try {
+          await _store.write(brokenKey, raw);
+        } on Object {
+          _unread = true;
+        }
+      }
     } finally {
+      _familySeen = _familyNow();
       _loading = false;
       _loaded = true;
       notifyListeners();
@@ -1156,6 +1285,8 @@ class PreferencesController extends ChangeNotifier {
     required List<Playlist> playlists,
     required List<String> favorites,
     required List<Child> children,
+    required Map<String, int> times,
+    required Map<String, int> gone,
   }) {
     _userScenes = [...scenes];
     _userStories = [...stories];
@@ -1165,8 +1296,72 @@ class PreferencesController extends ChangeNotifier {
     if (!_children.any((c) => c.id == _activeChild)) {
       _activeChild = _children.firstOrNull?.id ?? '';
     }
+    // Not changed here and now: when they were made or deleted, on
+    // whichever phone.
+    _familyTimes = {...times};
+    _familyGone = {...gone};
+    _familySeen = _familyNow();
     return _changed();
   }
+
+  /// When each of the family's things (a scene, a favourite, a child's
+  /// name...) was last changed, and when the ones no longer there were
+  /// deleted, in milliseconds since the epoch: how two phones that sync
+  /// tell the newer version.
+  Map<String, int> get familyTimes => Map.unmodifiable(_familyTimes);
+  Map<String, int> get familyGone => Map.unmodifiable(_familyGone);
+  var _familyTimes = <String, int>{};
+  var _familyGone = <String, int>{};
+
+  /// The family's things as last looked at.
+  var _familySeen = <String, String>{};
+
+  static const _maxGone = 1000;
+
+  Map<String, String> _familyNow() => {
+        for (final s in _userScenes) 'scene:${s.id}': jsonEncode(s.toJson()),
+        for (final s in _userStories) 'story:${s.id}': jsonEncode(s.toJson()),
+        for (final p in _playlists) 'playlist:${p.id}': jsonEncode(p.toJson()),
+        for (final f in _favorites) 'favorite:$f': '',
+        for (final c in _children) 'child:${c.uid}': c.name,
+      };
+
+  /// Notes when each thing that differs from last time changed.
+  void _stampFamily() {
+    final now = _familyNow();
+    final clock = DateTime.now().millisecondsSinceEpoch;
+    // Later than what it replaces, even if that came from a phone whose
+    // clock runs ahead.
+    int after(String key) {
+      final last = math.max(_familyTimes[key] ?? 0, _familyGone[key] ?? 0);
+      return math.max(clock, last + 1);
+    }
+
+    for (final MapEntry(:key, :value) in now.entries) {
+      if (_familySeen[key] != value) {
+        _familyTimes[key] = after(key);
+        _familyGone.remove(key);
+      }
+    }
+    for (final key in _familySeen.keys) {
+      if (!now.containsKey(key)) {
+        _familyGone[key] = after(key);
+        _familyTimes.remove(key);
+      }
+    }
+    if (_familyGone.length > _maxGone) {
+      final newest = _familyGone.entries.toList()
+        ..sort((a, b) => b.value.compareTo(a.value));
+      _familyGone = Map.fromEntries(newest.take(_maxGone));
+    }
+    _familySeen = now;
+  }
+
+  static Map<String, int> _times(Object? value) => {
+        if (value is Map)
+          for (final MapEntry(:key, :value) in value.entries)
+            if (key is String && value is int && value >= 0) key: value,
+      };
 
   /// Adds [story], or replaces the one with the same id.
   Future<void> saveUserStory(UserStory story) {
@@ -1276,6 +1471,10 @@ class PreferencesController extends ChangeNotifier {
       _changedWhileLoading = true;
       return Future.value();
     }
+    _stampFamily();
+    if (_unread) {
+      return Future.value();
+    }
     final snapshot = jsonEncode({
       'favorites': _favorites,
       'recents': _recents,
@@ -1288,6 +1487,7 @@ class PreferencesController extends ChangeNotifier {
       'gentleStart': _gentleStart,
       'soundOn': _soundOn,
       'soundVolume': _soundVolume,
+      'soundDelay': _soundDelay.inMilliseconds,
       'readAlong': _readAlong,
       'readAloud': _readAloud,
       'weatherPlace': _weatherPlace?.toJson(),
@@ -1303,6 +1503,10 @@ class PreferencesController extends ChangeNotifier {
       'dreams': [for (final d in _dreams) d.toJson()],
       'calendarLights': _calendarLights,
       'homeAway': _homeAway,
+      'homeAwayLeftover': _homeAwayLeftover,
+      'phoneId': _phoneId,
+      'familyTimes': _familyTimes,
+      'familyGone': _familyGone,
       'myTunes': {for (final t in _myTunes) t.name: t.encoded},
       'noiseLimit': _noiseLimit,
       'teethTune': _teethTune,
@@ -1344,6 +1548,9 @@ class PreferencesController extends ChangeNotifier {
         .then((_) => _store.write(_key, snapshot))
         .catchError((Object error) => debugPrint('Preferences: $error'));
   }
+
+  static bool _flag(Object? value, {required bool or}) =>
+      value is bool ? value : or;
 
   static List<String> _strings(Object? value) =>
       value is List ? value.whereType<String>().toList() : const [];

@@ -466,7 +466,8 @@ class HueBridgeClient {
     // the day after each when the stop is past midnight.
     var start = DateTime(at.year, at.month, at.day, draft.hour, draft.minute);
     if (!start.isAfter(at)) {
-      start = start.add(const Duration(days: 1));
+      // The next day, not 24 hours later: a night may have 23 or 25.
+      start = DateTime(at.year, at.month, at.day + 1, draft.hour, draft.minute);
     }
     try {
       await _postSchedule({
@@ -661,11 +662,8 @@ class HueBridgeClient {
     }
   }
 
-  Future<void> deleteOkToWake(HueOkToWake light) async {
-    for (final id in light.scheduleIds) {
-      await _deleteV1('/schedules/$id');
-    }
-  }
+  Future<void> deleteOkToWake(HueOkToWake light) =>
+      _deleteAll([for (final id in light.scheduleIds) '/schedules/$id']);
 
   /// Pauses or resumes [schedule] (and its stop).
   Future<void> setEffectScheduleEnabled(
@@ -686,11 +684,10 @@ class HueBridgeClient {
 
   /// Removes [schedule], its stop and the scene it recalls.
   Future<void> deleteEffectSchedule(HueEffectSchedule schedule) async {
-    await _deleteV1('/schedules/${schedule.id}');
-    final stopId = schedule.stopId;
-    if (stopId != null) {
-      await _deleteV1('/schedules/$stopId');
-    }
+    await _deleteAll([
+      '/schedules/${schedule.id}',
+      if (schedule.stopId case final stop?) '/schedules/$stop',
+    ]);
     try {
       await _deleteV1('/scenes/${schedule.sceneId}');
     } on HueException {
@@ -714,6 +711,24 @@ class HueBridgeClient {
       throw const HueException('The bridge did not create the schedule');
     }
     return id;
+  }
+
+  /// Deletes every one of [paths], skipping those already gone; what the
+  /// bridge refused is thrown once all have been tried.
+  Future<void> _deleteAll(Iterable<String> paths) async {
+    Object? refused;
+    for (final path in paths) {
+      try {
+        await _deleteV1(path);
+      } on Object catch (error) {
+        if (error is! HueException || !error.isGone) {
+          refused ??= error;
+        }
+      }
+    }
+    if (refused != null) {
+      Error.throwWithStackTrace(refused, StackTrace.current);
+    }
   }
 
   Future<void> _deleteV1(String path) async {
@@ -740,7 +755,9 @@ class HueBridgeClient {
           if (error['type'] == 1) {
             throw const UnauthorizedException();
           }
-          throw HueException('${error['description'] ?? 'Request failed'}');
+          final type = error['type'];
+          throw HueException('${error['description'] ?? 'Request failed'}',
+              type: type is int ? type : null);
         }
       }
     }

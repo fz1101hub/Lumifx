@@ -178,6 +178,7 @@ class _RewardDialogState extends State<_RewardDialog> {
               children: [
                 for (final (i, icon) in rewardIcons.indexed)
                   IconButton(
+                    tooltip: l10n.pictureNumber(i + 1),
                     isSelected: _icon == i,
                     icon: Icon(icon),
                     onPressed: () => setState(() => _icon = i),
@@ -189,11 +190,13 @@ class _RewardDialogState extends State<_RewardDialog> {
             Row(
               children: [
                 IconButton(
+                  tooltip: l10n.fewerStars,
                   icon: const Icon(Icons.remove),
                   onPressed: _cost > 1 ? () => setState(() => _cost--) : null,
                 ),
                 Text('★ $_cost', style: theme.textTheme.titleLarge),
                 IconButton(
+                  tooltip: l10n.moreStars,
                   icon: const Icon(Icons.add),
                   onPressed: _cost < Reward.maxCost
                       ? () => setState(() => _cost++)

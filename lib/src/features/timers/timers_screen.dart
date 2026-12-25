@@ -235,14 +235,20 @@ class TimerRunningScreen extends StatelessWidget {
               player != null &&
               playback.status != PlaybackStatus.idle;
           if (!running) {
+            final finished = playback.playedFor(effect) >= length;
             return Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.celebration_outlined,
-                      size: 64, color: theme.colorScheme.primary),
+                  Icon(
+                      finished
+                          ? Icons.celebration_outlined
+                          : Icons.timer_off_outlined,
+                      size: 64,
+                      color: theme.colorScheme.primary),
                   const SizedBox(height: 16),
-                  Text(l10n.timerDone, style: theme.textTheme.headlineMedium),
+                  Text(finished ? l10n.timerDone : l10n.timerStopped,
+                      style: theme.textTheme.headlineMedium),
                   const SizedBox(height: 24),
                   FilledButton(
                     onPressed: () => Navigator.of(context).pop(),

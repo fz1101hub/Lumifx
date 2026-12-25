@@ -102,6 +102,11 @@ class GuestRemote {
     await server?.close(force: true);
   }
 
+  /// Wrong codes by guest: after [maxWrongCodes] that phone is not
+  /// listened to any more, so the code cannot be guessed.
+  static const maxWrongCodes = 20;
+  final _wrongCodes = <String, int>{};
+
   Future<void> _handle(HttpRequest request) async {
     final response = request.response;
     response.headers
@@ -109,7 +114,14 @@ class GuestRemote {
       ..set('x-content-type-options', 'nosniff');
     try {
       final query = request.uri.queryParameters;
+      final guest = request.connectionInfo?.remoteAddress.address ?? '';
+      final wrong = _wrongCodes[guest] ?? 0;
+      if (wrong >= maxWrongCodes) {
+        response.statusCode = HttpStatus.tooManyRequests;
+        return;
+      }
       if (query['c'] != code) {
+        _wrongCodes[guest] = wrong + 1;
         response.statusCode = HttpStatus.forbidden;
         response.headers.contentType = ContentType.html;
         response.write(_page(text.wrongCode, body: ''));
@@ -208,8 +220,10 @@ button.c{color:#000;font-weight:600}
   /// any.
   static Future<InternetAddress?> lanAddress() async {
     try {
-      for (final interface
-          in await NetworkInterface.list(type: InternetAddressType.IPv4)) {
+      final interfaces =
+          await NetworkInterface.list(type: InternetAddressType.IPv4);
+      // Wi-Fi first: a mobile network may give a private address too.
+      for (final interface in byWifiFirst(interfaces, (i) => i.name)) {
         for (final address in interface.addresses) {
           if (isPrivate(address)) {
             return address;
@@ -221,6 +235,27 @@ button.c{color:#000;font-weight:600}
     }
     return null;
   }
+
+  /// [interfaces] with Wi-Fi (`wlan0` on Android, `en0` on an iPhone)
+  /// and cable first, and without the mobile network's and the VPNs'.
+  static List<T> byWifiFirst<T>(List<T> interfaces, String Function(T) nameOf) {
+    int rank(T i) => switch (nameOf(i).toLowerCase()) {
+          'en0' => 0,
+          final name when name.startsWith('wl') => 0,
+          final name when _elsewhere.any(name.startsWith) => 2,
+          _ => 1,
+        };
+    return [
+      for (final wanted in [0, 1])
+        for (final i in interfaces)
+          if (rank(i) == wanted) i,
+    ];
+  }
+
+  static const _elsewhere = [
+    'rmnet', 'ccmni', 'pdp_ip', 'ppp', 'tun', 'utun', 'ipsec', 'v4-', //
+    'clat', 'dummy',
+  ];
 
   /// 10/8, 172.16/12 or 192.168/16: a home network, never the internet.
   static bool isPrivate(InternetAddress address) {
