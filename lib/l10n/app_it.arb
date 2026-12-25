@@ -1372,7 +1372,6 @@
   "farmSubtitle": "Ogni animale col suo verso e il suo colore",
   "farmDescription": "Tocca un animale: la stanza prende il suo colore e la voce fa il suo verso. Poi indovina: chi fa questo verso?",
   "farmListen": "Ascolta",
-  "farmGuess": "Chi fa questo verso?",
   "farmSays": "{animal} fa {sound}",
   "farmWhoSays": "Chi fa {sound}",
   "farmAnimalCow": "La mucca",

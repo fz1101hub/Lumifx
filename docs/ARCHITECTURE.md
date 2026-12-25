@@ -79,7 +79,18 @@ the scenes made in the Hue app (`PUT scene/{id}` with `recall: active`).
 - `EffectPlayer` advances effect time by wall time × speed and feeds a
   `LightOutput`. `RateLimitedLightOutput` keeps REST traffic within ~10
   commands per second, giving the budget to the lights whose state changed
-  most, with transitions matching the time since their last update.
+  most, with transitions matching the time since their last update. A lamp
+  whose command failed is tried again after 250 ms, then twice as long each
+  time up to 5 s. When nothing has gone through for 4 s it calls `onTrouble`
+  (again every 30 s, and once when the lamps answer): `PlaybackController`
+  refreshes the bridge, which finds it at a new address or says it is gone.
+- `FlashGuard` keeps every lamp, and the room as a whole, under three
+  flashes a second: after a clear rise in light, colour-weighted light or
+  redness the next one waits 400 ms, whatever the speed slider says. It is
+  off only for effects with `hasRapidFlashes` (lightning, beats, music),
+  which warn before they play, and on for those too with "Soften flashes".
+  `flash_safety_test.dart` plays every other built-in effect at three times
+  its speed and counts.
 - Hue Entertainment streaming is just another `LightOutput`, so effects do
   not change when the transport does.
 
@@ -276,7 +287,9 @@ the kids mode ones.
 `FileVoiceRecordings` keeps one AAC file per line of a user story under
 the app support directory (`voices/<story>/<second>.m4a`), indexed at
 start; `ReadAloud` plays a recorded line in place of the system voice,
-and plays recordings even with Read aloud off.
+and plays recordings even with Read aloud off. When a story is edited,
+`rearrange` moves each recording to its line's new second and deletes those
+of lines taken out. Moments at the same second are one line.
 
 ### Speech and photos
 
@@ -973,7 +986,8 @@ up for by sending the light earlier.
   is heard, and does not go on to the next line, nor end the story, while
   one is still being told. The background drifts on meanwhile (`idle`).
   Limits: 2.5 s for a voice to start (one that never reports is not waited
-  for again), 20 s for a line. Breathing, games, Pomodoro, birthdays, tunes
+  for again), 20 s for a line (33 s for a recorded one). A line cut short by
+  a pause is told again on resume. Breathing, games, Pomodoro, birthdays, tunes
   and `gen:rt:` effects are never held (`narrationLeads`).
 - Words and lights mean the same: a line whose light belongs to a later
   sentence ("Oh no, the wrong ingredient! Crackle! Flash!") has its beats in

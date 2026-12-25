@@ -1372,7 +1372,6 @@
   "farmSubtitle": "Chaque animal avec son cri et sa couleur",
   "farmDescription": "Touche un animal : la pièce prend sa couleur et la voix fait son cri. Puis devine : qui fait ce cri ?",
   "farmListen": "Écouter",
-  "farmGuess": "Qui fait ce cri ?",
   "farmSays": "{animal} fait {sound}",
   "farmWhoSays": "Qui fait {sound}",
   "farmAnimalCow": "La vache",

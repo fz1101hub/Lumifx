@@ -1372,7 +1372,6 @@
   "farmSubtitle": "Jedes Tier mit seinem Laut und seiner Farbe",
   "farmDescription": "Tippe auf ein Tier: Der Raum nimmt seine Farbe an und die Stimme macht seinen Laut. Dann rate: Wer macht das?",
   "farmListen": "Zuhören",
-  "farmGuess": "Wer macht das?",
   "farmSays": "{animal} macht {sound}",
   "farmWhoSays": "Wer macht {sound}",
   "farmAnimalCow": "Die Kuh",

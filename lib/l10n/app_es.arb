@@ -1372,7 +1372,6 @@
   "farmSubtitle": "Cada animal con su sonido y su color",
   "farmDescription": "Toca un animal: la habitación toma su color y la voz hace su sonido. Luego adivina: ¿quién hace este sonido?",
   "farmListen": "Escuchar",
-  "farmGuess": "¿Quién hace este sonido?",
   "farmSays": "{animal} hace {sound}",
   "farmWhoSays": "¿Quién hace {sound}",
   "farmAnimalCow": "La vaca",

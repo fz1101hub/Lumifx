@@ -1372,7 +1372,6 @@
   "farmSubtitle": "どうぶつの鳴き声と色",
   "farmDescription": "どうぶつをタップすると、へやがその色になり、声が鳴き声をまねします。つぎはクイズ。この鳴き声はだれ？",
   "farmListen": "きく",
-  "farmGuess": "この鳴き声はだれ？",
   "farmSays": "{animal}は{sound}となきます",
   "farmWhoSays": "{sound}となくのはだれ？",
   "farmAnimalCow": "うし",

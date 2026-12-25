@@ -1372,7 +1372,6 @@
   "farmSubtitle": "Elk dier met zijn geluid en zijn kleur",
   "farmDescription": "Tik op een dier: de kamer krijgt zijn kleur en de stem maakt zijn geluid. Raad dan: wie maakt dit geluid?",
   "farmListen": "Luisteren",
-  "farmGuess": "Wie maakt dit geluid?",
   "farmSays": "{animal} zegt {sound}",
   "farmWhoSays": "Wie zegt {sound}",
   "farmAnimalCow": "De koe",

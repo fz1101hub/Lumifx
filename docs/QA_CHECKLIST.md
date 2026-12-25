@@ -885,6 +885,25 @@ build before every store release.
       pairs and finishes; reinstalling over an existing install with data
       (an update) does not show them.
 
+## This round: independent audit
+
+- [ ] Speed at its highest, "Soften flashes" off: Cinderella, the three
+      little pigs and counting sheep never flicker; Thunderstorm still does,
+      after its warning.
+- [ ] Sleep timer: while the lights are fading out, choose another effect.
+      The lights come back at once and the timer starts again.
+- [ ] Read aloud: pause in the middle of a sentence, then resume: the
+      sentence is told again from its start.
+- [ ] TV Sync playing, then a story chosen: the first words are the story's
+      first words.
+- [ ] A story of your own with recorded lines: move a line to another
+      second, save, play: the recording comes at the new second. A recording
+      of 30 seconds is heard to its end.
+- [ ] Unplug the bridge while a scene plays: within some ten seconds the app
+      says it cannot be reached; plug it back in and the lights go on.
+- [ ] Tooth fairy, bridge unplugged: cancelling says it could not, and the
+      visit is still shown.
+
 ## This round: fuller stories and ten new ones
 
 - [ ] Play three or four stories you know with Read aloud on: each goes on

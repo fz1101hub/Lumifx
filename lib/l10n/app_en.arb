@@ -5643,10 +5643,6 @@
   "@farmListen": {
     "description": "Light farm mode: listen to the animals"
   },
-  "farmGuess": "Who says this?",
-  "@farmGuess": {
-    "description": "Light farm mode: guess the animal"
-  },
   "farmSays": "The {animal} says {sound}",
   "@farmSays": {
     "description": "Said aloud: the animal and its sound",
