@@ -106,4 +106,12 @@ void main() {
     expect(private('8.8.8.8'), isFalse);
     expect(private('127.0.0.1'), isFalse);
   });
+
+  test('the Wi-Fi address comes before any other, mobile ones never', () {
+    List<String> order(List<String> names) =>
+        GuestRemote.byWifiFirst(names, (n) => n);
+    expect(order(['rmnet_data0', 'tun0', 'eth0', 'wlan0']), ['wlan0', 'eth0']);
+    expect(order(['lo0', 'pdp_ip0', 'en0', 'utun3', 'en1']),
+        ['en0', 'lo0', 'en1']);
+  });
 }

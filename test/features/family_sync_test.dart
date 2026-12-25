@@ -240,4 +240,75 @@ void main() {
         FamilySync.join('8.8.8.8', 80, '123456', const FamilyBundle()),
         throwsA(isA<FamilySyncException>()));
   });
+
+  test('nothing goes to a phone that does not know the code', () async {
+    final heard = <int>[];
+    // Says yes to everything, as a LumiFX phone would.
+    final fake = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(fake.close);
+    fake.listen((socket) {
+      var lines = 0;
+      socket.listen((data) {
+        heard.addAll(data);
+        lines++;
+        socket.write(lines == 1 ? '${'a' * 32}\n' : '${'b' * 64}\n');
+      }, onError: (_) {});
+    });
+    final mine = await phone();
+    await mine.addChild('Mia');
+    await expectLater(
+        FamilySync.join(
+            '127.0.0.1', fake.port, 'ABCDEFGHJK', FamilyBundle.of(mine)),
+        throwsA(isA<FamilySyncException>()));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(heard, isNotEmpty);
+    final text = utf8.decode(heard, allowMalformed: true);
+    expect(text, isNot(contains('Mia')));
+    expect(text, isNot(contains('ABCDEFGHJK')), reason: 'nor is the code said');
+    expect(heard.length, lessThan(200), reason: 'a hello and a proof');
+  });
+
+  test('who listens on the Wi-Fi hears no names', () async {
+    final host = await phone();
+    await host.addChild('Mia');
+    final guest = await phone();
+    await guest.addChild('Leo');
+    final sharing =
+        FamilySyncHost(mine: () => FamilyBundle.of(host), onJoined: (_) {});
+    await sharing.start(InternetAddress.loopbackIPv4);
+    addTearDown(sharing.stop);
+
+    // In the middle, passing everything on.
+    final heard = <int>[];
+    final middle = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(middle.close);
+    middle.listen((from) async {
+      final to = await Socket.connect('127.0.0.1', sharing.port!);
+      from.listen((data) {
+        heard.addAll(data);
+        to.add(data);
+      }, onDone: to.destroy, onError: (_) {});
+      to.listen((data) {
+        heard.addAll(data);
+        from.add(data);
+      }, onDone: from.destroy, onError: (_) {});
+    });
+    final typed = sharing.code.toLowerCase().replaceRange(5, 5, ' - ');
+    final theirs = await FamilySync.join(
+        '127.0.0.1', middle.port, typed, FamilyBundle.of(guest));
+    expect(theirs.children.single.name, 'Mia');
+    final text = utf8.decode(heard, allowMalformed: true);
+    for (final secret in ['Mia', 'Leo', 'children', sharing.code]) {
+      expect(text, isNot(contains(secret)));
+    }
+  });
+
+  test('a code is long, and easy to read aloud', () {
+    final codes = {for (var i = 0; i < 50; i++) FamilySync.newCode()};
+    expect(codes, hasLength(50));
+    for (final code in codes) {
+      expect(code, matches(RegExp(r'^[2-9A-HJ-NP-Z]{10}$')));
+      expect(FamilySync.tidyCode(' ${code.toLowerCase()}-'), code);
+    }
+  });
 }

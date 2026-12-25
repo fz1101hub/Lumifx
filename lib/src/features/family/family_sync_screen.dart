@@ -213,8 +213,9 @@ class _FamilySyncScreenState extends State<FamilySyncScreen> {
           const SizedBox(height: 8),
           TextField(
             controller: _joinCode,
-            keyboardType: TextInputType.number,
-            maxLength: 6,
+            textCapitalization: TextCapitalization.characters,
+            autocorrect: false,
+            maxLength: 12,
             decoration: InputDecoration(
               labelText: l10n.familySyncCodeField,
               border: const OutlineInputBorder(),

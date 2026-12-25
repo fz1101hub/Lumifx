@@ -2137,7 +2137,7 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 200)));
     await tester.pump();
     expect(find.byType(QrImageView), findsOneWidget);
-    expect(find.textContaining(RegExp(r'^Code \d{6}$')), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Code [2-9A-Z]{10}$')), findsOneWidget);
     await tester.runAsync(() async {
       await tester.pageBack();
       await Future<void>.delayed(const Duration(milliseconds: 100));

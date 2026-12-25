@@ -1,8 +1,14 @@
+/// The family's phones kept the same: what is shared, how two phones'
+/// things become one, and the exchange over the home Wi-Fi.
+library;
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
+
+import 'package:pointycastle/export.dart';
 
 import '../guests/guest_remote.dart';
 import '../library/preferences_controller.dart';
@@ -315,11 +321,21 @@ class FamilyBundle {
   }
 }
 
-/// The exchange between two phones on the home Wi-Fi, over a plain socket:
-/// `LUMIFX-SYNC/1 <code> <length>` and the joining phone's things, then
-/// `OK <length>` and the sharing phone's. Both then merge.
+/// The exchange between two phones on the home Wi-Fi, over one socket.
+///
+/// Both first prove that they know the code shown on the sharing phone,
+/// without saying it; only then does either send anything, encrypted
+/// (AES-GCM) with a key made from the code. Lines are text, `->` is the
+/// phone that joins:
+///
+///     -> LUMIFX-SYNC/2 <its nonce>
+///     <- <the host's nonce>
+///     -> <proof>
+///     <- <proof>
+///     -> <length>, then its sealed bundle
+///     <- <length>, then the host's
 abstract final class FamilySync {
-  static const _hello = 'LUMIFX-SYNC/1';
+  static const _hello = 'LUMIFX-SYNC/2';
   static const timeout = Duration(seconds: 10);
 
   /// Whether [host] is an address on a home network: the children's names
@@ -330,13 +346,25 @@ abstract final class FamilySync {
         (GuestRemote.isPrivate(address) || address.isLoopback);
   }
 
+  /// No 0 and O, no 1 and I: read from one phone and typed on another.
+  static const _alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  static const codeLength = 10;
+
+  /// Long enough (50 bits) that whoever listens to the exchange cannot
+  /// try every code on what they heard.
   static String newCode([math.Random? random]) {
     final r = random ?? math.Random.secure();
-    return List.generate(6, (_) => r.nextInt(10)).join();
+    return List.generate(
+        codeLength, (_) => _alphabet[r.nextInt(_alphabet.length)]).join();
   }
 
+  /// [code] as typed: small letters, spaces and dashes do not matter.
+  static String tidyCode(String code) =>
+      code.toUpperCase().replaceAll(RegExp('[^0-9A-Z]'), '');
+
   /// Joins the phone sharing at [host]:[port] with [code]: sends [mine],
-  /// returns theirs.
+  /// returns theirs. Nothing is sent to a phone that does not know the
+  /// code.
   static Future<FamilyBundle> join(
       String host, int port, String code, FamilyBundle mine) async {
     if (!isHome(host)) {
@@ -344,20 +372,20 @@ abstract final class FamilySync {
     }
     final socket = await Socket.connect(host, port, timeout: timeout);
     try {
-      final body = utf8.encode(jsonEncode(mine.toJson()));
-      socket.add(utf8.encode('$_hello $code ${body.length}\n'));
-      socket.add(body);
-      await socket.flush();
       final reader = _Reader(socket);
-      final header = await reader.line().timeout(timeout);
-      final words = header.split(' ');
-      final length =
-          words.length == 2 && words[0] == 'OK' ? int.tryParse(words[1]) : null;
-      if (length == null || length < 0 || length > FamilyBundle.maxBytes) {
-        throw const FamilySyncException('refused');
+      final nonce = _Secret.nonce();
+      socket.write('$_hello $nonce\n');
+      final theirNonce = await reader.line().timeout(timeout);
+      if (!_Secret.isNonce(theirNonce)) {
+        throw const FamilySyncException('not a LumiFX phone');
       }
-      final theirs = FamilyBundle.fromJson(
-          jsonDecode(utf8.decode(await reader.bytes(length).timeout(timeout))));
+      final secret = _Secret(tidyCode(code), nonce, theirNonce);
+      socket.write('${secret.proof(host: false)}\n');
+      if (await reader.line().timeout(timeout) != secret.proof(host: true)) {
+        throw const FamilySyncException('wrong code');
+      }
+      await _send(socket, secret.seal(mine, fromHost: false));
+      final theirs = secret.open(await _receive(reader), fromHost: true);
       if (theirs == null) {
         throw const FamilySyncException('unreadable');
       }
@@ -366,6 +394,75 @@ abstract final class FamilySync {
       socket.destroy();
     }
   }
+
+  static Future<void> _send(Socket socket, Uint8List sealed) async {
+    socket
+      ..write('${sealed.length}\n')
+      ..add(sealed);
+    await socket.flush();
+  }
+
+  static Future<Uint8List> _receive(_Reader reader) async {
+    final length = int.tryParse(await reader.line().timeout(timeout));
+    if (length == null ||
+        length < 0 ||
+        length > FamilyBundle.maxBytes + _Secret.tagBytes) {
+      throw const FamilySyncException('refused');
+    }
+    return Uint8List.fromList(await reader.bytes(length).timeout(timeout));
+  }
+}
+
+/// What both phones make out of the code for one exchange.
+class _Secret {
+  factory _Secret(String code, String joinNonce, String hostNonce) {
+    final keys = (PBKDF2KeyDerivator(HMac(SHA256Digest(), 64))
+          ..init(Pbkdf2Parameters(
+              utf8.encode('$joinNonce$hostNonce'), _iterations, 64)))
+        .process(utf8.encode(code));
+    return _Secret._(
+        Uint8List.sublistView(keys, 0, 32), Uint8List.sublistView(keys, 32));
+  }
+
+  _Secret._(this._proofKey, this._sealKey);
+
+  static const _iterations = 5000;
+  static const tagBytes = 16;
+
+  final Uint8List _proofKey;
+  final Uint8List _sealKey;
+
+  static String nonce() {
+    final random = math.Random.secure();
+    return List.generate(32, (_) => random.nextInt(16).toRadixString(16))
+        .join();
+  }
+
+  static bool isNonce(String text) => RegExp(r'^[0-9a-f]{32}$').hasMatch(text);
+
+  String proof({required bool host}) {
+    final mac = (HMac(SHA256Digest(), 64)..init(KeyParameter(_proofKey)))
+        .process(utf8.encode(host ? 'host' : 'join'));
+    return [for (final b in mac) b.toRadixString(16).padLeft(2, '0')].join();
+  }
+
+  /// The key is new at each exchange and seals one message each way, so
+  /// the direction is nonce enough.
+  GCMBlockCipher _cipher(bool sealing, {required bool fromHost}) =>
+      GCMBlockCipher(AESEngine())
+        ..init(
+            sealing,
+            AEADParameters(KeyParameter(_sealKey), tagBytes * 8,
+                Uint8List(12)..[0] = fromHost ? 2 : 1, Uint8List(0)));
+
+  Uint8List seal(FamilyBundle bundle, {required bool fromHost}) =>
+      _cipher(true, fromHost: fromHost)
+          .process(utf8.encode(jsonEncode(bundle.toJson())));
+
+  /// Null when it is no bundle; throws when it was not sealed with this.
+  FamilyBundle? open(Uint8List sealed, {required bool fromHost}) =>
+      FamilyBundle.fromJson(jsonDecode(
+          utf8.decode(_cipher(false, fromHost: fromHost).process(sealed))));
 }
 
 class FamilySyncException implements Exception {
@@ -397,7 +494,7 @@ class FamilySyncHost {
   /// Someone kept trying: sharing has stopped.
   final void Function()? onBlocked;
 
-  /// A code has a million values: a few tries tell nothing.
+  /// A family mistypes once or twice; more is someone guessing.
   static const maxWrongCodes = 5;
   var _wrongCodes = 0;
 
@@ -423,32 +520,33 @@ class FamilySyncHost {
       final reader = _Reader(socket);
       final words =
           (await reader.line().timeout(FamilySync.timeout)).split(' ');
-      if (words.length != 3 || words[0] != FamilySync._hello) {
+      if (words.length != 2 ||
+          words[0] != FamilySync._hello ||
+          !_Secret.isNonce(words[1]) ||
+          _wrongCodes >= maxWrongCodes) {
         return;
       }
+      final nonce = _Secret.nonce();
+      socket.write('$nonce\n');
+      final proof = await reader.line().timeout(FamilySync.timeout);
+      final secret = _Secret(code, words[1], nonce);
       if (_wrongCodes >= maxWrongCodes) {
         return;
       }
-      if (words[1] != code) {
+      if (proof != secret.proof(host: false)) {
         if (++_wrongCodes == maxWrongCodes) {
           await stop();
           onBlocked?.call();
         }
         return;
       }
-      final length = int.tryParse(words[2]);
-      if (length == null || length < 0 || length > FamilyBundle.maxBytes) {
-        return;
-      }
-      final theirs = FamilyBundle.fromJson(jsonDecode(
-          utf8.decode(await reader.bytes(length).timeout(FamilySync.timeout))));
+      socket.write('${secret.proof(host: true)}\n');
+      final theirs =
+          secret.open(await FamilySync._receive(reader), fromHost: false);
       if (theirs == null) {
         return;
       }
-      final body = utf8.encode(jsonEncode(mine().toJson()));
-      socket.add(utf8.encode('OK ${body.length}\n'));
-      socket.add(body);
-      await socket.flush();
+      await FamilySync._send(socket, secret.seal(mine(), fromHost: true));
       onJoined(theirs);
     } on Object {
       // A stranger or a dropped connection: nothing changes.
@@ -458,11 +556,16 @@ class FamilySyncHost {
   }
 }
 
-/// Reads a line, then a number of bytes, from a socket.
+/// Reads lines and numbers of bytes from a socket.
 class _Reader {
   _Reader(Stream<Uint8List> stream) {
-    _subscription = stream.listen((chunk) {
-      _buffer.addAll(chunk);
+    stream.listen((chunk) {
+      if (_buffer.length + chunk.length > _most) {
+        // Nobody sends this much.
+        _done = true;
+      } else {
+        _buffer.addAll(chunk);
+      }
       _check();
     }, onDone: () {
       _done = true;
@@ -473,7 +576,7 @@ class _Reader {
     });
   }
 
-  late final StreamSubscription<Uint8List> _subscription;
+  static const _most = FamilyBundle.maxBytes + 1024;
   final _buffer = <int>[];
   var _done = false;
   bool Function()? _waiting;
@@ -510,7 +613,6 @@ class _Reader {
       if (_buffer.length >= count) {
         final data = _buffer.sublist(0, count);
         _buffer.removeRange(0, count);
-        unawaited(_subscription.cancel());
         done.complete(data);
         return true;
       }
