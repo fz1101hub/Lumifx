@@ -38,6 +38,9 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    # Shown in Settings: the text the stores link to.
+    - docs/PRIVACY_POLICY.md
 
 flutter_launcher_icons:
   image_path: assets/icon/icon.png

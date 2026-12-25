@@ -15,6 +15,7 @@ import '../library/preferences_controller.dart';
 import '../library/sharing.dart';
 import '../home/wall_panel_screen.dart';
 import '../links/links_screen.dart';
+import 'privacy_screen.dart';
 import 'voice_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -205,6 +206,20 @@ class SettingsScreen extends StatelessWidget {
               ListTile(
                 title: Text(l10n.appTitle),
                 subtitle: Text(l10n.aboutDescription),
+              ),
+              ListTile(
+                leading: const Icon(Icons.privacy_tip_outlined),
+                title: Text(l10n.privacyPolicy),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const PrivacyScreen()),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.description_outlined),
+                title: Text(l10n.licences),
+                onTap: () => showLicensePage(
+                    context: context, applicationName: l10n.appTitle),
               ),
             ],
           );

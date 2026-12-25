@@ -4066,7 +4066,7 @@
   "@notificationLightsTo": {
     "description": "End of the quiet hours"
   },
-  "keepPlayingScreenOffIos": "Effects with sounds go on when the iPhone locks, shown on the lock screen with a Stop button. Effects without sounds stop, as iOS requires.",
+  "keepPlayingScreenOffIos": "Effects with sounds go on when the iPhone locks. Effects without sounds stop, as iOS requires.",
   "@keepPlayingScreenOffIos": {
     "description": "iPhone: explains the screen-off setting (effects with sounds keep playing, with lock screen controls)"
   },
@@ -7052,7 +7052,7 @@
   "@homeAwaySubtitle": {
     "description": "Home: what leaving and coming home does"
   },
-  "homeAwayDescription": "Set home where you are now. When the last one with LumiFX (or the Hue app's Home & Away) leaves, every light goes off; coming home after dark, the hall lights up. The phone watches a circle around home by itself, also with the app closed. Your location stays on the phone; only \"home\" or \"away\" reaches the bridge.",
+  "homeAwayDescription": "LumiFX collects location data to switch the lights off when the last one leaves and to light the hall when you come home after dark, even when the app is closed or not in use. Set home where you are now: the phone watches a circle around it by itself. Your location stays on the phone; only \"home\" or \"away\" reaches the bridge. The Hue app's Home & Away counts too.",
   "@homeAwayDescription": {
     "description": "Leaving and coming home: how it works and what is shared"
   },
@@ -7219,5 +7219,17 @@
   "houseIncomplete": "The bridge did not answer: something set may be missing here.",
   "@houseIncomplete": {
     "description": "Around the house: the bridge did not answer some questions"
+  },
+  "homeAwayWifi": "The bridge can only be told over the home Wi-Fi. If it does not reach as far as the circle, the lights may stay on when you leave: choose the smallest circle.",
+  "@homeAwayWifi": {
+    "description": "Under the settings of leaving and coming home: its limit"
+  },
+  "privacyPolicy": "Privacy policy",
+  "@privacyPolicy": {
+    "description": "Settings: opens the privacy policy"
+  },
+  "licences": "Open-source licences",
+  "@licences": {
+    "description": "Settings: opens the licences of the open-source software used"
   }
 }

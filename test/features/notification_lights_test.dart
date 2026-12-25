@@ -201,4 +201,28 @@ void main() {
     expect(platform.configured, [null]);
     sync.dispose();
   });
+
+  test('before the bridge is read from the phone, the lights are kept',
+      () async {
+    final platform = _FakePlatform();
+    final preferences = PreferencesController(store: InMemoryKeyValueStore());
+    await preferences.load();
+    await preferences.setNotificationLights(
+        const NotificationLightsSettings(enabled: true).withRule(_whatsapp));
+    final bridge = BridgeController(
+      store: InMemoryCredentialStore(_credentials),
+      clientFactory: (pin, key) => HueBridgeClient(
+        host: pin.host,
+        client: MockClient((_) async => throw http.ClientException('away')),
+        applicationKey: key,
+      ),
+    );
+    // The app opens: the preferences are there before the bridge's keys.
+    final sync = NotificationLightsSync(
+        platform: platform, preferences: preferences, bridge: bridge);
+    expect(platform.configured, isEmpty);
+    await bridge.initialize();
+    expect(platform.configured, isEmpty);
+    sync.dispose();
+  });
 }

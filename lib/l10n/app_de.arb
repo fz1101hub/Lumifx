@@ -1034,7 +1034,7 @@
   "notificationLightsQuietSubtitle": "In dieser Zeit blinkt nichts",
   "notificationLightsFrom": "Von",
   "notificationLightsTo": "Bis",
-  "keepPlayingScreenOffIos": "Effekte mit Tönen laufen weiter, wenn das iPhone sperrt, und erscheinen auf dem Sperrbildschirm mit einer Stopp-Taste. Effekte ohne Töne halten an, wie iOS es verlangt.",
+  "keepPlayingScreenOffIos": "Effekte mit Tönen laufen weiter, wenn das iPhone sperrt. Effekte ohne Töne halten an, wie iOS es verlangt.",
   "countBest": "Bestwert: {count}",
   "countNewBest": "Neuer Rekord!",
   "morse": "Geheimbotschaften",
@@ -1680,7 +1680,7 @@
   "familySyncFailed": "Das andere Handy war nicht erreichbar. Sind beide im WLAN zu Hause und ist dort der Abgleich geöffnet?",
   "homeAway": "Gehen und Heimkommen",
   "homeAwaySubtitle": "Licht aus, wenn der Letzte geht, der Flur hell beim Heimkommen",
-  "homeAwayDescription": "Lege dein Zuhause dort fest, wo du gerade bist. Wenn der Letzte mit LumiFX (oder mit „Zuhause & Unterwegs“ der Hue App) geht, gehen alle Lampen aus; kommst du im Dunkeln heim, leuchtet der Flur. Das Handy überwacht selbst einen Kreis ums Zuhause, auch bei geschlossener App. Dein Standort bleibt auf dem Handy; die Bridge erfährt nur „zu Hause“ oder „unterwegs“.",
+  "homeAwayDescription": "LumiFX erfasst Standortdaten, um das Licht auszuschalten, wenn der Letzte geht, und den Flur zu beleuchten, wenn du im Dunkeln heimkommst – auch wenn die App geschlossen ist oder nicht verwendet wird. Lege dein Zuhause dort fest, wo du gerade bist: Das Handy überwacht selbst einen Kreis darum. Dein Standort bleibt auf dem Handy; die Bridge erfährt nur „zu Hause“ oder „unterwegs“. Auch „Zuhause & Unterwegs“ der Hue App zählt.",
   "homeAwaySetHere": "Hier ist Zuhause",
   "homeAwayOffOnLeave": "Wer zuletzt geht, schaltet alle Lampen aus",
   "homeAwayHall": "Leuchtet beim Heimkommen im Dunkeln",
@@ -1709,5 +1709,8 @@
   "pictureNumber": "Bild {number}",
   "fewerStars": "Weniger Sterne",
   "moreStars": "Mehr Sterne",
-  "houseIncomplete": "Die Bridge hat nicht geantwortet: Hier kann etwas Eingestelltes fehlen."
+  "houseIncomplete": "Die Bridge hat nicht geantwortet: Hier kann etwas Eingestelltes fehlen.",
+  "homeAwayWifi": "Die Bridge ist nur über das WLAN zu Hause erreichbar. Reicht es nicht bis zum Kreis, können die Lampen beim Gehen anbleiben: Wähle den kleinsten Kreis.",
+  "privacyPolicy": "Datenschutzerklärung",
+  "licences": "Open-Source-Lizenzen"
 }

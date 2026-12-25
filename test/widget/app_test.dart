@@ -122,6 +122,8 @@ import 'package:lumifx/src/features/routines/star_shop_screen.dart';
 import 'package:lumifx/src/features/timers/light_timer.dart';
 import 'package:lumifx/src/features/timers/pomodoro_screen.dart';
 import 'package:lumifx/src/features/timers/timers_screen.dart';
+import 'package:lumifx/src/features/settings/privacy_screen.dart';
+import 'package:lumifx/src/features/settings/settings_screen.dart';
 import 'package:lumifx/src/features/weather/weather_screen.dart';
 import 'package:lumifx/src/features/library/user_scene.dart';
 import 'package:lumifx/src/features/library/sharing.dart';
@@ -5318,6 +5320,27 @@ void _auditTests() {
     await tester.pumpAndSettle();
     expect(preferences.children.single.name, 'Anna');
     expect(voices.deleted, [dream.recordingKey]);
+  });
+
+  testWidgets('the privacy policy can be read in the app, in one language',
+      (tester) async {
+    await _pumpApp(tester);
+    await _open(tester, const SettingsScreen());
+    await tester.scrollUntilVisible(find.text('Open-source licences'), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Privacy policy'));
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pumpAndSettle();
+    expect(find.text('LumiFX Privacy Policy'), findsOneWidget);
+    final document = File(PrivacyScreen.asset).readAsStringSync();
+    final english = PrivacyScreen.textFor(document, 'de');
+    final italian = PrivacyScreen.textFor(document, 'it');
+    expect(english, contains('## Children'));
+    expect(english, isNot(contains('## Minori')));
+    expect(italian, startsWith('# Informativa sulla privacy'));
+    expect(PrivacyScreen.blocksOf('One\ntwo\n\n- a\n  b\n- c'),
+        ['One two', '- a b', '- c']);
   });
 
   // Overflows are errors in tests: the page only has to be shown.

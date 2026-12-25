@@ -1034,7 +1034,7 @@
   "notificationLightsQuietSubtitle": "Nada pisca nesse horário",
   "notificationLightsFrom": "Das",
   "notificationLightsTo": "Às",
-  "keepPlayingScreenOffIos": "Efeitos com som continuam quando o iPhone bloqueia, na tela bloqueada com um botão Parar. Efeitos sem som param, como o iOS exige.",
+  "keepPlayingScreenOffIos": "Efeitos com som continuam quando o iPhone bloqueia. Efeitos sem som param, como o iOS exige.",
   "countBest": "Recorde: {count}",
   "countNewBest": "Novo recorde!",
   "morse": "Mensagens secretas",
@@ -1680,7 +1680,7 @@
   "familySyncFailed": "Não foi possível falar com o outro celular. Os dois estão no Wi-Fi de casa, com a tela de sincronização aberta?",
   "homeAway": "Sair e voltar para casa",
   "homeAwaySubtitle": "Luzes apagadas quando o último sai, a entrada acesa ao voltar",
-  "homeAwayDescription": "Defina a casa onde você está agora. Quando o último com o LumiFX (ou com \"Em casa e fora\" do app Hue) sai, todas as luzes se apagam; ao voltar depois de escurecer, a entrada se acende. O celular vigia sozinho um círculo ao redor de casa, mesmo com o app fechado. Sua localização fica no celular; a bridge só recebe \"em casa\" ou \"fora\".",
+  "homeAwayDescription": "O LumiFX coleta dados de localização para apagar as luzes quando o último sai e acender a entrada quando você volta depois de escurecer, mesmo com o app fechado ou sem uso. Defina a casa onde você está agora: o celular vigia sozinho um círculo ao redor. Sua localização fica no celular; a bridge só recebe \"em casa\" ou \"fora\". O \"Em casa e fora\" do app Hue também conta.",
   "homeAwaySetHere": "Minha casa é aqui",
   "homeAwayOffOnLeave": "O último a sair apaga todas as luzes",
   "homeAwayHall": "Acende ao voltar depois de escurecer",
@@ -1709,5 +1709,8 @@
   "pictureNumber": "Imagem {number}",
   "fewerStars": "Menos estrelas",
   "moreStars": "Mais estrelas",
-  "houseIncomplete": "A bridge não respondeu: algo configurado pode estar faltando aqui."
+  "houseIncomplete": "A bridge não respondeu: algo configurado pode estar faltando aqui.",
+  "homeAwayWifi": "A bridge só pode ser avisada pelo Wi-Fi de casa. Se ele não chega até o círculo, as luzes podem ficar acesas quando você sai: escolha o menor círculo.",
+  "privacyPolicy": "Política de privacidade",
+  "licences": "Licenças de código aberto"
 }

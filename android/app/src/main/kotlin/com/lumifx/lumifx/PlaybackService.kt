@@ -53,14 +53,21 @@ class PlaybackService : Service() {
             }
             ACTION_FAVOURITE -> listener?.onActionRequested("favourite")
             ACTION_BEDTIME -> listener?.onActionRequested("bedtime")
-            ACTION_SHOW -> show(
-                intent.getStringExtra(EXTRA_TITLE) ?: "LumiFX",
-                intent.getStringExtra(EXTRA_TEXT) ?: "",
-                intent.getStringExtra(EXTRA_STOP) ?: "Stop",
-                intent.getBooleanExtra(EXTRA_MICROPHONE, false),
-                intent.getStringExtra(EXTRA_FAVOURITE),
-                intent.getStringExtra(EXTRA_BEDTIME),
-            )
+            ACTION_SHOW -> {
+                show(
+                    intent.getStringExtra(EXTRA_TITLE) ?: "LumiFX",
+                    intent.getStringExtra(EXTRA_TEXT) ?: "",
+                    intent.getStringExtra(EXTRA_STOP) ?: "Stop",
+                    intent.getBooleanExtra(EXTRA_MICROPHONE, false),
+                    intent.getStringExtra(EXTRA_FAVOURITE),
+                    intent.getStringExtra(EXTRA_BEDTIME),
+                )
+                starting = false
+                if (stopWanted) {
+                    stopWanted = false
+                    stopSelf()
+                }
+            }
             else -> stopSelf()
         }
         return START_NOT_STICKY
@@ -206,6 +213,13 @@ class PlaybackService : Service() {
         @SuppressLint("StaticFieldLeak")
         private var instance: PlaybackService? = null
 
+        /**
+         * Started, and not in the foreground yet: Android ends an app that
+         * stops its service in between, so the stop waits.
+         */
+        private var starting = false
+        private var stopWanted = false
+
         private const val CHANNEL_ID = "playback"
         private const val NOTIFICATION_ID = 0x4C47
         private const val ACTION_SHOW = "com.lumifx.lumifx.PLAYBACK_SHOW"
@@ -231,6 +245,7 @@ class PlaybackService : Service() {
             favouriteLabel: String? = null,
             bedtimeLabel: String? = null,
         ) {
+            stopWanted = false
             // Restarting a foreground service from the background is not
             // allowed on Android 12+, updating the running one is.
             val running = instance
@@ -246,10 +261,20 @@ class PlaybackService : Service() {
                 .putExtra(EXTRA_MICROPHONE, microphone)
                 .putExtra(EXTRA_FAVOURITE, favouriteLabel)
                 .putExtra(EXTRA_BEDTIME, bedtimeLabel)
-            ContextCompat.startForegroundService(context, intent)
+            starting = true
+            try {
+                ContextCompat.startForegroundService(context, intent)
+            } catch (e: Exception) {
+                starting = false
+                throw e
+            }
         }
 
         fun hide(context: Context) {
+            if (starting) {
+                stopWanted = true
+                return
+            }
             context.stopService(Intent(context, PlaybackService::class.java))
         }
     }

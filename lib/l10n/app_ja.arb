@@ -1034,7 +1034,7 @@
   "notificationLightsQuietSubtitle": "この時間は光りません",
   "notificationLightsFrom": "開始",
   "notificationLightsTo": "終了",
-  "keepPlayingScreenOffIos": "サウンド付きのエフェクトはiPhoneをロックしても続き、ロック画面に停止ボタン付きで表示されます。サウンドのないエフェクトは、iOSの決まりにより止まります。",
+  "keepPlayingScreenOffIos": "サウンド付きのエフェクトはiPhoneをロックしても続きます。サウンドのないエフェクトは、iOSの決まりにより止まります。",
   "countBest": "ベスト：{count}",
   "countNewBest": "新記録！",
   "morse": "ひみつのメッセージ",
@@ -1680,7 +1680,7 @@
   "familySyncFailed": "もう1台に接続できませんでした。2台とも家のWi-Fiにつながっていて、相手の同期画面が開いていますか？",
   "homeAway": "外出と帰宅",
   "homeAwaySubtitle": "最後の人が出たら消灯、帰宅時は玄関を点灯",
-  "homeAwayDescription": "いまいる場所を「家」に設定します。LumiFX（またはHueアプリの在宅/外出）を使う最後の人が出かけるとすべてのライトが消え、暗くなってから帰ると玄関が点きます。アプリを閉じていてもスマホが家の周りの円を見守ります。位置情報はスマホの中だけで、ブリッジに伝わるのは「在宅」か「外出」だけです。",
+  "homeAwayDescription": "LumiFXは、最後の人が出かけたらライトを消し、暗くなってから帰ると玄関を点けるために、アプリを閉じているときや使っていないときも位置情報を収集します。いまいる場所を「家」に設定すると、スマホが周りの円を見守ります。位置情報はスマホの中だけで、ブリッジに伝わるのは「在宅」か「外出」だけです。Hueアプリの在宅/外出も数に入ります。",
   "homeAwaySetHere": "ここを家にする",
   "homeAwayOffOnLeave": "最後の人が出たらすべて消灯",
   "homeAwayHall": "暗くなってから帰宅したら点灯",
@@ -1709,5 +1709,8 @@
   "pictureNumber": "絵 {number}",
   "fewerStars": "星を減らす",
   "moreStars": "星を増やす",
-  "houseIncomplete": "ブリッジが応答しませんでした。設定したものがここに出ていないことがあります。"
+  "houseIncomplete": "ブリッジが応答しませんでした。設定したものがここに出ていないことがあります。",
+  "homeAwayWifi": "ブリッジには家のWi-Fiからしか伝えられません。Wi-Fiが円まで届かないと、出かけてもライトが点いたままになることがあります。いちばん小さい円を選んでください。",
+  "privacyPolicy": "プライバシーポリシー",
+  "licences": "オープンソースライセンス"
 }

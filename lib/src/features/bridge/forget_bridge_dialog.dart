@@ -40,7 +40,9 @@ Future<bool> confirmForgetBridge(
     await playback.stop().timeout(const Duration(seconds: 3), onTimeout: () {});
   }
   // Nor is this phone at home for a bridge it no longer knows.
-  if (preferences.homeAway case final homeAway?) {
+  if (preferences.homeAway case final homeAway?
+      when homeAway.bridgeId == null ||
+          homeAway.bridgeId == bridge.credentials?.bridge.id) {
     try {
       await bridge.client
           ?.deletePresenceSensor(homeAway.sensorId)

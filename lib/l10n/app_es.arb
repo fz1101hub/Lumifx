@@ -1034,7 +1034,7 @@
   "notificationLightsQuietSubtitle": "Durante estas horas no parpadea nada",
   "notificationLightsFrom": "Desde",
   "notificationLightsTo": "Hasta",
-  "keepPlayingScreenOffIos": "Los efectos con sonido siguen cuando el iPhone se bloquea, en la pantalla de bloqueo con un botón para detenerlos. Los efectos sin sonido se detienen, como exige iOS.",
+  "keepPlayingScreenOffIos": "Los efectos con sonido siguen cuando el iPhone se bloquea. Los efectos sin sonido se detienen, como exige iOS.",
   "countBest": "Récord: {count}",
   "countNewBest": "¡Nuevo récord!",
   "morse": "Mensajes secretos",
@@ -1680,7 +1680,7 @@
   "familySyncFailed": "No se pudo contactar con el otro teléfono. ¿Están los dos en el Wi-Fi de casa, con su pantalla de sincronización abierta?",
   "homeAway": "Salir y volver a casa",
   "homeAwaySubtitle": "Luces apagadas cuando sale el último, la entrada encendida al volver",
-  "homeAwayDescription": "Fija tu casa donde estás ahora. Cuando sale el último con LumiFX (o con «Casa y fuera» de la app Hue), todas las luces se apagan; al volver de noche, la entrada se enciende. El teléfono vigila solo un círculo alrededor de casa, incluso con la app cerrada. Tu ubicación se queda en el teléfono; al puente solo le llega «en casa» o «fuera».",
+  "homeAwayDescription": "LumiFX recopila datos de ubicación para apagar las luces cuando sale el último y encender la entrada cuando vuelves de noche, incluso con la app cerrada o sin usar. Fija tu casa donde estás ahora: el teléfono vigila solo un círculo alrededor. Tu ubicación se queda en el teléfono; al Bridge solo le llega «en casa» o «fuera». También cuenta «Casa y fuera» de la app Hue.",
   "homeAwaySetHere": "Mi casa está aquí",
   "homeAwayOffOnLeave": "El último en salir apaga todas las luces",
   "homeAwayHall": "Se enciende al volver de noche",
@@ -1709,5 +1709,8 @@
   "pictureNumber": "Imagen {number}",
   "fewerStars": "Menos estrellas",
   "moreStars": "Más estrellas",
-  "houseIncomplete": "El Bridge no ha respondido: aquí puede faltar algo configurado."
+  "houseIncomplete": "El Bridge no ha respondido: aquí puede faltar algo configurado.",
+  "homeAwayWifi": "Al Bridge solo se le puede avisar por el Wi-Fi de casa. Si no llega hasta el círculo, las luces pueden quedarse encendidas al salir: elige el círculo más pequeño.",
+  "privacyPolicy": "Política de privacidad",
+  "licences": "Licencias de código abierto"
 }

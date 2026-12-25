@@ -1034,7 +1034,7 @@
   "notificationLightsQuietSubtitle": "In queste ore non lampeggia nulla",
   "notificationLightsFrom": "Dalle",
   "notificationLightsTo": "Alle",
-  "keepPlayingScreenOffIos": "Gli effetti con suoni continuano quando l'iPhone si blocca, mostrati nella schermata di blocco con un pulsante Stop. Quelli senza suoni si fermano, come richiede iOS.",
+  "keepPlayingScreenOffIos": "Gli effetti con suoni continuano quando l'iPhone si blocca. Quelli senza suoni si fermano, come richiede iOS.",
   "countBest": "Record: {count}",
   "countNewBest": "Nuovo record!",
   "morse": "Messaggi segreti",
@@ -1680,7 +1680,7 @@
   "familySyncFailed": "Impossibile raggiungere l'altro telefono. Sono entrambi sul Wi-Fi di casa, con la sua schermata di sincronizzazione aperta?",
   "homeAway": "Uscire e rientrare",
   "homeAwaySubtitle": "Luci spente quando esce l'ultimo, l'ingresso acceso al rientro",
-  "homeAwayDescription": "Imposta casa dove sei adesso. Quando esce l'ultimo con LumiFX (o con \"Casa e fuori\" dell'app Hue), tutte le luci si spengono; rientrando col buio, l'ingresso si accende. Il telefono sorveglia da solo un cerchio intorno a casa, anche con l'app chiusa. La tua posizione resta sul telefono; al bridge arriva solo \"in casa\" o \"fuori\".",
+  "homeAwayDescription": "LumiFX raccoglie dati sulla posizione per spegnere le luci quando esce l'ultimo e accendere l'ingresso quando rientri col buio, anche quando l'app è chiusa o non in uso. Imposta casa dove sei adesso: il telefono sorveglia da solo un cerchio intorno. La tua posizione resta sul telefono; al bridge arriva solo \"in casa\" o \"fuori\". Conta anche \"Casa e fuori\" dell'app Hue.",
   "homeAwaySetHere": "Imposta casa qui",
   "homeAwayOffOnLeave": "L'ultimo che esce spegne tutte le luci",
   "homeAwayHall": "Si accende rientrando col buio",
@@ -1709,5 +1709,8 @@
   "pictureNumber": "Immagine {number}",
   "fewerStars": "Meno stelle",
   "moreStars": "Più stelle",
-  "houseIncomplete": "Il Bridge non ha risposto: qui potrebbe mancare qualcosa di impostato."
+  "houseIncomplete": "Il Bridge non ha risposto: qui potrebbe mancare qualcosa di impostato.",
+  "homeAwayWifi": "Al bridge si può parlare solo dal Wi-Fi di casa. Se non arriva fino al cerchio, uscendo le luci possono restare accese: scegli il cerchio più piccolo.",
+  "privacyPolicy": "Informativa sulla privacy",
+  "licences": "Licenze open source"
 }

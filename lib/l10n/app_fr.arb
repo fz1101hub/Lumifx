@@ -1034,7 +1034,7 @@
   "notificationLightsQuietSubtitle": "Rien ne clignote pendant ces heures",
   "notificationLightsFrom": "De",
   "notificationLightsTo": "À",
-  "keepPlayingScreenOffIos": "Les effets avec des sons continuent quand l'iPhone se verrouille, affichés sur l'écran verrouillé avec un bouton Stop. Les effets sans son s'arrêtent, comme l'exige iOS.",
+  "keepPlayingScreenOffIos": "Les effets avec des sons continuent quand l'iPhone se verrouille. Les effets sans son s'arrêtent, comme l'exige iOS.",
   "countBest": "Record : {count}",
   "countNewBest": "Nouveau record !",
   "morse": "Messages secrets",
@@ -1680,7 +1680,7 @@
   "familySyncFailed": "Impossible de joindre l'autre téléphone. Sont-ils tous deux sur le Wi-Fi de la maison, avec son écran de synchronisation ouvert ?",
   "homeAway": "Partir et rentrer",
   "homeAwaySubtitle": "Lumières éteintes au départ du dernier, l'entrée allumée au retour",
-  "homeAwayDescription": "Définissez la maison là où vous êtes. Quand le dernier avec LumiFX (ou avec « Domicile et absence » de l'app Hue) part, toutes les lumières s'éteignent ; en rentrant à la nuit tombée, l'entrée s'allume. Le téléphone surveille seul un cercle autour de la maison, même app fermée. Votre position reste sur le téléphone ; seul « à la maison » ou « absent » parvient au pont.",
+  "homeAwayDescription": "LumiFX collecte des données de localisation pour éteindre les lumières quand le dernier part et allumer l'entrée quand vous rentrez à la nuit tombée, même quand l'app est fermée ou n'est pas utilisée. Définissez la maison là où vous êtes : le téléphone surveille seul un cercle autour. Votre position reste sur le téléphone ; seul « à la maison » ou « absent » parvient au Bridge. « Domicile et absence » de l'app Hue compte aussi.",
   "homeAwaySetHere": "La maison est ici",
   "homeAwayOffOnLeave": "Le dernier qui part éteint toutes les lumières",
   "homeAwayHall": "S'allume en rentrant à la nuit tombée",
@@ -1709,5 +1709,8 @@
   "pictureNumber": "Image {number}",
   "fewerStars": "Moins d'étoiles",
   "moreStars": "Plus d'étoiles",
-  "houseIncomplete": "Le Bridge n'a pas répondu : un réglage peut manquer ici."
+  "houseIncomplete": "Le Bridge n'a pas répondu : un réglage peut manquer ici.",
+  "homeAwayWifi": "Le Bridge n'est joignable que par le Wi-Fi de la maison. S'il ne va pas jusqu'au cercle, les lumières peuvent rester allumées à votre départ : choisissez le plus petit cercle.",
+  "privacyPolicy": "Politique de confidentialité",
+  "licences": "Licences open source"
 }

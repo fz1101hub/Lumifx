@@ -13,6 +13,7 @@ class HomeAwaySettings {
     required this.latitude,
     required this.longitude,
     required this.sensorId,
+    this.bridgeId,
     this.radius = 150,
     this.offOnLeave = true,
     this.hallGroupId,
@@ -33,6 +34,10 @@ class HomeAwaySettings {
   /// This phone's presence sensor on the bridge.
   final String sensorId;
 
+  /// The bridge of this home: with several, the others are other homes.
+  /// Null in settings from before it was kept.
+  final String? bridgeId;
+
   static const radiusChoices = [100, 150, 300];
 
   String encode() => jsonEncode({
@@ -42,6 +47,7 @@ class HomeAwaySettings {
         'off': offOnLeave,
         'hall': hallGroupId,
         'sensor': sensorId,
+        'bridge': bridgeId,
       });
 
   static HomeAwaySettings? decode(String? text) {
@@ -55,6 +61,7 @@ class HomeAwaySettings {
       }
       final lat = json['lat'], lon = json['lon'], r = json['r'];
       final sensor = json['sensor'], hall = json['hall'];
+      final bridge = json['bridge'];
       if (lat is! num ||
           lon is! num ||
           lat.abs() > 90 ||
@@ -73,6 +80,7 @@ class HomeAwaySettings {
         offOnLeave: json['off'] != false,
         hallGroupId: hall as String?,
         sensorId: sensor,
+        bridgeId: bridge is String ? bridge : null,
       );
     } on FormatException {
       return null;
@@ -83,11 +91,13 @@ class HomeAwaySettings {
     int? radius,
     bool? offOnLeave,
     String? Function()? hallGroupId,
+    String? bridgeId,
   }) =>
       HomeAwaySettings(
         latitude: latitude,
         longitude: longitude,
         sensorId: sensorId,
+        bridgeId: bridgeId ?? this.bridgeId,
         radius: radius ?? this.radius,
         offOnLeave: offOnLeave ?? this.offOnLeave,
         hallGroupId: hallGroupId == null ? this.hallGroupId : hallGroupId(),
@@ -160,16 +170,27 @@ class HomeAwaySync {
     if (!platform.isSupported || !preferences.isLoaded) {
       return;
     }
-    final settings = preferences.homeAway;
+    var settings = preferences.homeAway;
     unawaited(_forgetSensor());
-    // Paired but not connected yet: keep what the phone has. With the
-    // bridge forgotten there is nothing left to watch for.
-    if (settings != null &&
-        bridge.credentials == null &&
-        bridge.status != BridgeStatus.unpaired) {
+    final current = bridge.credentials;
+    if (settings != null && current == null) {
+      // Not read yet: keep what the phone has. With the bridge forgotten
+      // there is nothing left to watch for.
+      if (bridge.status != BridgeStatus.unpaired) {
+        return;
+      }
+    }
+    if (settings != null && settings.bridgeId == null && current != null) {
+      // From before the bridge was kept with them: it is this one.
+      settings = settings.copyWith(bridgeId: current.bridge.id);
+      unawaited(preferences.setHomeAway(settings));
       return;
     }
-    final config = homeAwayConfig(settings, bridge.credentials);
+    // Home stays home while another home's bridge is in use.
+    final credentials = [if (current != null) current, ...bridge.otherBridges]
+        .where((c) => c.bridge.id == settings?.bridgeId)
+        .firstOrNull;
+    final config = homeAwayConfig(settings, credentials);
     final encoded = config == null ? '' : jsonEncode(config);
     if (encoded == _sent) {
       return;

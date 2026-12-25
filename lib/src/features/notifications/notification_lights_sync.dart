@@ -32,11 +32,15 @@ class NotificationLightsSync {
       return;
     }
     final settings = preferences.notificationLights;
-    // Paired but not connected yet (or the bridge is away): the service
-    // keeps what it has rather than losing the lights; but switched off,
-    // or with no apps left, it must stop at once, bridge or not.
+    // The bridge not read from the phone yet, not connected yet or away:
+    // the service keeps what it has rather than losing the lights; but
+    // switched off, or with no apps left, it must stop at once, bridge or
+    // not.
     final off = !settings.enabled || settings.rules.isEmpty;
-    if (!off && bridge.credentials != null && bridge.home == null) {
+    if (!off &&
+        bridge.home == null &&
+        (bridge.credentials != null ||
+            bridge.status != BridgeStatus.unpaired)) {
       return;
     }
     final config = off

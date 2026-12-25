@@ -1034,7 +1034,7 @@
   "notificationLightsQuietSubtitle": "Tijdens deze uren knippert er niets",
   "notificationLightsFrom": "Van",
   "notificationLightsTo": "Tot",
-  "keepPlayingScreenOffIos": "Effecten met geluid gaan door als de iPhone vergrendelt, op het toegangsscherm met een stopknop. Effecten zonder geluid stoppen, zoals iOS vereist.",
+  "keepPlayingScreenOffIos": "Effecten met geluid gaan door als de iPhone vergrendelt. Effecten zonder geluid stoppen, zoals iOS vereist.",
   "countBest": "Record: {count}",
   "countNewBest": "Nieuw record!",
   "morse": "Geheime berichten",
@@ -1680,7 +1680,7 @@
   "familySyncFailed": "De andere telefoon was niet bereikbaar. Zitten beide op de wifi thuis, met het synchronisatiescherm open?",
   "homeAway": "Weggaan en thuiskomen",
   "homeAwaySubtitle": "Licht uit als de laatste weggaat, de gang aan bij thuiskomst",
-  "homeAwayDescription": "Stel je huis in waar je nu bent. Als de laatste met LumiFX (of met 'Thuis en weg' van de Hue-app) weggaat, gaan alle lampen uit; kom je in het donker thuis, dan gaat de gang aan. De telefoon bewaakt zelf een cirkel rond je huis, ook met de app dicht. Je locatie blijft op de telefoon; de bridge krijgt alleen 'thuis' of 'weg'.",
+  "homeAwayDescription": "LumiFX verzamelt locatiegegevens om de lampen uit te doen als de laatste weggaat en de gang te verlichten als je in het donker thuiskomt, ook als de app gesloten is of niet wordt gebruikt. Stel je huis in waar je nu bent: de telefoon bewaakt zelf een cirkel eromheen. Je locatie blijft op de telefoon; de Bridge krijgt alleen 'thuis' of 'weg'. 'Thuis en weg' van de Hue-app telt ook mee.",
   "homeAwaySetHere": "Hier is thuis",
   "homeAwayOffOnLeave": "Wie als laatste weggaat, zet alle lampen uit",
   "homeAwayHall": "Gaat aan bij thuiskomst in het donker",
@@ -1709,5 +1709,8 @@
   "pictureNumber": "Plaatje {number}",
   "fewerStars": "Minder sterren",
   "moreStars": "Meer sterren",
-  "houseIncomplete": "De Bridge gaf geen antwoord: hier kan iets ontbreken dat is ingesteld."
+  "houseIncomplete": "De Bridge gaf geen antwoord: hier kan iets ontbreken dat is ingesteld.",
+  "homeAwayWifi": "De Bridge is alleen bereikbaar via de wifi thuis. Reikt die niet tot de cirkel, dan kunnen de lampen aan blijven als je weggaat: kies de kleinste cirkel.",
+  "privacyPolicy": "Privacybeleid",
+  "licences": "Opensourcelicenties"
 }
