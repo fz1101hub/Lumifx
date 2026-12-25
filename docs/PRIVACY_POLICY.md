@@ -1,12 +1,13 @@
 # LumiFX Privacy Policy
 
-_Last updated: 27 October 2026_
+_Last updated: 25 December 2026_
 
 LumiFX is an app that plays lighting effects on Philips Hue lights. It is
 designed to work on your phone and your home network. We do not run
 servers, we do not have accounts, and we do not collect, store or sell any
-personal data. The only thing that ever leaves your home network is
-described under "Weather lights" below, and only if you use them.
+personal data. Only two things ever leave your home network, both
+described below: the search for your Hue Bridge, which asks a Philips Hue
+service, and "Weather lights", only if you use them.
 
 ## What the app does with data
 
@@ -81,14 +82,15 @@ reads where you are once, on your phone, to set home; then your phone's
 own geofencing watches a circle around it. When you cross it, your phone
 tells your Hue Bridge only "home" or "away" (a presence sensor of its
 own, named "LumiFX phone"), switches the lights off if nobody else is
-home and, after dark, lights the room you chose. Your location never
-leaves your phone. "Stop watching" removes the presence sensor from the
-bridge and the circle from your phone.
+home and, after dark, lights the room you chose. The place set as home is
+stored on your phone only, and LumiFX sends your location to nobody. "Stop watching" removes the presence
+sensor from the bridge, and the place and the circle from your phone.
 
 **Photos (scene from a photo).** In the scene editor, "From a photo" lets
 you choose a photo or take one. The app reads its main colours on your
-phone; the photo is not kept or sent anywhere. The small copy the system
-picker hands to the app is deleted as soon as its colours are read.
+phone; the photo is not kept or sent anywhere. The temporary copies the
+system picker makes for the app are deleted as soon as its colours are
+read.
 
 **Reading stories aloud.** If you switch on "Read aloud", the words of the
 stories and game calls are read by your phone's own text-to-speech voice.
@@ -112,7 +114,8 @@ text-to-speech voice, as described above.
 morning and evening routines, their names (as you type them), their
 routine steps, the stars they earn and spend, and the rewards and costs
 you set in the star shop are stored on your phone only, with the other
-preferences, and are never sent anywhere. On iPhone, like other app
+preferences. They go to another phone only when you sync it with yours
+("Your family's other phone" below). On iPhone, like other app
 data, they may be part of your own iCloud device backup. Removing a
 child deletes their stars and steps; uninstalling the app deletes
 everything. The bedtime ritual puts the chosen child's name in
@@ -128,8 +131,8 @@ anywhere else, and it stops listening when you leave the party screen.
 **Weather lights.** If you use Weather lights, the city name you type in
 the search is sent to Open-Meteo (open-meteo.com) to find matching places,
 and the coordinates of the place you choose are sent to Open-Meteo to get
-its weather. The app never uses your phone's location. The chosen place is
-stored on your phone only, until you change it or uninstall the app.
+its weather. Weather lights never use your phone's location. The chosen
+place is stored on your phone only, until you change it or uninstall the app.
 Open-Meteo is an independent weather service with its own terms
 (open-meteo.com/en/terms).
 
@@ -155,17 +158,10 @@ notification (Android 13 and later ask once for permission to show it) and,
 during a Music Sync effect, keeps using the microphone exactly as described
 above. You can turn this off in Settings.
 
-**Lock screen and playing with the iPhone locked.** While an effect plays
-on your lights, iPhones with iOS 16.1 or later can show it on the lock
-screen and in the Dynamic Island (a Live Activity): the effect's name,
-the room, its colours and a Stop button, visible without unlocking the
-phone. The app creates and updates it on your phone and sends nothing
-anywhere to show it (no push service is used). Effects with sounds or a
-tune keep playing while the iPhone is locked, because iOS lets an app
-run in the background while it plays sound; effects without sounds
-(Music Sync among them) still stop when the iPhone locks. Both follow "Keep playing with the screen off" in
-Settings, and Live Activities can also be turned off for LumiFX in the
-iPhone's Settings.
+**Playing with the iPhone locked.** Effects with sounds or a tune keep
+playing while the iPhone is locked, because iOS lets an app run in the
+background while it plays sound; effects without sounds (Music Sync among
+them) stop when the iPhone locks. You can turn this off in Settings.
 
 **NFC stickers.** On Android, when you tap "Write on a sticker" and hold
 an NFC sticker to the phone, LumiFX writes one `lumifx://` link on it,
@@ -208,7 +204,8 @@ scenes are stored on your own Hue Bridge, like those made in the Hue app.
 **Preferences.** Favourites, recently played effects, playback settings,
 the stars and steps of the morning and evening routines, the children's
 names, the star shop's rewards, the bedtime ritual's choices, and the
-scenes and stories you make are stored on your phone only.
+scenes and stories you make are stored on your phone only, unless you
+share them or sync your family's phones.
 
 ## Network connections
 
@@ -230,8 +227,10 @@ scenes and stories you make are stored on your phone only.
   beyond the pick, and it stops when you leave that screen.
 - **Your family's other phone on your Wi-Fi**, only when you sync them:
   the two phones swap your own scenes, stories, playlists, favourites and
-  the children's names directly over the local network, after the code
-  shown on the sharing phone; nothing goes over the internet.
+  the children's profiles (names, routines and stars) directly over the
+  local network, encrypted with the code shown on the sharing phone, which
+  the other phone must know before anything is sent; nothing goes over the
+  internet.
 
 The app makes no other network connections. It contains no analytics, no
 advertising, no crash reporting and no tracking of any kind.
@@ -239,7 +238,8 @@ advertising, no crash reporting and no tracking of any kind.
 ## Children
 
 LumiFX does not collect personal data from anyone, including children.
-The children's names you add to the routines stay on your phone.
+The children's names you add to the routines stay on your phone, and on
+your family's other phone if you sync them.
 Weather lights send only a place name and its coordinates to Open-Meteo,
 never anything that identifies a person.
 
@@ -256,13 +256,14 @@ Questions about privacy: fz1101hub@gmail.com
 
 # Informativa sulla privacy di LumiFX
 
-_Ultimo aggiornamento: 27 ottobre 2026_
+_Ultimo aggiornamento: 25 dicembre 2026_
 
 LumiFX è un'app che riproduce effetti luminosi sulle luci Philips Hue.
 Funziona sul telefono e sulla rete di casa. Non abbiamo server, non
 esistono account e non raccogliamo, conserviamo né vendiamo alcun dato
-personale. L'unica cosa che esce dalla rete di casa è descritta sotto
-"Meteo in luce", e solo se lo usi.
+personale. Solo due cose escono dalla rete di casa, descritte più sotto:
+la ricerca del Bridge Hue, che interroga un servizio di Philips Hue, e
+"Meteo in luce", solo se lo usi.
 
 ## Che cosa fa l'app con i dati
 
@@ -336,14 +337,17 @@ telefono, dove ti trovi per impostare casa; poi è il geofencing del
 telefono a sorvegliare un cerchio intorno a casa. Quando lo attraversi, il
 telefono comunica al bridge Hue solo "in casa" o "fuori" (con un suo
 sensore di presenza chiamato "LumiFX phone"), spegne le luci se non c'è
-nessun altro in casa e, col buio, accende la stanza che hai scelto. La tua
-posizione non lascia mai il telefono. "Smetti di sorvegliare" toglie il
-sensore dal bridge e il cerchio dal telefono.
+nessun altro in casa e, col buio, accende la stanza che hai scelto. Il
+luogo impostato come casa è salvato solo sul telefono e LumiFX non invia la
+tua posizione a nessuno.
+"Smetti di sorvegliare" toglie il sensore dal bridge, e il luogo e il
+cerchio dal telefono.
 
 **Foto (scena da una foto).** Nell'editor delle scene, "Da una foto" ti fa
 scegliere o scattare una foto. L'app ne legge i colori principali sul
-telefono; la foto non viene conservata né inviata. La piccola copia che il
-selettore di sistema passa all'app viene eliminata appena letti i colori.
+telefono; la foto non viene conservata né inviata. Le copie temporanee che
+il selettore di sistema crea per l'app vengono eliminate appena letti i
+colori.
 
 **Lettura ad alta voce.** Se attivi "Leggi ad alta voce", le parole delle
 storie e i comandi dei giochi sono letti dalla voce di sintesi del telefono.
@@ -369,8 +373,9 @@ sintesi del telefono, come descritto sopra.
 alle routine del mattino e della sera, i loro nomi (come li scrivi), i
 passi delle loro routine, le stelline che guadagnano e spendono e i
 premi e i costi che imposti nel negozio delle stelle sono salvati solo
-sul telefono, insieme alle altre preferenze, e non vengono mai inviati
-da nessuna parte. Su iPhone, come gli altri dati delle app, possono far
+sul telefono, insieme alle altre preferenze. Passano a un altro telefono
+solo quando lo sincronizzi con il tuo ("L'altro telefono della famiglia"
+più sotto). Su iPhone, come gli altri dati delle app, possono far
 parte del tuo backup iCloud del dispositivo. Rimuovere un bambino ne
 elimina le stelline e i passi; disinstallare l'app elimina tutto. Il
 rituale della nanna mette il nome del bambino scelto nella storia della
@@ -387,8 +392,8 @@ altrove, e smette di ascoltare quando lasci la schermata della festa.
 **Meteo in luce.** Se usi Meteo in luce, il nome della città che scrivi
 nella ricerca viene inviato a Open-Meteo (open-meteo.com) per trovare i
 luoghi corrispondenti, e le coordinate del luogo che scegli vengono inviate
-a Open-Meteo per conoscerne il meteo. L'app non usa mai la posizione del
-telefono. Il luogo scelto è salvato solo sul telefono, finché non lo cambi o
+a Open-Meteo per conoscerne il meteo. Meteo in luce non usa mai la posizione
+del telefono. Il luogo scelto è salvato solo sul telefono, finché non lo cambi o
 disinstalli l'app. Open-Meteo è un servizio meteo indipendente con i propri
 termini (open-meteo.com/en/terms).
 
@@ -401,24 +406,24 @@ mai lo schermo. Quel suono è analizzato in tempo reale come quello del
 microfono e non viene mai registrato, salvato o trasmesso. La cattura termina
 quando metti in pausa o fermi l'effetto o la chiudi dalla notifica.
 
+**Fotocamera (TV Sync).** Se avvii TV Sync, l'app chiede l'accesso alla
+fotocamera e guarda la TV attraverso il telefono, così le luci ne prendono i
+colori. Di ogni fotogramma viene fatta la media di qualche migliaio di pixel
+sul telefono, circa dieci volte al secondo; l'immagine non viene mai
+registrata, salvata o trasmessa. La fotocamera è attiva solo mentre TV Sync è
+in riproduzione sullo schermo e si spegne quando lo metti in pausa, lo fermi
+o esci dall'app.
+
 **Riproduzione a schermo spento (Android).** Mentre un effetto è in corso
 sulle luci, LumiFX può continuare a funzionare a schermo spento. In quel caso
 mostra una notifica (da Android 13 il sistema chiede una volta il permesso) e,
 durante un effetto Music Sync, continua a usare il microfono esattamente come
 descritto sopra. Puoi disattivarlo nelle Impostazioni.
 
-**Schermata di blocco e riproduzione con l'iPhone bloccato.** Mentre un
-effetto è in corso sulle luci, gli iPhone con iOS 16.1 o successivi
-possono mostrarlo nella schermata di blocco e nella Dynamic Island (una
-Live Activity): il nome dell'effetto, la stanza, i suoi colori e un
-pulsante Stop, visibili senza sbloccare il telefono. L'app la crea e la
-aggiorna sul telefono e non invia nulla a nessuno per mostrarla (non usa
-alcun servizio di notifiche push). Gli effetti con suoni o una melodia
-continuano a iPhone bloccato, perché iOS lascia un'app attiva in
-background finché riproduce un suono; gli effetti senza suoni (Music
-Sync compreso) si fermano comunque quando l'iPhone si blocca. Entrambe le cose seguono "Continua a
-schermo spento" nelle Impostazioni, e le Live Activity di LumiFX si
-possono disattivare anche nelle Impostazioni dell'iPhone.
+**Riproduzione con l'iPhone bloccato.** Gli effetti con suoni o una melodia
+continuano a iPhone bloccato, perché iOS lascia un'app attiva in background
+finché riproduce un suono; gli effetti senza suoni (Music Sync compreso) si
+fermano quando l'iPhone si blocca. Puoi disattivarlo nelle Impostazioni.
 
 **Adesivi NFC.** Su Android, quando tocchi "Scrivi su un adesivo" e
 avvicini un adesivo NFC al telefono, LumiFX ci scrive un solo link
@@ -453,10 +458,10 @@ che un'app con questo accesso potrebbe leggere tutte le notifiche;
 LumiFX non lo fa. Gli iPhone non permettono a nessuna app di vedere le
 notifiche, quindi lì la funzione non c'è.
 
-**Condivisione di scene e playlist.** Quando scegli di condividere, la scena
-o la playlist viene inserita in un link o codice QR che passi tu. Contiene
-solo i nomi, i colori e le impostazioni che hai creato; LumiFX non lo invia
-da nessuna parte.
+**Condivisione di scene, storie e playlist.** Quando scegli di condividere,
+la scena, la storia o la playlist viene inserita in un link o codice QR che
+passi tu. Contiene solo i nomi, i colori, le parole e le impostazioni che hai
+creato; LumiFX non lo invia da nessuna parte.
 
 **Routine e scene Hue.** Le routine di sveglia e buonanotte e le scene Hue
 salvate sono memorizzate sul tuo Hue Bridge, come quelle create nell'app Hue.
@@ -464,7 +469,8 @@ salvate sono memorizzate sul tuo Hue Bridge, come quelle create nell'app Hue.
 **Preferenze.** Preferiti, effetti recenti, impostazioni di riproduzione,
 le stelline e i passi delle routine del mattino e della sera, i nomi dei
 bambini, i premi del negozio delle stelle, le scelte del rituale della
-nanna e le scene e storie che crei sono salvati solo sul telefono.
+nanna e le scene e storie che crei sono salvati solo sul telefono, a meno
+che tu non li condivida o sincronizzi i telefoni della famiglia.
 
 ## Connessioni di rete
 
@@ -487,8 +493,10 @@ nanna e le scene e storie che crei sono salvati solo sul telefono.
   schermata.
 - **L'altro telefono della famiglia sul tuo Wi-Fi**, solo quando li
   sincronizzi: i due telefoni si scambiano direttamente sulla rete locale
-  le tue scene, storie, playlist, preferiti e i nomi dei bambini, dopo il
-  codice mostrato dal telefono che condivide; niente passa da internet.
+  le tue scene, storie, playlist, preferiti e i profili dei bambini (nomi,
+  routine e stelline), cifrati con il codice mostrato dal telefono che
+  condivide, che l'altro deve conoscere prima che venga inviato qualcosa;
+  niente passa da internet.
 
 L'app non effettua altre connessioni. Non contiene analytics, pubblicità,
 segnalazione di crash né alcuna forma di tracciamento.
@@ -496,8 +504,8 @@ segnalazione di crash né alcuna forma di tracciamento.
 ## Minori
 
 LumiFX non raccoglie dati personali da nessuno, minori compresi. I nomi
-dei bambini che aggiungi alle routine restano sul telefono. Meteo in
-luce invia a Open-Meteo solo il nome di un luogo e le sue coordinate, mai
+dei bambini che aggiungi alle routine restano sul telefono, e sull'altro
+telefono della famiglia se li sincronizzi. Meteo in luce invia a Open-Meteo solo il nome di un luogo e le sue coordinate, mai
 qualcosa che identifichi una persona.
 
 ## Modifiche

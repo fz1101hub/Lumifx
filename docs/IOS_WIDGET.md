@@ -69,3 +69,16 @@ to install both profiles and list both in `ExportOptions.plist` under
 releases keep working as they do now, only without the widget and the
 lock screen Live Activity (effects with sounds still keep playing with
 the phone locked).
+
+## When it ships
+
+Nothing promises the widget or the lock screen today, because no build
+draws them. Once the extension is in the build, say it again in:
+
+- `docs/STORE_LISTING.md`: "Every day" and "What's new" in each language,
+  and keep the Live Activities paragraph of the review notes;
+- `docs/PRIVACY_POLICY.md` (both languages): the effect's name, its room,
+  its colours and a Stop button are visible on the locked iPhone, and
+  nothing is sent anywhere to show them;
+- the text under "Keep playing with the screen off"
+  (`keepPlayingScreenOffIos`) in the eight languages, and `README.md`.

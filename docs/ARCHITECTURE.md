@@ -326,6 +326,9 @@ of lines taken out. Moments at the same second are one line.
   with the one tapped, and says where to download a better voice when
   only basic ones are installed; tested in
   `test/core/speech/speaker_test.dart` and the app tests.
+- `PhotoPicker` deletes what the system picker copied into the app's
+  temporary folder: the small copy it hands over and, on Android, the
+  whole photo in a folder of its own (`discardPickedOriginal`).
 - `paletteFromImage` (`lib/src/core/color/photo_palette.dart`) decodes a
   photo at 64 px wide and groups its pixels into 24 hue bins plus whites;
   vivid pixels weigh more, dark and grey ones are ignored, close hues are
@@ -965,9 +968,13 @@ iOS lists the languages in `CFBundleLocalizations`.
   words' colours) and spaced 1.5 s apart.
 - Family in sync (`lib/src/features/family/`): the bridge has no room for
   an app's data (its free text fields hold 16 to 64 characters), so phones
-  swap over a plain TCP socket on the home Wi-Fi (`LUMIFX-SYNC/1 <code>
-  <length>`, then `OK <length>`), after a `lumifx://app/sync?h=&p=&c=` link
-  or the address and code typed. Only private addresses are joined
+  swap over a TCP socket on the home Wi-Fi, after a
+  `lumifx://app/sync?h=&p=&c=` link or the address and the ten-character
+  code typed. `LUMIFX-SYNC/2`: each side sends a random number, the joiner
+  proves it knows the code (HMAC), then the host does, and only then are
+  the two bundles sent, sealed with AES-256-GCM under a key made from the
+  code and both numbers (PBKDF2). The code itself is never sent, so a
+  phone that only pretends to be the host gets nothing. Only private addresses are joined
   (`FamilySync.isHome`), the dialog says what is sent and where, and the
   host stops after five wrong codes. `FamilyBundle.merge` settles an item
   both phones have the same way on both: the later change wins, and one
@@ -985,7 +992,15 @@ iOS lists the languages in `CFBundleLocalizations`.
   `Geofence` sensor says home; coming home with the Daylight sensor dark,
   it lights the chosen room. `leftHome`/`cameHome` in Dart describe the
   same steps (and are what the tests check). The bridge key is kept with
-  the Android keystore / iOS keychain, the certificate pinned.
+  the Android keystore / iOS keychain, the certificate pinned. The settings
+  carry the `bridgeId` of that home: with another home's bridge in use,
+  its credentials are taken from `otherBridges`. Android remembers whether
+  the phone was in the circle, so an alert set again (app opened, phone
+  restarted) is not a homecoming; a crossing the bridge did not hear is
+  told by `HomeAwayJob` once on an unmetered network, leaving only within
+  five minutes and the hall light within fifteen. iOS tries four times in
+  the half minute it gives. Leaving needs the home Wi-Fi to reach the
+  circle: the Hue remote API would be the only way around that.
 - On the watch: the playback notification's Next favourite and Bedtime
   actions (shown on Wear OS) come back as `action` on
   `com.lumifx/background`; see `docs/WATCH.md`.
