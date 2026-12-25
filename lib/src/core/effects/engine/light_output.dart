@@ -8,6 +8,11 @@ abstract interface class LightOutput {
   /// tick; implementations decide what is actually worth sending.
   void update(Map<String, LightFrame> frames, Duration tick);
 
+  /// How long a frame takes from [update] to the lamps, as far as it is
+  /// known: the player sends its frames this much ahead, so the light
+  /// arrives with the word or the note it belongs to.
+  Duration get latency;
+
   Future<void> close();
 }
 
@@ -17,6 +22,9 @@ class NullLightOutput implements LightOutput {
 
   @override
   void update(Map<String, LightFrame> frames, Duration tick) {}
+
+  @override
+  Duration get latency => Duration.zero;
 
   @override
   Future<void> close() async {}
@@ -32,11 +40,14 @@ class NullLightOutput implements LightOutput {
 /// transition, so lights glide between samples instead of stepping; a
 /// sudden change (a flash, lightning, a key pressed) goes first and lands
 /// at once, so the light answers when the word is said or the key tapped.
+/// Slow drifts leave [reserve] commands unspent for that moment: a flash
+/// on three or four lamps does not wait its turn behind them.
 class RateLimitedLightOutput implements LightOutput {
   RateLimitedLightOutput({
     required this.send,
     this.commandsPerSecond = 10,
-    this.burst = 2,
+    this.burst = 4,
+    this.reserve = 2,
     this.maxInFlight = 4,
     this.closeTimeout = const Duration(seconds: 3),
     DateTime Function()? clock,
@@ -49,6 +60,9 @@ class RateLimitedLightOutput implements LightOutput {
   ) send;
   final double commandsPerSecond;
   final double burst;
+
+  /// Commands kept back from slow drifts, for the next sudden change.
+  final double reserve;
   final int maxInFlight;
 
   /// The longest [close] waits for commands on their way: set beyond what
@@ -64,6 +78,19 @@ class RateLimitedLightOutput implements LightOutput {
   late double _tokens = burst;
   int _inFlight = 0;
   bool _closed = false;
+
+  /// How long the bridge takes to answer a command, averaged.
+  Duration _roundTrip = const Duration(milliseconds: 60);
+
+  /// From the bridge to the lamp over Zigbee, after it has answered.
+  static const _lampDelay = Duration(milliseconds: 40);
+
+  /// A bridge slower than this is in trouble: aiming further ahead would
+  /// put the light before its cause as soon as it recovers.
+  static const _maxRoundTrip = Duration(milliseconds: 260);
+
+  @override
+  Duration get latency => _roundTrip + _lampDelay;
 
   /// The most recent error from [send], if any.
   Object? lastError;
@@ -83,7 +110,8 @@ class RateLimitedLightOutput implements LightOutput {
         .clamp(0, burst);
     final now = _clock();
 
-    final candidates = <({String id, double score, bool sudden})>[];
+    final candidates =
+        <({String id, double score, bool sudden, bool urgent})>[];
     frames.forEach((id, frame) {
       final previous = _lastSent[id];
       final difference = previous == null ? 1.0 : _difference(previous, frame);
@@ -98,6 +126,8 @@ class RateLimitedLightOutput implements LightOutput {
         id: id,
         score: difference * (0.5 + age) * (sudden ? 10 : 1),
         sudden: sudden,
+        // The effect's first frame does not wait either.
+        urgent: sudden || previous == null,
       ));
     });
     candidates.sort((a, b) => b.score.compareTo(a.score));
@@ -105,6 +135,9 @@ class RateLimitedLightOutput implements LightOutput {
     for (final candidate in candidates) {
       if (_tokens < 1 || _inFlight >= maxInFlight) {
         break;
+      }
+      if (!candidate.urgent && _tokens < 1 + reserve) {
+        continue;
       }
       _tokens -= 1;
       final frame = frames[candidate.id]!;
@@ -125,9 +158,15 @@ class RateLimitedLightOutput implements LightOutput {
   }
 
   Future<void> _send(String id, LightFrame frame, Duration transition) async {
+    final sentAt = _clock();
     try {
       await send(id, frame, transition);
       lastError = null;
+      final took = _clock().difference(sentAt);
+      if (!took.isNegative) {
+        final sample = took > _maxRoundTrip ? _maxRoundTrip : took;
+        _roundTrip += (sample - _roundTrip) * 0.2;
+      }
     } on Object catch (error) {
       lastError = error;
       // Forget what we thought the light showed, so the next tick retries

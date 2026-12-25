@@ -966,7 +966,8 @@ class PlaybackController extends ChangeNotifier {
       var lightIds = [for (var i = 0; i < previewLightCount; i++) 'p$i'];
       List<SlotLabel>? names;
       LightOutput output = const NullLightOutput();
-      var tick = const Duration(milliseconds: 100);
+      // A change waits for the next tick: often enough not to be noticed.
+      var tick = const Duration(milliseconds: 40);
       var restore = <String, HueLightCommand>{};
       // What each slot shows before the effect, to fade in from; the
       // preview's lamps start dark.
@@ -1702,6 +1703,9 @@ class GradientLightOutput implements LightOutput {
 
   final LightOutput _inner;
   final Map<String, Map<String, LightFrame>> segments;
+
+  @override
+  Duration get latency => _inner.latency;
 
   @override
   void update(Map<String, LightFrame> frames, Duration tick) {

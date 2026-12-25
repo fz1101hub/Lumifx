@@ -6,6 +6,9 @@ import 'package:lumifx/src/core/hue/hue_models.dart';
 import 'package:lumifx/src/features/effects/playback_controller.dart';
 
 class _Recording implements LightOutput {
+  @override
+  Duration latency = Duration.zero;
+
   final updates = <Map<String, LightFrame>>[];
 
   @override

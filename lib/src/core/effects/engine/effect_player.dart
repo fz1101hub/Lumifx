@@ -111,6 +111,9 @@ class EffectPlayer {
       controls: _renderer.controls,
     );
     _effectTime = Duration.zero;
+    holdAt = null;
+    _idle = Duration.zero;
+    _shownAt = Duration.zero;
     _shown = null;
     if (_state == PlaybackState.playing) {
       advance(Duration.zero);
@@ -147,6 +150,32 @@ class EffectPlayer {
 
   /// Emits the frames rendered on every tick.
   Stream<List<LightFrame>> get frames => _frames.stream;
+
+  /// The user's own correction: how much later than the phone plays it a
+  /// sound is heard (a Bluetooth speaker), so the lights wait for it.
+  Duration soundDelay = Duration.zero;
+
+  /// How far ahead of [position] the frames are rendered, so the lamps
+  /// show each moment as it is heard. Negative when the sound is later
+  /// than the lamps.
+  Duration get lead => output.latency - soundDelay;
+
+  Duration _idle = Duration.zero;
+
+  /// The instant last rendered, [lead] ahead of [position].
+  Duration _shownAt = Duration.zero;
+
+  /// While set, effect time stops when it reaches this instant, as a
+  /// storyteller waits: the voice is still on its last words, or the tune
+  /// has not started. The background keeps moving. Null lets it go on.
+  Duration? holdAt;
+
+  /// Moves effect time to [position], where the sound it goes with is: the
+  /// two run on different clocks and drift apart.
+  void syncTo(Duration position) {
+    _effectTime = position.isNegative ? Duration.zero : position;
+    _shownAt = _effectTime;
+  }
 
   EffectControls get controls => _renderer.controls;
   set controls(EffectControls value) => _renderer.controls = value;
@@ -190,9 +219,29 @@ class EffectPlayer {
       return;
     }
     final speed = controls.speed.clamp(0.05, 5.0);
-    _effectTime += wallTime * speed;
+    final step = wallTime * speed;
+    var next = _effectTime + step;
+    var shownAt = next + lead * speed;
+    if (holdAt case final hold?) {
+      if (next > hold) {
+        // Never back in time, if it was already past the instant.
+        next = hold > _effectTime ? hold : _effectTime;
+        _idle += _effectTime + step - next;
+      }
+      // What follows the instant is not to be seen before it is let go.
+      if (shownAt > hold) {
+        shownAt = next > hold ? next : hold;
+        // Nor is what has been seen to be taken back.
+        if (_shownAt > shownAt) {
+          shownAt = _shownAt;
+        }
+      }
+    }
+    _effectTime = next;
+    _shownAt = shownAt;
     var rendered = _renderer.render(
-      _effectTime,
+      shownAt,
+      idle: _idle,
       audio: audio?.call(),
       screen: screen?.call(),
     );
@@ -229,9 +278,9 @@ class EffectPlayer {
         ];
       }
     }
-    final step = wallTime == Duration.zero ? tick : wallTime;
+    final frameTime = wallTime == Duration.zero ? tick : wallTime;
     final shown = softFlashes
-        ? softenFrames(_shown, rendered, step.inMicroseconds / 1e6)
+        ? softenFrames(_shown, rendered, frameTime.inMicroseconds / 1e6)
         : rendered;
     _shown = shown;
     final level = masterLevel.clamp(0.0, 1.0);

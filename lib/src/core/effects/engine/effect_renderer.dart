@@ -94,9 +94,11 @@ class EffectRenderer {
 
   /// Renders the instant [elapsed]. [audio] feeds `music` events and
   /// [screen] `screen` events; without them those render nothing and only
-  /// the background shows.
+  /// the background shows. [idle] is time spent waiting at one instant
+  /// (for the voice, say): the background drifts on through it.
   List<LightFrame> render(
     Duration elapsed, {
+    Duration idle = Duration.zero,
     AudioFeatures? audio,
     ScreenColors? screen,
   }) {
@@ -114,7 +116,8 @@ class EffectRenderer {
     }
 
     final frames = List<LightFrame>.filled(slotCount, LightFrame.off);
-    final seconds = total.inMicroseconds / Duration.microsecondsPerSecond;
+    final seconds =
+        (total + idle).inMicroseconds / Duration.microsecondsPerSecond;
 
     final background = _backgroundAt(local);
     if (background != null) {
@@ -243,7 +246,8 @@ class EffectRenderer {
       _color(p, 'color', LightColor.white),
       _number(p, 'brightness', 1),
     );
-    final alpha = _flashEnvelope(context.progress) * controls.intensity;
+    final alpha = _flashEnvelope(context.progress, context.event.duration) *
+        controls.intensity;
     for (final slot in _targets(p, context.random)) {
       frames[slot] = frames[slot].blend(overlay, alpha);
     }
@@ -312,7 +316,8 @@ class EffectRenderer {
       final length = slice * 0.55;
       final slot = context.random.nextInt(slotCount);
       if (now >= start && now < start + length) {
-        final alpha = _flashEnvelope((now - start) / length);
+        final alpha = _flashEnvelope(
+            (now - start) / length, Duration(microseconds: length.round()));
         frames[slot] = frames[slot].blend(overlay, alpha * controls.intensity);
       }
     }
@@ -696,14 +701,16 @@ double _smoothstep(double t) {
 }
 
 /// Fast attack (15%), smooth decay.
-double _flashEnvelope(double progress) {
+double _flashEnvelope(double progress, Duration length) {
   if (progress <= 0 || progress >= 1) {
     return 0;
   }
-  if (progress < 0.15) {
-    return _smoothstep(progress / 0.15);
+  // However long the flash, it is there with the word that names it.
+  final attack = math.min(0.15, 120000 / math.max(1, length.inMicroseconds));
+  if (progress < attack) {
+    return _smoothstep(progress / attack);
   }
-  final decay = 1 - (progress - 0.15) / 0.85;
+  final decay = 1 - (progress - attack) / (1 - attack);
   return decay * decay;
 }
 
