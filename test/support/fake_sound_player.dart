@@ -15,7 +15,17 @@ class FakeSoundPlayer implements SoundPlayer {
     playing = soundscape;
     this.volume = volume;
     calls.add('play ${soundscape.ambiences.map((a) => a.name).join('+')}');
+    await starting;
   }
+
+  /// Completes when the sound is made and plays; at once when null.
+  Future<void>? starting;
+
+  /// Where the tune is, as the phone would say.
+  Duration? Function() tuneAt = () => null;
+
+  @override
+  Future<Duration?> melodyPosition() async => tuneAt();
 
   @override
   Future<void> pause() async => calls.add('pause');

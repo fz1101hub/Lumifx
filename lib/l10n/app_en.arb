@@ -6432,5 +6432,22 @@
   "watchNextFavourite": "Next favourite",
   "@watchNextFavourite": {
     "description": "Playback notification (also on the watch): play the next favourite"
+  },
+  "soundTiming": "Lights and sound together",
+  "@soundTiming": {
+    "description": "Settings section: aligning the lights with what is heard"
+  },
+  "soundTimingDescription": "The lights keep time with the voice and the music by themselves. If they come before the sound, as with a Bluetooth speaker, play a tune from the music box and move this to the right until they match.",
+  "@soundTimingDescription": {
+    "description": "Explains the slider that delays the lights for a slow speaker"
+  },
+  "milliseconds": "{value} ms",
+  "@milliseconds": {
+    "description": "A time in milliseconds, already with its sign (+120)",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -1523,5 +1523,8 @@
   "homeAwayNoLocation": "Não foi possível encontrar onde o celular está. Tente de novo em instantes, com localização e Wi-Fi ligados.",
   "homeAwayStop": "Parar de vigiar",
   "homeAwayIsSet": "Casa definida: o celular está vigiando.",
-  "watchNextFavourite": "Próximo favorito"
+  "watchNextFavourite": "Próximo favorito",
+  "soundTiming": "Luzes e som juntos",
+  "soundTimingDescription": "As luzes acompanham sozinhas a voz e a música. Se chegarem antes do som, como com uma caixa Bluetooth, toque uma melodia da caixinha de música e mova o controle para a direita até coincidirem.",
+  "milliseconds": "{value} ms"
 }

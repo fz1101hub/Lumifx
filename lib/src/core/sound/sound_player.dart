@@ -11,6 +11,7 @@ import 'synth.dart';
 /// Plays the sounds under an effect.
 abstract interface class SoundPlayer {
   /// Starts [soundscape]'s ambiences (replacing what played), looping.
+  /// Completes once they play: a tune's sound may first have to be made.
   Future<void> play(Soundscape soundscape, {required double volume});
 
   Future<void> pause();
@@ -19,6 +20,10 @@ abstract interface class SoundPlayer {
   /// Stops the ambiences (a new soundscape replacing them calls this too).
   Future<void> stop();
   Future<void> setVolume(double volume);
+
+  /// Where the soundscape's tune is, as heard; null when none plays (or
+  /// the phone does not say).
+  Future<Duration?> melodyPosition();
 
   /// Stops the thunder and the notes ringing on top, and any still being
   /// made: kept apart from [stop] so the piano's notes go on when the
@@ -54,6 +59,8 @@ class NoSoundPlayer implements SoundPlayer {
   @override
   Future<void> setVolume(double volume) async {}
   @override
+  Future<Duration?> melodyPosition() async => null;
+  @override
   Future<void> stopCues() async {}
   @override
   Future<void> thunder({required double volume}) async {}
@@ -79,6 +86,9 @@ class AudioplayersSoundPlayer implements SoundPlayer {
   AudioplayersSoundPlayer();
 
   final _loops = <AudioPlayer>[];
+
+  /// The one of [_loops] that plays the tune.
+  AudioPlayer? _melody;
   AudioPlayer? _thunder;
 
   /// A few players taking turns, so quick notes ring on together.
@@ -145,7 +155,7 @@ class AudioplayersSoundPlayer implements SoundPlayer {
       if (generation != _generation) {
         return;
       }
-      final player = AudioPlayer();
+      final player = _melody = AudioPlayer();
       _loops.add(player);
       try {
         await player.setAudioContext(_context);
@@ -221,7 +231,23 @@ class AudioplayersSoundPlayer implements SoundPlayer {
     await _stopLoops();
   }
 
+  @override
+  Future<Duration?> melodyPosition() async {
+    final player = _melody;
+    if (player == null || player.state != PlayerState.playing) {
+      return null;
+    }
+    try {
+      final position = await player.getCurrentPosition();
+      return identical(player, _melody) ? position : null;
+    } on Object {
+      // Released meanwhile.
+      return null;
+    }
+  }
+
   Future<void> _stopLoops() async {
+    _melody = null;
     final players = [..._loops];
     _loops.clear();
     for (final player in players) {

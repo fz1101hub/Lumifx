@@ -231,7 +231,12 @@ class PlaybackController extends ChangeNotifier {
       return;
     }
     _soundPlaying = true;
-    unawaited(_sound.play(scape, volume: _preferences.soundVolume));
+    final started = _sound.play(scape, volume: _preferences.soundVolume);
+    if (scape.melody != null && _effect.id.startsWith(melodyEffectPrefix)) {
+      unawaited(_followTune(player, scape, started));
+    } else {
+      unawaited(started);
+    }
     if (scape.thunder) {
       unawaited(_sound.prepare(thunder: true));
       double? previous;
@@ -248,6 +253,93 @@ class PlaybackController extends ChangeNotifier {
         }
         previous = mean;
       });
+    }
+  }
+
+  /// Bumped when the tune the lights follow stops or changes.
+  int _tune = 0;
+  Timer? _tuneTimer;
+  bool _waitingForTune = false;
+
+  /// How often the lights check where the tune is.
+  static const _tuneCheck = Duration(milliseconds: 400);
+
+  /// Has the lights of a tune follow its sound: they wait for its first
+  /// note (the phone may take seconds to make the sound the first time),
+  /// then keep to where the sound is, since a player starts late, stalls,
+  /// and runs on a clock of its own.
+  Future<void> _followTune(
+      EffectPlayer player, Soundscape scape, Future<void> started) async {
+    final tune = ++_tune;
+    bool over() => _disposed || tune != _tune || !identical(player, _player);
+    player.holdAt = player.position;
+    _waitingForTune = true;
+    try {
+      await started;
+      // Playing, but not heard yet: a moment more.
+      for (var i = 0; i < 20 && !over(); i++) {
+        final at = await _sound.melodyPosition();
+        if (at == null) {
+          break;
+        }
+        if (at > Duration.zero) {
+          if (!over()) {
+            player.syncTo(at);
+          }
+          break;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
+    } on Object {
+      // No sound: the lights play on their own.
+    }
+    if (over()) {
+      return;
+    }
+    _waitingForTune = false;
+    player.holdAt = null;
+    // Not at the very end, where a finished player may say anything.
+    final end = scape.melody!.length * scape.melodyTimes -
+        const Duration(milliseconds: 500);
+    var asking = false;
+    _tuneTimer?.cancel();
+    _tuneTimer = Timer.periodic(_tuneCheck, (timer) async {
+      if (over() || player.position >= end) {
+        timer.cancel();
+        return;
+      }
+      if (asking || _status != PlaybackStatus.playing) {
+        return;
+      }
+      asking = true;
+      final before = player.position;
+      final at = await _sound.melodyPosition();
+      asking = false;
+      if (at == null ||
+          at <= Duration.zero ||
+          over() ||
+          _status != PlaybackStatus.playing) {
+        return;
+      }
+      // Asked for between two moments: take the middle one.
+      final now = player.position;
+      final drift = at - (before + (now - before) * 0.5);
+      final off = drift.inMilliseconds.abs();
+      if (off > 20 && off < 10000) {
+        // A little at a time, the phone's answer being rough; at once
+        // when it stalled or was late.
+        player.syncTo(now + (off > 150 ? drift : drift * 0.5));
+      }
+    });
+  }
+
+  void _stopFollowingTune() {
+    _tune++;
+    _tuneTimer?.cancel();
+    _tuneTimer = null;
+    if (_waitingForTune) {
+      _waitingForTune = false;
+      _player?.holdAt = null;
     }
   }
 
@@ -270,6 +362,7 @@ class PlaybackController extends ChangeNotifier {
   }
 
   void _stopSound() {
+    _stopFollowingTune();
     unawaited(_lightningWatch?.cancel());
     _lightningWatch = null;
     _thunderTimer?.cancel();
@@ -568,6 +661,19 @@ class PlaybackController extends ChangeNotifier {
           ? MusicSource.phoneAudio
           : MusicSource.microphone;
 
+  /// How far ahead of the lamps Music Sync has to look. The microphone
+  /// hears the music as the room does; the phone's own audio is caught
+  /// before a slow speaker plays it.
+  Duration get _musicLead {
+    final player = _player;
+    if (player == null) {
+      return Duration.zero;
+    }
+    return _musicSourceInUse == MusicSource.phoneAudio
+        ? player.lead
+        : player.output.latency;
+  }
+
   /// The source the current Music Sync controller listens to, if any.
   MusicSource? _musicSourceInUse;
 
@@ -640,14 +746,24 @@ class PlaybackController extends ChangeNotifier {
   /// or bedtime. When idle it is only selected; while playing or paused
   /// the lights cross-fade to it without being put back in between, and
   /// Music Sync starts or stops as needed.
-  Future<void> switchEffect(LightingEffect next) async {
+  ///
+  /// [crossfade] is how long the change takes: short when it answers a
+  /// tap or a word (see [answer]).
+  Future<void> switchEffect(
+    LightingEffect next, {
+    Duration crossfade = const Duration(milliseconds: 1500),
+  }) async {
     if (_playlist != null) {
       _endPlaylist();
       _notify();
     }
     _endBedtime();
-    await _switchEffect(next);
+    await _switchEffect(next, crossfade: crossfade);
   }
+
+  /// The change of lights that goes with a word: "yellow!" is yellow
+  /// while it is being said, not after.
+  static const answer = Duration(milliseconds: 250);
 
   /// The night glow bedtime ends with.
   static const bedtimeGlowId = 'goodnight_glow';
@@ -1057,11 +1173,13 @@ class PlaybackController extends ChangeNotifier {
         audio: () {
           final music = _music;
           return _effect.usesMicrophone && music != null && music.isListening
-              ? music.features
+              ? music.featuresIn(_musicLead)
               : null;
         },
         screen: () => _effect.usesCamera ? _tv?.colors : null,
-      )..softFlashes = softFlashes;
+      )
+        ..softFlashes = softFlashes
+        ..soundDelay = _preferences.soundDelay;
       if (_preferences.gentleStart) {
         player
             .fadeInFrom(before ?? List.filled(lightIds.length, LightFrame.off));
@@ -1476,6 +1594,7 @@ class PlaybackController extends ChangeNotifier {
   /// dialog): apply them to the running player.
   void _onPreferencesChanged() {
     _player?.softFlashes = softFlashes;
+    _player?.soundDelay = _preferences.soundDelay;
     _applySoundPreferences();
     final defaults = _preferences.defaultControls;
     if (defaults != _defaults) {

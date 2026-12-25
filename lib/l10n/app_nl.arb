@@ -1523,5 +1523,8 @@
   "homeAwayNoLocation": "Kon niet vinden waar de telefoon is. Probeer het zo opnieuw, met locatie en wifi aan.",
   "homeAwayStop": "Stoppen met bewaken",
   "homeAwayIsSet": "Thuis is ingesteld: de telefoon bewaakt.",
-  "watchNextFavourite": "Volgende favoriet"
+  "watchNextFavourite": "Volgende favoriet",
+  "soundTiming": "Licht en geluid tegelijk",
+  "soundTimingDescription": "De lampen lopen vanzelf gelijk met de stem en de muziek. Komen ze vóór het geluid, zoals bij een bluetoothspeaker, speel dan een melodie van de muziekdoos en schuif naar rechts tot het klopt.",
+  "milliseconds": "{value} ms"
 }

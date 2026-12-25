@@ -1523,5 +1523,8 @@
   "homeAwayNoLocation": "スマホの場所がわかりませんでした。位置情報とWi-Fiをオンにして、少ししてからもう一度ためしてください。",
   "homeAwayStop": "見守りをやめる",
   "homeAwayIsSet": "家を設定しました。スマホが見守っています。",
-  "watchNextFavourite": "次のお気に入り"
+  "watchNextFavourite": "次のお気に入り",
+  "soundTiming": "光と音のタイミング",
+  "soundTimingDescription": "光は声や音楽に自動で合わせます。Bluetoothスピーカーなどで光が音より先に出るときは、オルゴールの曲を流しながら、ぴったり合うまで右に動かしてください。",
+  "milliseconds": "{value}ミリ秒"
 }

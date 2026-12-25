@@ -384,6 +384,60 @@ void main() {
     controller.dispose();
   });
 
+  test('the lights of a tune wait for its sound, then keep to it', () async {
+    final sound = FakeSoundPlayer();
+    final made = Completer<void>();
+    sound.starting = made.future;
+    final (controller, _, _) = await _setUp(
+        effect: melodyEffect(twinkle, times: 1, name: 'Twinkle'), sound: sound);
+    await controller.changeTarget(null);
+    await controller.start();
+    await _wait(300);
+    final player = controller.player!;
+    expect(player.position, Duration.zero, reason: 'the tune is being made');
+
+    // It plays, a little ahead by the time the phone says so.
+    final clock = Stopwatch()..start();
+    var from = const Duration(milliseconds: 60);
+    sound.tuneAt = () => from + clock.elapsed;
+    made.complete();
+    await _wait(300);
+    int apart() =>
+        (player.position - (from + clock.elapsed)).inMilliseconds.abs();
+    expect(apart(), lessThan(60));
+
+    // The sound skips: the lights go with it.
+    from += const Duration(milliseconds: 600);
+    await _wait(600);
+    expect(apart(), lessThan(60));
+    await controller.stop(restore: false);
+    controller.dispose();
+  });
+
+  test('a tune without sound plays its lights all the same', () async {
+    final (controller, _, _) =
+        await _setUp(effect: melodyEffect(twinkle, times: 1, name: 'Twinkle'));
+    await controller.changeTarget(null);
+    await controller.start();
+    await _wait(300);
+    expect(controller.player!.position, greaterThan(Duration.zero));
+    await controller.stop(restore: false);
+    controller.dispose();
+  });
+
+  test('the lights wait as much as the speaker is late', () async {
+    final preferences = PreferencesController(store: InMemoryKeyValueStore());
+    final (controller, _, _) = await _setUp(preferences: preferences);
+    await preferences.setSoundDelay(const Duration(milliseconds: 200));
+    await controller.changeTarget(null);
+    await controller.start();
+    expect(controller.player!.lead, const Duration(milliseconds: -200));
+    await preferences.setSoundDelay(Duration.zero);
+    expect(controller.player!.lead, Duration.zero, reason: 'while it plays');
+    await controller.stop(restore: false);
+    controller.dispose();
+  });
+
   test('changing the sleep timer while playing restarts the countdown',
       () async {
     final (controller, _, _) = await _setUp();

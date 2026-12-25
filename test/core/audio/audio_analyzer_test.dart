@@ -120,4 +120,34 @@ void main() {
     expect(analyzer.features.beatCount, inInclusiveRange(15, 19));
     expect(analyzer.features.bpm, closeTo(128, 8));
   });
+
+  group('foretelling the beat', () {
+    test('a regular beat is known, to a hundredth of a second', () {
+      final f = (AudioAnalyzer()..addSamples(_clickTrack(120, 6))).features;
+      expect(f.beatPeriod, closeTo(0.5, 0.01));
+    });
+
+    test('the next beat shows before it is heard, and only once', () {
+      // Stopped 60 ms before the beat at 6.5 s.
+      final heard =
+          (AudioAnalyzer()..addSamples(_clickTrack(120, 6.44))).features;
+      final soon = heard.ahead(0.03);
+      expect(soon.beatCount, heard.beatCount);
+      expect(
+          soon.secondsSinceBeat, closeTo(heard.secondsSinceBeat + 0.03, 1e-9));
+      final then = heard.ahead(0.12);
+      expect(then.beatCount, heard.beatCount + 1);
+      expect(then.secondsSinceBeat, lessThan(0.09));
+      // The music stopped there: no beat after beat out of nothing.
+      final silent = heard.aged(3).ahead(0.12);
+      expect(silent.beatCount, heard.beatCount);
+    });
+
+    test('nothing is foretold without a regular beat', () {
+      const irregular = AudioFeatures(beatCount: 7, secondsSinceBeat: 0.45);
+      expect(irregular.ahead(0.12), same(irregular));
+      final noise = AudioAnalyzer()..addSamples(_sine(440, 3));
+      expect(noise.features.beatPeriod, isNull);
+    });
+  });
 }

@@ -1523,5 +1523,8 @@
   "homeAwayNoLocation": "No se encontró dónde está el teléfono. Inténtalo de nuevo en un momento, con la ubicación y el Wi-Fi activados.",
   "homeAwayStop": "Dejar de vigilar",
   "homeAwayIsSet": "Casa fijada: el teléfono está vigilando.",
-  "watchNextFavourite": "Siguiente favorito"
+  "watchNextFavourite": "Siguiente favorito",
+  "soundTiming": "Luces y sonido a la vez",
+  "soundTimingDescription": "Las luces siguen solas el ritmo de la voz y la música. Si llegan antes que el sonido, como con un altavoz Bluetooth, pon una melodía de la caja de música y mueve el control a la derecha hasta que coincidan.",
+  "milliseconds": "{value} ms"
 }

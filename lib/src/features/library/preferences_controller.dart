@@ -142,6 +142,7 @@ class PreferencesController extends ChangeNotifier {
   bool _gentleStart = true;
   bool _soundOn = true;
   double _soundVolume = 0.6;
+  Duration _soundDelay = Duration.zero;
   bool _readAlong = true;
   bool _readAloud = false;
 
@@ -834,6 +835,23 @@ class PreferencesController extends ChangeNotifier {
     return _changed();
   }
 
+  /// How much later than the phone plays it a sound is heard, for the
+  /// lights to wait: a Bluetooth speaker adds a fifth of a second or more
+  /// that the phone does not tell apps about. Negative brings the lights
+  /// forward.
+  Duration get soundDelay => _soundDelay;
+  static const minSoundDelay = Duration(milliseconds: -200);
+  static const maxSoundDelay = Duration(milliseconds: 600);
+
+  Future<void> setSoundDelay(Duration value) {
+    _soundDelay = _clampDelay(value);
+    return _changed();
+  }
+
+  static Duration _clampDelay(Duration value) => value < minSoundDelay
+      ? minSoundDelay
+      : (value > maxSoundDelay ? maxSoundDelay : value);
+
   /// Effects fade in from what the lights show instead of jumping.
   bool get gentleStart => _gentleStart;
 
@@ -886,6 +904,11 @@ class PreferencesController extends ChangeNotifier {
       _gentleStart = json['gentleStart'] as bool? ?? true;
       _soundOn = json['soundOn'] as bool? ?? true;
       _soundVolume = _unit(json['soundVolume'], 0.6);
+      _soundDelay = switch (json['soundDelay']) {
+        final num ms when ms.isFinite =>
+          _clampDelay(Duration(milliseconds: ms.round())),
+        _ => Duration.zero,
+      };
       _readAlong = json['readAlong'] as bool? ?? true;
       _readAloud = json['readAloud'] == true;
       _weatherPlace = WeatherPlace.fromJson(json['weatherPlace']);
@@ -1288,6 +1311,7 @@ class PreferencesController extends ChangeNotifier {
       'gentleStart': _gentleStart,
       'soundOn': _soundOn,
       'soundVolume': _soundVolume,
+      'soundDelay': _soundDelay.inMilliseconds,
       'readAlong': _readAlong,
       'readAloud': _readAloud,
       'weatherPlace': _weatherPlace?.toJson(),

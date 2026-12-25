@@ -1523,5 +1523,8 @@
   "homeAwayNoLocation": "Der Standort des Handys war nicht zu finden. Versuch es gleich noch einmal, mit Standort und WLAN an.",
   "homeAwayStop": "Nicht mehr überwachen",
   "homeAwayIsSet": "Zuhause ist festgelegt: Das Handy überwacht.",
-  "watchNextFavourite": "Nächster Favorit"
+  "watchNextFavourite": "Nächster Favorit",
+  "soundTiming": "Licht und Ton im Takt",
+  "soundTimingDescription": "Das Licht hält von selbst Takt mit Stimme und Musik. Kommt es vor dem Ton, etwa bei einem Bluetooth-Lautsprecher, spiele eine Melodie der Spieluhr ab und schiebe den Regler nach rechts, bis beides passt.",
+  "milliseconds": "{value} ms"
 }

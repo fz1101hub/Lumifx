@@ -59,6 +59,41 @@ class MusicSyncController extends ChangeNotifier {
     return _features.aged(age < 0 ? 0 : age).scaled(sensitivity);
   }
 
+  /// From a sound to its analysis: the phone's audio path and half the
+  /// window that is analysed.
+  static const _hearing = Duration(milliseconds: 35);
+
+  /// How far back [featuresIn] can look.
+  static const _memory = Duration(milliseconds: 700);
+
+  final _past = <(DateTime, AudioFeatures)>[];
+
+  /// What the lights should show for a frame that is seen [lead] from now:
+  /// a regular beat is foretold (see [AudioFeatures.ahead]). A negative
+  /// [lead] looks back, for sound that reaches the ears late.
+  AudioFeatures featuresIn(Duration lead) {
+    if (!lead.isNegative) {
+      return features.ahead((lead + _hearing).inMicroseconds / 1e6);
+    }
+    final then = _clock().add(lead);
+    for (final (at, past) in _past.reversed) {
+      if (!at.isAfter(then)) {
+        return past
+            .aged(then.difference(at).inMicroseconds / 1e6)
+            .scaled(sensitivity);
+      }
+    }
+    return AudioFeatures.silent;
+  }
+
+  void _remember() {
+    _past.add((_featuresAt, _features));
+    final oldest = _featuresAt.subtract(_memory);
+    while (_past.length > 1 && _past[1].$1.isBefore(oldest)) {
+      _past.removeAt(0);
+    }
+  }
+
   /// Starts listening. Completes when the microphone is running, or when it
   /// could not be started ([status] says why).
   Future<void> start() => _enqueue(_start);
@@ -114,6 +149,7 @@ class MusicSyncController extends ChangeNotifier {
           if (analyzer.addPcm16(chunk)) {
             _features = analyzer.features;
             _featuresAt = _clock();
+            _remember();
             _armStallTimer();
             // Repaint meters about once per beat, not on every 10 ms step.
             if (_features.beatCount != _lastNotifiedBeat) {
@@ -133,6 +169,7 @@ class MusicSyncController extends ChangeNotifier {
           // Paused by the platform: show silence until it comes back.
           _features = AudioFeatures.silent;
           _featuresAt = _clock();
+          _remember();
           _notify();
         }
       });
@@ -153,6 +190,7 @@ class MusicSyncController extends ChangeNotifier {
         _status == MusicSyncStatus.failed;
     await _tearDown();
     _features = AudioFeatures.silent;
+    _past.clear();
     if (wasActive) {
       try {
         await _input.stop();
@@ -189,6 +227,7 @@ class MusicSyncController extends ChangeNotifier {
       if (_status == MusicSyncStatus.listening) {
         _features = AudioFeatures.silent;
         _featuresAt = _clock();
+        _remember();
         _notify();
       }
     });

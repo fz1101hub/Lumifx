@@ -1523,5 +1523,8 @@
   "homeAwayNoLocation": "Impossibile trovare dove si trova il telefono. Riprova tra poco, con posizione e Wi-Fi attivi.",
   "homeAwayStop": "Smetti di sorvegliare",
   "homeAwayIsSet": "Casa impostata: il telefono sta sorvegliando.",
-  "watchNextFavourite": "Prossimo preferito"
+  "watchNextFavourite": "Prossimo preferito",
+  "soundTiming": "Luci e suono insieme",
+  "soundTimingDescription": "Le luci vanno a tempo da sole con la voce e la musica. Se arrivano prima del suono, come con una cassa Bluetooth, avvia una melodia dal carillon e sposta il cursore a destra finché coincidono.",
+  "milliseconds": "{value} ms"
 }

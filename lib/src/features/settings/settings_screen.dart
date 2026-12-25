@@ -11,6 +11,7 @@ import '../bridge/forget_bridge_dialog.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../entertainment/entertainment_areas_screen.dart';
+import '../library/preferences_controller.dart';
 import '../library/sharing.dart';
 import '../home/wall_panel_screen.dart';
 import '../links/links_screen.dart';
@@ -102,6 +103,16 @@ class SettingsScreen extends StatelessWidget {
               const Divider(height: 32),
               _Header(l10n.readAloud),
               const _VoiceTile(),
+              const Divider(height: 32),
+              _Header(l10n.soundTiming),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  l10n.soundTimingDescription,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+              _SoundDelayTile(preferences: preferences),
               if (scope.phoneAudioInput != null) ...[
                 const Divider(height: 32),
                 _Header(l10n.musicSource),
@@ -370,6 +381,45 @@ class _Header extends StatelessWidget {
             .textTheme
             .titleSmall
             ?.copyWith(color: Theme.of(context).colorScheme.primary),
+      ),
+    );
+  }
+}
+
+/// How long the lights wait for a slow speaker.
+class _SoundDelayTile extends StatelessWidget {
+  const _SoundDelayTile({required this.preferences});
+
+  final PreferencesController preferences;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final ms = preferences.soundDelay.inMilliseconds;
+    const min = PreferencesController.minSoundDelay;
+    const max = PreferencesController.maxSoundDelay;
+    String label(int ms) => l10n.milliseconds(ms > 0 ? '+$ms' : '$ms');
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          Expanded(
+            child: Slider(
+              value: ms.toDouble(),
+              min: min.inMilliseconds.toDouble(),
+              max: max.inMilliseconds.toDouble(),
+              divisions: (max - min).inMilliseconds ~/ 20,
+              onChanged: (v) =>
+                  preferences.setSoundDelay(Duration(milliseconds: v.round())),
+              semanticFormatterCallback: (v) =>
+                  '${l10n.soundTiming} ${label(v.round())}',
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.textScalerOf(context).scale(72),
+            child: Text(label(ms), textAlign: TextAlign.end),
+          ),
+        ],
       ),
     );
   }

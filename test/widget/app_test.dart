@@ -137,10 +137,20 @@ class _RecordingSpeaker implements Speaker {
 
   @override
   Future<void> speak(String text, String language,
-      {SpeechStyle style = SpeechStyle.call}) async {
+      {SpeechStyle style = SpeechStyle.call,
+      VoidCallback? onStart,
+      VoidCallback? onDone}) async {
     spoken.add((text, language));
     styles.add(style);
+    onStart?.call();
+    onDone?.call();
   }
+
+  @override
+  Future<void> prepare(String language) async {}
+
+  @override
+  Duration get startDelay => const Duration(milliseconds: 350);
 
   @override
   Future<void> stop() async {}
@@ -3683,6 +3693,25 @@ void main() {
     await tester.pumpAndSettle();
     final slider = tester.widget<Slider>(find.byType(Slider).first);
     expect(slider.value, 0);
+  });
+
+  testWidgets('settings make up for a speaker that is late', (tester) async {
+    await _pumpApp(tester);
+    final preferences =
+        tester.widget<LumiFxApp>(find.byType(LumiFxApp)).preferences;
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('0 ms'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('0 ms'));
+    await tester.pumpAndSettle();
+    final slider = find.descendant(
+        of: find.ancestor(of: find.text('0 ms'), matching: find.byType(Row)),
+        matching: find.byType(Slider));
+    await tester.drag(slider, const Offset(1000, 0));
+    await tester.pumpAndSettle();
+    expect(preferences.soundDelay, PreferencesController.maxSoundDelay);
+    expect(find.text('+600 ms'), findsOneWidget);
   });
 
   testWidgets('Music Sync listens while playing and stops on pause',

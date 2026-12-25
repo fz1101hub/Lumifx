@@ -18,6 +18,18 @@ void main() {
     expect(preferences.favorites, ['disco']);
   });
 
+  test('the speaker\'s delay is kept, within bounds', () async {
+    final store = InMemoryKeyValueStore();
+    final preferences = PreferencesController(store: store);
+    expect(preferences.soundDelay, Duration.zero);
+    await preferences.setSoundDelay(const Duration(milliseconds: 240));
+    final again = PreferencesController(store: store);
+    await again.load();
+    expect(again.soundDelay, const Duration(milliseconds: 240));
+    await again.setSoundDelay(const Duration(seconds: 5));
+    expect(again.soundDelay, PreferencesController.maxSoundDelay);
+  });
+
   test('recents are unique, newest first and capped', () async {
     final preferences = PreferencesController(store: InMemoryKeyValueStore());
     for (var i = 0; i < 12; i++) {
