@@ -256,6 +256,12 @@ extension HueReminderRoutines on HueBridgeClient {
     final xy = LightColor.fromHex('#E0A0FF').toXy();
     final action = '/api/$applicationKey/groups/$groupId/action';
     final end = hour * 60 + minute + 15;
+    // They go off after they come on, not at the next such time from now:
+    // planned at 6:05 for 6:00, that would be today.
+    var visit = DateTime(at.year, at.month, at.day, hour, minute);
+    if (!visit.isAfter(at)) {
+      visit = DateTime(at.year, at.month, at.day + 1, hour, minute);
+    }
     final created = <String>[];
     try {
       created.add(await _postSchedule({
@@ -289,7 +295,7 @@ extension HueReminderRoutines on HueBridgeClient {
           'body': {'on': false, 'transitiontime': 300},
         },
         'localtime': scheduleLocaltime(
-            hour: end ~/ 60 % 24, minute: end % 60, days: const [], now: at),
+            hour: end ~/ 60 % 24, minute: end % 60, days: const [], now: visit),
         'status': 'enabled',
         'autodelete': true,
       }));
@@ -386,14 +392,8 @@ extension HueReminderRoutines on HueBridgeClient {
   }
 
   /// Deletes a reminder or the night switch-off; schedules already gone
-  /// (deleted in the Hue app) are skipped.
-  Future<void> deleteSchedules(List<String> ids) async {
-    for (final id in ids) {
-      try {
-        await _deleteV1('/schedules/$id');
-      } on HueException {
-        // Already gone.
-      }
-    }
-  }
+  /// (deleted in the Hue app) are skipped. Throws when the bridge refused
+  /// one, after trying them all.
+  Future<void> deleteSchedules(List<String> ids) =>
+      _deleteAll([for (final id in ids) '/schedules/$id']);
 }

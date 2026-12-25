@@ -35,7 +35,9 @@ abstract final class LightClock {
   /// tomorrow when it has passed.
   static DateTime nextAt(DateTime now, int hour, int minute) {
     final today = DateTime(now.year, now.month, now.day, hour, minute);
-    return today.isAfter(now) ? today : today.add(const Duration(days: 1));
+    return today.isAfter(now)
+        ? today
+        : DateTime(now.year, now.month, now.day + 1, hour, minute);
   }
 
   /// Where the clock is at [now], counting down to [at].
