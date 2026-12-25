@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/core/color/light_color.dart';
 import 'package:lumifx/src/core/effects/effect.dart';
@@ -237,6 +239,39 @@ void main() {
   });
 
   group('streaming events', () {
+    test('the first strike and the first sparkle come at once', () {
+      for (final (type, parameters) in const [
+        (EffectEventTypes.lightning, {'strikes': 3, 'target': 'all'}),
+        (EffectEventTypes.surprise, {'count': 3}),
+      ]) {
+        for (var seed = 0; seed < 20; seed++) {
+          final renderer = EffectRenderer(
+            LightingEffect(
+              id: 'named',
+              name: 'Named',
+              kind: EffectKind.story,
+              events: [
+                EffectEvent(
+                  at: Duration.zero,
+                  duration: const Duration(seconds: 4),
+                  type: type,
+                  parameters: parameters,
+                ),
+              ],
+            ),
+            slotCount: 3,
+            seed: seed,
+          );
+          final brightest = [
+            for (var ms = 0; ms <= 130; ms += 5)
+              for (final frame in renderer.render(Duration(milliseconds: ms)))
+                frame.brightness,
+          ].reduce(math.max<double>);
+          expect(brightest, greaterThan(0.4), reason: '$type, seed $seed');
+        }
+      }
+    });
+
     test('lightning strikes are short and bright', () {
       final effect = _effect([
         _greenAmbient,
