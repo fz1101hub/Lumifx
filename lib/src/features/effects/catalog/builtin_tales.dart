@@ -167,8 +167,8 @@ const cinderella = LightingEffect(
       parameters: {
         'color': '#FFE0F0',
         'pattern': 'approach',
-        'steps': 12,
-        'interval': 300,
+        'steps': 8,
+        'interval': 420,
         'thump': 150,
         'brightness': 0.8,
       },
@@ -482,8 +482,8 @@ const threeLittlePigs = LightingEffect(
       parameters: {
         'color': '#DDEBFF',
         'pattern': 'approach',
-        'steps': 16,
-        'interval': 280,
+        'steps': 12,
+        'interval': 420,
         'thump': 150,
         'brightness': 0.7,
       },
@@ -1249,8 +1249,8 @@ const countingSheep = LightingEffect(
       parameters: {
         'color': '#DDEBFF',
         'pattern': 'approach',
-        'steps': 9,
-        'interval': 370,
+        'steps': 8,
+        'interval': 440,
         'thump': 180,
         'brightness': 0.45,
       },

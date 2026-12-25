@@ -357,8 +357,8 @@ const worldSavanna = LightingEffect(
       parameters: {
         'color': '#FFF0D0',
         'pattern': 'random_walk',
-        'steps': 20,
-        'interval': 380,
+        'steps': 18,
+        'interval': 430,
         'thump': 190,
         'brightness': 0.9,
         'shake': 0.2,

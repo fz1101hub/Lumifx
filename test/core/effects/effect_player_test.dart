@@ -195,13 +195,18 @@ void main() {
       const dark = LightFrame(LightColor(0, 0, 0.2), 0.1);
       const strike = LightFrame(LightColor.white, 1);
       final eased = softenFrames([dark], [strike], 0.02).single;
-      expect(eased.brightness, closeTo(0.15, 1e-9));
-      // 5.6% of the way from dark blue to white.
-      expect(eased.color.r, closeTo(0.0556, 1e-3));
-      expect(eased.color.b, closeTo(0.2 + 0.8 * 0.0556, 1e-3));
+      // A twentieth of the way from dark blue to white.
+      expect(eased.brightness, closeTo(0.145, 1e-9));
+      expect(eased.color.r, closeTo(0.05, 1e-9));
+      expect(eased.color.b, closeTo(0.24, 1e-9));
       // Small changes pass through untouched.
-      const almost = LightFrame(LightColor.white, 0.12);
+      const almost = LightFrame(LightColor(0, 0, 0.3), 0.12);
       expect(softenFrames([dark], [almost], 0.02).single, almost);
+      // A jump of colour alone is eased too: blue to white, as bright.
+      const blue = LightFrame(LightColor(0, 0, 1), 0.8);
+      const white = LightFrame(LightColor.white, 0.8);
+      expect(softenFrames([blue], [white], 0.02).single.color.r,
+          closeTo(0.0625, 1e-9));
       // No previous frame: nothing to ease from.
       expect(softenFrames(null, [strike], 0.02).single, strike);
     });

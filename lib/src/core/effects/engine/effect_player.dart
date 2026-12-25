@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import '../../audio/audio_analyzer.dart';
 import '../../camera/screen_sampler.dart';
 import '../../color/light_color.dart';
 import '../effect.dart';
 import 'effect_renderer.dart';
+import 'flash_guard.dart';
 import 'light_frame.dart';
 import 'light_output.dart';
 
@@ -54,6 +56,10 @@ class EffectPlayer {
   /// Limits how fast each light may change, so lightning and beats become
   /// soft pulses instead of flashes (for photosensitive users).
   bool softFlashes = false;
+
+  /// Never more than three flashes a second, at any speed: for every effect
+  /// that is not announced as flashing, and for those too when softened.
+  final _flashGuard = FlashGuard();
 
   /// Largest brightness change per second with [softFlashes] on: the full
   /// range takes 400 ms, far slower than any flash in the catalog.
@@ -279,9 +285,12 @@ class EffectPlayer {
       }
     }
     final frameTime = wallTime == Duration.zero ? tick : wallTime;
-    final shown = softFlashes
+    var shown = softFlashes
         ? softenFrames(_shown, rendered, frameTime.inMicroseconds / 1e6)
         : rendered;
+    if (softFlashes || !effect.hasRapidFlashes) {
+      shown = _flashGuard.apply(shown, wallTime);
+    }
     _shown = shown;
     final level = masterLevel.clamp(0.0, 1.0);
     _current = level == 1
@@ -315,10 +324,11 @@ LightFrame blendFrames(LightFrame a, LightFrame b, double t) => LightFrame(
     );
 
 /// Moves each light from [previous] towards [target] by at most
-/// [maxRate] (brightness units per second) times [seconds]. The colour
-/// follows the same fraction of the way, so a white strike on a dark blue
-/// background cannot jump in perceived brightness either. With no
-/// [previous] frame the target is shown as is.
+/// [maxRate] (per second, of its brightness or of any of its three colours)
+/// times [seconds]. Colour and brightness go the same fraction of the way,
+/// so neither a white strike on a dark blue background nor a jump from blue
+/// to white of the same brightness is seen as a flash. With no [previous]
+/// frame the target is shown as is.
 List<LightFrame> softenFrames(
   List<LightFrame>? previous,
   List<LightFrame> target,
@@ -336,18 +346,15 @@ List<LightFrame> softenFrames(
 }
 
 LightFrame _approach(LightFrame from, LightFrame to, double maxStep) {
-  final delta = to.brightness - from.brightness;
-  if (delta.abs() <= maxStep) {
-    return to;
-  }
-  final fraction = maxStep / delta.abs();
-  LightColor lerp(LightColor a, LightColor b) => LightColor(
-        a.r + (b.r - a.r) * fraction,
-        a.g + (b.g - a.g) * fraction,
-        a.b + (b.b - a.b) * fraction,
-      );
-  return LightFrame(
-    lerp(from.color, to.color),
-    from.brightness + delta.sign * maxStep,
-  );
+  double step(double Function(LightColor) channel) =>
+      (to.brightness * channel(to.color) -
+              from.brightness * channel(from.color))
+          .abs();
+  final distance = [
+    (to.brightness - from.brightness).abs(),
+    step((c) => c.r),
+    step((c) => c.g),
+    step((c) => c.b),
+  ].reduce(math.max);
+  return distance <= maxStep ? to : blendFrames(from, to, maxStep / distance);
 }

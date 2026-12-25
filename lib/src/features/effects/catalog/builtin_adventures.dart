@@ -89,8 +89,8 @@ const hiddenTreasure = LightingEffect(
       parameters: {
         'color': '#FFE0A0',
         'pattern': 'approach',
-        'steps': 10,
-        'interval': 380,
+        'steps': 9,
+        'interval': 430,
         'thump': 160,
         'brightness': 0.9,
       },
