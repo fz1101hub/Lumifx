@@ -21,11 +21,19 @@ class _BedtimeScreenState extends State<BedtimeScreen> {
   bool _starting = false;
 
   /// Stories without lightning or beats: nothing should flash at bedtime.
-  static List<LightingEffect> _calmStories(BuildContext context) => [
-        for (final effect
-            in AppScope.of(context).library.ofKind(EffectKind.story))
-          if (!effect.hasRapidFlashes) effect,
-      ];
+  /// Those told to fall asleep come first.
+  static List<LightingEffect> _calmStories(BuildContext context) {
+    final calm = [
+      for (final effect
+          in AppScope.of(context).library.ofKind(EffectKind.story))
+        if (!effect.hasRapidFlashes) effect,
+    ];
+    bool forSleep(LightingEffect effect) => effect.collection == 'Sweet Dreams';
+    return [
+      ...calm.where(forSleep),
+      ...calm.where((effect) => !forSleep(effect)),
+    ];
+  }
 
   Future<void> _start(LightingEffect story) async {
     final scope = AppScope.of(context);

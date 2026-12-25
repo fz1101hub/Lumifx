@@ -319,9 +319,271 @@ const amazonRainforest = LightingEffect(
   ],
 );
 
+/// A day on the grass of Kenya.
+const worldSavanna = LightingEffect(
+  id: 'world_savanna',
+  name: 'The savanna in Kenya',
+  kind: EffectKind.story,
+  collection: 'Around the world',
+  description: 'A red sunrise, zebras on the run and the roar of a lion.',
+  loopDuration: Duration(seconds: 70),
+  events: [
+    EffectEvent(
+      at: Duration.zero,
+      duration: Duration(seconds: 9),
+      type: EffectEventTypes.ramp,
+      parameters: {
+        'color': '#5A0F0A',
+        'toColor': '#FF7A2A',
+        'from': 0.08,
+        'to': 0.65,
+      },
+    ),
+    EffectEvent(
+      at: Duration.zero,
+      duration: Duration(seconds: 53),
+      type: EffectEventTypes.ambientPalette,
+      parameters: {
+        'palette': <String>['#D9A441', '#FFC27A'],
+        'brightnessMin': 0.4,
+        'brightnessMax': 0.6,
+        'speed': 0.03,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 11),
+      duration: Duration(seconds: 8),
+      type: EffectEventTypes.footsteps,
+      parameters: {
+        'color': '#FFF0D0',
+        'pattern': 'random_walk',
+        'steps': 20,
+        'interval': 380,
+        'thump': 190,
+        'brightness': 0.9,
+        'shake': 0.2,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 21),
+      duration: Duration(milliseconds: 3500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#4AA8E0',
+        'target': 'all',
+        'brightness': 0.7,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 25),
+      duration: Duration(seconds: 5),
+      type: EffectEventTypes.surprise,
+      parameters: {
+        'color': '#8FD8FF',
+        'count': 9,
+        'brightness': 0.95,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 34),
+      duration: Duration(seconds: 2),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FFB020',
+        'target': 'all',
+        'brightness': 1.0,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 36),
+      duration: Duration(seconds: 7),
+      type: EffectEventTypes.dim,
+      parameters: {
+        'level': 0.2,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 45),
+      duration: Duration(seconds: 8),
+      type: EffectEventTypes.ramp,
+      parameters: {
+        'color': '#FF8A2A',
+        'toColor': '#7A3FA0',
+        'from': 0.6,
+        'to': 0.35,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 53),
+      duration: Duration(seconds: 17),
+      type: EffectEventTypes.ambientPalette,
+      parameters: {
+        'palette': <String>['#5A2A7A', '#3A1F5C'],
+        'brightnessMin': 0.15,
+        'brightnessMax': 0.3,
+        'speed': 0.02,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 47),
+      duration: Duration(seconds: 8),
+      type: EffectEventTypes.footsteps,
+      parameters: {
+        'color': '#FFB060',
+        'pattern': 'approach',
+        'steps': 6,
+        'interval': 1300,
+        'thump': 700,
+        'brightness': 0.45,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 57),
+      duration: Duration(seconds: 8),
+      type: EffectEventTypes.surprise,
+      parameters: {
+        'color': '#FFFFFF',
+        'count': 5,
+        'brightness': 0.5,
+      },
+    ),
+  ],
+);
+
+/// The island that lights the way for boats.
+const worldStromboli = LightingEffect(
+  id: 'world_stromboli',
+  name: 'The volcano of Stromboli',
+  kind: EffectKind.story,
+  collection: 'Around the world',
+  description: 'An island in the sea of Italy, red sparks and a river of lava.',
+  loopDuration: Duration(seconds: 72),
+  events: [
+    EffectEvent(
+      at: Duration.zero,
+      duration: Duration(seconds: 22),
+      type: EffectEventTypes.ambientPalette,
+      parameters: {
+        'palette': <String>['#0A1F3F', '#14305A', '#2A1A2A'],
+        'brightnessMin': 0.1,
+        'brightnessMax': 0.22,
+        'speed': 0.02,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 10),
+      duration: Duration(seconds: 8),
+      type: EffectEventTypes.ramp,
+      parameters: {
+        'color': '#3A0A05',
+        'toColor': '#B3260A',
+        'from': 0.08,
+        'to': 0.3,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 20),
+      duration: Duration(milliseconds: 2500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FF5A1A',
+        'target': 'all',
+        'brightness': 1.0,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 22),
+      duration: Duration(seconds: 8),
+      type: EffectEventTypes.surprise,
+      parameters: {
+        'color': '#FF3B1A',
+        'count': 14,
+        'brightness': 1.0,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 22),
+      duration: Duration(seconds: 24),
+      type: EffectEventTypes.ambientPalette,
+      parameters: {
+        'palette': <String>['#7A1A08', '#C2410C', '#14305A'],
+        'brightnessMin': 0.2,
+        'brightnessMax': 0.4,
+        'speed': 0.05,
+        'flicker': 0.4,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 32),
+      duration: Duration(seconds: 5),
+      type: EffectEventTypes.travel,
+      parameters: {
+        'color': '#FF4A0A',
+        'pattern': 'sweep',
+        'width': 2.0,
+        'brightness': 0.95,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 37),
+      duration: Duration(seconds: 4),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#E6F2F5',
+        'target': 'all',
+        'brightness': 0.8,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 46),
+      duration: Duration(seconds: 26),
+      type: EffectEventTypes.ambientPalette,
+      parameters: {
+        'palette': <String>['#0A1F3F', '#5A1A10'],
+        'brightnessMin': 0.12,
+        'brightnessMax': 0.25,
+        'speed': 0.02,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 46),
+      duration: Duration(seconds: 4),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FF6A2A',
+        'target': 'position',
+        'position': 0.0,
+        'brightness': 0.6,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 50),
+      duration: Duration(seconds: 6),
+      type: EffectEventTypes.travel,
+      parameters: {
+        'color': '#FFE0A0',
+        'pattern': 'sweep',
+        'brightness': 0.5,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 57),
+      duration: Duration(seconds: 12),
+      type: EffectEventTypes.surprise,
+      parameters: {
+        'color': '#FF5A1A',
+        'count': 6,
+        'brightness': 0.6,
+      },
+    ),
+  ],
+);
+
 final builtinWorld = <LightingEffect>[
   auroraNorway,
   cherryBlossomJapan,
   saharaDesert,
   amazonRainforest,
+  worldSavanna,
+  worldStromboli,
 ];

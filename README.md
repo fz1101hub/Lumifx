@@ -30,8 +30,9 @@ The project is intentionally built around an original effects engine and origina
 2. ✅ Read rooms, zones and lights
 3. ✅ Basic light controls (room/zone on/off and brightness)
 4. ✅ Shared effect engine (renderer, player, rate-limited Hue output)
-5. ✅ First set of animated scenes and narrative Stories (7 scenes, 23 stories
-   including Halloween, Christmas and holiday collections, colour variants for scenes)
+5. ✅ First set of animated scenes and narrative Stories (7 scenes, 40 stories
+   including classic tales, bedtime, Halloween, Christmas and holiday collections,
+   colour variants for scenes)
 6. ✅ Favorites, recently played and playback defaults
 
 Also done ahead of schedule:
@@ -272,8 +273,13 @@ Also done ahead of schedule:
   "Ready or not, here I come!" and a searchlight sweeps the room.
 - **Light farm**: tap an animal and the room takes its colour as the
   voice makes its sound, or hear a sound and find who makes it.
-- **Around the world in light**: four short stories of places (northern
-  lights, cherry blossom, Sahara, Amazon), each with a fact read aloud.
+- **Around the world in light**: six short stories of places (northern
+  lights, cherry blossom, Sahara, Amazon, savanna, Stromboli), each with a
+  fact read aloud.
+- **Classic tales and bedtime stories**: Cinderella, the three little pigs,
+  Jack and the beanstalk; and three to fall asleep to (a lighthouse, a
+  sleepy train, counting sheep), first in the Bedtime list. Every story has
+  a beginning, a middle and an end, with a light for each line.
 - **My tune**: keep what was played on the light piano (up to ten tunes),
   play it back and share it with a link or QR code.
 - **Sing and colour**: the pitch of the voice picks the colour of the

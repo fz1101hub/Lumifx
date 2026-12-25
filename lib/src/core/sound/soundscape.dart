@@ -63,6 +63,13 @@ const _byEffect = <String, Soundscape>{
   'world_cherry': Soundscape([Ambience.forest]),
   'world_sahara': Soundscape([Ambience.wind]),
   'world_amazon': Soundscape([Ambience.forest, Ambience.rain]),
+  'world_savanna': Soundscape([Ambience.wind]),
+  'world_stromboli': Soundscape([Ambience.waves, Ambience.fire]),
+  'cinderella': Soundscape([Ambience.fire]),
+  'three_little_pigs': Soundscape([Ambience.wind]),
+  'jack_and_the_beanstalk': Soundscape([Ambience.forest]),
+  'lighthouse_keeper': Soundscape([Ambience.waves, Ambience.wind]),
+  'counting_sheep': Soundscape([Ambience.wind]),
 };
 
 /// The sounds of [effect]. Music Sync effects stay silent: the microphone

@@ -440,7 +440,13 @@ void main() {
     await tester.tap(find.text('Sleeping Dragon'));
     await tester.pumpAndSettle();
     expect(find.text('Haunted Manor'), findsNothing);
-    expect(find.text('Silent Snowfall'), findsWidgets);
+    // The stories to fall asleep to are at the top of the list.
+    await tester.scrollUntilVisible(find.text('Counting Sheep'), -200,
+        scrollable: find.byType(Scrollable).last);
+    expect(tester.getTopLeft(find.text('Counting Sheep')).dy,
+        lessThan(tester.getTopLeft(find.text('Enchanted Fairy')).dy));
+    await tester.scrollUntilVisible(find.text('Silent Snowfall'), 200,
+        scrollable: find.byType(Scrollable).last);
     await tester.tap(find.text('Silent Snowfall').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('5 min').first);

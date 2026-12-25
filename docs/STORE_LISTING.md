@@ -128,7 +128,7 @@ artifact, see RELEASE.md § 1b).
 
 **What's new (1.0.0)**
 
-> First release: 7 scenes with colour variants, 26 stories including
+> First release: 7 scenes with colour variants, 40 stories including
 > Halloween, Christmas and holidays, 4 Music Sync effects, Entertainment
 > streaming with an area editor, your own scenes, playlists, Hue scenes,
 > links, NFC stickers and quick settings tiles, family time (a bedtime
@@ -237,7 +237,7 @@ artifact, see RELEASE.md § 1b).
 
 **Novità (1.0.0)**
 
-> Prima versione: 7 scene con varianti di colore, 26 storie (Halloween,
+> Prima versione: 7 scene con varianti di colore, 40 storie (Halloween,
 > Natale, feste), 4 effetti Music Sync, streaming Entertainment ed editor
 > delle aree, scene tue, playlist, link, adesivi NFC e riquadri delle
 > impostazioni rapide, in famiglia (rituale della nanna, storie inventate,
@@ -986,7 +986,7 @@ preview mode works for the player shots):
 
 **Novidades (1.0.0)**
 
-> Primeira versão: 7 cenas com variações de cor, 26 histórias, 4 efeitos
+> Primeira versão: 7 cenas com variações de cor, 40 histórias, 4 efeitos
 > Music Sync, streaming Entertainment, cenas suas, playlists, links para
 > automações, adesivos NFC e blocos de configurações rápidas, momentos em
 > família (ritual da hora de dormir, histórias inventadas, canções de
@@ -1069,7 +1069,7 @@ preview mode works for the player shots):
 
 **新機能（1.0.0）**
 
-> 最初のリリース：色のバリエーション付きシーン 7 種、ストーリー 26 種、Music Sync
+> 最初のリリース：色のバリエーション付きシーン 7 種、ストーリー 40 種、Music Sync
 > 演出 4 種、エンターテインメント ストリーミング、オリジナルシーン、プレイリスト、
 > オートメーション用リンクと NFC シール、Android のクイック設定タイル、家族で楽しむ
 > 機能（おやすみモードとおやすみの儀式、おはなしづくり、子守歌、子どもごとの星がも

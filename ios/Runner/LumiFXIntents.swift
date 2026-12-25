@@ -53,6 +53,16 @@ enum LumiFXEffect: String, AppEnum {
   case worldCherry = "world_cherry"
   case worldSahara = "world_sahara"
   case worldAmazon = "world_amazon"
+  case cinderella = "cinderella"
+  case threeLittlePigs = "three_little_pigs"
+  case jackAndTheBeanstalk = "jack_and_the_beanstalk"
+  case lighthouseKeeper = "lighthouse_keeper"
+  case sleepyTrain = "sleepy_train"
+  case countingSheep = "counting_sheep"
+  case rocketToTheMoon = "rocket_to_the_moon"
+  case toyBox = "toy_box"
+  case worldSavanna = "world_savanna"
+  case worldStromboli = "world_stromboli"
 
   static var typeDisplayRepresentation: TypeDisplayRepresentation = "Effect"
 
@@ -104,6 +114,16 @@ enum LumiFXEffect: String, AppEnum {
     .worldCherry: "Cherry blossom in Japan",
     .worldSahara: "The Sahara desert",
     .worldAmazon: "The Amazon rainforest",
+    .cinderella: "Cinderella at Midnight",
+    .threeLittlePigs: "The Three Little Pigs",
+    .jackAndTheBeanstalk: "Jack and the Beanstalk",
+    .lighthouseKeeper: "The Lighthouse Keeper",
+    .sleepyTrain: "The Sleepy Train",
+    .countingSheep: "Counting Sheep",
+    .rocketToTheMoon: "Rocket to the Moon",
+    .toyBox: "The Toy Box at Midnight",
+    .worldSavanna: "The savanna in Kenya",
+    .worldStromboli: "The volcano of Stromboli",
   ]
 }
 

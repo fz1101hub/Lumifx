@@ -5864,6 +5864,386 @@
   "@narrationWorldAmazon6": {
     "description": "Read-along line 6 of the story The Amazon rainforest"
   },
+  "collectionClassicTales": "Classic Tales",
+  "@collectionClassicTales": {
+    "description": "Name of a group of stories"
+  },
+  "collectionSweetDreams": "Sweet Dreams",
+  "@collectionSweetDreams": {
+    "description": "Name of a group of stories"
+  },
+  "effectNameCinderella": "Cinderella at Midnight",
+  "@effectNameCinderella": {
+    "description": "Story name"
+  },
+  "effectDescriptionCinderella": "A fairy godmother, a golden carriage and twelve strokes of the clock.",
+  "@effectDescriptionCinderella": {
+    "description": "What the story Cinderella at Midnight is about"
+  },
+  "narrationCinderella1": "Cinderella sits alone by the fireplace, dreaming of the ball.",
+  "@narrationCinderella1": {
+    "description": "Read-along line 1 of the story Cinderella at Midnight"
+  },
+  "narrationCinderella2": "A sparkle at the window… it's her fairy godmother!",
+  "@narrationCinderella2": {
+    "description": "Read-along line 2 of the story Cinderella at Midnight"
+  },
+  "narrationCinderella3": "One wave of the magic wand… and the pumpkin becomes a golden carriage!",
+  "@narrationCinderella3": {
+    "description": "Read-along line 3 of the story Cinderella at Midnight"
+  },
+  "narrationCinderella4": "In the palace a thousand lights are shining, and the prince asks her to dance.",
+  "@narrationCinderella4": {
+    "description": "Read-along line 4 of the story Cinderella at Midnight"
+  },
+  "narrationCinderella5": "Dong… dong… dong… the clock is striking midnight!",
+  "@narrationCinderella5": {
+    "description": "Read-along line 5 of the story Cinderella at Midnight"
+  },
+  "narrationCinderella6": "She runs down the stairs… and loses a glass slipper!",
+  "@narrationCinderella6": {
+    "description": "Read-along line 6 of the story Cinderella at Midnight"
+  },
+  "narrationCinderella7": "The prince searches from house to house… and the slipper fits her, and only her!",
+  "@narrationCinderella7": {
+    "description": "Read-along line 7 of the story Cinderella at Midnight"
+  },
+  "narrationCinderella8": "And they lived happily ever after.",
+  "@narrationCinderella8": {
+    "description": "Read-along line 8 of the story Cinderella at Midnight"
+  },
+  "effectNameThreeLittlePigs": "The Three Little Pigs",
+  "@effectNameThreeLittlePigs": {
+    "description": "Story name"
+  },
+  "effectDescriptionThreeLittlePigs": "Straw, wood and bricks, and a wolf who huffs and puffs.",
+  "@effectDescriptionThreeLittlePigs": {
+    "description": "What the story The Three Little Pigs is about"
+  },
+  "narrationThreeLittlePigs1": "Three little pigs each build a house… one of straw… one of wood… one of bricks.",
+  "@narrationThreeLittlePigs1": {
+    "description": "Read-along line 1 of the story The Three Little Pigs"
+  },
+  "narrationThreeLittlePigs2": "Knock, knock! It's the big bad wolf!",
+  "@narrationThreeLittlePigs2": {
+    "description": "Read-along line 2 of the story The Three Little Pigs"
+  },
+  "narrationThreeLittlePigs3": "He huffs and he puffs… and the straw house flies away!",
+  "@narrationThreeLittlePigs3": {
+    "description": "Read-along line 3 of the story The Three Little Pigs"
+  },
+  "narrationThreeLittlePigs4": "He huffs and he puffs again… and the wooden house falls to pieces!",
+  "@narrationThreeLittlePigs4": {
+    "description": "Read-along line 4 of the story The Three Little Pigs"
+  },
+  "narrationThreeLittlePigs5": "He huffs and he puffs as hard as he can… and the brick house doesn't even wobble!",
+  "@narrationThreeLittlePigs5": {
+    "description": "Read-along line 5 of the story The Three Little Pigs"
+  },
+  "narrationThreeLittlePigs6": "So he climbs down the chimney… ouch! The soup is boiling hot!",
+  "@narrationThreeLittlePigs6": {
+    "description": "Read-along line 6 of the story The Three Little Pigs"
+  },
+  "narrationThreeLittlePigs7": "The wolf runs off into the forest, and nobody ever sees him again.",
+  "@narrationThreeLittlePigs7": {
+    "description": "Read-along line 7 of the story The Three Little Pigs"
+  },
+  "narrationThreeLittlePigs8": "And the three little pigs dance around the fire.",
+  "@narrationThreeLittlePigs8": {
+    "description": "Read-along line 8 of the story The Three Little Pigs"
+  },
+  "effectNameJackAndTheBeanstalk": "Jack and the Beanstalk",
+  "@effectNameJackAndTheBeanstalk": {
+    "description": "Story name"
+  },
+  "effectDescriptionJackAndTheBeanstalk": "Magic beans, a castle in the clouds and a giant with a big appetite.",
+  "@effectDescriptionJackAndTheBeanstalk": {
+    "description": "What the story Jack and the Beanstalk is about"
+  },
+  "narrationJackAndTheBeanstalk1": "Jack swaps his cow for some magic beans… one… two… three!",
+  "@narrationJackAndTheBeanstalk1": {
+    "description": "Read-along line 1 of the story Jack and the Beanstalk"
+  },
+  "narrationJackAndTheBeanstalk2": "In the night a beanstalk grows and grows, all the way up to the clouds!",
+  "@narrationJackAndTheBeanstalk2": {
+    "description": "Read-along line 2 of the story Jack and the Beanstalk"
+  },
+  "narrationJackAndTheBeanstalk3": "Jack climbs up, leaf by leaf.",
+  "@narrationJackAndTheBeanstalk3": {
+    "description": "Read-along line 3 of the story Jack and the Beanstalk"
+  },
+  "narrationJackAndTheBeanstalk4": "Fee, fi, fo, fum! The giant is coming home!",
+  "@narrationJackAndTheBeanstalk4": {
+    "description": "Read-along line 4 of the story Jack and the Beanstalk"
+  },
+  "narrationJackAndTheBeanstalk5": "Jack hides in the dark cupboard… and sees a hen that lays golden eggs!",
+  "@narrationJackAndTheBeanstalk5": {
+    "description": "Read-along line 5 of the story Jack and the Beanstalk"
+  },
+  "narrationJackAndTheBeanstalk6": "The giant wakes up! Run, Jack, run!",
+  "@narrationJackAndTheBeanstalk6": {
+    "description": "Read-along line 6 of the story Jack and the Beanstalk"
+  },
+  "narrationJackAndTheBeanstalk7": "Chop, chop, chop… and down comes the beanstalk!",
+  "@narrationJackAndTheBeanstalk7": {
+    "description": "Read-along line 7 of the story Jack and the Beanstalk"
+  },
+  "narrationJackAndTheBeanstalk8": "From that day on, there was gold enough for Jack, his mother and the hen.",
+  "@narrationJackAndTheBeanstalk8": {
+    "description": "Read-along line 8 of the story Jack and the Beanstalk"
+  },
+  "effectNameLighthouseKeeper": "The Lighthouse Keeper",
+  "@effectNameLighthouseKeeper": {
+    "description": "Story name"
+  },
+  "effectDescriptionLighthouseKeeper": "A beam of light over the waves, and a little boat looking for home.",
+  "@effectDescriptionLighthouseKeeper": {
+    "description": "What the story The Lighthouse Keeper is about"
+  },
+  "narrationLighthouseKeeper1": "On a rock in the middle of the sea stands an old lighthouse.",
+  "@narrationLighthouseKeeper1": {
+    "description": "Read-along line 1 of the story The Lighthouse Keeper"
+  },
+  "narrationLighthouseKeeper2": "The keeper climbs the stairs, one by one… and lights the great lamp.",
+  "@narrationLighthouseKeeper2": {
+    "description": "Read-along line 2 of the story The Lighthouse Keeper"
+  },
+  "narrationLighthouseKeeper3": "Round and round goes the beam, far out over the waves.",
+  "@narrationLighthouseKeeper3": {
+    "description": "Read-along line 3 of the story The Lighthouse Keeper"
+  },
+  "narrationLighthouseKeeper4": "Thick fog rolls in… and a little boat has lost its way.",
+  "@narrationLighthouseKeeper4": {
+    "description": "Read-along line 4 of the story The Lighthouse Keeper"
+  },
+  "narrationLighthouseKeeper5": "Look, the light! Over here, little boat, this way.",
+  "@narrationLighthouseKeeper5": {
+    "description": "Read-along line 5 of the story The Lighthouse Keeper"
+  },
+  "narrationLighthouseKeeper6": "The boat is safe in the harbour… and all the windows light up to greet it.",
+  "@narrationLighthouseKeeper6": {
+    "description": "Read-along line 6 of the story The Lighthouse Keeper"
+  },
+  "narrationLighthouseKeeper7": "Sleep well: the lighthouse watches over the sea all night long.",
+  "@narrationLighthouseKeeper7": {
+    "description": "Read-along line 7 of the story The Lighthouse Keeper"
+  },
+  "effectNameSleepyTrain": "The Sleepy Train",
+  "@effectNameSleepyTrain": {
+    "description": "Story name"
+  },
+  "effectDescriptionSleepyTrain": "All aboard: past the city, through the tunnel, all the way to bed.",
+  "@effectDescriptionSleepyTrain": {
+    "description": "What the story The Sleepy Train is about"
+  },
+  "narrationSleepyTrain1": "The sleepy train is waiting at the station… green light, all aboard!",
+  "@narrationSleepyTrain1": {
+    "description": "Read-along line 1 of the story The Sleepy Train"
+  },
+  "narrationSleepyTrain2": "Choo-choo! Slowly, slowly, the wheels begin to turn.",
+  "@narrationSleepyTrain2": {
+    "description": "Read-along line 2 of the story The Sleepy Train"
+  },
+  "narrationSleepyTrain3": "We pass the city, and the windows light up one after the other.",
+  "@narrationSleepyTrain3": {
+    "description": "Read-along line 3 of the story The Sleepy Train"
+  },
+  "narrationSleepyTrain4": "Into the tunnel, and everything goes dark… and out again, under a sky full of stars!",
+  "@narrationSleepyTrain4": {
+    "description": "Read-along line 4 of the story The Sleepy Train"
+  },
+  "narrationSleepyTrain5": "Clickety-clack, clickety-clack, the carriages rock from side to side.",
+  "@narrationSleepyTrain5": {
+    "description": "Read-along line 5 of the story The Sleepy Train"
+  },
+  "narrationSleepyTrain6": "One by one the passengers close their eyes.",
+  "@narrationSleepyTrain6": {
+    "description": "Read-along line 6 of the story The Sleepy Train"
+  },
+  "narrationSleepyTrain7": "Last stop: your bed… good night.",
+  "@narrationSleepyTrain7": {
+    "description": "Read-along line 7 of the story The Sleepy Train"
+  },
+  "effectNameCountingSheep": "Counting Sheep",
+  "@effectNameCountingSheep": {
+    "description": "Story name"
+  },
+  "effectDescriptionCountingSheep": "Six woolly sheep hop over the fence, and the last one falls asleep.",
+  "@effectDescriptionCountingSheep": {
+    "description": "What the story Counting Sheep is about"
+  },
+  "narrationCountingSheep1": "Can't you sleep? Let's count the sheep together, in the blue meadow.",
+  "@narrationCountingSheep1": {
+    "description": "Read-along line 1 of the story Counting Sheep"
+  },
+  "narrationCountingSheep2": "Here comes the first one… hop!",
+  "@narrationCountingSheep2": {
+    "description": "Read-along line 2 of the story Counting Sheep"
+  },
+  "narrationCountingSheep3": "Then the second, white as milk… hop!",
+  "@narrationCountingSheep3": {
+    "description": "Read-along line 3 of the story Counting Sheep"
+  },
+  "narrationCountingSheep4": "The third one takes a long run-up… and hop!",
+  "@narrationCountingSheep4": {
+    "description": "Read-along line 4 of the story Counting Sheep"
+  },
+  "narrationCountingSheep5": "The fourth stops halfway to nibble the green grass.",
+  "@narrationCountingSheep5": {
+    "description": "Read-along line 5 of the story Counting Sheep"
+  },
+  "narrationCountingSheep6": "The fifth is very small… a tiny little hop!",
+  "@narrationCountingSheep6": {
+    "description": "Read-along line 6 of the story Counting Sheep"
+  },
+  "narrationCountingSheep7": "The sixth yawns, lies down on a cloud, and slowly closes its eyes… just like you.",
+  "@narrationCountingSheep7": {
+    "description": "Read-along line 7 of the story Counting Sheep"
+  },
+  "effectNameRocketToTheMoon": "Rocket to the Moon",
+  "@effectNameRocketToTheMoon": {
+    "description": "Story name"
+  },
+  "effectDescriptionRocketToTheMoon": "Five, four, three, two, one: lift-off, stars and a walk on the Moon.",
+  "@effectDescriptionRocketToTheMoon": {
+    "description": "What the story Rocket to the Moon is about"
+  },
+  "narrationRocketToTheMoon1": "Helmet on, seat belt fastened… the control panel lights up.",
+  "@narrationRocketToTheMoon1": {
+    "description": "Read-along line 1 of the story Rocket to the Moon"
+  },
+  "narrationRocketToTheMoon2": "Five… four… three… two… one…",
+  "@narrationRocketToTheMoon2": {
+    "description": "Read-along line 2 of the story Rocket to the Moon"
+  },
+  "narrationRocketToTheMoon3": "Lift-off! The engines roar and everything shakes!",
+  "@narrationRocketToTheMoon3": {
+    "description": "Read-along line 3 of the story Rocket to the Moon"
+  },
+  "narrationRocketToTheMoon4": "Then silence… and stars everywhere you look.",
+  "@narrationRocketToTheMoon4": {
+    "description": "Read-along line 4 of the story Rocket to the Moon"
+  },
+  "narrationRocketToTheMoon5": "Here comes the Moon, bigger and brighter, bigger and brighter.",
+  "@narrationRocketToTheMoon5": {
+    "description": "Read-along line 5 of the story Rocket to the Moon"
+  },
+  "narrationRocketToTheMoon6": "Hop… hop… up here we are as light as feathers.",
+  "@narrationRocketToTheMoon6": {
+    "description": "Read-along line 6 of the story Rocket to the Moon"
+  },
+  "narrationRocketToTheMoon7": "And look down there… that little blue ball is our home.",
+  "@narrationRocketToTheMoon7": {
+    "description": "Read-along line 7 of the story Rocket to the Moon"
+  },
+  "narrationRocketToTheMoon8": "Time to go back, sleepy astronauts. Mission accomplished.",
+  "@narrationRocketToTheMoon8": {
+    "description": "Read-along line 8 of the story Rocket to the Moon"
+  },
+  "effectNameToyBox": "The Toy Box at Midnight",
+  "@effectNameToyBox": {
+    "description": "Story name"
+  },
+  "effectDescriptionToyBox": "When everyone is asleep, the toys come out to play.",
+  "@effectDescriptionToyBox": {
+    "description": "What the story The Toy Box at Midnight is about"
+  },
+  "narrationToyBox1": "Everyone is asleep, and the house is dark and quiet.",
+  "@narrationToyBox1": {
+    "description": "Read-along line 1 of the story The Toy Box at Midnight"
+  },
+  "narrationToyBox2": "Creak… the toy box opens, and light pours out!",
+  "@narrationToyBox2": {
+    "description": "Read-along line 2 of the story The Toy Box at Midnight"
+  },
+  "narrationToyBox3": "Left, right, left, right! The tin soldiers are marching.",
+  "@narrationToyBox3": {
+    "description": "Read-along line 3 of the story The Toy Box at Midnight"
+  },
+  "narrationToyBox4": "The ballerina twirls on her music box.",
+  "@narrationToyBox4": {
+    "description": "Read-along line 4 of the story The Toy Box at Midnight"
+  },
+  "narrationToyBox5": "Ready, steady… go! The little cars race from wall to wall.",
+  "@narrationToyBox5": {
+    "description": "Read-along line 5 of the story The Toy Box at Midnight"
+  },
+  "narrationToyBox6": "Footsteps in the corridor… freeze, everybody, lights out!",
+  "@narrationToyBox6": {
+    "description": "Read-along line 6 of the story The Toy Box at Midnight"
+  },
+  "narrationToyBox7": "Phew. The teddy bear winks: tomorrow night we play again.",
+  "@narrationToyBox7": {
+    "description": "Read-along line 7 of the story The Toy Box at Midnight"
+  },
+  "narrationToyBox8": "The sun comes up, and every toy is back in its place.",
+  "@narrationToyBox8": {
+    "description": "Read-along line 8 of the story The Toy Box at Midnight"
+  },
+  "effectNameWorldSavanna": "The savanna in Kenya",
+  "@effectNameWorldSavanna": {
+    "description": "Story name"
+  },
+  "effectDescriptionWorldSavanna": "A red sunrise, zebras on the run and the roar of a lion.",
+  "@effectDescriptionWorldSavanna": {
+    "description": "What the story The savanna in Kenya is about"
+  },
+  "narrationWorldSavanna1": "In Kenya the day begins with a big red sun rising over the grass.",
+  "@narrationWorldSavanna1": {
+    "description": "Read-along line 1 of the story The savanna in Kenya"
+  },
+  "narrationWorldSavanna2": "The zebras are running, and the ground trembles under their hooves.",
+  "@narrationWorldSavanna2": {
+    "description": "Read-along line 2 of the story The savanna in Kenya"
+  },
+  "narrationWorldSavanna3": "An elephant drinks at the blue waterhole… and sprays everyone!",
+  "@narrationWorldSavanna3": {
+    "description": "Read-along line 3 of the story The savanna in Kenya"
+  },
+  "narrationWorldSavanna4": "Roar! The lion is awake, and the savanna holds its breath.",
+  "@narrationWorldSavanna4": {
+    "description": "Read-along line 4 of the story The savanna in Kenya"
+  },
+  "narrationWorldSavanna5": "The sky turns orange, then purple, and the giraffes walk into the sunset.",
+  "@narrationWorldSavanna5": {
+    "description": "Read-along line 5 of the story The savanna in Kenya"
+  },
+  "narrationWorldSavanna6": "Did you know? Every zebra has its own pattern of stripes, and no two are the same.",
+  "@narrationWorldSavanna6": {
+    "description": "Read-along line 6 of the story The savanna in Kenya"
+  },
+  "effectNameWorldStromboli": "The volcano of Stromboli",
+  "@effectNameWorldStromboli": {
+    "description": "Story name"
+  },
+  "effectDescriptionWorldStromboli": "An island in the sea of Italy, red sparks and a river of lava.",
+  "@effectDescriptionWorldStromboli": {
+    "description": "What the story The volcano of Stromboli is about"
+  },
+  "narrationWorldStromboli1": "In the sea of Italy, night falls on a little island shaped like a cone.",
+  "@narrationWorldStromboli1": {
+    "description": "Read-along line 1 of the story The volcano of Stromboli"
+  },
+  "narrationWorldStromboli2": "Can you feel it? The mountain is rumbling, deep down below.",
+  "@narrationWorldStromboli2": {
+    "description": "Read-along line 2 of the story The volcano of Stromboli"
+  },
+  "narrationWorldStromboli3": "Whoosh! A fountain of red sparks shoots up into the sky!",
+  "@narrationWorldStromboli3": {
+    "description": "Read-along line 3 of the story The volcano of Stromboli"
+  },
+  "narrationWorldStromboli4": "The lava slides slowly down to the water… tssss, a cloud of steam!",
+  "@narrationWorldStromboli4": {
+    "description": "Read-along line 4 of the story The volcano of Stromboli"
+  },
+  "narrationWorldStromboli5": "Out at sea the fishing boats see the glow and find their way home.",
+  "@narrationWorldStromboli5": {
+    "description": "Read-along line 5 of the story The volcano of Stromboli"
+  },
+  "narrationWorldStromboli6": "Did you know? Stromboli has been lighting up the night for about two thousand years: they call it the lighthouse of the Mediterranean.",
+  "@narrationWorldStromboli6": {
+    "description": "Read-along line 6 of the story The volcano of Stromboli"
+  },
   "pianoSaveTune": "Keep",
   "@pianoSaveTune": {
     "description": "Light piano: keep the tune just recorded"

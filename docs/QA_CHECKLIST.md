@@ -791,7 +791,7 @@ build before every store release.
       turns its colour; in each language the sound is that language's.
       Quiz: "Who says…?", a wrong animal says try again, the right one
       lights the room and a new question follows.
-- [ ] Around the world: the four stories play and their fact is read
+- [ ] Around the world: the six stories play and their fact is read
       aloud with the lights; "Hey Siri, … northern lights" works on iOS.
 - [ ] My tune: record a few keys on the light piano, Keep, name it: it is
       in My tunes, plays back with the lamps; Share shows a QR code that
@@ -884,6 +884,19 @@ build before every store release.
 - [ ] Fresh install: the three welcome pages show once; "Connect now"
       pairs and finishes; reinstalling over an existing install with data
       (an update) does not show them.
+
+## This round: fuller stories and ten new ones
+
+- [ ] Play three or four stories you know with Read aloud on: each goes on
+      after the part it used to stop at, reaches an ending, and the lamps do
+      something with every sentence.
+- [ ] Classic Tales: Cinderella (a flash with each stroke of midnight), the
+      three little pigs (three houses, three lamps), Jack and the beanstalk.
+- [ ] Bedtime: the lighthouse, the sleepy train and counting sheep are first
+      in the list; by their last line the room is almost dark.
+- [ ] Rocket to the Moon: a flash with each number, lift-off with "Lift-off!".
+- [ ] The toy box, the savanna and Stromboli play to the end; "Hey Siri" finds
+      the new names on iOS.
 
 ## iPad and tablets
 
