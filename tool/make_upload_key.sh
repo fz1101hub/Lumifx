@@ -32,17 +32,23 @@ if [ "${#password}" -lt 6 ]; then
   exit 1
 fi
 
-keytool -genkeypair -keystore "$keystore" -storepass "$password" \
-  -keypass "$password" -alias "$key_alias" -keyalg RSA -keysize 2048 \
+# Only for this user from the start; and the password not on the command
+# line, where every program can read it.
+umask 077
+LUMIFX_KEY_PASSWORD=$password
+export LUMIFX_KEY_PASSWORD
+keytool -genkeypair -keystore "$keystore" -storepass:env LUMIFX_KEY_PASSWORD \
+  -keypass:env LUMIFX_KEY_PASSWORD -alias "$key_alias" -keyalg RSA -keysize 2048 \
   -validity 10000 -dname "CN=LumiFX upload key, O=LumiFX"
 base64 < "$keystore" | tr -d '\n' > "$keystore.base64"
 
-umask 077
+# In a .properties file a backslash is written twice.
+escaped=$(printf '%s' "$password" | sed 's/\\/\\\\/g')
 cat > android/key.properties <<PROPERTIES
 storeFile=$keystore
-storePassword=$password
+storePassword=$escaped
 keyAlias=$key_alias
-keyPassword=$password
+keyPassword=$escaped
 PROPERTIES
 
 cat <<SUMMARY

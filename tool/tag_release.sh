@@ -11,6 +11,10 @@ case "$version" in
 esac
 cd "$(dirname "$0")/.."
 
+if [ "$(git rev-parse --abbrev-ref HEAD)" != main ]; then
+  echo "Releases are made from main: git checkout main && git pull" >&2
+  exit 1
+fi
 if [ -n "$(git status --porcelain)" ]; then
   echo "Commit or stash your changes first." >&2
   exit 1
@@ -22,8 +26,11 @@ fi
 
 # The build number (+N) is set by the CI from its run number.
 sed -i.bak "s/^version: .*/version: $version+1/" pubspec.yaml && rm pubspec.yaml.bak
-git add pubspec.yaml
-git commit -m "release: v$version"
+# The first release has the version already.
+if ! git diff --quiet -- pubspec.yaml; then
+  git add pubspec.yaml
+  git commit -m "release: v$version"
+fi
 git tag -a "v$version" -m "LumiFX $version"
 git push origin HEAD "v$version"
 echo "Pushed v$version: follow the Release workflow in GitHub › Actions."
