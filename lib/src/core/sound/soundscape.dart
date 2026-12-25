@@ -58,6 +58,11 @@ const _byEffect = <String, Soundscape>{
   'santas_workshop': Soundscape([Ambience.fire]),
   'silent_snowfall': Soundscape([Ambience.wind]),
   'candlelight_carol': Soundscape([Ambience.fire]),
+  'meteor_shower': Soundscape([Ambience.wind]),
+  'world_aurora': Soundscape([Ambience.wind]),
+  'world_cherry': Soundscape([Ambience.forest]),
+  'world_sahara': Soundscape([Ambience.wind]),
+  'world_amazon': Soundscape([Ambience.forest, Ambience.rain]),
 };
 
 /// The sounds of [effect]. Music Sync effects stay silent: the microphone

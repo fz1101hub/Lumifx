@@ -13,11 +13,11 @@ const pumpkinPatch = LightingEffect(
   kind: EffectKind.story,
   collection: 'Halloween',
   description: 'Orange lanterns in a misty field. One of them grins back.',
-  loopDuration: Duration(seconds: 44),
+  loopDuration: Duration(seconds: 54),
   events: [
     EffectEvent(
       at: Duration.zero,
-      duration: Duration(seconds: 44),
+      duration: Duration(seconds: 54),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#FF6A00', '#C2440A', '#FF9A2E', '#7A2E0A'],
@@ -75,6 +75,37 @@ const pumpkinPatch = LightingEffect(
       type: EffectEventTypes.magicFlash,
       parameters: {'color': '#FF7A00', 'target': 'all', 'brightness': 1.0},
     ),
+    EffectEvent(
+      at: Duration(seconds: 43),
+      duration: Duration(milliseconds: 2500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#7CFF3A',
+        'target': 'random_lights',
+        'brightness': 0.8,
+        'count': 2,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 47),
+      duration: Duration(seconds: 1),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#B45CFF',
+        'target': 'random_light',
+        'brightness': 0.9,
+      },
+    ),
+    EffectEvent(
+      at: Duration(milliseconds: 47800),
+      duration: Duration(seconds: 3),
+      type: EffectEventTypes.surprise,
+      parameters: {
+        'color': '#B45CFF',
+        'count': 4,
+        'brightness': 0.8,
+      },
+    ),
   ],
 );
 
@@ -86,7 +117,7 @@ const witchesCauldron = LightingEffect(
   kind: EffectKind.story,
   collection: 'Halloween',
   description: 'Green bubbles, purple smoke and a spell that goes wrong.',
-  loopDuration: Duration(seconds: 42),
+  loopDuration: Duration(seconds: 54),
   events: [
     EffectEvent(
       at: Duration.zero,
@@ -143,13 +174,76 @@ const witchesCauldron = LightingEffect(
     ),
     EffectEvent(
       at: Duration(seconds: 30),
-      duration: Duration(seconds: 12),
+      duration: Duration(seconds: 17),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#5CFF3A', '#B44BFF', '#2EFF9A', '#8A2BE2'],
         'brightnessMin': 0.40,
         'brightnessMax': 0.85,
         'speed': 0.10,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 34),
+      duration: Duration(seconds: 3),
+      type: EffectEventTypes.surprise,
+      parameters: {
+        'color': '#7CFF5A',
+        'count': 4,
+        'brightness': 0.95,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 37),
+      duration: Duration(seconds: 3),
+      type: EffectEventTypes.surprise,
+      parameters: {
+        'color': '#FFE14A',
+        'count': 4,
+        'brightness': 0.95,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 40),
+      duration: Duration(seconds: 3),
+      type: EffectEventTypes.surprise,
+      parameters: {
+        'color': '#E59BFF',
+        'count': 4,
+        'brightness': 0.95,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 44),
+      duration: Duration(milliseconds: 1500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#C84BFF',
+        'target': 'all',
+        'brightness': 0.8,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 47),
+      duration: Duration(seconds: 7),
+      type: EffectEventTypes.ambientPalette,
+      parameters: {
+        'palette': <String>['#0F4A1A', '#2E7D32', '#3B1A5C', '#145C2A'],
+        'brightnessMin': 0.15,
+        'brightnessMax': 0.45,
+        'speed': 0.07,
+        'flicker': 0.5,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 47),
+      duration: Duration(seconds: 6),
+      type: EffectEventTypes.travel,
+      parameters: {
+        'color': '#7CFF5A',
+        'pattern': 'ping_pong',
+        'passes': 3,
+        'brightness': 0.5,
       },
     ),
   ],
@@ -164,11 +258,11 @@ const vampiresCastle = LightingEffect(
   collection: 'Halloween',
   description: 'Candles, footsteps on the stairs and a cloak across the hall.',
   prefersStreaming: true,
-  loopDuration: Duration(seconds: 46),
+  loopDuration: Duration(seconds: 60),
   events: [
     EffectEvent(
       at: Duration.zero,
-      duration: Duration(seconds: 46),
+      duration: Duration(seconds: 48),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#4A0A0A', '#8C1A1A', '#2A0606', '#B8321E'],
@@ -212,25 +306,73 @@ const vampiresCastle = LightingEffect(
     ),
     EffectEvent(
       at: Duration(seconds: 26),
-      duration: Duration(seconds: 3),
+      duration: Duration(seconds: 4),
       type: EffectEventTypes.dim,
       parameters: {'level': 0.0},
     ),
     EffectEvent(
-      at: Duration(seconds: 29),
-      duration: Duration(milliseconds: 1800),
+      at: Duration(seconds: 30),
+      duration: Duration(milliseconds: 2500),
       type: EffectEventTypes.magicFlash,
-      parameters: {'color': '#FF1E2E', 'target': 'all', 'brightness': 1.0},
+      parameters: {
+        'color': '#FF1E2E',
+        'target': 'random_lights',
+        'brightness': 0.8,
+        'count': 2,
+      },
     ),
     EffectEvent(
-      at: Duration(seconds: 36),
-      duration: Duration(seconds: 6),
+      at: Duration(seconds: 33),
+      duration: Duration(milliseconds: 1800),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FF1E2E',
+        'target': 'all',
+        'brightness': 1.0,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 38),
+      duration: Duration(seconds: 8),
       type: EffectEventTypes.travel,
       parameters: {
         'color': '#FF5A5A',
         'pattern': 'ping_pong',
-        'passes': 3,
+        'passes': 4,
         'brightness': 0.5,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 48),
+      duration: Duration(seconds: 3),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FF9A3A',
+        'target': 'all',
+        'brightness': 0.6,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 48),
+      duration: Duration(seconds: 12),
+      type: EffectEventTypes.ambientPalette,
+      parameters: {
+        'palette': <String>['#B8321E', '#FF8A2A', '#8C1A1A'],
+        'brightnessMin': 0.25,
+        'brightnessMax': 0.5,
+        'speed': 0.06,
+        'flicker': 0.9,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 52),
+      duration: Duration(seconds: 6),
+      type: EffectEventTypes.travel,
+      parameters: {
+        'color': '#8FA3FF',
+        'pattern': 'random_walk',
+        'stepDuration': 300,
+        'brightness': 0.6,
       },
     ),
   ],
@@ -244,11 +386,11 @@ const trickOrTreat = LightingEffect(
   kind: EffectKind.story,
   collection: 'Halloween',
   description: 'Knock knock. Sweets, a giggle and a run down the street.',
-  loopDuration: Duration(seconds: 40),
+  loopDuration: Duration(seconds: 56),
   events: [
     EffectEvent(
       at: Duration.zero,
-      duration: Duration(seconds: 40),
+      duration: Duration(seconds: 47),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#5A2A8A', '#FF8C1A', '#3A1A6A', '#D9611A'],
@@ -308,9 +450,53 @@ const trickOrTreat = LightingEffect(
     ),
     EffectEvent(
       at: Duration(seconds: 34),
-      duration: Duration(seconds: 4),
+      duration: Duration(seconds: 5),
       type: EffectEventTypes.dim,
       parameters: {'level': 0.15},
+    ),
+    EffectEvent(
+      at: Duration(seconds: 39),
+      duration: Duration(milliseconds: 900),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FFFFFF',
+        'target': 'all',
+        'brightness': 0.9,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 41),
+      duration: Duration(seconds: 3),
+      type: EffectEventTypes.surprise,
+      parameters: {
+        'color': '#FFE9C2',
+        'count': 4,
+        'brightness': 0.8,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 47),
+      duration: Duration(seconds: 9),
+      type: EffectEventTypes.ambientPalette,
+      parameters: {
+        'palette': <String>['#FFB050', '#FF8C1A', '#7A4A1A'],
+        'brightnessMin': 0.2,
+        'brightnessMax': 0.4,
+        'speed': 0.04,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 47),
+      duration: Duration(seconds: 7),
+      type: EffectEventTypes.footsteps,
+      parameters: {
+        'color': '#FFD9A0',
+        'pattern': 'random_walk',
+        'steps': 8,
+        'interval': 850,
+        'thump': 300,
+        'brightness': 0.5,
+      },
     ),
   ],
 );
@@ -323,7 +509,7 @@ const santasWorkshop = LightingEffect(
   kind: EffectKind.story,
   collection: 'Christmas Stories',
   description: 'Hammers, tinsel and a sack that fills up with light.',
-  loopDuration: Duration(seconds: 44),
+  loopDuration: Duration(seconds: 58),
   events: [
     EffectEvent(
       at: Duration.zero,
@@ -352,12 +538,46 @@ const santasWorkshop = LightingEffect(
     ),
     EffectEvent(
       at: Duration(seconds: 12),
-      duration: Duration(seconds: 5),
+      duration: Duration(seconds: 2),
       type: EffectEventTypes.surprise,
-      parameters: {'color': '#FFD54A', 'count': 7, 'brightness': 0.9},
+      parameters: {
+        'color': '#FFE0C0',
+        'count': 3,
+        'brightness': 0.8,
+      },
     ),
     EffectEvent(
-      at: Duration(seconds: 18),
+      at: Duration(seconds: 14),
+      duration: Duration(milliseconds: 1200),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FF2A2A',
+        'target': 'all',
+        'brightness': 0.8,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 15),
+      duration: Duration(milliseconds: 1200),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#2AFF6A',
+        'target': 'all',
+        'brightness': 0.8,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 16),
+      duration: Duration(seconds: 2),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FFC21A',
+        'target': 'all',
+        'brightness': 0.9,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 20),
       duration: Duration(seconds: 10),
       type: EffectEventTypes.beat,
       parameters: {
@@ -370,7 +590,7 @@ const santasWorkshop = LightingEffect(
       },
     ),
     EffectEvent(
-      at: Duration(seconds: 30),
+      at: Duration(seconds: 31),
       duration: Duration(seconds: 4),
       type: EffectEventTypes.travel,
       parameters: {
@@ -382,13 +602,44 @@ const santasWorkshop = LightingEffect(
     ),
     EffectEvent(
       at: Duration(seconds: 36),
-      duration: Duration(seconds: 8),
+      duration: Duration(seconds: 22),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#FFD54A', '#FF2A2A', '#FFF1B8', '#2AFF6A'],
         'brightnessMin': 0.50,
         'brightnessMax': 0.95,
         'speed': 0.08,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 38),
+      duration: Duration(seconds: 2),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FFF4C2',
+        'target': 'random_light',
+        'brightness': 0.9,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 42),
+      duration: Duration(seconds: 6),
+      type: EffectEventTypes.surprise,
+      parameters: {
+        'color': '#FFD54A',
+        'count': 12,
+        'brightness': 0.95,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 50),
+      duration: Duration(seconds: 5),
+      type: EffectEventTypes.travel,
+      parameters: {
+        'color': '#FFF6DE',
+        'pattern': 'sweep',
+        'width': 1.5,
+        'brightness': 1.0,
       },
     ),
   ],
@@ -402,11 +653,11 @@ const silentSnowfall = LightingEffect(
   kind: EffectKind.story,
   collection: 'Christmas Stories',
   description: 'Soft flakes drifting down, and the night sky behind them.',
-  loopDuration: Duration(seconds: 50),
+  loopDuration: Duration(seconds: 58),
   events: [
     EffectEvent(
       at: Duration.zero,
-      duration: Duration(seconds: 50),
+      duration: Duration(seconds: 58),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#0B1E4A', '#1E3A7A', '#C9DBFF', '#122A5C'],
@@ -427,14 +678,14 @@ const silentSnowfall = LightingEffect(
       },
     ),
     EffectEvent(
-      at: Duration(seconds: 10),
-      duration: Duration(seconds: 14),
+      at: Duration(seconds: 12),
+      duration: Duration(seconds: 13),
       type: EffectEventTypes.surprise,
       parameters: {'color': '#FFFFFF', 'count': 10, 'brightness': 0.45},
     ),
     EffectEvent(
       at: Duration(seconds: 26),
-      duration: Duration(seconds: 14),
+      duration: Duration(seconds: 6),
       type: EffectEventTypes.travel,
       parameters: {
         'color': '#E8F0FF',
@@ -444,7 +695,7 @@ const silentSnowfall = LightingEffect(
       },
     ),
     EffectEvent(
-      at: Duration(seconds: 40),
+      at: Duration(seconds: 43),
       duration: Duration(milliseconds: 1400),
       type: EffectEventTypes.travel,
       parameters: {
@@ -455,13 +706,26 @@ const silentSnowfall = LightingEffect(
       },
     ),
     EffectEvent(
-      at: Duration(seconds: 43),
+      at: Duration(seconds: 47),
       duration: Duration(seconds: 6),
       type: EffectEventTypes.magicFlash,
       parameters: {
         'color': '#FFC46B',
         'target': 'random_light',
         'brightness': 0.5,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 33),
+      duration: Duration(seconds: 7),
+      type: EffectEventTypes.footsteps,
+      parameters: {
+        'color': '#FFB98A',
+        'pattern': 'random_walk',
+        'steps': 8,
+        'interval': 850,
+        'thump': 400,
+        'brightness': 0.4,
       },
     ),
   ],
@@ -475,7 +739,7 @@ const candlelightCarol = LightingEffect(
   kind: EffectKind.story,
   collection: 'Christmas Stories',
   description: 'One candle lights the next until the whole room sings.',
-  loopDuration: Duration(seconds: 48),
+  loopDuration: Duration(seconds: 54),
   events: [
     EffectEvent(
       at: Duration.zero,
@@ -501,7 +765,7 @@ const candlelightCarol = LightingEffect(
     ),
     EffectEvent(
       at: Duration(seconds: 14),
-      duration: Duration(seconds: 12),
+      duration: Duration(seconds: 26),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#FF9A3A', '#FFC46B', '#E06A10'],
@@ -526,7 +790,7 @@ const candlelightCarol = LightingEffect(
     ),
     EffectEvent(
       at: Duration(seconds: 40),
-      duration: Duration(seconds: 8),
+      duration: Duration(seconds: 14),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#FFD54A', '#FF6A3A', '#FFF1B8', '#FF3A3A'],
@@ -536,10 +800,21 @@ const candlelightCarol = LightingEffect(
       },
     ),
     EffectEvent(
-      at: Duration(seconds: 44),
+      at: Duration(seconds: 48),
       duration: Duration(seconds: 3),
       type: EffectEventTypes.magicFlash,
       parameters: {'color': '#FFFFFF', 'target': 'all', 'brightness': 0.6},
+    ),
+    EffectEvent(
+      at: Duration(seconds: 40),
+      duration: Duration(seconds: 7),
+      type: EffectEventTypes.travel,
+      parameters: {
+        'color': '#FFF1B8',
+        'pattern': 'ping_pong',
+        'passes': 4,
+        'brightness': 0.8,
+      },
     ),
   ],
 );

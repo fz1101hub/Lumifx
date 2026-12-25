@@ -11,11 +11,11 @@ const auroraNorway = LightingEffect(
   kind: EffectKind.story,
   collection: 'Around the world',
   description: 'Green and purple ribbons dance across a long winter night.',
-  loopDuration: Duration(seconds: 46),
+  loopDuration: Duration(seconds: 62),
   events: [
     EffectEvent(
       at: Duration.zero,
-      duration: Duration(seconds: 6),
+      duration: Duration(seconds: 12),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#061233', '#0B1D4D'],
@@ -32,13 +32,45 @@ const auroraNorway = LightingEffect(
     ),
     EffectEvent(
       at: Duration(seconds: 12),
-      duration: Duration(seconds: 34),
+      duration: Duration(seconds: 50),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#1BE38A', '#7A3DFF', '#18B4A0', '#B266FF'],
         'brightnessMin': 0.3,
         'brightnessMax': 0.75,
         'speed': 0.05,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 20),
+      duration: Duration(seconds: 7),
+      type: EffectEventTypes.surprise,
+      parameters: {
+        'color': '#CFFFE5',
+        'count': 6,
+        'brightness': 0.8,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 30),
+      duration: Duration(seconds: 5),
+      type: EffectEventTypes.travel,
+      parameters: {
+        'color': '#B266FF',
+        'pattern': 'ping_pong',
+        'passes': 3,
+        'width': 1.6,
+        'brightness': 0.9,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 35),
+      duration: Duration(seconds: 3),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#9DFFD0',
+        'target': 'all',
+        'brightness': 0.95,
       },
     ),
   ],
@@ -51,11 +83,11 @@ const cherryBlossomJapan = LightingEffect(
   kind: EffectKind.story,
   collection: 'Around the world',
   description: 'Pink petals float down on a spring morning.',
-  loopDuration: Duration(seconds: 40),
+  loopDuration: Duration(seconds: 58),
   events: [
     EffectEvent(
       at: Duration.zero,
-      duration: Duration(seconds: 40),
+      duration: Duration(seconds: 37),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#FFC1DC', '#FFE3EE', '#FF9EC8'],
@@ -76,6 +108,61 @@ const cherryBlossomJapan = LightingEffect(
       type: EffectEventTypes.travel,
       parameters: {'color': '#FFF0F6', 'brightness': 0.9},
     ),
+    EffectEvent(
+      at: Duration(seconds: 22),
+      duration: Duration(seconds: 4),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FFA040',
+        'target': 'position',
+        'position': 0.0,
+        'brightness': 0.8,
+      },
+    ),
+    EffectEvent(
+      at: Duration(milliseconds: 24500),
+      duration: Duration(seconds: 4),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FFA040',
+        'target': 'position',
+        'position': 0.5,
+        'brightness': 0.8,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 27),
+      duration: Duration(seconds: 4),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FFA040',
+        'target': 'position',
+        'position': 1.0,
+        'brightness': 0.8,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 32),
+      duration: Duration(seconds: 5),
+      type: EffectEventTypes.ramp,
+      parameters: {
+        'color': '#FFC1DC',
+        'toColor': '#B06AA0',
+        'from': 0.6,
+        'to': 0.25,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 37),
+      duration: Duration(seconds: 21),
+      type: EffectEventTypes.ambientPalette,
+      parameters: {
+        'palette': <String>['#8A4A86', '#FF9EC8', '#5A3A7A'],
+        'brightnessMin': 0.15,
+        'brightnessMax': 0.35,
+        'speed': 0.03,
+      },
+    ),
   ],
 );
 
@@ -86,11 +173,11 @@ const saharaDesert = LightingEffect(
   kind: EffectKind.story,
   collection: 'Around the world',
   description: 'Golden sand, a warm wind and a red sunset over the dunes.',
-  loopDuration: Duration(seconds: 44),
+  loopDuration: Duration(seconds: 66),
   events: [
     EffectEvent(
       at: Duration.zero,
-      duration: Duration(seconds: 20),
+      duration: Duration(seconds: 30),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#FFC44D', '#FFB02E', '#FFD98A'],
@@ -118,7 +205,7 @@ const saharaDesert = LightingEffect(
     ),
     EffectEvent(
       at: Duration(seconds: 30),
-      duration: Duration(seconds: 14),
+      duration: Duration(seconds: 36),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#0A1033', '#141B4D'],
@@ -128,10 +215,23 @@ const saharaDesert = LightingEffect(
       },
     ),
     EffectEvent(
-      at: Duration(seconds: 32),
+      at: Duration(seconds: 30),
       duration: Duration(seconds: 10),
       type: EffectEventTypes.surprise,
       parameters: {'color': '#FFFFFF', 'count': 5, 'brightness': 0.5},
+    ),
+    EffectEvent(
+      at: Duration(seconds: 40),
+      duration: Duration(milliseconds: 9500),
+      type: EffectEventTypes.footsteps,
+      parameters: {
+        'color': '#D9C7A0',
+        'pattern': 'approach',
+        'steps': 10,
+        'interval': 950,
+        'thump': 450,
+        'brightness': 0.4,
+      },
     ),
   ],
 );
@@ -143,11 +243,11 @@ const amazonRainforest = LightingEffect(
   kind: EffectKind.story,
   collection: 'Around the world',
   description: 'Deep greens, warm rain, a red macaw and fireflies at dusk.',
-  loopDuration: Duration(seconds: 42),
+  loopDuration: Duration(seconds: 60),
   events: [
     EffectEvent(
       at: Duration.zero,
-      duration: Duration(seconds: 26),
+      duration: Duration(seconds: 25),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#0B5D2A', '#1E8C3A', '#0F4D24', '#3DBA55'],
@@ -169,8 +269,8 @@ const amazonRainforest = LightingEffect(
       parameters: {'color': '#FF2020', 'brightness': 1},
     ),
     EffectEvent(
-      at: Duration(seconds: 26),
-      duration: Duration(seconds: 16),
+      at: Duration(seconds: 25),
+      duration: Duration(seconds: 35),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#062B14', '#0A3D1D'],
@@ -180,10 +280,41 @@ const amazonRainforest = LightingEffect(
       },
     ),
     EffectEvent(
-      at: Duration(seconds: 27),
+      at: Duration(seconds: 28),
+      duration: Duration(seconds: 8),
+      type: EffectEventTypes.surprise,
+      parameters: {'color': '#E8FF4D', 'count': 5, 'brightness': 0.6},
+    ),
+    EffectEvent(
+      at: Duration(seconds: 37),
+      duration: Duration(milliseconds: 2500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FFC21A',
+        'target': 'random_lights',
+        'brightness': 0.8,
+        'count': 2,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 41),
+      duration: Duration(seconds: 3),
+      type: EffectEventTypes.travel,
+      parameters: {
+        'color': '#E0A030',
+        'pattern': 'sweep',
+        'brightness': 0.35,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 45),
       duration: Duration(seconds: 14),
       type: EffectEventTypes.surprise,
-      parameters: {'color': '#E8FF4D', 'count': 7, 'brightness': 0.6},
+      parameters: {
+        'color': '#E8FF4D',
+        'count': 6,
+        'brightness': 0.5,
+      },
     ),
   ],
 );

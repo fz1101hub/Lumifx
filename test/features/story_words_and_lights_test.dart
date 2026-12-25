@@ -76,6 +76,28 @@ void main() {
     }
   });
 
+  test('no line is told in silence: the lights change with each of them', () {
+    // The first line has the background it opens with. Of the others, only
+    // these wait: for what comes next, or for the fact at the end.
+    const quiet = {
+      'mischievous_ghost 17', // "Where did it go?"
+      'meteor_shower 13', // "Count them with me…"
+      'deep_sea_glow 21', // "Listen…"
+      'pumpkin_patch 17', // "Wait…"
+      'witches_cauldron 21', // "Oh no, the wrong ingredient!"
+      'world_aurora 44',
+      'world_cherry 43',
+      'world_sahara 51',
+      'world_amazon 48',
+    };
+    final silent = <String>{
+      for (final id in storyNarration.keys)
+        for (final (at, _) in storyNarration[id]!.skip(1))
+          if (lightsAt(effectById(id)!, at).isEmpty) '$id $at',
+    };
+    expect(silent, quiet);
+  });
+
   test('what is named is what is seen, as it is named', () {
     bool strikes(EffectEvent e) => e.type == EffectEventTypes.lightning;
     final seen = <String, (bool Function(EffectEvent), int)>{
@@ -92,14 +114,12 @@ void main() {
             e.parameters['pattern'] == 'sweep',
         3
       ),
-      r'goes dark|go out|candles flicker|fade into': (
+      r'goes dark|go out|candles flicker|fade into|lights out|blew out': (
         (e) => e.type == EffectEventTypes.dim,
         4
       ),
-      r'^gold!|treasure chest|^boo!|^a roar|^bong|fireball': (
-        (e) => e.type == EffectEventTypes.magicFlash,
-        4
-      ),
+      r'^gold!|treasure chest|^boo!|^a roar|^roar|^bong|^dong|fireball|lift-off':
+          ((e) => e.type == EffectEventTypes.magicFlash, 4),
     };
     for (final MapEntry(key: words, value: (light, least)) in seen.entries) {
       var found = 0;

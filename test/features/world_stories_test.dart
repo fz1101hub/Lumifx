@@ -17,7 +17,7 @@ void main() {
       for (final locale in AppLocalizations.supportedLocales) {
         final l10n = lookupAppLocalizations(locale);
         final lines = narrationOf(story, l10n, library);
-        expect(lines, hasLength(4),
+        expect(lines, hasLength(6),
             reason: '${story.id} ${locale.languageCode}');
         expect(lines.last.$2, isNotEmpty);
         expect(l10n.collectionName(story), isNotNull);

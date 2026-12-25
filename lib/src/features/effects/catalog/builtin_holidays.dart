@@ -13,11 +13,11 @@ final newYearCountdown = LightingEffect(
   kind: EffectKind.story,
   collection: 'New Year',
   description: 'Ten golden ticks to midnight, then fireworks.',
-  loopDuration: const Duration(seconds: 44),
+  loopDuration: const Duration(seconds: 60),
   events: [
     const EffectEvent(
       at: Duration.zero,
-      duration: Duration(seconds: 20),
+      duration: Duration(seconds: 21),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#0B1033', '#1C1A5E', '#3A2F7A', '#C9D1FF'],
@@ -46,7 +46,7 @@ final newYearCountdown = LightingEffect(
     ),
     const EffectEvent(
       at: Duration(seconds: 21),
-      duration: Duration(seconds: 23),
+      duration: Duration(seconds: 33),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#2A1B5C', '#FFB23F', '#3A2F7A', '#FFD36B'],
@@ -68,6 +68,39 @@ final newYearCountdown = LightingEffect(
         type: EffectEventTypes.surprise,
         parameters: {'color': color, 'count': 4, 'brightness': 0.95},
       ),
+    EffectEvent(
+      at: Duration(seconds: 38),
+      duration: Duration(seconds: 8),
+      type: EffectEventTypes.travel,
+      parameters: {
+        'color': '#FFE9A8',
+        'pattern': 'ping_pong',
+        'passes': 5,
+        'brightness': 0.95,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 47),
+      duration: Duration(seconds: 7),
+      type: EffectEventTypes.ramp,
+      parameters: {
+        'color': '#2A1B5C',
+        'toColor': '#FFB98A',
+        'from': 0.25,
+        'to': 0.65,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 54),
+      duration: Duration(seconds: 6),
+      type: EffectEventTypes.ambientPalette,
+      parameters: {
+        'palette': <String>['#FFC9A8', '#FFE0C0', '#FFB3B3'],
+        'brightnessMin': 0.5,
+        'brightnessMax': 0.75,
+        'speed': 0.03,
+      },
+    ),
   ],
 );
 
@@ -80,11 +113,11 @@ const valentinesGlow = LightingEffect(
   collection: 'Valentine',
   description:
       'A little heart floats from lamp to lamp. Then the room blushes.',
-  loopDuration: Duration(seconds: 40),
+  loopDuration: Duration(seconds: 54),
   events: [
     EffectEvent(
       at: Duration.zero,
-      duration: Duration(seconds: 40),
+      duration: Duration(seconds: 46),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#FF4F7B', '#FF8FAB', '#C2185B', '#FFC2D1'],
@@ -116,6 +149,90 @@ const valentinesGlow = LightingEffect(
       type: EffectEventTypes.magicFlash,
       parameters: {'color': '#FF2D55', 'target': 'all', 'brightness': 0.9},
     ),
+    EffectEvent(
+      at: Duration(seconds: 31),
+      duration: Duration(milliseconds: 2500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FF5C8A',
+        'target': 'position',
+        'position': 0.0,
+        'brightness': 0.9,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 33),
+      duration: Duration(milliseconds: 2500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FF5C8A',
+        'target': 'position',
+        'position': 0.5,
+        'brightness': 0.9,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 35),
+      duration: Duration(milliseconds: 2500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FF5C8A',
+        'target': 'position',
+        'position': 1.0,
+        'brightness': 0.9,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 41),
+      duration: Duration(milliseconds: 500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FF1744',
+        'target': 'all',
+        'brightness': 0.75,
+      },
+    ),
+    EffectEvent(
+      at: Duration(milliseconds: 41350),
+      duration: Duration(milliseconds: 500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FF1744',
+        'target': 'all',
+        'brightness': 0.75,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 43),
+      duration: Duration(milliseconds: 500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FF1744',
+        'target': 'all',
+        'brightness': 0.75,
+      },
+    ),
+    EffectEvent(
+      at: Duration(milliseconds: 43350),
+      duration: Duration(milliseconds: 500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FF1744',
+        'target': 'all',
+        'brightness': 0.75,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 46),
+      duration: Duration(seconds: 8),
+      type: EffectEventTypes.ambientPalette,
+      parameters: {
+        'palette': <String>['#FF8FAB', '#FFC2D1', '#FF4F7B'],
+        'brightnessMin': 0.3,
+        'brightnessMax': 0.5,
+        'speed': 0.02,
+      },
+    ),
   ],
 );
 
@@ -127,11 +244,11 @@ const carnivalParade = LightingEffect(
   kind: EffectKind.story,
   collection: 'Carnival',
   description: 'Masks, a marching parade and confetti in every colour.',
-  loopDuration: Duration(seconds: 40),
+  loopDuration: Duration(seconds: 54),
   events: [
     EffectEvent(
       at: Duration.zero,
-      duration: Duration(seconds: 40),
+      duration: Duration(seconds: 54),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#FF3D7F', '#FFC400', '#00C2FF', '#7C4DFF'],
@@ -188,6 +305,69 @@ const carnivalParade = LightingEffect(
       type: EffectEventTypes.magicFlash,
       parameters: {'color': '#FFFFFF', 'target': 'all', 'brightness': 0.9},
     ),
+    EffectEvent(
+      at: Duration(seconds: 28),
+      duration: Duration(seconds: 4),
+      type: EffectEventTypes.travel,
+      parameters: {
+        'color': '#FFFFFF',
+        'pattern': 'random_walk',
+        'stepDuration': 280,
+        'brightness': 1.0,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 37),
+      duration: Duration(milliseconds: 500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FF6D00',
+        'target': 'all',
+        'brightness': 0.9,
+      },
+    ),
+    EffectEvent(
+      at: Duration(milliseconds: 37700),
+      duration: Duration(milliseconds: 500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FF6D00',
+        'target': 'all',
+        'brightness': 0.9,
+      },
+    ),
+    EffectEvent(
+      at: Duration(milliseconds: 38400),
+      duration: Duration(milliseconds: 500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FF6D00',
+        'target': 'all',
+        'brightness': 0.9,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 40),
+      duration: Duration(seconds: 10),
+      type: EffectEventTypes.travel,
+      parameters: {
+        'color': '#7C4DFF',
+        'pattern': 'ping_pong',
+        'passes': 6,
+        'width': 1.3,
+        'brightness': 1.0,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 40),
+      duration: Duration(seconds: 10),
+      type: EffectEventTypes.surprise,
+      parameters: {
+        'color': '#FFD740',
+        'count': 10,
+        'brightness': 0.9,
+      },
+    ),
   ],
 );
 
@@ -199,11 +379,11 @@ const easterEggHunt = LightingEffect(
   kind: EffectKind.story,
   collection: 'Easter',
   description: 'A bunny hops through the garden. Can you spot the eggs?',
-  loopDuration: Duration(seconds: 44),
+  loopDuration: Duration(seconds: 56),
   events: [
     EffectEvent(
       at: Duration.zero,
-      duration: Duration(seconds: 44),
+      duration: Duration(seconds: 56),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#9BE564', '#FFF59D', '#B3E5FC', '#C5E1A5'],
@@ -242,10 +422,40 @@ const easterEggHunt = LightingEffect(
       parameters: {'color': '#FFD180', 'count': 5, 'brightness': 0.85},
     ),
     EffectEvent(
-      at: Duration(seconds: 34),
+      at: Duration(seconds: 46),
       duration: Duration(seconds: 2),
       type: EffectEventTypes.magicFlash,
       parameters: {'color': '#FFE57F', 'target': 'all', 'brightness': 0.95},
+    ),
+    EffectEvent(
+      at: Duration(seconds: 35),
+      duration: Duration(milliseconds: 1500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#C6783C',
+        'target': 'random_light',
+        'brightness': 0.9,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 38),
+      duration: Duration(seconds: 5),
+      type: EffectEventTypes.surprise,
+      parameters: {
+        'color': '#FF80AB',
+        'count': 8,
+        'brightness': 0.9,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 48),
+      duration: Duration(seconds: 6),
+      type: EffectEventTypes.surprise,
+      parameters: {
+        'color': '#B3E5FC',
+        'count': 6,
+        'brightness': 0.8,
+      },
     ),
   ],
 );
@@ -258,7 +468,7 @@ final festivalOfLights = LightingEffect(
   kind: EffectKind.story,
   collection: 'Diwali',
   description: 'Little lamps lit one by one, rangoli colours and sparklers.',
-  loopDuration: const Duration(seconds: 44),
+  loopDuration: const Duration(seconds: 62),
   events: [
     const EffectEvent(
       at: Duration.zero,
@@ -285,7 +495,7 @@ final festivalOfLights = LightingEffect(
       ),
     const EffectEvent(
       at: Duration(seconds: 14),
-      duration: Duration(seconds: 30),
+      duration: Duration(seconds: 41),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#FF9F1C', '#FFB23F', '#FF6B1A', '#FFD36B'],
@@ -313,6 +523,60 @@ final festivalOfLights = LightingEffect(
       type: EffectEventTypes.surprise,
       parameters: {'color': '#FFF4D6', 'count': 6, 'brightness': 0.95},
     ),
+    EffectEvent(
+      at: Duration(seconds: 40),
+      duration: Duration(seconds: 9),
+      type: EffectEventTypes.travel,
+      parameters: {
+        'color': '#FFD36B',
+        'pattern': 'sweep',
+        'width': 1.4,
+        'brightness': 0.95,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 51),
+      duration: Duration(seconds: 4),
+      type: EffectEventTypes.ramp,
+      parameters: {
+        'color': '#FFB23F',
+        'from': 0.5,
+        'to': 0.12,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 55),
+      duration: Duration(seconds: 7),
+      type: EffectEventTypes.ambientPalette,
+      parameters: {
+        'palette': <String>['#3A1450', '#2B0F3A'],
+        'brightnessMin': 0.05,
+        'brightnessMax': 0.1,
+        'speed': 0.02,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 55),
+      duration: Duration(seconds: 4),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FFB23F',
+        'target': 'position',
+        'position': 0.0,
+        'brightness': 0.7,
+      },
+    ),
+    EffectEvent(
+      at: Duration(milliseconds: 58500),
+      duration: Duration(milliseconds: 3500),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FFB23F',
+        'target': 'position',
+        'position': 0.0,
+        'brightness': 0.6,
+      },
+    ),
   ],
 );
 
@@ -325,7 +589,7 @@ final eightLittleLights = LightingEffect(
   kind: EffectKind.story,
   collection: 'Hanukkah',
   description: 'One more candle each night until eight shine, and a dreidel.',
-  loopDuration: const Duration(seconds: 46),
+  loopDuration: const Duration(seconds: 66),
   events: [
     const EffectEvent(
       at: Duration.zero,
@@ -352,7 +616,7 @@ final eightLittleLights = LightingEffect(
       ),
     const EffectEvent(
       at: Duration(seconds: 25),
-      duration: Duration(seconds: 21),
+      duration: Duration(seconds: 34),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#1E3F8A', '#FFFFFF', '#4F7BFF', '#FFD36B'],
@@ -364,7 +628,7 @@ final eightLittleLights = LightingEffect(
     // The dreidel spins.
     const EffectEvent(
       at: Duration(seconds: 31),
-      duration: Duration(seconds: 7),
+      duration: Duration(seconds: 5),
       type: EffectEventTypes.travel,
       parameters: {
         'color': '#FFFFFF',
@@ -375,10 +639,54 @@ final eightLittleLights = LightingEffect(
     ),
     // Golden coins gleam.
     const EffectEvent(
-      at: Duration(seconds: 39),
-      duration: Duration(seconds: 4),
+      at: Duration(seconds: 36),
+      duration: Duration(seconds: 5),
       type: EffectEventTypes.surprise,
       parameters: {'color': '#FFD36B', 'count': 4, 'brightness': 0.9},
+    ),
+    EffectEvent(
+      at: Duration(seconds: 44),
+      duration: Duration(seconds: 8),
+      type: EffectEventTypes.travel,
+      parameters: {
+        'color': '#FFC86B',
+        'pattern': 'ping_pong',
+        'passes': 3,
+        'width': 1.6,
+        'brightness': 0.8,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 53),
+      duration: Duration(seconds: 6),
+      type: EffectEventTypes.ramp,
+      parameters: {
+        'color': '#FFC86B',
+        'from': 0.55,
+        'to': 0.15,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 59),
+      duration: Duration(seconds: 7),
+      type: EffectEventTypes.ambientPalette,
+      parameters: {
+        'palette': <String>['#0B1A4A', '#3A3320'],
+        'brightnessMin': 0.05,
+        'brightnessMax': 0.14,
+        'speed': 0.02,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 59),
+      duration: Duration(seconds: 6),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FFC86B',
+        'target': 'position',
+        'position': 0.5,
+        'brightness': 0.4,
+      },
     ),
   ],
 );
@@ -391,7 +699,7 @@ final lunarNewYear = LightingEffect(
   kind: EffectKind.story,
   collection: 'Lunar New Year',
   description: 'Red lanterns, a dancing dragon and fireworks in red and gold.',
-  loopDuration: const Duration(seconds: 44),
+  loopDuration: const Duration(seconds: 60),
   events: [
     const EffectEvent(
       at: Duration.zero,
@@ -425,7 +733,7 @@ final lunarNewYear = LightingEffect(
     ),
     const EffectEvent(
       at: Duration(seconds: 24),
-      duration: Duration(seconds: 20),
+      duration: Duration(seconds: 15),
       type: EffectEventTypes.ambientPalette,
       parameters: {
         'palette': <String>['#FFD000', '#E0102F', '#FF8C1A', '#FFE680'],
@@ -447,6 +755,59 @@ final lunarNewYear = LightingEffect(
         type: EffectEventTypes.surprise,
         parameters: {'color': color, 'count': 4, 'brightness': 0.95},
       ),
+    EffectEvent(
+      at: Duration(seconds: 39),
+      duration: Duration(seconds: 3),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FFE9C2',
+        'target': 'all',
+        'brightness': 0.7,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 39),
+      duration: Duration(seconds: 14),
+      type: EffectEventTypes.ambientPalette,
+      parameters: {
+        'palette': <String>['#FFB23F', '#FF8C1A', '#FFD36B'],
+        'brightnessMin': 0.45,
+        'brightnessMax': 0.7,
+        'speed': 0.04,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 49),
+      duration: Duration(seconds: 4),
+      type: EffectEventTypes.ramp,
+      parameters: {
+        'color': '#E0102F',
+        'from': 0.5,
+        'to': 0.1,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 53),
+      duration: Duration(seconds: 7),
+      type: EffectEventTypes.ambientPalette,
+      parameters: {
+        'palette': <String>['#2A0508', '#3A0A0A'],
+        'brightnessMin': 0.04,
+        'brightnessMax': 0.1,
+        'speed': 0.02,
+      },
+    ),
+    EffectEvent(
+      at: Duration(seconds: 53),
+      duration: Duration(seconds: 6),
+      type: EffectEventTypes.magicFlash,
+      parameters: {
+        'color': '#FF2D3A',
+        'target': 'position',
+        'position': 0.5,
+        'brightness': 0.7,
+      },
+    ),
   ],
 );
 

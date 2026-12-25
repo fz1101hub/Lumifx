@@ -983,6 +983,8 @@ up for by sending the light earlier.
   Cut lines have as many sentences in every language (put a `…` where the
   light changes). A light the words name never has a `chance`, and the
   first strike of `lightning` and first flash of `surprise` come at once.
+  No line is told in silence: each has an event at its second, except the
+  few listed in the test (a pause, or the fact at the end).
   `story_words_and_lights_test.dart` checks all of it.
 - Tunes: `PlaybackController._followTune` holds the lights until the sound
   plays, then compares with `SoundPlayer.melodyPosition` every 400 ms:
