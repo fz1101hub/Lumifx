@@ -22,8 +22,19 @@ class _FakeSpeaker implements Speaker {
 
   @override
   Future<void> speak(String text, String language,
-          {SpeechStyle style = SpeechStyle.call}) async =>
-      said.add(text);
+      {SpeechStyle style = SpeechStyle.call,
+      VoidCallback? onStart,
+      VoidCallback? onDone}) async {
+    said.add(text);
+    onStart?.call();
+    onDone?.call();
+  }
+
+  @override
+  Future<void> prepare(String language) async {}
+
+  @override
+  Duration get startDelay => const Duration(milliseconds: 350);
 
   @override
   Future<void> stop() async {}
@@ -37,7 +48,15 @@ class _FakeVoicePlayer implements VoicePlayer {
   int stops = 0;
 
   @override
-  Future<void> play(String path) async => played.add(path);
+  Future<void> play(String path,
+      {VoidCallback? onStart, VoidCallback? onDone}) async {
+    played.add(path);
+    onStart?.call();
+    onDone?.call();
+  }
+
+  @override
+  Duration get startDelay => const Duration(milliseconds: 100);
 
   @override
   Future<void> stop() async => stops++;

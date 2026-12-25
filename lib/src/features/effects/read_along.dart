@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/effects/effect.dart';
 import '../../core/effects/engine/effect_player.dart';
 import '../../core/effects/engine/light_frame.dart';
+import '../../core/sound/soundscape.dart';
 import '../common/app_text.dart';
 import '../calm/breathing.dart';
 import '../fun/advent.dart';
@@ -241,6 +242,17 @@ List<(int, String)> narrationOf(
   }
   return library.userStory(effect.id)?.narration ?? const [];
 }
+
+/// Whether the lights of [effect] wait for the voice that tells it: a story
+/// may take its time, while breaths, games, timers and tunes keep to
+/// theirs, the voice only calling out.
+bool narrationLeads(LightingEffect effect) =>
+    !effect.keepsRealTime &&
+    !effect.id.startsWith(melodyEffectPrefix) &&
+    Birthday.of(effect) == null &&
+    GamePlan.of(effect) == null &&
+    BreathingPattern.of(effect) == null &&
+    Pomodoro.of(effect) == null;
 
 /// The index in [lines] of the line to show at [position] into [effect],
 /// or null before the first line and after a story that does not loop has

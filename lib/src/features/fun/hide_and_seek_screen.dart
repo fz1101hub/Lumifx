@@ -9,7 +9,6 @@ import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
-import '../effects/read_aloud.dart';
 import 'hide_and_seek.dart';
 
 /// Hide and seek: the voice counts aloud, second by second, while the
@@ -44,7 +43,8 @@ class _HideAndSeekScreenState extends State<HideAndSeekScreen> {
     final l10n = context.l10n;
     final playback = AppScope.of(context).playback;
     _say(l10n.hideSeekWellDone);
-    await playback.switchEffect(HideAndSeek.found(l10n.hideSeek));
+    await playback.switchEffect(HideAndSeek.found(l10n.hideSeek),
+        crossfade: PlaybackController.answer);
     if (playback.status == PlaybackStatus.idle) {
       await playback.start();
     }
@@ -66,7 +66,7 @@ class _HideAndSeekScreenState extends State<HideAndSeekScreen> {
   /// Says each number as its second starts (a moment early, as the voice
   /// takes that long to begin), then "here I come" with the flash.
   void _countAloud(int count, Duration position) {
-    final ahead = position + ReadAloud.speechLead;
+    final ahead = position + AppScope.of(context).speaker.startDelay;
     final number = ahead.inSeconds + 1;
     final next = number > count ? count + 1 : number;
     if (_said == next) {

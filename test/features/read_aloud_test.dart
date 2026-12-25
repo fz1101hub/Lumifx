@@ -4,6 +4,7 @@ import 'package:lumifx/l10n/generated/app_localizations.dart';
 import 'package:lumifx/src/core/speech/speaker.dart';
 import 'package:lumifx/src/features/bridge/bridge_controller.dart';
 import 'package:lumifx/src/features/bridge/credential_store.dart';
+import 'package:lumifx/src/features/calm/breathing.dart';
 import 'package:lumifx/src/features/effects/catalog/builtin_scenes.dart';
 import 'package:lumifx/src/features/effects/catalog/builtin_stories.dart';
 import 'package:lumifx/src/features/effects/catalog/effect_catalog.dart';
@@ -21,11 +22,32 @@ class _FakeSpeaker implements Speaker {
   final styles = <SpeechStyle>[];
   int stops = 0;
 
+  /// Answers at once unless a test takes over with [starts] and [ends].
+  bool prompt = true;
+  VoidCallback? starts;
+  VoidCallback? ends;
+
+  @override
+  Duration startDelay = const Duration(milliseconds: 350);
+
+  final prepared = <String>[];
+
+  @override
+  Future<void> prepare(String language) async => prepared.add(language);
+
   @override
   Future<void> speak(String text, String language,
-      {SpeechStyle style = SpeechStyle.call}) async {
+      {SpeechStyle style = SpeechStyle.call,
+      VoidCallback? onStart,
+      VoidCallback? onDone}) async {
     said.add((text, language));
     styles.add(style);
+    starts = onStart;
+    ends = onDone;
+    if (prompt) {
+      onStart?.call();
+      onDone?.call();
+    }
   }
 
   @override
@@ -170,5 +192,84 @@ void main() {
     for (final l in AppLocalizations.supportedLocales) {
       expect(speechLanguage(l.languageCode), startsWith(l.languageCode));
     }
+  });
+
+  group('the lights follow the voice', () {
+    setUp(() => speaker.prompt = false);
+
+    test('they wait for its first word', () async {
+      await playback.start();
+      await _wait();
+      final player = playback.player!;
+      expect(speaker.said, hasLength(1));
+      player.advance(const Duration(seconds: 1));
+      expect(player.position, Duration.zero, reason: 'nothing heard yet');
+      speaker.starts!();
+      player.advance(const Duration(seconds: 1));
+      expect(player.position, greaterThanOrEqualTo(const Duration(seconds: 1)));
+    });
+
+    test('and for a long line to end before the next', () async {
+      await playback.start();
+      await _wait();
+      final player = playback.player!;
+      speaker.starts!();
+      // The golden spark is due at 8 s, but the voice is still busy.
+      player.advance(const Duration(milliseconds: 7700));
+      await _wait();
+      player.advance(const Duration(seconds: 3));
+      await _wait();
+      expect(speaker.said, hasLength(1));
+      expect(player.position, lessThan(const Duration(seconds: 8)));
+
+      speaker.ends!();
+      await _wait(100);
+      expect(speaker.said, hasLength(2));
+      player.advance(const Duration(seconds: 3));
+      expect(player.position, const Duration(milliseconds: 7999),
+          reason: 'the spark waits for its word');
+      speaker.starts!();
+      player.advance(const Duration(milliseconds: 10));
+      expect(player.position, greaterThanOrEqualTo(const Duration(seconds: 8)));
+    });
+
+    test('paused in the middle of a line, it does not stay stuck', () async {
+      await playback.start();
+      await _wait();
+      await playback.pause();
+      await playback.resume();
+      await _wait();
+      final player = playback.player!;
+      final before = player.position;
+      player.advance(const Duration(seconds: 1));
+      expect(player.position - before,
+          greaterThanOrEqualTo(const Duration(seconds: 1)));
+    });
+
+    test('a voice that never answers is not waited for twice', () async {
+      await playback.start();
+      await _wait(2700);
+      final player = playback.player!;
+      expect(player.position, greaterThan(Duration.zero));
+      player.advance(const Duration(seconds: 8));
+      await _wait();
+      expect(speaker.said, hasLength(2));
+      expect(player.position, greaterThan(const Duration(seconds: 8)));
+    });
+
+    test('a breath keeps its own pace', () async {
+      await playback.switchEffect(
+          BreathingPattern.box.effect(minutes: 1, name: 'Breathe'));
+      await playback.start();
+      await _wait();
+      expect(speaker.said, isNotEmpty);
+      playback.player!.advance(const Duration(seconds: 3));
+      expect(playback.player!.position,
+          greaterThanOrEqualTo(const Duration(seconds: 3)));
+    });
+
+    test('the voice is made ready before it is needed', () {
+      expect(speaker.prepared, ['it-IT']);
+    });
   });
 }

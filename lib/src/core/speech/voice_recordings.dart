@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
+
+import 'speaker.dart';
 
 /// Lines of a user's story read in their own voice: one sound file per
 /// moment, keyed by the story and the second the moment comes at. The
@@ -198,7 +201,17 @@ class PluginVoiceRecorder implements VoiceRecorder {
 
 /// Plays a recorded line.
 abstract interface class VoicePlayer {
-  Future<void> play(String path);
+  /// Plays [path] instead of what played. [onStart] is called as it
+  /// starts and [onDone] at its end; both when it cannot be played, and
+  /// neither once stopped or replaced.
+  Future<void> play(
+    String path, {
+    VoidCallback? onStart,
+    VoidCallback? onDone,
+  });
+
+  /// How long a recording takes to begin, as learned so far.
+  Duration get startDelay;
 
   Future<void> stop();
 }
@@ -207,7 +220,17 @@ class NoVoicePlayer implements VoicePlayer {
   const NoVoicePlayer();
 
   @override
-  Future<void> play(String path) async {}
+  Future<void> play(
+    String path, {
+    VoidCallback? onStart,
+    VoidCallback? onDone,
+  }) async {
+    onStart?.call();
+    onDone?.call();
+  }
+
+  @override
+  Duration get startDelay => Duration.zero;
 
   @override
   Future<void> stop() async {}
@@ -217,19 +240,56 @@ class AudioplayersVoicePlayer implements VoicePlayer {
   AudioplayersVoicePlayer();
 
   final _player = AudioPlayer();
+  StreamSubscription<void>? _end;
+  final _startDelay = LearnedDelay(const Duration(milliseconds: 120));
+
+  /// Moves on at each [play] and [stop].
+  var _generation = 0;
 
   @override
-  Future<void> play(String path) async {
+  Duration get startDelay => _startDelay.value;
+
+  @override
+  Future<void> play(
+    String path, {
+    VoidCallback? onStart,
+    VoidCallback? onDone,
+  }) async {
+    final generation = ++_generation;
+    final asked = Stopwatch()..start();
+    var ended = false;
+    void done() {
+      if (generation == _generation && !ended) {
+        ended = true;
+        onDone?.call();
+      }
+    }
+
     try {
+      await _end?.cancel();
+      _end = null;
       await _player.stop();
+      if (generation != _generation) {
+        return;
+      }
+      _end = _player.onPlayerComplete.listen((_) => done());
       await _player.play(DeviceFileSource(path));
+      if (generation == _generation) {
+        _startDelay.add(asked.elapsed);
+        onStart?.call();
+      }
     } on Object catch (error) {
       debugPrint('Voice: $error');
+      if (generation == _generation) {
+        onStart?.call();
+      }
+      done();
     }
   }
 
   @override
   Future<void> stop() async {
+    _generation++;
     try {
       await _player.stop();
     } on Object {

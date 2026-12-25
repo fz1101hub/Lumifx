@@ -9,7 +9,6 @@ import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
-import '../effects/read_aloud.dart';
 import 'interval_training.dart';
 
 /// Interval training: pick a workout and the rounds, then the lights lead
@@ -54,7 +53,7 @@ class _IntervalTrainingScreenState extends State<IntervalTrainingScreen> {
 
   /// Calls the part about to start, as the lights change.
   void _call(IntervalWorkout workout, Duration position) {
-    final next = workout.at(position + ReadAloud.speechLead);
+    final next = workout.at(position + AppScope.of(context).speaker.startDelay);
     final key = (next.kind, next.round);
     if (_called == key) {
       return;

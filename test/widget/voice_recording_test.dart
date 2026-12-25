@@ -81,7 +81,15 @@ class _FakePlayer implements VoicePlayer {
   final played = <String>[];
 
   @override
-  Future<void> play(String path) async => played.add(path);
+  Future<void> play(String path,
+      {VoidCallback? onStart, VoidCallback? onDone}) async {
+    played.add(path);
+    onStart?.call();
+    onDone?.call();
+  }
+
+  @override
+  Duration get startDelay => const Duration(milliseconds: 100);
 
   @override
   Future<void> stop() async {}

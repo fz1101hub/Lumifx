@@ -78,6 +78,16 @@ List<SpeechVoice> _parse(List<Map<String, String>> maps) => [
     ];
 
 void main() {
+  test('the voice\'s delay is learned, a one-off left out', () {
+    final delay = LearnedDelay();
+    for (var i = 0; i < 12; i++) {
+      delay.add(const Duration(milliseconds: 180));
+    }
+    expect(delay.value.inMilliseconds, closeTo(180, 2));
+    delay.add(const Duration(seconds: 4));
+    expect(delay.value.inMilliseconds, closeTo(180, 2));
+  });
+
   group('the phone\'s voices', () {
     test('iPhone voices: quality, joke voices, never a Personal Voice', () {
       final voices = _parse(_iphone);
@@ -206,6 +216,68 @@ void main() {
           (calls.lastWhere((c) => c.method == 'setVoice').arguments
               as Map)['name'],
           'Federica');
+    });
+
+    /// What the phone tells the app.
+    Future<void> report(String event) =>
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .handlePlatformMessage(
+                'flutter_tts',
+                const StandardMethodCodec().encodeMethodCall(MethodCall(event)),
+                (_) {});
+
+    test('tells when the voice begins and when it has said it all', () async {
+      final speaker = TtsSpeaker();
+      final heard = <String>[];
+      await speaker.speak('Un lampo! Poi il buio.', 'it-IT',
+          style: SpeechStyle.story,
+          onStart: () => heard.add('start'),
+          onDone: () => heard.add('done'));
+      expect(heard, isEmpty, reason: 'asked, not yet heard');
+      final guess = speaker.startDelay;
+      await report('speak.onStart');
+      expect(heard, ['start']);
+      expect(speaker.startDelay, lessThan(guess), reason: 'it was quicker');
+      await report('speak.onComplete');
+      await report('speak.onStart');
+      expect(heard, ['start'], reason: 'the second sentence');
+      await report('speak.onComplete');
+      expect(heard, ['start', 'done']);
+    });
+
+    test('a line cut short says nothing more', () async {
+      final speaker = TtsSpeaker();
+      final heard = <String>[];
+      await speaker.speak('Uno', 'it-IT', onDone: () => heard.add('uno'));
+      await speaker.stop();
+      await speaker.speak('Due', 'it-IT',
+          onStart: () => heard.add('due'), onDone: () => heard.add('fine'));
+      await report('speak.onStart');
+      await report('speak.onComplete');
+      expect(heard, ['due', 'fine']);
+    });
+
+    test('a voice that fails keeps nobody waiting', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'speak') {
+          throw PlatformException(code: 'no engine');
+        }
+        return call.method == 'getVoices' ? _iphone : 1;
+      });
+      final heard = <String>[];
+      await TtsSpeaker().speak('Ciao', 'it-IT',
+          onStart: () => heard.add('start'), onDone: () => heard.add('done'));
+      expect(heard, ['start', 'done']);
+    });
+
+    test('made ready ahead, the first word only has to be said', () async {
+      final speaker = TtsSpeaker();
+      await speaker.prepare('it-IT');
+      expect(calls.map((c) => c.method), contains('setVoice'));
+      calls.clear();
+      await speaker.speak('Ciao', 'it-IT');
+      expect(calls.map((c) => c.method), ['speak']);
     });
 
     test('stopped, the rest of the story is not queued', () async {

@@ -17,6 +17,12 @@ import 'read_along.dart';
 /// while it plays and the setting is on; quiet when paused or stopped.
 /// Lines the user recorded in their own voice play instead, whether the
 /// setting is on or not.
+///
+/// The voice leads and the lights follow, as with someone telling a story
+/// with a hand on the switch: each line starts a moment early, by as much
+/// as this voice takes to begin; its lights wait for the first word; and
+/// the story does not go on to the next line while the last is still
+/// being told.
 class ReadAloud {
   ReadAloud({
     required this.playback,
@@ -38,9 +44,14 @@ class ReadAloud {
   /// The app's language now.
   final Locale Function() locale;
 
-  /// A line starts this much before its moment in the story: the voice
-  /// takes a moment to begin, and the word should come with the light.
-  static const speechLead = Duration(milliseconds: 350);
+  /// Beyond what the voice usually takes: a word a touch early goes
+  /// unnoticed, lights kept waiting for it do not.
+  static const _margin = Duration(milliseconds: 40);
+
+  /// The longest the lights wait for a voice to begin, and for it to
+  /// finish a line; past it they go on without.
+  static const _longestStart = Duration(milliseconds: 2500);
+  static const _longestLine = Duration(seconds: 20);
 
   StreamSubscription<List<LightFrame>>? _frames;
   EffectPlayer? _player;
@@ -48,6 +59,22 @@ class ReadAloud {
   List<(int, String)> _lines = const [];
   int? _spoken;
   bool _started = false;
+
+  /// The language the voice was made ready for.
+  String? _prepared;
+
+  /// Counts the lines said, so one cut short does not speak for the next.
+  int _line = 0;
+
+  /// A line is being said, since then; and whether it was heard to start.
+  Stopwatch? _telling;
+  bool _heard = false;
+
+  /// The lights are kept waiting for the voice.
+  bool _holding = false;
+
+  /// A voice that never says when it starts is not waited for.
+  bool _reports = true;
 
   void start() {
     if (_started) {
@@ -65,7 +92,13 @@ class ReadAloud {
     _quiet();
   }
 
+  String get _language => speechLanguage(_supported(locale()).languageCode);
+
   void _update() {
+    if (_language case final language when language != _prepared) {
+      _prepared = language;
+      unawaited(speaker.prepare(language));
+    }
     final player = playback.player;
     final effect = playback.effect;
     final wanted = (preferences.readAloud || voices.hasAny(effect.id)) &&
@@ -83,6 +116,9 @@ class ReadAloud {
       // A new story starts from its first words, the last one's cut off
       // rather than queued before them.
       if (_spoken != null) {
+        // The new effect started free to go on (or waits for its tune).
+        _holding = false;
+        _forgetLine();
         unawaited(speaker.stop());
         unawaited(voicePlayer.stop());
       }
@@ -106,26 +142,141 @@ class ReadAloud {
 
   void _onFrame(EffectPlayer player) {
     final effect = _effect;
-    if (effect == null) {
+    if (effect == null || !identical(player, _player)) {
       return;
     }
-    final lead = speechLead * playback.effectiveSpeed;
-    final index = narrationIndexAt(effect, _lines, player.position + lead);
+    final waits = _reports && narrationLeads(effect);
+    _checkWaiting();
+
+    final speed = playback.effectiveSpeed;
+    final delay =
+        _recordedAhead(effect) ? voicePlayer.startDelay : speaker.startDelay;
+    // The lights render ahead of the position by what the lamps take, and
+    // a speaker's own delay is theirs to make up for: the voice only has
+    // to begin on time.
+    final lead = (delay + _margin) * speed;
+    final ahead = player.position + lead;
+    final index = narrationIndexAt(effect, _lines, ahead);
     if (index == null || index == _spoken) {
+      if (waits && _telling != null && _endsSoon(effect, player, lead)) {
+        // The story does not end in the middle of its last words.
+        _hold(player, player.position);
+      }
       return;
     }
+    if (waits && _telling != null) {
+      // Still on the last line.
+      _hold(player, player.position);
+      return;
+    }
+
     _spoken = index;
     final (at, text) = _lines[index];
     final recorded = voices.pathOf(effect.id, at);
+    if (recorded == null && !preferences.readAloud) {
+      _release();
+      return;
+    }
+    final line = ++_line;
+    _heard = false;
+    if (waits) {
+      _telling = Stopwatch()..start();
+      // When the line comes, counted from the story's first pass; a line
+      // joined half-way has its lights already.
+      final cycle = effect.cycleLength;
+      final passed = effect.isLooping && cycle > Duration.zero
+          ? cycle * (ahead.inMicroseconds ~/ cycle.inMicroseconds)
+          : Duration.zero;
+      final moment = passed + Duration(seconds: at);
+      if (moment < player.position) {
+        _release();
+      } else {
+        // Up to the instant before it: nothing of it shows yet.
+        _hold(
+            player,
+            moment == Duration.zero
+                ? moment
+                : moment - const Duration(milliseconds: 1));
+      }
+    }
+    void onStart() {
+      if (line != _line || _heard) {
+        return;
+      }
+      _heard = true;
+      _reports = true;
+      _release();
+    }
+
+    void onDone() {
+      if (line == _line) {
+        _telling = null;
+        _release();
+      }
+    }
+
     if (recorded != null) {
-      unawaited(voicePlayer.play(recorded));
-    } else if (preferences.readAloud) {
+      unawaited(voicePlayer.play(recorded, onStart: onStart, onDone: onDone));
+    } else {
       unawaited(speaker.speak(
         text,
-        speechLanguage(_supported(locale()).languageCode),
+        _language,
         style: SpeechStyle.story,
+        onStart: onStart,
+        onDone: onDone,
       ));
     }
+  }
+
+  /// Whether the next line is one the user recorded.
+  bool _recordedAhead(LightingEffect effect) {
+    if (!voices.hasAny(effect.id)) {
+      return false;
+    }
+    final next = ((_spoken ?? -1) + 1) % _lines.length;
+    return voices.pathOf(effect.id, _lines[next].$1) != null;
+  }
+
+  bool _endsSoon(LightingEffect effect, EffectPlayer player, Duration lead) =>
+      !effect.isLooping &&
+      player.position < effect.cycleLength &&
+      player.position + lead + const Duration(milliseconds: 100) >=
+          effect.cycleLength;
+
+  /// Lets the lights go on when the voice keeps them waiting too long.
+  void _checkWaiting() {
+    final telling = _telling;
+    if (telling == null) {
+      return;
+    }
+    if (!_heard && telling.elapsed > _longestStart) {
+      _reports = false;
+      _telling = null;
+      _release();
+    } else if (telling.elapsed > _longestLine) {
+      _telling = null;
+      _release();
+    }
+  }
+
+  void _hold(EffectPlayer player, Duration at) {
+    _holding = true;
+    player.holdAt = at;
+  }
+
+  /// Lets the lights go on, if it is this that keeps them.
+  void _release() {
+    if (_holding) {
+      _holding = false;
+      _player?.holdAt = null;
+    }
+  }
+
+  /// The line being said was cut short.
+  void _forgetLine() {
+    _line++;
+    _telling = null;
+    _release();
   }
 
   /// Stops speaking; the place in the story is kept for a resume.
@@ -133,6 +284,9 @@ class ReadAloud {
     final wasListening = _frames != null;
     unawaited(_frames?.cancel());
     _frames = null;
+    if (wasListening) {
+      _forgetLine();
+    }
     _player = null;
     if (wasListening) {
       unawaited(speaker.stop());
