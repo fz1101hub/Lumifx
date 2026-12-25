@@ -30,7 +30,6 @@ class _BoardGameScreenState extends State<BoardGameScreen> {
   late final _random = widget.random ?? math.Random();
   var _players = 2;
   var _seconds = 0;
-  var _turn = 0;
   int? _rolled;
   var _timeUpSaid = false;
   var _rollGeneration = 0;
@@ -58,7 +57,8 @@ class _BoardGameScreenState extends State<BoardGameScreen> {
   Future<void> _play(int player) async {
     final l10n = context.l10n;
     final playback = AppScope.of(context).playback;
-    _turn++;
+    // Never the turn it was before: its clock would not start again.
+    final turn = DateTime.now().microsecondsSinceEpoch;
     _rolled = null;
     _timeUpSaid = false;
     _rollGeneration++;
@@ -66,7 +66,7 @@ class _BoardGameScreenState extends State<BoardGameScreen> {
     playback.setSleepTimer(null);
     await playback.switchEffect(
         BoardGame.turnEffect(l10n.boardGame,
-            player: player, seconds: _seconds, turn: _turn),
+            player: player, seconds: _seconds, of: _players, turn: turn),
         crossfade: PlaybackController.answer);
     if (playback.status == PlaybackStatus.idle) {
       await playback.start();
@@ -185,7 +185,8 @@ class _BoardGameScreenState extends State<BoardGameScreen> {
     );
   }
 
-  Widget _running(BuildContext context, ({int player, int seconds}) game) {
+  Widget _running(
+      BuildContext context, ({int player, int seconds, int of}) game) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final playback = AppScope.of(context).playback;
@@ -246,7 +247,12 @@ class _BoardGameScreenState extends State<BoardGameScreen> {
         const SizedBox(height: 24),
         FilledButton.icon(
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(64)),
-          onPressed: () => _play((game.player + 1) % _players),
+          onPressed: () {
+            // The game may have been opened again from the mini-player.
+            _players = game.of;
+            _seconds = game.seconds;
+            _play((game.player + 1) % game.of);
+          },
           icon: const Icon(Icons.skip_next),
           label: Text(l10n.boardNext),
         ),

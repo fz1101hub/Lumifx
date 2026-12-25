@@ -271,11 +271,21 @@ Routines the bridge runs by itself, created and read back by the
 Everything is removed together, and a refused part removes what was
 already created.
 
+### What is saved (`lib/src/features/library/preferences_controller.dart`)
+
+One JSON text holds every preference. Each value is read on its own: one
+of the wrong kind falls back to its default, the others stay. A text that
+is no JSON at all is copied to `lumifx.preferences.v1.broken` before
+anything is written over it; a store that cannot be read is tried three
+times, and if it still fails nothing is written until the next start.
+
 ### Kids mode (`lib/src/features/kids`)
 
 `KidsModeScreen` is a route named `/kids` under a `PopScope` that cannot
 pop; `PlaybackShell` hides the mini-player under it and `LinkHandler`
-neither opens screens nor imports while `preferences.kidsLocked`. The
+neither opens screens nor imports while `preferences.kidsLocked`, nor
+does a home-screen shortcut open the player; a link that means nothing is
+swallowed, or the navigator would open a second home over it. The
 app reopens it at start while locked. Leaving takes a sum (11–19 plus
 6–14) in `GrownUpGate`; `GrownUpGate.ask(context, title:)` puts the same
 sum in front of grown-up actions elsewhere (the star shop), asked there
@@ -596,8 +606,11 @@ of lines taken out. Moments at the same second are one line.
   (`routineSteps`) and the stars (`yyyy-mm-dd:routine`). The first child
   has an empty id and keeps bare keys, so the stars and steps saved
   before profiles existed become theirs without a migration; the others
-  get `c<microseconds>` (an id never contains `|`). Removing a child
-  drops their keys and their spent stars. Up to 800 stars per possible
+  get a random `c…` id (it never contains `|`). `Child.uid` is the same
+  child on every phone of the family (every phone has an empty `id`): it
+  equals `id` except for the first child, who gets a random one. Removing
+  a child drops their keys, their spent stars and the voices of their
+  dreams. Up to 800 stars per possible
   child (4,800) are kept in all, the oldest dropped first.
 - `starsSpent` counts what each child spent; the balance is the stars
   earned minus those. The rewards (at most 20; a name, one of eight
@@ -790,7 +803,8 @@ iOS lists the languages in `CFBundleLocalizations`.
 
 ### Round 9 notes
 
-- `LightingEffect.keepsRealTime` (`gen:rt:` ids): effects tied to the
+- `LightingEffect.keepsRealTime` (`gen:rt:` ids, and the timers', naps',
+  breathing's and the referee's): effects tied to the
   clock on the wall run at speed 1 whatever the speed set (as tunes do),
   in `PlaybackController._playerControls`.
 - Light clock (`lib/src/features/timers/light_clock*.dart`): green until
@@ -836,7 +850,7 @@ iOS lists the languages in `CFBundleLocalizations`.
   `PreferencesController.goalTeam` (a `GoalTeam` name or `#RRGGBB,…`).
   A white flash, `surprise` pops and `travel` sweeps, no rapid flashes.
 - Tooth fairy (`lib/src/features/bedtime/tooth_fairy*.dart`): two one-time
-  older-API schedules (`lumifx:<token>:fairy-on|fairy-off`, autodelete)
+  older-API schedules (`lumifx:<token>:fairy<phone>-on|-off`, autodelete)
   glow the room at `bri` 60 with `lselect` and switch it off 15 minutes
   later; the visit is kept in `PreferencesController.toothFairy`
   (`<child>|<minutes since the epoch>`), and reading the letter earns the
@@ -845,7 +859,7 @@ iOS lists the languages in `CFBundleLocalizations`.
   `Occasions`); "guests in 10 minutes" is a 10-minute `ramp` then a warm
   ambient, three hours long.
 - Board game referee (`lib/src/features/fun/board_game*.dart`): one effect
-  per turn (`gen:board:<player>:<seconds>:<turn>`), a `countdown` from the
+  per turn (`gen:board:<player>:<seconds>:<players>:<turn>`), a `countdown` from the
   player's colour to red when timed; the die is `playback.flash` once
   every 600 ms.
 - Hide and seek (`lib/src/features/fun/hide_and_seek*.dart`): a `ramp` to
@@ -865,8 +879,9 @@ iOS lists the languages in `CFBundleLocalizations`.
   `tool/gen_ios_intents.py` from the `effectName…` keys.
 - My tune (`lib/src/features/music_box/my_tune.dart`): a tune is the
   piano's keys and their gaps, encoded as text and kept in
-  `PreferencesController.myTunes` (ten at most); `TuneLink`
-  (`lumifx://app/tune?n=&d=`) brings a shared one in.
+  `PreferencesController.myTunes` (fifty at most); `TuneLink`
+  (`lumifx://app/tune?n=&d=`) brings a shared one in, once a grown-up
+  agrees and never in place of one with the same name.
 - Sing and colour (`lib/src/features/music/sing_colour*.dart`): `PitchWatch`
   finds the pitch by YIN over 1024-sample windows, maps MIDI 40–84 to hues
   0–280° and brightens a held note over two seconds; each reading is a
@@ -923,8 +938,9 @@ iOS lists the languages in `CFBundleLocalizations`.
   `lib/src/features/house/calendar_lights*.dart`): a small channel,
   `com.lumifx/calendar` (CalendarChannel.kt, `CalendarBridge` in
   AppDelegate.swift), reads the next day's appointments; `CalendarLightsSync`
-  replaces the bridge's one-time `cal` schedules (at most eight, named
-  "LumiFX calendar", no titles) when the bridge connects, the settings
+  replaces this phone's one-time `cal<phone>` schedules (at most eight,
+  named "LumiFX calendar", no titles; `PreferencesController.phoneId`, a
+  random mark, tells the family's phones apart) when the bridge connects, the settings
   change or the app comes back, at most every five minutes.
 - Several bridges (`BridgeController.otherBridges`, `switchTo`): the
   others are kept in the keychain next to the bridge in use
@@ -951,8 +967,15 @@ iOS lists the languages in `CFBundleLocalizations`.
   an app's data (its free text fields hold 16 to 64 characters), so phones
   swap over a plain TCP socket on the home Wi-Fi (`LUMIFX-SYNC/1 <code>
   <length>`, then `OK <length>`), after a `lumifx://app/sync?h=&p=&c=` link
-  or the address and code typed. `FamilyBundle.merge` settles an item
-  both phones have the same way on both (the one whose JSON sorts last).
+  or the address and code typed. Only private addresses are joined
+  (`FamilySync.isHome`), the dialog says what is sent and where, and the
+  host stops after five wrong codes. `FamilyBundle.merge` settles an item
+  both phones have the same way on both: the later change wins, and one
+  deleted after its last change stays deleted. The times are kept by
+  `PreferencesController` (`familyTimes`, `familyGone`, keys such as
+  `scene:<id>`), stamped in `_changed` for whatever differs from the last
+  look. Children match by `uid`, or by name when each phone made its own
+  profile; one removed on a phone stays on the others, with their stars.
 - Leaving and coming home (`lib/src/features/house/home_away*.dart`,
   `lib/src/core/home_away_platform.dart`, HomeAway.kt, `HomeAwayBridge` in
   AppDelegate.swift): a proximity alert (Android, re-set after a restart)

@@ -27,3 +27,28 @@ extension LayoutContext on BuildContext {
     return EdgeInsets.fromLTRB(side, top, side, bottom);
   }
 }
+
+/// A picture and its label, one above the other, in a tile of a fixed
+/// size: made smaller when they do not fit (large text, a small phone,
+/// long words), never cut off.
+class FitTile extends StatelessWidget {
+  const FitTile({required this.children, super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) => Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: children,
+              ),
+            ),
+          ),
+        ),
+      );
+}

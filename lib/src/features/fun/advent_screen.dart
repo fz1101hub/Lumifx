@@ -155,8 +155,7 @@ class _Door extends StatelessWidget {
           child: Center(
             child: opened
                 ? Icon(AdventScreen.iconOf(day), color: foreground)
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
+                : FitTile(
                     children: [
                       Text('$day',
                           style: theme.textTheme.titleLarge

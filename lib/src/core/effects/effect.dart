@@ -46,9 +46,17 @@ class LightingEffect {
   static const generatedPrefix = 'gen:';
 
   /// Generated effects tied to the clock on the wall (the light clock,
-  /// interval training): they always run at their own pace, whatever the
-  /// speed set.
-  bool get keepsRealTime => id.startsWith(realTimePrefix);
+  /// interval training, a timer, a breath): they always run at their own
+  /// pace, whatever the speed set.
+  bool get keepsRealTime =>
+      id.startsWith(realTimePrefix) || _timed.any(id.startsWith);
+  static const _timed = [
+    '${generatedPrefix}timer:',
+    '${generatedPrefix}pomodoro:',
+    '${generatedPrefix}nap:',
+    '${generatedPrefix}breathe:',
+    '${generatedPrefix}board:',
+  ];
   static const realTimePrefix = '${generatedPrefix}rt:';
 
   final String name;

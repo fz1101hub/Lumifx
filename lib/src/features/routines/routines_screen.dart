@@ -190,6 +190,30 @@ class _StepsDialog extends StatelessWidget {
 
   final KidRoutine routine;
 
+  Future<void> _delete(BuildContext context, CustomStep step) async {
+    final l10n = context.l10n;
+    final preferences = AppScope.of(context).preferences;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteRoutineQuestion(step.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (sure == true) {
+      await preferences.removeCustomStep(step.id);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -225,8 +249,7 @@ class _StepsDialog extends StatelessWidget {
                         ? IconButton(
                             tooltip: l10n.delete,
                             icon: const Icon(Icons.delete_outline),
-                            onPressed: () =>
-                                preferences.removeCustomStep(step.id),
+                            onPressed: () => _delete(context, step),
                           )
                         : Icon(step.icon),
                     title: Row(
@@ -323,6 +346,7 @@ class _NewStepDialogState extends State<_NewStepDialog> {
               children: [
                 for (final (i, icon) in customStepIcons.indexed)
                   IconButton(
+                    tooltip: l10n.pictureNumber(i + 1),
                     isSelected: _icon == i,
                     icon: Icon(icon),
                     onPressed: () => setState(() => _icon = i),
@@ -333,21 +357,33 @@ class _NewStepDialogState extends State<_NewStepDialog> {
             Wrap(
               spacing: 8,
               children: [
-                for (final hex in customStepColors)
-                  InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: () => setState(() => _color = hex),
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: LightColor.fromHex(hex).toColor(),
-                        shape: BoxShape.circle,
-                        border: _color == hex
-                            ? Border.all(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                width: 3)
-                            : null,
+                for (final (i, hex) in customStepColors.indexed)
+                  Semantics(
+                    button: true,
+                    selected: _color == hex,
+                    label: l10n.sceneColorNumber(i + 1),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => setState(() => _color = hex),
+                      child: SizedBox.square(
+                        dimension: 48,
+                        child: Center(
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: LightColor.fromHex(hex).toColor(),
+                              shape: BoxShape.circle,
+                              border: _color == hex
+                                  ? Border.all(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface,
+                                      width: 3)
+                                  : null,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -680,8 +716,7 @@ class _StepTile extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(12),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: FitTile(
               children: [
                 Icon(done ? Icons.check_circle : step.icon,
                     size: 56, color: done ? Colors.black87 : color),

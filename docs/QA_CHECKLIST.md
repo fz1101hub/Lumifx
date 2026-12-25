@@ -903,6 +903,20 @@ build before every store release.
       says it cannot be reached; plug it back in and the lights go on.
 - [ ] Tooth fairy, bridge unplugged: cancelling says it could not, and the
       visit is still shown.
+- [ ] Automations: a new ok-to-wake light saves, and that room glows at the
+      times chosen.
+- [ ] Kids mode on, app closed: a home-screen shortcut (long press on the
+      icon) opens kids mode, not the player.
+- [ ] Two phones, each with a different first child: after a sync both
+      phones show both children, each with their own stars. Rename a scene
+      on one and delete another: after the next sync the other phone agrees.
+- [ ] Two phones with lights before appointments: each phone's lights stay
+      when the other one updates its own.
+- [ ] Set the speed to its highest, then start the two-minute teeth timer:
+      it still takes two minutes. Stopped early, it says "Timer stopped".
+- [ ] Forget the bridge while a scene plays: the lamps go back as they were.
+- [ ] Largest font size on a small phone: routines, feelings, farm, advent
+      calendar and weekly report cut nothing off.
 
 ## This round: fuller stories and ten new ones
 

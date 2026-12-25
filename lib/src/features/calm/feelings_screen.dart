@@ -209,8 +209,7 @@ class _FeelingTile extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: FitTile(
             children: [
               Icon(icon, size: 44, color: onColor),
               const SizedBox(height: 6),

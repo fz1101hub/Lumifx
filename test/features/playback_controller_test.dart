@@ -424,6 +424,25 @@ void main() {
     controller.dispose();
   });
 
+  test('timers and breathing keep real time, scenes follow the speed', () {
+    LightingEffect named(String id) => LightingEffect(
+        id: '${LightingEffect.generatedPrefix}$id',
+        name: 'x',
+        kind: EffectKind.interactive,
+        loopDuration: const Duration(minutes: 1),
+        events: const []);
+    for (final id in [
+      'timer:x',
+      'pomodoro:1',
+      'nap:20',
+      'breathe:x',
+      'board:1',
+    ]) {
+      expect(named(id).keepsRealTime, isTrue, reason: id);
+    }
+    expect(named('countdown:x').keepsRealTime, isFalse);
+  });
+
   test('a tune keeps its own pace whatever the speed set', () async {
     final tune = melodyEffect(twinkle, times: 1, name: 'Twinkle');
     final (controller, _, _) = await _setUp(effect: tune);

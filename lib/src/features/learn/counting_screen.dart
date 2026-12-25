@@ -110,9 +110,11 @@ class _CountingScreenState extends State<CountingScreen> {
     final language = Localizations.localeOf(context).languageCode;
     if (!game.answer(count)) {
       unawaited(HapticFeedback.heavyImpact());
+      final generation = ++_generation;
       setState(() => _missed = true);
       await Future<void>.delayed(const Duration(milliseconds: 600));
-      if (mounted) {
+      // Answered again meanwhile, and right.
+      if (mounted && generation == _generation) {
         await _blink(fresh: false);
       }
       return;

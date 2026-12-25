@@ -839,6 +839,15 @@ class PlaybackController extends ChangeNotifier {
     }
   }
 
+  ({String id, Duration position})? _lastPlayed;
+
+  /// How far [effect] had come when it was last stopped, by itself at its
+  /// end or before; zero when something else played since.
+  Duration playedFor(LightingEffect effect) => switch (_lastPlayed) {
+        (:final id, :final position) when id == effect.id => position,
+        _ => Duration.zero,
+      };
+
   /// A one-shot effect (a timer, a game) stops by itself at its end and
   /// puts the lights back; looping effects play until stopped.
   void _watchEnd() {
@@ -1267,6 +1276,9 @@ class PlaybackController extends ChangeNotifier {
 
   /// Stops playback and, unless [restore] is false, puts the lights back.
   Future<void> stop({bool restore = true}) {
+    if (_player case final player?) {
+      _lastPlayed = (id: _effect.id, position: player.position);
+    }
     _generation++;
     _offAtEnd = false;
     _endWatch?.cancel();

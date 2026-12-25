@@ -163,7 +163,10 @@ class _BedtimeCard extends StatelessWidget {
               children: [
                 const Icon(Icons.bedtime_outlined),
                 const SizedBox(width: 8),
-                Text(l10n.reportBedtime, style: theme.textTheme.titleLarge),
+                Expanded(
+                  child: Text(l10n.reportBedtime,
+                      style: theme.textTheme.titleLarge),
+                ),
               ],
             ),
             const SizedBox(height: 8),
