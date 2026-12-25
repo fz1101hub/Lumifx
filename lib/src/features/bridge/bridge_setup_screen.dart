@@ -97,8 +97,10 @@ class _BridgeSetupScreenState extends State<BridgeSetupScreen> {
           const SizedBox(height: 24),
           Row(
             children: [
-              Text(l10n.bridgesFound, style: theme.textTheme.titleMedium),
-              const Spacer(),
+              Expanded(
+                child:
+                    Text(l10n.bridgesFound, style: theme.textTheme.titleMedium),
+              ),
               if (_searching)
                 const SizedBox.square(
                   dimension: 20,
@@ -171,6 +173,8 @@ class _PairingDialogState extends State<_PairingDialog> {
   @override
   void dispose() {
     _ticker.cancel();
+    // Closed with Back too: a pairing nobody waits for goes no further.
+    widget.controller.cancelPairing();
     super.dispose();
   }
 

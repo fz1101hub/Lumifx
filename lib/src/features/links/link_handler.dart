@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/effects/effect.dart';
 import '../bridge/bridge_controller.dart';
 import '../effects/effect_player_screen.dart';
+import '../family/family_sync.dart';
 import '../family/family_sync_screen.dart';
 import '../fun/goal.dart';
 import '../fun/goal_screen.dart';
@@ -91,6 +92,11 @@ class LinkHandler {
       final key = _target(room: link.room, area: link.area);
       if (key != null) {
         await playback.changeTarget(key);
+      } else if (bridge.home != null) {
+        // Not in whichever room was used last: a grown-up asked for the
+        // living room, and the bedroom would light up.
+        _say((l10n) => l10n.linkRoomUnknown(link.area ?? link.room ?? ''));
+        return false;
       }
     }
     _showPlayer(effect.id, () => playerRoute(effect));
@@ -142,18 +148,55 @@ class LinkHandler {
     return true;
   }
 
-  /// Adds a shared tune and opens the piano, unless in kids mode.
-  Future<bool> _tune(String name, String data) async {
-    await _ready();
-    final tune = MyTune.decode(name, data);
-    if (tune == null || preferences.kidsLocked) {
-      return false;
-    }
-    await preferences.saveTune(tune);
+  void _say(String Function(AppLocalizations l10n) text) {
     final context = navigatorKey.currentContext;
     if (context != null && context.mounted) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(content: Text(context.l10n.tuneAdded(tune.name))));
+      ScaffoldMessenger.maybeOf(context)
+          ?.showSnackBar(SnackBar(content: Text(text(context.l10n))));
+    }
+  }
+
+  /// Adds a shared tune, once a grown-up agrees, and opens the piano;
+  /// never in kids mode.
+  Future<bool> _tune(String name, String data) async {
+    await _ready();
+    final received = MyTune.decode(name, data);
+    final context = navigatorKey.currentContext;
+    if (received == null ||
+        preferences.kidsLocked ||
+        context == null ||
+        !context.mounted) {
+      return false;
+    }
+    final kept = preferences.myTunes;
+    // The same link opened twice.
+    if (!kept
+        .any((t) => t.name == received.name && t.encoded == received.encoded)) {
+      final l10n = context.l10n;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.tuneAddQuestion(received.name)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.add),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) {
+        return false;
+      }
+      // Never in place of a tune of one's own with the same name.
+      final tune = received.renamed(
+          MyTune.freeName(received.name, [for (final t in kept) t.name]));
+      await preferences.saveTune(tune);
+      _say((l10n) => l10n.tuneAdded(tune.name));
     }
     await _screen(AppScreen.piano);
     return true;
@@ -170,11 +213,15 @@ class LinkHandler {
       return false;
     }
     final l10n = context.l10n;
+    if (!FamilySync.isHome(host)) {
+      _say((l10n) => l10n.familySyncNotHome);
+      return false;
+    }
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.familySyncQuestion),
-        content: Text('$host:$port'),
+        content: Text(l10n.familySyncWhat(host)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -262,26 +309,39 @@ class LinkHandler {
             (foldForSearch(l10n.effectName(effect)), effect),
         ],
     ];
-    final effect = names.where((n) => n.$1 == said).firstOrNull?.$2 ??
-        names
-            .where((n) => n.$1.length > 3 && said.contains(n.$1))
-            .firstOrNull
-            ?.$2;
+    final effect = _heard(said, names);
     if (effect != null) {
       return _effect(EffectLink(effectId: effect.id));
     }
-    final playlist = preferences.playlists
-            .where((p) => foldForSearch(p.name) == said)
-            .firstOrNull ??
-        preferences.playlists
-            .where((p) =>
-                p.name.length > 3 && said.contains(foldForSearch(p.name)))
-            .firstOrNull;
+    final playlist = _heard(said,
+        [for (final p in preferences.playlists) (foldForSearch(p.name), p)]);
     if (playlist != null) {
       return _playlist(playlist.id);
     }
     return false;
   }
+
+  /// What [said] names: the very name, or the longest one in it ("the
+  /// story Aurora in Norway" is not Aurora). A short name counts only in
+  /// Japanese, where a word may be one or two signs.
+  static T? _heard<T>(String said, List<(String, T)> names) {
+    (String, T)? best;
+    for (final candidate in names) {
+      final name = candidate.$1.trim();
+      if (name == said && name.isNotEmpty) {
+        return candidate.$2;
+      }
+      final long = name.length > 3 || (name.isNotEmpty && _kana.hasMatch(name));
+      if (long &&
+          said.contains(name) &&
+          (best == null || name.length > best.$1.length)) {
+        best = (name, candidate.$2);
+      }
+    }
+    return best?.$2;
+  }
+
+  static final _kana = RegExp(r'^[\u3040-\u30ff\u4e00-\u9fff]+$');
 
   /// Besides each language's own word for stop and bedtime.
   static const _stopWords = {
@@ -300,15 +360,18 @@ class LinkHandler {
     if (navigator == null || preferences.kidsLocked) {
       return false;
     }
+    // A treasure hunt sticker tapped during the hunt, however it was
+    // opened: found.
+    if (screen == AppScreen.treasureHunt && TreasureHunt.isOpen) {
+      TreasureHunt.stickerTapped();
+      return true;
+    }
     var onTop = false;
     navigator.popUntil((r) {
       onTop = r.settings.name == screenRouteName(screen);
       return true;
     });
-    if (onTop && screen == AppScreen.treasureHunt) {
-      // A treasure hunt sticker tapped during the hunt: found.
-      TreasureHunt.stickerTapped();
-    } else if (!onTop) {
+    if (!onTop) {
       unawaited(navigator.push(MaterialPageRoute<void>(
         settings: RouteSettings(name: screenRouteName(screen)),
         builder: (_) => screenOf(screen),

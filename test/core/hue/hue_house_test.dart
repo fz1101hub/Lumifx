@@ -124,6 +124,26 @@ class _Bridge {
 }
 
 void main() {
+  test('each phone keeps its own lights before appointments', () async {
+    final bridge = _Bridge();
+    final now = DateTime(2026, 10, 27, 8);
+    Future<int> sync(String phone, int hour) =>
+        bridge.client.syncCalendarLights(
+            phone: phone,
+            times: [DateTime(2026, 10, 27, hour)],
+            groupId: '1',
+            color: '#FF9040',
+            now: now);
+    expect(await sync('aaaaaa', 10), 1);
+    expect(await sync('bbbbbb', 11), 1);
+    expect(bridge.schedules, hasLength(2));
+    expect(await sync('aaaaaa', 12), 1);
+    expect(bridge.schedules, hasLength(2), reason: 'only its own replaced');
+    await bridge.client.clearCalendarLights(phone: 'aaaaaa');
+    expect(jsonEncode(bridge.schedules), contains('calbbbbbb'));
+    expect(bridge.schedules, hasLength(1));
+  });
+
   final evening = DateTime(2026, 10, 16, 18, 30);
 
   test('random times are written and read back', () {

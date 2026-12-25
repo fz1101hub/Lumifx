@@ -161,8 +161,12 @@ class HomeAwaySync {
       return;
     }
     final settings = preferences.homeAway;
-    // Paired but not connected yet: keep what the phone has.
-    if (settings != null && bridge.credentials == null) {
+    unawaited(_forgetSensor());
+    // Paired but not connected yet: keep what the phone has. With the
+    // bridge forgotten there is nothing left to watch for.
+    if (settings != null &&
+        bridge.credentials == null &&
+        bridge.status != BridgeStatus.unpaired) {
       return;
     }
     final config = homeAwayConfig(settings, bridge.credentials);
@@ -172,6 +176,31 @@ class HomeAwaySync {
     }
     _sent = encoded;
     unawaited(platform.configure(config));
+  }
+
+  var _forgetting = false;
+
+  /// The presence sensor of a phone that stopped while the bridge was
+  /// away: left there "at home", the lights would never go off.
+  Future<void> _forgetSensor() async {
+    final left = preferences.homeAwayLeftover;
+    final client = bridge.client;
+    if (_forgetting ||
+        left == null ||
+        client == null ||
+        bridge.status != BridgeStatus.connected ||
+        bridge.credentials?.bridge.id != left.bridgeId) {
+      return;
+    }
+    _forgetting = true;
+    try {
+      await client.deletePresenceSensor(left.sensorId);
+      await preferences.setHomeAwayLeftover(null);
+    } on Object {
+      // Next time the bridge answers.
+    } finally {
+      _forgetting = false;
+    }
   }
 
   void dispose() {

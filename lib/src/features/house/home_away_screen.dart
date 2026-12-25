@@ -66,9 +66,14 @@ class _HomeAwayScreenState extends State<HomeAwayScreen> {
   }
 
   Future<void> _stop(HomeAwaySettings settings) async {
-    final scope = AppScope.of(context);
-    await scope.bridge.client?.deletePresenceSensor(settings.sensorId);
-    await scope.preferences.setHomeAway(null);
+    final AppScope(:bridge, :preferences) = AppScope.of(context);
+    // The phone stops watching whatever the bridge answers; the sensor
+    // goes when it does (HomeAwaySync).
+    if (bridge.credentials?.bridge.id case final id?) {
+      await preferences
+          .setHomeAwayLeftover((bridgeId: id, sensorId: settings.sensorId));
+    }
+    await preferences.setHomeAway(null);
   }
 
   @override
@@ -79,7 +84,7 @@ class _HomeAwayScreenState extends State<HomeAwayScreen> {
     final preferences = scope.preferences;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.homeAway)),
-      body: scope.bridge.client == null
+      body: scope.bridge.client == null && preferences.homeAway == null
           ? Center(child: Text(l10n.noBridgeConnected))
           : ListenableBuilder(
               listenable: preferences,
@@ -100,7 +105,9 @@ class _HomeAwayScreenState extends State<HomeAwayScreen> {
                       FilledButton.icon(
                         style: FilledButton.styleFrom(
                             minimumSize: const Size.fromHeight(56)),
-                        onPressed: _busy || !scope.homeAway.isSupported
+                        onPressed: _busy ||
+                                scope.bridge.client == null ||
+                                !scope.homeAway.isSupported
                             ? null
                             : _setHere,
                         icon: const Icon(Icons.home_outlined),

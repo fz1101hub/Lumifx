@@ -42,7 +42,10 @@ class _ToothFairyScreenState extends State<ToothFairyScreen> {
       final room = _room;
       if (client != null && room != null) {
         await client.createFairyVisit(
-            groupId: room, hour: _time.hour, minute: _time.minute);
+            groupId: room,
+            phone: scope.preferences.phoneId,
+            hour: _time.hour,
+            minute: _time.minute);
       }
       await scope.preferences.setToothFairy((
         child: _child ?? scope.preferences.activeChildId,
@@ -64,7 +67,8 @@ class _ToothFairyScreenState extends State<ToothFairyScreen> {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await scope.bridge.client?.cancelFairyVisits();
+      await scope.bridge.client
+          ?.cancelFairyVisits(phone: scope.preferences.phoneId);
     } on Object catch (error) {
       // Still on the bridge: the lights would come on without her.
       messenger.showSnackBar(SnackBar(

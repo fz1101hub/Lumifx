@@ -148,12 +148,13 @@ class CalendarLightsSync {
       _settings = encoded;
       _last = now;
       if (settings == null || !await calendar.hasAccess()) {
-        await client.clearCalendarLights();
+        await client.clearCalendarLights(phone: preferences.phoneId);
         return 0;
       }
       final events = await calendar.events(
           now, now.add(const Duration(days: 1, hours: 1)));
       return await client.syncCalendarLights(
+        phone: preferences.phoneId,
         times: calendarLightTimes(events, now, settings.minutesBefore),
         groupId: settings.groupId,
         color: settings.color,

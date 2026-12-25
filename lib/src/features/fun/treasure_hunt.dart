@@ -61,6 +61,9 @@ abstract final class TreasureHunt {
   /// A treasure hunt sticker was tapped while the hunt is open.
   static Stream<void> get stickerTaps => _stickers.stream;
 
+  /// A hunt is on screen, waiting for stickers.
+  static bool get isOpen => _stickers.hasListener;
+
   static void stickerTapped() => _stickers.add(null);
 
   /// The treasure: the room sparkles gold.

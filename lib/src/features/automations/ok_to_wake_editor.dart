@@ -98,11 +98,11 @@ class _OkToWakeEditorState extends State<OkToWakeEditor> {
       for (final group in AppScope.of(context).bridge.home?.groups ?? const [])
         if (group.idV1 != null && group.lightIds.isNotEmpty) group,
     ];
-    final groupId = _groupId ?? groups.firstOrNull?.id;
+    final groupId = _groupId ?? groups.firstOrNull?.idV1;
     if (_groupId == null && groupId != null) {
       _groupId = groupId;
     }
-    final selected = groups.where((g) => g.id == groupId).firstOrNull;
+    final selected = groups.where((g) => g.idV1 == groupId).firstOrNull;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.newOkToWake),
@@ -127,7 +127,7 @@ class _OkToWakeEditorState extends State<OkToWakeEditor> {
             ),
           ),
           DropdownButtonFormField<String>(
-            initialValue: selected?.id,
+            initialValue: selected?.idV1,
             isExpanded: true,
             decoration: InputDecoration(
               labelText: l10n.okToWakeRoom,
@@ -135,7 +135,7 @@ class _OkToWakeEditorState extends State<OkToWakeEditor> {
             ),
             items: [
               for (final group in groups)
-                DropdownMenuItem(value: group.id, child: Text(group.name)),
+                DropdownMenuItem(value: group.idV1, child: Text(group.name)),
             ],
             onChanged: (id) => setState(() => _groupId = id),
           ),
