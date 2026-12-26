@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../app_scope.dart';
 import '../../core/audio/audio_input.dart';
 import '../../core/color/light_color.dart';
+import '../../core/problems.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -180,12 +181,12 @@ class _NoiseLightScreenState extends State<NoiseLightScreen>
             setState(() {});
           }
         }, onError: (Object error) {
-          debugPrint('Noise light microphone: $error');
+          noteProblem('Noise light microphone', error);
           _lost();
         }, onDone: _lost);
       });
     } on Object catch (error) {
-      debugPrint('Noise light microphone: $error');
+      noteProblem('Noise light microphone', error);
       messenger.showSnackBar(SnackBar(content: Text(l10n.noiseMicDenied)));
     } finally {
       if (mounted) {

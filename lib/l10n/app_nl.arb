@@ -1770,5 +1770,15 @@
   "timingLightFirst": "Het licht komt eerst",
   "timingSoundFirst": "Het geluid komt eerst",
   "timingAgain": "Nog eens afspelen",
-  "timingDone": "Ingesteld: de lampen wachten nu {delay} op het geluid."
+  "timingDone": "Ingesteld: de lampen wachten nu {delay} op het geluid.",
+  "reportProblem": "Een probleem melden",
+  "reportSubtitle": "Een technisch overzicht zonder namen, dat je leest voordat je besluit het te sturen",
+  "reportIntro": "Als iets niet werkt, helpt dit overzicht om te zien waarom. Er staan geen namen, adressen of sleutels in, en LumiFX verstuurt het nooit: jij kiest de app, en alleen als je wilt.",
+  "reportWords": "Wat is er gebeurd? (optioneel)",
+  "reportWordsHint": "Deze woorden komen precies zo in de melding.",
+  "reportSummary": "Het technische overzicht (in het Engels)",
+  "reportSend": "Kies hoe je het verstuurt",
+  "reportCopy": "Kopiëren",
+  "reportCopied": "Gekopieerd",
+  "reportWhere": "Het e-mailadres om naar te schrijven staat onderaan het privacybeleid."
 }

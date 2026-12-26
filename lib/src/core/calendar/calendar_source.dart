@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../problems.dart';
+
 /// An appointment in the phone's calendar.
 class CalendarEvent {
   const CalendarEvent({
@@ -65,7 +67,7 @@ class ChannelCalendar implements CalendarSource {
     try {
       return await _channel.invokeMethod<T>(method, arguments);
     } on PlatformException catch (error) {
-      debugPrint('Calendar: $error');
+      noteProblem('Calendar', error);
       return null;
     } on MissingPluginException {
       return null;

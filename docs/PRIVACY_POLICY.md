@@ -210,6 +210,15 @@ password can read it; without one, whoever has the file can. The key of
 your Hue Bridge and the place you set as home are never in it. LumiFX
 sends the file nowhere and keeps no copy.
 
+**Problem reports.** If something does not work, Settings can write a
+technical summary: the versions of the app, of the phone's system and of
+your bridge, how many lamps of which model you have, some settings, and
+which kinds of errors happened since the app was opened. It holds no
+names, addresses or keys. You see all of it first; it leaves the phone
+only if you send it yourself, with the app you choose, and any words you
+add go with it as you wrote them. The errors are kept in memory only and
+are gone when the app closes.
+
 **Routines and Hue scenes.** Wake-up and bedtime routines and saved Hue
 scenes are stored on your own Hue Bridge, like those made in the Hue app.
 
@@ -245,7 +254,7 @@ share them, save a backup or sync your family's phones.
   internet.
 
 The app makes no other network connections. It contains no analytics, no
-advertising, no crash reporting and no tracking of any kind.
+advertising, no automatic crash reporting and no tracking of any kind.
 
 ## Children
 
@@ -487,6 +496,15 @@ conosce; senza, lo legge chiunque abbia il file. La chiave del tuo Hue
 Bridge e il luogo impostato come casa non ci sono mai. LumiFX non invia il
 file da nessuna parte e non ne tiene copia.
 
+**Segnalazioni di problemi.** Se qualcosa non funziona, le Impostazioni
+possono scrivere un riepilogo tecnico: le versioni dell'app, del sistema
+del telefono e del tuo bridge, quante lampade hai e di quale modello,
+alcune impostazioni e quali tipi di errore sono avvenuti da quando l'app è
+stata aperta. Non contiene nomi, indirizzi o chiavi. Lo vedi tutto prima;
+esce dal telefono solo se lo invii tu, con l'app che scegli, e le parole
+che aggiungi partono così come le hai scritte. Gli errori restano solo in
+memoria e spariscono quando l'app si chiude.
+
 **Routine e scene Hue.** Le routine di sveglia e buonanotte e le scene Hue
 salvate sono memorizzate sul tuo Hue Bridge, come quelle create nell'app Hue.
 
@@ -524,7 +542,7 @@ famiglia.
   niente passa da internet.
 
 L'app non effettua altre connessioni. Non contiene analytics, pubblicità,
-segnalazione di crash né alcuna forma di tracciamento.
+segnalazione automatica di crash né alcuna forma di tracciamento.
 
 ## Minori
 

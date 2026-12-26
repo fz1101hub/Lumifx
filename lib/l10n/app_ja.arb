@@ -1770,5 +1770,15 @@
   "timingLightFirst": "光が先",
   "timingSoundFirst": "音が先",
   "timingAgain": "もう一度再生",
-  "timingDone": "設定しました。ライトは音を{delay}待ちます。"
+  "timingDone": "設定しました。ライトは音を{delay}待ちます。",
+  "reportProblem": "問題を報告",
+  "reportSubtitle": "名前を含まない技術的な概要です。読んでから送るかどうかを決められます",
+  "reportIntro": "うまく動かないとき、この概要が原因を調べる手がかりになります。名前、アドレス、キーは含まれません。LumiFXが自動で送ることはなく、送る場合のアプリもあなたが選びます。",
+  "reportWords": "何が起きましたか?(任意)",
+  "reportWordsHint": "書いた内容はそのまま報告に入ります。",
+  "reportSummary": "技術的な概要(英語)",
+  "reportSend": "送る方法を選ぶ",
+  "reportCopy": "コピー",
+  "reportCopied": "コピーしました",
+  "reportWhere": "送り先のメールアドレスは、プライバシーポリシーの最後にあります。"
 }

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/audio/audio_input.dart';
 import '../../core/effects/engine/effect_renderer.dart';
+import '../../core/problems.dart';
 import '../../core/weather/weather.dart';
 import '../bedtime/dream_diary.dart';
 import '../bedtime/ritual.dart';
@@ -1008,7 +1009,7 @@ class PreferencesController extends ChangeNotifier {
       try {
         return await _store.read(_key);
       } on Object catch (error) {
-        debugPrint('Preferences: $error');
+        noteProblem('Preferences', error);
         if (attempt == 2) {
           _unread = true;
           return null;
@@ -1035,7 +1036,7 @@ class PreferencesController extends ChangeNotifier {
       _nameFirstChild();
     } on Object catch (error) {
       // Not worth failing over; but what was there is kept.
-      debugPrint('Preferences: $error');
+      noteProblem('Preferences', error);
       if (raw != null) {
         try {
           await _store.write(brokenKey, raw);
@@ -1582,7 +1583,7 @@ class PreferencesController extends ChangeNotifier {
     final snapshot = jsonEncode(_snapshot());
     return _writes = _writes
         .then((_) => _store.write(_key, snapshot))
-        .catchError((Object error) => debugPrint('Preferences: $error'));
+        .catchError((Object error) => noteProblem('Preferences', error));
   }
 
   Map<String, Object?> _snapshot() => {

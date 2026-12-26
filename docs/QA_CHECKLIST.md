@@ -978,6 +978,11 @@ build before every store release.
       true. With a Bluetooth speaker: 100 to 400 ms, and the music box and
       a story read aloud are then in time. Tapping at random asks again.
 
+- [ ] Settings › Report a problem, with the bridge unplugged for a minute
+      first: the summary lists the lamps by model and the bridge problem,
+      with no name of a room, lamp or child and no address. "Choose how to
+      send it" opens the system's share sheet with the same text.
+
 ## iPad and tablets
 
 - [ ] On an iPad (or a 10" Android tablet) in portrait: the home shows

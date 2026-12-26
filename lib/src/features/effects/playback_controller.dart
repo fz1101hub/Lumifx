@@ -19,6 +19,7 @@ import '../../core/hue/hue_schedules.dart';
 import '../../core/screen_wake.dart';
 import '../../core/sound/melody.dart';
 import '../../core/sound/sound_player.dart';
+import '../../core/problems.dart';
 import '../../core/sound/soundscape.dart';
 import '../bridge/bridge_controller.dart';
 import '../library/preferences_controller.dart';
@@ -216,6 +217,13 @@ class PlaybackController extends ChangeNotifier {
 
   /// The effect playing, or the one that plays on the next [start].
   LightingEffect get effect => _effect;
+
+  /// How long the lamps take to show what they are told; null when
+  /// nothing plays.
+  Duration? get latency => _player?.output.latency;
+
+  /// Whether the lights are streamed to, rather than told one by one.
+  bool get isStreaming => _player?.output is EntertainmentLightOutput;
 
   /// Where the effect playing is, by the clock its sound goes by.
   Duration get position => _player?.position ?? Duration.zero;
@@ -1701,6 +1709,9 @@ class PlaybackController extends ChangeNotifier {
   }
 
   void _notice(PlaybackNotice notice) {
+    if (notice.error case final error?) {
+      noteProblem('Playback, ${notice.kind.name}', error);
+    }
     if (!_disposed) {
       _notices.add(notice);
     }

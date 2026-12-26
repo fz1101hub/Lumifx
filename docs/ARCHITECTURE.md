@@ -1042,6 +1042,16 @@ iOS lists the languages in `CFBundleLocalizations`.
   together, with two buttons that move the delay by 40 ms. Leaving before
   the end puts the old delay back.
 
+- Problem report (`lib/src/core/problems.dart`,
+  `lib/src/features/settings/problem_report*.dart`): where the app goes on
+  after an error it calls `noteProblem(area, error)` instead of
+  `debugPrint`; `watchForProblems` adds the uncaught ones. `ProblemLog`
+  keeps the last 30 in memory, with the error's type, its number and a
+  line of ours, never its message, which may hold an address or a path.
+  `ProblemReport` takes only kinds and numbers, and a test looks for names
+  and keys in it. `appVersion` must match pubspec.yaml (tested); releases
+  pass `LUMIFX_BUILD`.
+
 ### Lights in time with sound
 
 The sound is the clock and the lights follow it; every known delay is made

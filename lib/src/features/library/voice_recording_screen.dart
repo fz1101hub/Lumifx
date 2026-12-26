@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
+import '../../core/problems.dart';
 import '../../core/speech/voice_recordings.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
@@ -70,7 +71,7 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
       setState(() => _recording = at);
       _limit = Timer(VoiceRecordingScreen.maxLength, () => unawaited(_stop()));
     } on Object catch (error) {
-      debugPrint('Recording: $error');
+      noteProblem('Recording', error);
       messenger.showSnackBar(SnackBar(content: Text(l10n.recordingDenied)));
     }
   }

@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../problems.dart';
+
 /// How a voice sounds, as the phone reports it.
 enum VoiceQuality {
   /// Robotic or a joke voice (iPhone's Bells, Zarvox, Eloquence...).
@@ -319,7 +321,7 @@ class TtsSpeaker implements Speaker {
         _tts.setStartHandler(_onStart);
         _tts.setCompletionHandler(_onDone);
         _tts.setErrorHandler((message) {
-          debugPrint('Speech: $message');
+          noteProblem('Speech', message);
           _onDone();
         });
         if (Platform.isAndroid) {
@@ -348,7 +350,7 @@ class TtsSpeaker implements Speaker {
     }()
         .catchError((Object error) {
       _all = null;
-      debugPrint('Speech voices: $error');
+      noteProblem('Speech voices', error);
       return <SpeechVoice>[];
     });
   }
@@ -396,7 +398,7 @@ class TtsSpeaker implements Speaker {
     try {
       await _configure(language, _style ?? SpeechStyle.call);
     } on Object catch (error) {
-      debugPrint('Speech: $error');
+      noteProblem('Speech', error);
     }
   }
 
@@ -435,7 +437,7 @@ class TtsSpeaker implements Speaker {
         await _tts.speak(part);
       }
     } on Object catch (error) {
-      debugPrint('Speech: $error');
+      noteProblem('Speech', error);
       if (generation == _generation) {
         // Nobody waits for a voice that will not come.
         _queue.removeWhere(sentences.contains);

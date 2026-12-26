@@ -11,6 +11,7 @@ import '../../core/effects/engine/effect_player.dart';
 import '../../core/effects/engine/effect_renderer.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../../core/photos/photo_picker.dart';
+import '../../core/problems.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -204,7 +205,7 @@ class _SceneEditorState extends State<SceneEditor> {
         setState(() => _colors = colors);
       }
     } on Object catch (error) {
-      debugPrint('Scene from a photo: $error');
+      noteProblem('Scene from a photo', error);
       messenger.showSnackBar(SnackBar(content: Text(l10n.photoFailed)));
     }
   }

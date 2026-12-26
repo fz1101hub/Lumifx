@@ -13,6 +13,7 @@ import 'src/core/nfc/nfc_writer.dart';
 import 'src/core/notification_lights_platform.dart';
 import 'src/core/phone_files.dart';
 import 'src/core/photos/photo_picker.dart';
+import 'src/core/problems.dart';
 import 'src/core/speech/speaker.dart';
 import 'src/core/speech/voice_recordings.dart';
 import 'src/core/weather/weather.dart';
@@ -25,6 +26,7 @@ import 'src/features/shortcuts/home_widgets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  watchForProblems();
   // One quick platform call: Android 10+ can also feed Music Sync with
   // what the phone itself plays.
   final phoneAudio = await PhoneAudioInput.ifSupported();

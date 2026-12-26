@@ -7531,5 +7531,45 @@
         "type": "String"
       }
     }
+  },
+  "reportProblem": "Report a problem",
+  "@reportProblem": {
+    "description": "Settings and screen title: report a problem"
+  },
+  "reportSubtitle": "A technical summary without names, which you read before deciding whether to send it",
+  "@reportSubtitle": {
+    "description": "Settings: about the problem report"
+  },
+  "reportIntro": "If something doesn't work, this summary helps find out why. It has no names, addresses or keys, and LumiFX never sends it: you choose the app, and only if you want to.",
+  "@reportIntro": {
+    "description": "Problem report screen: what is in it"
+  },
+  "reportWords": "What happened? (optional)",
+  "@reportWords": {
+    "description": "Label of the text field: what happened"
+  },
+  "reportWordsHint": "These words go in the report just as you write them.",
+  "@reportWordsHint": {
+    "description": "Under the text field"
+  },
+  "reportSummary": "The technical summary (in English)",
+  "@reportSummary": {
+    "description": "Above the technical summary"
+  },
+  "reportSend": "Choose how to send it",
+  "@reportSend": {
+    "description": "Button: open the system share sheet"
+  },
+  "reportCopy": "Copy",
+  "@reportCopy": {
+    "description": "Button: copy the report"
+  },
+  "reportCopied": "Copied",
+  "@reportCopied": {
+    "description": "The report was copied"
+  },
+  "reportWhere": "The e-mail address to write to is at the bottom of the privacy policy.",
+  "@reportWhere": {
+    "description": "Where to send the report; the button to the policy is right below"
   }
 }

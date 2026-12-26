@@ -18,6 +18,7 @@ import '../home/home_customize_screen.dart';
 import '../home/wall_panel_screen.dart';
 import '../links/links_screen.dart';
 import 'privacy_screen.dart';
+import 'problem_report_screen.dart';
 import 'sound_timing_screen.dart';
 import 'voice_screen.dart';
 
@@ -240,6 +241,16 @@ class SettingsScreen extends StatelessWidget {
               ListTile(
                 title: Text(l10n.appTitle),
                 subtitle: Text(l10n.aboutDescription),
+              ),
+              ListTile(
+                leading: const Icon(Icons.support_outlined),
+                title: Text(l10n.reportProblem),
+                subtitle: Text(l10n.reportSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const ProblemReportScreen()),
+                ),
               ),
               ListTile(
                 leading: const Icon(Icons.privacy_tip_outlined),

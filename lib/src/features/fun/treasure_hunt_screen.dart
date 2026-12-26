@@ -9,6 +9,7 @@ import '../../core/hue/hue_bridge_client.dart';
 import '../../core/hue/hue_buttons.dart';
 import '../../core/hue/hue_house.dart';
 import '../../core/hue/hue_models.dart';
+import '../../core/problems.dart';
 import '../../core/speech/speaker.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
@@ -111,7 +112,7 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
           HueLightCommand.fromColor(LightColor.fromHex(color), 1,
               transition: const Duration(milliseconds: 400)));
     } on Object catch (error) {
-      debugPrint('Treasure hunt: $error');
+      noteProblem('Treasure hunt', error);
     }
   }
 

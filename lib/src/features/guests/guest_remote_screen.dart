@@ -6,6 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
+import '../../core/problems.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/playback_controller.dart';
@@ -97,7 +98,7 @@ class _GuestRemoteScreenState extends State<GuestRemoteScreen> {
         _link = link;
       });
     } on Object catch (error) {
-      debugPrint('Guest remote: $error');
+      noteProblem('Guest remote', error);
       if (mounted) {
         setState(() => _noWifi = true);
       }

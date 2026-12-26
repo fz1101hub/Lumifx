@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'problems.dart';
+
 enum FileOutcome { done, cancelled, failed }
 
 /// Files the user keeps where they like (the phone, a cloud drive), chosen
@@ -66,7 +68,7 @@ class ChannelPhoneFiles implements PhoneFiles {
       final saved = await _channel.invokeMethod<bool>('save', {'path': path});
       return saved ?? false ? FileOutcome.done : FileOutcome.cancelled;
     } on PlatformException catch (error) {
-      debugPrint('Files: $error');
+      noteProblem('Files', error);
       return FileOutcome.failed;
     } on MissingPluginException {
       return FileOutcome.failed;
@@ -92,7 +94,7 @@ class ChannelPhoneFiles implements PhoneFiles {
       return await _channel.invokeMethod<bool>('share', {'text': text}) ??
           false;
     } on PlatformException catch (error) {
-      debugPrint('Files: $error');
+      noteProblem('Files', error);
       return false;
     } on MissingPluginException {
       return false;

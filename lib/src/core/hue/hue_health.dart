@@ -35,11 +35,20 @@ class HueLightHealth {
 
 /// The lights' health and whether the bridge itself has an update.
 class HueHealthReport {
-  const HueHealthReport({required this.lights, this.bridgeUpdateReady = false});
+  const HueHealthReport({
+    required this.lights,
+    this.bridgeUpdateReady = false,
+    this.bridgeModel,
+    this.bridgeSoftware,
+  });
 
   /// Lights with an issue first (worst first), then by name.
   final List<HueLightHealth> lights;
   final bool bridgeUpdateReady;
+
+  /// The bridge's own model ("BSB002") and software version.
+  final String? bridgeModel;
+  final String? bridgeSoftware;
 
   int get problems => lights.where((l) => !l.isFine).length;
 

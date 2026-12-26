@@ -1770,5 +1770,15 @@
   "timingLightFirst": "A luz chega antes",
   "timingSoundFirst": "O som chega antes",
   "timingAgain": "Tocar de novo",
-  "timingDone": "Pronto: agora as luzes esperam {delay} pelo som."
+  "timingDone": "Pronto: agora as luzes esperam {delay} pelo som.",
+  "reportProblem": "Relatar um problema",
+  "reportSubtitle": "Um resumo técnico sem nomes, que você lê antes de decidir se envia",
+  "reportIntro": "Se algo não funciona, este resumo ajuda a entender por quê. Ele não tem nomes, endereços nem chaves, e o LumiFX nunca o envia: você escolhe o app, e só se quiser.",
+  "reportWords": "O que aconteceu? (opcional)",
+  "reportWordsHint": "Estas palavras vão no relato exatamente como você as escrever.",
+  "reportSummary": "O resumo técnico (em inglês)",
+  "reportSend": "Escolher como enviar",
+  "reportCopy": "Copiar",
+  "reportCopied": "Copiado",
+  "reportWhere": "O endereço de e-mail para escrever está no fim da política de privacidade."
 }

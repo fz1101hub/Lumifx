@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
+import '../../core/problems.dart';
 import '../../core/weather/weather.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
@@ -53,7 +54,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
         });
       }
     } on Object catch (error) {
-      debugPrint('Weather search: $error');
+      noteProblem('Weather search', error);
       if (mounted) {
         setState(() => _searchError = l10n.weatherFailed);
       }

@@ -56,6 +56,7 @@ import '../rooms/rooms_screen.dart';
 import '../routines/routines_screen.dart';
 import '../routines/star_shop_screen.dart';
 import '../routines/weekly_report_screen.dart';
+import '../settings/problem_report_screen.dart';
 import '../settings/settings_screen.dart';
 import '../settings/sound_timing_screen.dart';
 import '../tales/tale_maker_screen.dart';
@@ -460,4 +461,11 @@ final List<AppFeature> appFeatures = [
       (l) => l.soundTiming,
       (l) => l.timingGuidedSubtitle,
       () => const SoundTimingScreen()),
+  AppFeature(
+      'report',
+      FeatureGroup.elsewhere,
+      Icons.support_outlined,
+      (l) => l.reportProblem,
+      (l) => l.reportSubtitle,
+      () => const ProblemReportScreen()),
 ];

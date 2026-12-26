@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../app_scope.dart';
 import '../../core/phone_files.dart';
+import '../../core/problems.dart';
 import '../../core/speech/voice_recordings.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
@@ -80,7 +81,7 @@ class _BackupScreenState extends State<BackupScreen> {
       );
       outcome = await scope.files.save(path);
     } on Object catch (error) {
-      debugPrint('Backup: $error');
+      noteProblem('Backup', error);
     } finally {
       if (path != null) {
         _delete(path);
@@ -162,7 +163,7 @@ class _BackupScreenState extends State<BackupScreen> {
         BackupProblem.damaged => l10n.backupDamaged,
       };
     } on Object catch (error) {
-      debugPrint('Backup: $error');
+      noteProblem('Backup', error);
       said = l10n.backupNotRead;
     } finally {
       if (path != null) {

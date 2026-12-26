@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
+import '../problems.dart';
 import 'speaker.dart';
 
 /// Lines of a user's story read in their own voice: one sound file per
@@ -122,7 +123,7 @@ class FileVoiceRecordings extends VoiceRecordings {
       }
       notifyListeners();
     } on Object catch (error) {
-      debugPrint('Voices: $error');
+      noteProblem('Voices', error);
     }
   }
 
@@ -380,7 +381,7 @@ class AudioplayersVoicePlayer implements VoicePlayer {
         onStart?.call();
       }
     } on Object catch (error) {
-      debugPrint('Voice: $error');
+      noteProblem('Voice', error);
       if (generation == _generation) {
         onStart?.call();
       }

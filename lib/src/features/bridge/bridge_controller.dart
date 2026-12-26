@@ -10,6 +10,7 @@ import '../../core/hue/hue_bridge_client.dart';
 import '../../core/hue/hue_discovery.dart';
 import '../../core/hue/hue_exceptions.dart';
 import '../../core/hue/hue_models.dart';
+import '../../core/problems.dart';
 import 'credential_store.dart';
 
 enum BridgeStatus {
@@ -206,6 +207,7 @@ class BridgeController extends ChangeNotifier {
       } on LinkButtonNotPressedException {
         await Future<void>.delayed(interval);
       } on Object catch (error) {
+        noteProblem('Pairing', error);
         _problem = _classify(error, pin);
         break;
       }
@@ -258,6 +260,7 @@ class BridgeController extends ChangeNotifier {
       if (_client != client) {
         return;
       }
+      noteProblem('Bridge', error);
       _problem = _classify(error, pin);
       _setStatus(BridgeStatus.unreachable);
     }

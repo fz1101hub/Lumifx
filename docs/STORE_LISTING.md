@@ -275,6 +275,10 @@ artifact, see RELEASE.md § 1b).
     anybody else.
   - **Backups are not collection:** the user saves a file with the
     system's file picker, where they choose; nothing reaches us.
+  - **Problem reports are not automatic:** the user reads a summary
+    without names or keys and may share it with an app of their choice
+    (a user-initiated share, which Play leaves out of "shared"). Do not
+    declare "Crash logs" or "Diagnostics".
   - If Play insists on a "shared" answer, declare it shared with purpose
     App functionality; nothing else changes.
 - Is all of the user data collected by your app encrypted in transit?

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../app_scope.dart';
+import '../../core/problems.dart';
 import '../../core/speech/voice_recordings.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
@@ -28,7 +29,7 @@ Future<bool> joinFamily(
     messenger.showSnackBar(SnackBar(content: Text(_outcome(l10n, result))));
     return true;
   } on Object catch (error) {
-    debugPrint('Family sync: $error');
+    noteProblem('Family sync', error);
     messenger.showSnackBar(SnackBar(content: Text(l10n.familySyncFailed)));
     return false;
   }
@@ -128,7 +129,7 @@ class _FamilySyncScreenState extends State<FamilySyncScreen> {
         _address = address;
       });
     } on Object catch (error) {
-      debugPrint('Family sync: $error');
+      noteProblem('Family sync', error);
       if (mounted) {
         setState(() => _noWifi = true);
       }
