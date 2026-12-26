@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/app.dart';
@@ -30,6 +32,15 @@ class _MemoryVoices extends VoiceRecordings {
 
   @override
   Future<void> load() async {}
+
+  @override
+  Map<String, String> get files => const {};
+
+  @override
+  Future<Directory?> newFolder() async => null;
+
+  @override
+  Future<void> replaceAll(Directory folder) async {}
 
   @override
   String? pathOf(String storyId, int at) =>

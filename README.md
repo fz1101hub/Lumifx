@@ -88,6 +88,8 @@ Also done ahead of schedule:
   thunder that answers the lightning), generated on the phone.
 - **Several rooms at once** from the player's "Play on" menu.
 - **Search and filters** across every effect, in every language.
+- **Backup**: everything LumiFX keeps, voice recordings included, in one
+  file of yours, with a password if you like, to put back on a new phone.
 - **A home of your own**: keep first the features you use, in your order,
   hide the others; the search finds features as well as effects.
 - **Wall panel** for a tablet on the wall: clock, rooms, favourites, dims

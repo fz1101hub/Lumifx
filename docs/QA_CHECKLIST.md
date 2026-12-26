@@ -962,6 +962,17 @@ build before every store release.
 - [ ] Search from the home: "night path" finds Around the house, "stickers"
       finds the hidden NFC stickers; both open. Reset brings all back.
 
+- [ ] Settings › Backup, with two children, some stars, a story of your own
+      with a recorded line and a dream told aloud: save one with a password
+      (phone's files) and one without (a cloud drive). Phone and cloud show
+      `LumiFX <date>.lumifx`.
+- [ ] Delete the app, install it again: the first welcome page offers "I
+      have a backup". A wrong password is refused; with the right one the
+      dialog lists the children, stars and recordings; Restore: everything
+      is back, the recorded line plays, the bridge asks for its button.
+- [ ] Choose a photo instead of a backup: "not a LumiFX backup", nothing
+      changes. On an iPad the pickers open too.
+
 ## iPad and tablets
 
 - [ ] On an iPad (or a 10" Android tablet) in portrait: the home shows

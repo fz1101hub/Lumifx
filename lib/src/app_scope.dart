@@ -8,6 +8,7 @@ import 'core/hue/hue_discovery.dart';
 import 'core/live_activity.dart';
 import 'core/nfc/nfc_writer.dart';
 import 'core/notification_lights_platform.dart';
+import 'core/phone_files.dart';
 import 'core/photos/photo_picker.dart';
 import 'core/speech/speaker.dart';
 import 'core/speech/voice_recordings.dart';
@@ -42,6 +43,7 @@ class AppScope extends InheritedWidget {
     this.calendar = const NoCalendar(),
     this.calendarLights,
     this.homeAway = const NoHomeAway(),
+    this.files = const NoPhoneFiles(),
     required super.child,
     super.key,
   });
@@ -100,6 +102,9 @@ class AppScope extends InheritedWidget {
   /// The phone's own geofencing, for leaving and coming home.
   final HomeAwayPlatform homeAway;
 
+  /// The system's file picker and share sheet.
+  final PhoneFiles files;
+
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
     assert(scope != null, 'No AppScope found in context');
@@ -127,5 +132,6 @@ class AppScope extends InheritedWidget {
       liveActivity != oldWidget.liveActivity ||
       calendar != oldWidget.calendar ||
       calendarLights != oldWidget.calendarLights ||
+      files != oldWidget.files ||
       homeAway != oldWidget.homeAway;
 }

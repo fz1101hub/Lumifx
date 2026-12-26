@@ -273,6 +273,8 @@ artifact, see RELEASE.md § 1b).
     profiles directly over the home Wi-Fi, end-to-end encrypted with a
     code read from the other phone's screen. Nothing reaches us or
     anybody else.
+  - **Backups are not collection:** the user saves a file with the
+    system's file picker, where they choose; nothing reaches us.
   - If Play insists on a "shared" answer, declare it shared with purpose
     App functionality; nothing else changes.
 - Is all of the user data collected by your app encrypted in transit?
@@ -403,8 +405,9 @@ answer that it is designed for adults who play with their families.
 **Export compliance:** `ITSAppUsesNonExemptEncryption` is `false`, so
 TestFlight does not ask on every build. The app uses only standard
 algorithms: TLS to the bridge (OS), OS secure storage, AES-128-GCM for
-the Hue DTLS stream and AES-256-GCM (key from PBKDF2) between the phones
-of a family, implemented with the open-source `pointycastle`
+the Hue DTLS stream, AES-256-GCM (key from PBKDF2) between the phones
+of a family and ChaCha20-Poly1305 (key from PBKDF2) for backups with a
+password, implemented with the open-source `pointycastle`
 library rather than taken from the OS. Standard, non-proprietary
 encryption falls under mass-market category 5D992.c: exempt from Apple's
 documentation requirements, but US law expects an annual self-

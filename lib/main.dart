@@ -11,6 +11,7 @@ import 'src/features/tv/plugin_camera_input.dart';
 import 'src/core/live_activity.dart';
 import 'src/core/nfc/nfc_writer.dart';
 import 'src/core/notification_lights_platform.dart';
+import 'src/core/phone_files.dart';
 import 'src/core/photos/photo_picker.dart';
 import 'src/core/speech/speaker.dart';
 import 'src/core/speech/voice_recordings.dart';
@@ -65,6 +66,7 @@ Future<void> main() async {
       liveActivity: ChannelLiveActivity(),
       calendar: ChannelCalendar(),
       homeAway: ChannelHomeAway(),
+      files: ChannelPhoneFiles(),
     ),
   );
 }

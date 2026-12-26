@@ -7304,5 +7304,167 @@
   "nothingFound": "Nothing found.",
   "@nothingFound": {
     "description": "The search from the home found nothing"
+  },
+  "backup": "Backup",
+  "@backup": {
+    "description": "Settings and screen title: a full backup to a file"
+  },
+  "backupSubtitle": "Everything in a file, for a new phone.",
+  "@backupSubtitle": {
+    "description": "Settings: about the backup"
+  },
+  "backupDescription": "Saves everything LumiFX keeps to a file where you like: the children's profiles, stars, routines, dreams, your scenes, stories and recordings, favourites and settings.",
+  "@backupDescription": {
+    "description": "Backup screen: what it holds"
+  },
+  "backupLeavesOut": "The key of your Hue Bridge is not in it: on a new phone, press the bridge's button once more. Leaving and coming home and the calendar lights are set up again on each phone.",
+  "@backupLeavesOut": {
+    "description": "Backup screen: what it does not hold"
+  },
+  "backupRecordings": "With the voice recordings",
+  "@backupRecordings": {
+    "description": "Switch: also put the recorded voices in the backup"
+  },
+  "backupRecordingsSize": "{count, plural, =1{1 recording} other{{count} recordings}}, about {megabytes} MB",
+  "@backupRecordingsSize": {
+    "description": "How many recordings and how large",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "megabytes": {
+        "type": "int"
+      }
+    }
+  },
+  "backupPassword": "Password (optional)",
+  "@backupPassword": {
+    "description": "Field: an optional password for the backup"
+  },
+  "backupPasswordHelp": "With a password only those who know it can open the file. Without one, whoever has the file can read the children's names and dreams. If you forget it, nobody can open the backup.",
+  "@backupPasswordHelp": {
+    "description": "Under the password field"
+  },
+  "backupPasswordShort": "At least {count} characters",
+  "@backupPasswordShort": {
+    "description": "The password is too short",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupPasswordShow": "Show the password",
+  "@backupPasswordShow": {
+    "description": "Button: show the password typed"
+  },
+  "backupPasswordHide": "Hide the password",
+  "@backupPasswordHide": {
+    "description": "Button: hide the password typed"
+  },
+  "backupPasswordAsk": "The backup's password",
+  "@backupPasswordAsk": {
+    "description": "Dialog: the password of the backup being opened"
+  },
+  "backupOpen": "Open",
+  "@backupOpen": {
+    "description": "Button: open the backup with the password"
+  },
+  "backupSave": "Save a backup",
+  "@backupSave": {
+    "description": "Button: save a backup"
+  },
+  "backupRestore": "Restore from a backup",
+  "@backupRestore": {
+    "description": "Button: restore from a backup"
+  },
+  "backupHaveOne": "I have a backup",
+  "@backupHaveOne": {
+    "description": "Welcome page: restore a backup from another phone"
+  },
+  "backupSaved": "Backup saved.",
+  "@backupSaved": {
+    "description": "The backup was saved"
+  },
+  "backupNotSaved": "The backup could not be saved. Is there enough room?",
+  "@backupNotSaved": {
+    "description": "The backup could not be saved"
+  },
+  "backupRestored": "Everything is back.",
+  "@backupRestored": {
+    "description": "The backup was restored"
+  },
+  "backupNotABackup": "This file is not a LumiFX backup.",
+  "@backupNotABackup": {
+    "description": "The file chosen is something else"
+  },
+  "backupNewer": "This backup comes from a newer LumiFX: update the app first.",
+  "@backupNewer": {
+    "description": "The backup was made by a later version"
+  },
+  "backupWrongPassword": "That password doesn't open this backup.",
+  "@backupWrongPassword": {
+    "description": "The password does not open the backup"
+  },
+  "backupDamaged": "This backup is damaged. Nothing was changed.",
+  "@backupDamaged": {
+    "description": "The backup is damaged or cut short"
+  },
+  "backupNotRead": "The backup could not be restored. Is there enough room?",
+  "@backupNotRead": {
+    "description": "The backup could not be read or put back"
+  },
+  "backupRestoreTitle": "Backup of {date}",
+  "@backupRestoreTitle": {
+    "description": "Dialog title: the backup made on this day",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupStars": "{count, plural, =1{1 star} other{{count} stars}}",
+  "@backupStars": {
+    "description": "How many stars the backup holds",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupMade": "{count, plural, =1{1 scene, story or playlist} other{{count} scenes, stories and playlists}}",
+  "@backupMade": {
+    "description": "How many scenes, stories and playlists the backup holds",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupFavorites": "{count, plural, =1{1 favourite} other{{count} favourites}}",
+  "@backupFavorites": {
+    "description": "How many favourites the backup holds",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupVoices": "{count, plural, =1{1 voice recording} other{{count} voice recordings}}",
+  "@backupVoices": {
+    "description": "How many recordings the backup holds",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupReplaces": "It takes the place of what LumiFX keeps on this phone now.",
+  "@backupReplaces": {
+    "description": "Dialog: what restoring does"
+  },
+  "backupRestoreConfirm": "Restore",
+  "@backupRestoreConfirm": {
+    "description": "Button: restore the backup"
   }
 }

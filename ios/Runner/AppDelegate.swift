@@ -3,6 +3,7 @@ import CryptoKit
 import EventKit
 import Flutter
 import UIKit
+import UniformTypeIdentifiers
 import WidgetKit
 
 #if canImport(ActivityKit)
@@ -34,6 +35,9 @@ import WidgetKit
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LumiFXHomeAway") {
       HomeAwayBridge.register(with: registrar)
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LumiFXFiles") {
+      FilesBridge.register(with: registrar)
     }
   }
 }
@@ -229,6 +233,104 @@ class CalendarBridge: NSObject, FlutterPlugin {
     default:
       result(FlutterMethodNotImplemented)
     }
+  }
+}
+
+/// `com.lumifx/files`: files the user keeps where they like, through the
+/// system's document picker. `save` puts a copy of `path` in the place
+/// chosen; `open` copies the file chosen to `path`; both answer false when
+/// the user goes back. `share` hands a text to another app.
+class FilesBridge: NSObject, FlutterPlugin, UIDocumentPickerDelegate {
+  /// The call waiting for the picker, and where to put the file chosen
+  /// (nil while saving).
+  private var pending: FlutterResult?
+  private var destination: URL?
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: "com.lumifx/files", binaryMessenger: registrar.messenger())
+    registrar.addMethodCallDelegate(FilesBridge(), channel: channel)
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    let arguments = call.arguments as? [String: Any] ?? [:]
+    guard let presenter = FilesBridge.presenter else {
+      result(FlutterError(code: "picker", message: "No window", details: nil))
+      return
+    }
+    switch call.method {
+    case "save", "open":
+      guard let path = arguments["path"] as? String else {
+        result(FlutterError(code: "path", message: "No path", details: nil))
+        return
+      }
+      let url = URL(fileURLWithPath: path)
+      let saving = call.method == "save"
+      let picker =
+        saving
+        ? UIDocumentPickerViewController(forExporting: [url], asCopy: true)
+        : UIDocumentPickerViewController(forOpeningContentTypes: [.data], asCopy: true)
+      answer(false)
+      pending = result
+      destination = saving ? nil : url
+      picker.delegate = self
+      presenter.present(picker, animated: true)
+    case "share":
+      let sheet = UIActivityViewController(
+        activityItems: [arguments["text"] as? String ?? ""], applicationActivities: nil)
+      // On an iPad the sheet needs a place to come from.
+      sheet.popoverPresentationController?.sourceView = presenter.view
+      sheet.popoverPresentationController?.sourceRect = CGRect(
+        x: presenter.view.bounds.midX, y: presenter.view.bounds.midY, width: 1, height: 1)
+      presenter.present(sheet, animated: true)
+      result(true)
+    default:
+      result(FlutterMethodNotImplemented)
+    }
+  }
+
+  private func answer(_ value: Any) {
+    pending?(value)
+    pending = nil
+    destination = nil
+  }
+
+  func documentPicker(
+    _ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]
+  ) {
+    guard let to = destination else {
+      answer(true)
+      return
+    }
+    guard let from = urls.first else {
+      answer(false)
+      return
+    }
+    do {
+      let files = FileManager.default
+      if files.fileExists(atPath: to.path) {
+        try files.removeItem(at: to)
+      }
+      try files.moveItem(at: from, to: to)
+      answer(true)
+    } catch {
+      answer(FlutterError(code: "copy", message: error.localizedDescription, details: nil))
+    }
+  }
+
+  func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+    answer(false)
+  }
+
+  private static var presenter: UIViewController? {
+    let windows = UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .flatMap { $0.windows }
+    var top = (windows.first { $0.isKeyWindow } ?? windows.first)?.rootViewController
+    while let next = top?.presentedViewController {
+      top = next
+    }
+    return top
   }
 }
 

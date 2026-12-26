@@ -279,6 +279,11 @@ is no JSON at all is copied to `lumifx.preferences.v1.broken` before
 anything is written over it; a store that cannot be read is tried three
 times, and if it still fails nothing is written until the next start.
 
+`exportAll`/`restoreAll` give and take the same JSON for a backup, less what
+is this phone's own (`_ofThisPhone`: its mark on the bridge, the circle
+around home, the calendar, kids mode's lock). A new value saved in
+`_snapshot` and read in `_apply` is in the backup too.
+
 ### Kids mode (`lib/src/features/kids`)
 
 `KidsModeScreen` is a route named `/kids` under a `PopScope` that cannot
@@ -1015,6 +1020,17 @@ iOS lists the languages in `CFBundleLocalizations`.
   12, in order) come first on the home; `homeHidden` are left out of the
   lists but still found by `searchFeatures`, which also looks at what is
   inside a screen (`contents`: night path is in Around the house).
+
+- Backup (`lib/src/features/backup/`): `BackupFile` writes one file, an
+  entry at a time in another isolate (so an hour of recordings need not fit
+  in memory): a header, `lumifx.json` (zlib), one entry for each recording
+  and an `end` entry with their number, which tells a file cut short. With
+  a password each entry is ChaCha20-Poly1305, its number the nonce, the key
+  from PBKDF2-HMAC-SHA256 with the file's own salt (AES-GCM in pure Dart
+  manages about 1 MB/s, this 25). Recordings are unpacked beside the
+  others and take their place in one rename. Files go in and out through
+  `PhoneFiles` (`com.lumifx/files`: FilesChannel.kt, `FilesBridge` in
+  AppDelegate.swift), the system's own picker, so no storage permission.
 
 ### Lights in time with sound
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app_scope.dart';
 import '../alerts/sound_alerts_screen.dart';
 import '../automations/automations_screen.dart';
+import '../backup/backup_screen.dart';
 import '../bedtime/bedtime_screen.dart';
 import '../bedtime/dream_diary_screen.dart';
 import '../bedtime/monster_spray_screen.dart';
@@ -430,6 +431,9 @@ final List<AppFeature> appFeatures = [
       (l) => l.hueButtonsSubtitle,
       () => const HueButtonsScreen(),
       needs: _connected),
+  AppFeature('backup', FeatureGroup.elsewhere, Icons.settings_backup_restore,
+      (l) => l.backup, (l) => l.backupSubtitle, () => const BackupScreen(),
+      needs: (scope) => scope.files.isSupported),
   AppFeature(
       'wallPanel',
       FeatureGroup.elsewhere,

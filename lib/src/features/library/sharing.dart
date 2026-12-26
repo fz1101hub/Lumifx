@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../app_scope.dart';
+import '../../core/inflate.dart';
 import '../common/app_text.dart';
 import '../links/app_link.dart';
 import '../playlists/playlist.dart';
@@ -68,7 +68,7 @@ class SharedBundle {
     try {
       final padded = data.padRight((data.length + 3) ~/ 4 * 4, '=');
       final json = jsonDecode(
-        utf8.decode(_inflate(base64Url.decode(padded), maxJsonBytes)),
+        utf8.decode(inflate(base64Url.decode(padded), maxJsonBytes)),
       );
       if (json is! Map || json['v'] != _version) {
         return null;
@@ -101,33 +101,6 @@ class SharedBundle {
 
   /// The link that imports this bundle.
   String get link => AppLink.import(encode());
-
-  /// Inflates [compressed], giving up as soon as the output passes [limit].
-  static List<int> _inflate(List<int> compressed, int limit) {
-    final output = _LimitedSink(limit);
-    ZLibDecoder().startChunkedConversion(output)
-      ..add(compressed)
-      ..close();
-    return output.bytes.takeBytes();
-  }
-}
-
-class _LimitedSink implements Sink<List<int>> {
-  _LimitedSink(this.limit);
-
-  final int limit;
-  final bytes = BytesBuilder(copy: false);
-
-  @override
-  void add(List<int> chunk) {
-    if (bytes.length + chunk.length > limit) {
-      throw const FormatException('Shared data too large');
-    }
-    bytes.add(chunk);
-  }
-
-  @override
-  void close() {}
 }
 
 /// Shows [bundle] as a QR code and a link to copy.

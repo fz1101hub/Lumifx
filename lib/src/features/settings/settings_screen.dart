@@ -13,6 +13,7 @@ import '../common/layout.dart';
 import '../entertainment/entertainment_areas_screen.dart';
 import '../library/preferences_controller.dart';
 import '../library/sharing.dart';
+import '../backup/backup_screen.dart';
 import '../home/home_customize_screen.dart';
 import '../home/wall_panel_screen.dart';
 import '../links/links_screen.dart';
@@ -169,6 +170,17 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ],
               const Divider(height: 32),
+              if (scope.files.isSupported)
+                ListTile(
+                  leading: const Icon(Icons.settings_backup_restore),
+                  title: Text(l10n.backup),
+                  subtitle: Text(l10n.backupSubtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                        builder: (_) => const BackupScreen()),
+                  ),
+                ),
               if (AppScope.of(context).bridge.isConnected)
                 ListTile(
                   leading: const Icon(Icons.radio_button_checked),

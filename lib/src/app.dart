@@ -14,6 +14,7 @@ import 'core/sound/sound_player.dart';
 import 'features/tv/camera_input.dart';
 import 'features/buttons/hue_button_listener.dart';
 import 'features/effects/read_aloud.dart';
+import 'core/phone_files.dart';
 import 'core/photos/photo_picker.dart';
 import 'core/live_activity.dart';
 import 'core/nfc/nfc_writer.dart';
@@ -68,6 +69,7 @@ class LumiFxApp extends StatefulWidget {
     this.liveActivity = const NoLiveActivity(),
     this.calendar = const NoCalendar(),
     this.homeAway = const NoHomeAway(),
+    this.files = const NoPhoneFiles(),
     this.locale,
     @visibleForTesting this.fontFallback,
     super.key,
@@ -128,6 +130,9 @@ class LumiFxApp extends StatefulWidget {
 
   /// The phone's own geofencing, for leaving and coming home.
   final HomeAwayPlatform homeAway;
+
+  /// The system's file picker, for backups.
+  final PhoneFiles files;
   final VoiceRecorder voiceRecorder;
   final VoicePlayer voicePlayer;
 
@@ -521,6 +526,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       calendar: widget.calendar,
       calendarLights: _calendarLights,
       homeAway: widget.homeAway,
+      files: widget.files,
       child: MaterialApp(
         navigatorKey: _navigatorKey,
         scaffoldMessengerKey: _messengerKey,

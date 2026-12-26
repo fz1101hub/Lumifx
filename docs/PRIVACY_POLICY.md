@@ -1,6 +1,6 @@
 # LumiFX Privacy Policy
 
-_Last updated: 25 December 2026_
+_Last updated: 26 December 2026_
 
 LumiFX is an app that plays lighting effects on Philips Hue lights. It is
 designed to work on your phone and your home network. We do not run
@@ -58,14 +58,16 @@ you tap Stop, leave the screen or the app goes to the background.
 **Your voice (stories of your own).** In the story editor you can record
 yourself reading the lines of a story you made. The recordings are saved
 as sound files on your phone only, play when that story plays, are never
-uploaded or shared (not even when you share the story), and are deleted
+uploaded or shared (not even when you share the story; only a backup you
+save can hold them), and are deleted
 with the story or one by one. On iPhone they may be part of your own
 iCloud device backup, like other app data; Android backups are off for
 LumiFX.
 
 **Your voice (dream diary).** In the dream diary a child can tell last
 night's dream aloud. The recording is saved as a sound file on your phone
-only, is never uploaded or shared, and is deleted with the dream. The
+only, is never uploaded or shared (only a backup you save can hold it),
+and is deleted with the dream. The
 words written are kept on the phone too; only the colours they choose are
 shown on the lights.
 
@@ -198,6 +200,16 @@ scene, story or playlist is packed into a link or QR code that you pass on
 yourself. It contains only the names, colours, words and settings you
 made; LumiFX sends it nowhere.
 
+**Backup.** If you save a backup, LumiFX writes what it keeps (the
+preferences below, the children's profiles, dreams, your scenes and
+stories and, if you leave the switch on, the voice recordings) into one
+file and hands it to your phone's own file picker, which puts it where you
+choose: on the phone or in a cloud drive of yours, under that service's
+terms. With a password the file is encrypted and only those who know the
+password can read it; without one, whoever has the file can. The key of
+your Hue Bridge and the place you set as home are never in it. LumiFX
+sends the file nowhere and keeps no copy.
+
 **Routines and Hue scenes.** Wake-up and bedtime routines and saved Hue
 scenes are stored on your own Hue Bridge, like those made in the Hue app.
 
@@ -205,7 +217,7 @@ scenes are stored on your own Hue Bridge, like those made in the Hue app.
 the stars and steps of the morning and evening routines, the children's
 names, the star shop's rewards, the bedtime ritual's choices, and the
 scenes and stories you make are stored on your phone only, unless you
-share them or sync your family's phones.
+share them, save a backup or sync your family's phones.
 
 ## Network connections
 
@@ -256,7 +268,7 @@ Questions about privacy: fz1101hub@gmail.com
 
 # Informativa sulla privacy di LumiFX
 
-_Ultimo aggiornamento: 25 dicembre 2026_
+_Ultimo aggiornamento: 26 dicembre 2026_
 
 LumiFX è un'app che riproduce effetti luminosi sulle luci Philips Hue.
 Funziona sul telefono e sulla rete di casa. Non abbiamo server, non
@@ -313,14 +325,16 @@ spegne quando tocchi Stop, lasci la schermata o l'app va in background.
 registrarti mentre leggi le frasi di una storia che hai creato. Le
 registrazioni sono salvate come file audio solo sul telefono, si sentono
 quando quella storia è in riproduzione, non vengono mai caricate né
-condivise (neanche quando condividi la storia) e si eliminano con la storia
+condivise (neanche quando condividi la storia: solo un backup che salvi tu
+può contenerle) e si eliminano con la storia
 o una per una. Su iPhone possono far parte del tuo backup iCloud del
 dispositivo, come gli altri dati delle app; per LumiFX i backup Android sono
 disattivati.
 
 **La tua voce (diario dei sogni).** Nel diario dei sogni un bambino può
 raccontare a voce il sogno della notte. La registrazione è salvata come file
-audio solo sul telefono, non viene mai caricata né condivisa e si elimina
+audio solo sul telefono, non viene mai caricata né condivisa (solo un
+backup che salvi tu può contenerla) e si elimina
 insieme al sogno. Anche le parole scritte restano sul telefono; sulle luci
 si vedono solo i colori che scelgono.
 
@@ -463,6 +477,16 @@ la scena, la storia o la playlist viene inserita in un link o codice QR che
 passi tu. Contiene solo i nomi, i colori, le parole e le impostazioni che hai
 creato; LumiFX non lo invia da nessuna parte.
 
+**Backup.** Se salvi un backup, LumiFX scrive ciò che conserva (le
+preferenze qui sotto, i profili dei bambini, i sogni, le tue scene e storie
+e, se lasci acceso l'interruttore, le registrazioni vocali) in un unico
+file e lo affida al selettore di file del telefono, che lo mette dove
+scegli tu: sul telefono o in un tuo spazio cloud, secondo le condizioni di
+quel servizio. Con una password il file è cifrato e lo legge solo chi la
+conosce; senza, lo legge chiunque abbia il file. La chiave del tuo Hue
+Bridge e il luogo impostato come casa non ci sono mai. LumiFX non invia il
+file da nessuna parte e non ne tiene copia.
+
 **Routine e scene Hue.** Le routine di sveglia e buonanotte e le scene Hue
 salvate sono memorizzate sul tuo Hue Bridge, come quelle create nell'app Hue.
 
@@ -470,7 +494,8 @@ salvate sono memorizzate sul tuo Hue Bridge, come quelle create nell'app Hue.
 le stelline e i passi delle routine del mattino e della sera, i nomi dei
 bambini, i premi del negozio delle stelle, le scelte del rituale della
 nanna e le scene e storie che crei sono salvati solo sul telefono, a meno
-che tu non li condivida o sincronizzi i telefoni della famiglia.
+che tu non li condivida, salvi un backup o sincronizzi i telefoni della
+famiglia.
 
 ## Connessioni di rete
 

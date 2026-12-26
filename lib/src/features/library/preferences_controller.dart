@@ -1031,218 +1031,7 @@ class PreferencesController extends ChangeNotifier {
       }
       // What was saved wins over anything changed before it was read: the
       // saved scenes, stories, profiles and stars must never be lost.
-      final json = (jsonDecode(raw) as Map).cast<String, Object?>();
-      _kidsLocked = json['kidsLocked'] == true;
-      _favorites = _strings(json['favorites']);
-      _recents = _strings(json['recents']);
-      final target = json['lastTarget'];
-      _lastTarget = target is String ? target : null;
-      _restoreLights = _flag(json['restoreLights'], or: true);
-      _softFlashes = _flag(json['softFlashes'], or: false);
-      _flashWarningShown = _flag(json['flashWarningShown'], or: false);
-      _onboardingDone = _flag(json['onboardingDone'], or: true);
-      _keepPlayingScreenOff = _flag(json['keepPlayingScreenOff'], or: true);
-      _gentleStart = _flag(json['gentleStart'], or: true);
-      _soundOn = _flag(json['soundOn'], or: true);
-      _soundVolume = _unit(json['soundVolume'], 0.6);
-      _soundDelay = switch (json['soundDelay']) {
-        final num ms when ms.isFinite =>
-          _clampDelay(Duration(milliseconds: ms.round())),
-        _ => Duration.zero,
-      };
-      _readAlong = _flag(json['readAlong'], or: true);
-      _readAloud = json['readAloud'] == true;
-      _weatherPlace = WeatherPlace.fromJson(json['weatherPlace']);
-      _adventOpened = _strings(json['adventOpened']).take(60).toList();
-      _homePinned = _featureIds(json['homePinned']).take(maxPinned).toList();
-      _homeHidden = _featureIds(json['homeHidden']).take(200).toSet();
-      final countdowns = json['countdowns'];
-      _countdowns = [
-        if (countdowns is List)
-          for (final item in countdowns.take(Countdown.maxCountdowns))
-            if (Countdown.fromJson(item) case final countdown?) countdown,
-      ]..sort((a, b) => a.date.compareTo(b.date));
-      final routines = json['routineSteps'];
-      _routineSteps = {
-        if (routines is Map)
-          for (final MapEntry(:key, :value) in routines.entries)
-            if (key is String && value is List && key.length <= 60)
-              key: _strings(value).take(20).toList(),
-      };
-      _stars = _strings(json['stars']).take(_maxStars).toList();
-      final children = json['children'];
-      _children = [
-        if (children is List)
-          for (final item in children.take(Child.maxChildren))
-            if (Child.fromJson(item) case final child?) child,
-      ];
-      final active = json['activeChild'];
-      _activeChild = active is String ? active : '';
-      _ritual = RitualSettings.fromJson(json['ritual']);
-      final custom = json['customSteps'];
-      _customSteps = [
-        if (custom is List)
-          for (final item in custom.take(CustomStep.maxSteps))
-            if (CustomStep.fromJson(item) case final step?) step,
-      ];
-      final rewards = json['rewards'];
-      _rewards = [
-        if (rewards is List)
-          for (final item in rewards.take(Reward.maxRewards))
-            if (Reward.fromJson(item) case final reward?) reward,
-      ];
-      final spent = json['starsSpent'];
-      _starsSpent = {
-        if (spent is Map)
-          for (final MapEntry(:key, :value) in spent.entries)
-            if (key is String && value is int && value >= 0) key: value,
-      };
-      _notificationLights =
-          NotificationLightsSettings.fromJson(json['notificationLights']);
-      final activities = json['kidsActivities'];
-      _kidsActivities =
-          activities is List ? _strings(activities).take(10).toList() : null;
-      final kids = json['kidsEffects'];
-      _kidsEffects =
-          kids is List ? _strings(kids).take(maxKidsEffects).toList() : null;
-      _naturalLights = _strings(json['naturalLights'])
-          .where((id) => id.length <= 80)
-          .take(_maxNaturalLights)
-          .toList();
-      final counting = json['countingBest'];
-      _countingBest =
-          counting is int && counting > 0 && counting < 10000 ? counting : 0;
-      final learn = json['learnLanguage'];
-      _learnLanguage = learn is String && learn.length <= 5 ? learn : null;
-      final nap = json['napMinutes'];
-      _napMinutes = nap is int && nap > 0 && nap <= 240 ? nap : null;
-      final noise = json['noiseLimit'];
-      _noiseLimit = noise is String && noise.length <= 20 ? noise : null;
-      _teethTune = json['teethTune'] != false;
-      final echo = json['pianoEchoBest'];
-      _pianoEchoBest = echo is int && echo > 0 && echo <= 100 ? echo : 0;
-      final simon = json['simonBest'];
-      _simonBest = simon is int && simon > 0 && simon < 1000 ? simon : 0;
-      final tunes = json['myTunes'];
-      _myTunes = [
-        if (tunes is Map)
-          for (final MapEntry(:key, :value)
-              in tunes.entries.take(MyTune.maxTunes))
-            if (key is String && value is String)
-              if (MyTune.decode(key, value) case final tune?) tune,
-      ];
-      final homeAway = json['homeAway'];
-      _homeAway =
-          homeAway is String && homeAway.length <= 300 ? homeAway : null;
-      final leftover = json['homeAwayLeftover'];
-      _homeAwayLeftover =
-          leftover is String && leftover.length <= 100 ? leftover : null;
-      final phone = json['phoneId'];
-      _phoneId = phone is String && RegExp(r'^[0-9a-z]{6}$').hasMatch(phone)
-          ? phone
-          : '';
-      final calendar = json['calendarLights'];
-      _calendarLights =
-          calendar is String && calendar.length <= 80 ? calendar : null;
-      final dreams = json['dreams'];
-      _dreams = [
-        if (dreams is List)
-          for (final d in dreams.take(Dream.maxDreams * Child.maxChildren))
-            if (Dream.fromJson(d) case final dream?) dream,
-      ];
-      final bedtimes = json['bedtimes'];
-      _bedtimes = [
-        if (bedtimes is List)
-          for (final key in bedtimes.take(_maxBedtimes))
-            if (key is String && key.length <= 60) key,
-      ];
-      final fairy = json['toothFairy'];
-      _toothFairy = fairy is String && fairy.length <= 80 ? fairy : null;
-      final goal = json['goalTeam'];
-      _goalTeam = goal is String && goal.length <= 40 ? goal : null;
-      final speechVoices = json['speechVoices'];
-      _speechVoices = {
-        if (speechVoices is Map)
-          for (final MapEntry(:key, :value) in speechVoices.entries.take(16))
-            if (key is String &&
-                value is String &&
-                key.length <= 16 &&
-                value.length <= 200)
-              key: value,
-      };
-      final buttons = json['buttonActions'];
-      _buttonActions = {
-        if (buttons is Map)
-          for (final MapEntry(:key, :value)
-              in buttons.entries.take(_maxButtons))
-            if (key is String &&
-                value is String &&
-                key.length <= 80 &&
-                value.length <= 80)
-              key: value,
-      };
-      final bedtime = json['bedtime'];
-      if (bedtime is Map) {
-        final story = bedtime['story'];
-        final storyMinutes = bedtime['storyMinutes'];
-        final glowMinutes = bedtime['glowMinutes'];
-        if (story is String && story.length <= 80) {
-          _bedtimeStory = story;
-        }
-        if (bedtimeStoryChoices.contains(storyMinutes)) {
-          _bedtimeStoryMinutes = storyMinutes as int;
-        }
-        if (bedtimeGlowChoices.contains(glowMinutes)) {
-          _bedtimeGlowMinutes = glowMinutes as int;
-        }
-        _bedtimeBrightness = _unit(bedtime['brightness'], 0.6).clamp(0.1, 1.0);
-      }
-      _musicSource = MusicSource.values.asNameMap()[json['musicSource']] ??
-          MusicSource.microphone;
-      final scenes = json['userScenes'];
-      _userScenes = [
-        if (scenes is List)
-          for (final item in scenes)
-            if (UserScene.fromJson(item) case final scene?) scene,
-      ];
-      final stories = json['userStories'];
-      _userStories = [
-        if (stories is List)
-          for (final item in stories)
-            if (UserStory.fromJson(item) case final story?) story,
-      ];
-      final playlists = json['playlists'];
-      _playlists = [
-        if (playlists is List)
-          for (final item in playlists)
-            if (Playlist.fromJson(item) case final playlist?) playlist,
-      ];
-      final variants = json['variants'];
-      _variants = {
-        if (variants is Map)
-          for (final MapEntry(:key, :value) in variants.entries)
-            if (key is String && value is String) key: value,
-      };
-      final excluded = json['excludedLights'];
-      _excludedLights = {
-        if (excluded is Map)
-          for (final MapEntry(:key, :value) in excluded.entries)
-            if (key is String && value is List) key: _strings(value),
-      };
-      final controls = json['defaultControls'];
-      if (controls is Map) {
-        _defaultControls = EffectControls(
-          brightness: _unit(controls['brightness'], 1),
-          intensity: _unit(controls['intensity'], 1),
-          speed: switch (controls['speed']) {
-            final num speed when speed.isFinite =>
-              speed.toDouble().clamp(0.25, 3.0),
-            _ => 1,
-          },
-        );
-      }
-      _familyTimes = _times(json['familyTimes']);
-      _familyGone = _times(json['familyGone']);
+      _apply((jsonDecode(raw) as Map).cast<String, Object?>());
       _nameFirstChild();
     } on Object catch (error) {
       // Not worth failing over; but what was there is kept.
@@ -1264,6 +1053,261 @@ class PreferencesController extends ChangeNotifier {
         unawaited(_changed());
       }
     }
+  }
+
+  /// Takes the values from [json], as [_snapshot] writes them; one that
+  /// makes no sense is as at the start.
+  void _apply(Map<String, Object?> json) {
+    _kidsLocked = json['kidsLocked'] == true;
+    _favorites = _strings(json['favorites']);
+    _recents = _strings(json['recents']);
+    final target = json['lastTarget'];
+    _lastTarget = target is String ? target : null;
+    _restoreLights = _flag(json['restoreLights'], or: true);
+    _softFlashes = _flag(json['softFlashes'], or: false);
+    _flashWarningShown = _flag(json['flashWarningShown'], or: false);
+    _onboardingDone = _flag(json['onboardingDone'], or: true);
+    _keepPlayingScreenOff = _flag(json['keepPlayingScreenOff'], or: true);
+    _gentleStart = _flag(json['gentleStart'], or: true);
+    _soundOn = _flag(json['soundOn'], or: true);
+    _soundVolume = _unit(json['soundVolume'], 0.6);
+    _soundDelay = switch (json['soundDelay']) {
+      final num ms when ms.isFinite =>
+        _clampDelay(Duration(milliseconds: ms.round())),
+      _ => Duration.zero,
+    };
+    _readAlong = _flag(json['readAlong'], or: true);
+    _readAloud = json['readAloud'] == true;
+    _weatherPlace = WeatherPlace.fromJson(json['weatherPlace']);
+    _adventOpened = _strings(json['adventOpened']).take(60).toList();
+    _homePinned = _featureIds(json['homePinned']).take(maxPinned).toList();
+    _homeHidden = _featureIds(json['homeHidden']).take(200).toSet();
+    final countdowns = json['countdowns'];
+    _countdowns = [
+      if (countdowns is List)
+        for (final item in countdowns.take(Countdown.maxCountdowns))
+          if (Countdown.fromJson(item) case final countdown?) countdown,
+    ]..sort((a, b) => a.date.compareTo(b.date));
+    final routines = json['routineSteps'];
+    _routineSteps = {
+      if (routines is Map)
+        for (final MapEntry(:key, :value) in routines.entries)
+          if (key is String && value is List && key.length <= 60)
+            key: _strings(value).take(20).toList(),
+    };
+    _stars = _strings(json['stars']).take(_maxStars).toList();
+    final children = json['children'];
+    _children = [
+      if (children is List)
+        for (final item in children.take(Child.maxChildren))
+          if (Child.fromJson(item) case final child?) child,
+    ];
+    final active = json['activeChild'];
+    _activeChild = active is String ? active : '';
+    _ritual = RitualSettings.fromJson(json['ritual']);
+    final custom = json['customSteps'];
+    _customSteps = [
+      if (custom is List)
+        for (final item in custom.take(CustomStep.maxSteps))
+          if (CustomStep.fromJson(item) case final step?) step,
+    ];
+    final rewards = json['rewards'];
+    _rewards = [
+      if (rewards is List)
+        for (final item in rewards.take(Reward.maxRewards))
+          if (Reward.fromJson(item) case final reward?) reward,
+    ];
+    final spent = json['starsSpent'];
+    _starsSpent = {
+      if (spent is Map)
+        for (final MapEntry(:key, :value) in spent.entries)
+          if (key is String && value is int && value >= 0) key: value,
+    };
+    _notificationLights =
+        NotificationLightsSettings.fromJson(json['notificationLights']);
+    final activities = json['kidsActivities'];
+    _kidsActivities =
+        activities is List ? _strings(activities).take(10).toList() : null;
+    final kids = json['kidsEffects'];
+    _kidsEffects =
+        kids is List ? _strings(kids).take(maxKidsEffects).toList() : null;
+    _naturalLights = _strings(json['naturalLights'])
+        .where((id) => id.length <= 80)
+        .take(_maxNaturalLights)
+        .toList();
+    final counting = json['countingBest'];
+    _countingBest =
+        counting is int && counting > 0 && counting < 10000 ? counting : 0;
+    final learn = json['learnLanguage'];
+    _learnLanguage = learn is String && learn.length <= 5 ? learn : null;
+    final nap = json['napMinutes'];
+    _napMinutes = nap is int && nap > 0 && nap <= 240 ? nap : null;
+    final noise = json['noiseLimit'];
+    _noiseLimit = noise is String && noise.length <= 20 ? noise : null;
+    _teethTune = json['teethTune'] != false;
+    final echo = json['pianoEchoBest'];
+    _pianoEchoBest = echo is int && echo > 0 && echo <= 100 ? echo : 0;
+    final simon = json['simonBest'];
+    _simonBest = simon is int && simon > 0 && simon < 1000 ? simon : 0;
+    final tunes = json['myTunes'];
+    _myTunes = [
+      if (tunes is Map)
+        for (final MapEntry(:key, :value)
+            in tunes.entries.take(MyTune.maxTunes))
+          if (key is String && value is String)
+            if (MyTune.decode(key, value) case final tune?) tune,
+    ];
+    final homeAway = json['homeAway'];
+    _homeAway = homeAway is String && homeAway.length <= 300 ? homeAway : null;
+    final leftover = json['homeAwayLeftover'];
+    _homeAwayLeftover =
+        leftover is String && leftover.length <= 100 ? leftover : null;
+    final phone = json['phoneId'];
+    _phoneId = phone is String && RegExp(r'^[0-9a-z]{6}$').hasMatch(phone)
+        ? phone
+        : '';
+    final calendar = json['calendarLights'];
+    _calendarLights =
+        calendar is String && calendar.length <= 80 ? calendar : null;
+    final dreams = json['dreams'];
+    _dreams = [
+      if (dreams is List)
+        for (final d in dreams.take(Dream.maxDreams * Child.maxChildren))
+          if (Dream.fromJson(d) case final dream?) dream,
+    ];
+    final bedtimes = json['bedtimes'];
+    _bedtimes = [
+      if (bedtimes is List)
+        for (final key in bedtimes.take(_maxBedtimes))
+          if (key is String && key.length <= 60) key,
+    ];
+    final fairy = json['toothFairy'];
+    _toothFairy = fairy is String && fairy.length <= 80 ? fairy : null;
+    final goal = json['goalTeam'];
+    _goalTeam = goal is String && goal.length <= 40 ? goal : null;
+    final speechVoices = json['speechVoices'];
+    _speechVoices = {
+      if (speechVoices is Map)
+        for (final MapEntry(:key, :value) in speechVoices.entries.take(16))
+          if (key is String &&
+              value is String &&
+              key.length <= 16 &&
+              value.length <= 200)
+            key: value,
+    };
+    final buttons = json['buttonActions'];
+    _buttonActions = {
+      if (buttons is Map)
+        for (final MapEntry(:key, :value) in buttons.entries.take(_maxButtons))
+          if (key is String &&
+              value is String &&
+              key.length <= 80 &&
+              value.length <= 80)
+            key: value,
+    };
+    final bedtime = json['bedtime'];
+    if (bedtime is Map) {
+      final story = bedtime['story'];
+      final storyMinutes = bedtime['storyMinutes'];
+      final glowMinutes = bedtime['glowMinutes'];
+      if (story is String && story.length <= 80) {
+        _bedtimeStory = story;
+      }
+      if (bedtimeStoryChoices.contains(storyMinutes)) {
+        _bedtimeStoryMinutes = storyMinutes as int;
+      }
+      if (bedtimeGlowChoices.contains(glowMinutes)) {
+        _bedtimeGlowMinutes = glowMinutes as int;
+      }
+      _bedtimeBrightness = _unit(bedtime['brightness'], 0.6).clamp(0.1, 1.0);
+    }
+    _musicSource = MusicSource.values.asNameMap()[json['musicSource']] ??
+        MusicSource.microphone;
+    final scenes = json['userScenes'];
+    _userScenes = [
+      if (scenes is List)
+        for (final item in scenes)
+          if (UserScene.fromJson(item) case final scene?) scene,
+    ];
+    final stories = json['userStories'];
+    _userStories = [
+      if (stories is List)
+        for (final item in stories)
+          if (UserStory.fromJson(item) case final story?) story,
+    ];
+    final playlists = json['playlists'];
+    _playlists = [
+      if (playlists is List)
+        for (final item in playlists)
+          if (Playlist.fromJson(item) case final playlist?) playlist,
+    ];
+    final variants = json['variants'];
+    _variants = {
+      if (variants is Map)
+        for (final MapEntry(:key, :value) in variants.entries)
+          if (key is String && value is String) key: value,
+    };
+    final excluded = json['excludedLights'];
+    _excludedLights = {
+      if (excluded is Map)
+        for (final MapEntry(:key, :value) in excluded.entries)
+          if (key is String && value is List) key: _strings(value),
+    };
+    final controls = json['defaultControls'];
+    if (controls is Map) {
+      _defaultControls = EffectControls(
+        brightness: _unit(controls['brightness'], 1),
+        intensity: _unit(controls['intensity'], 1),
+        speed: switch (controls['speed']) {
+          final num speed when speed.isFinite =>
+            speed.toDouble().clamp(0.25, 3.0),
+          _ => 1,
+        },
+      );
+    }
+    _familyTimes = _times(json['familyTimes']);
+    _familyGone = _times(json['familyGone']);
+  }
+
+  /// What belongs to this phone and not to the family: a backup leaves it
+  /// out, and restoring one does not touch it. (The circle around home, the
+  /// calendar and their marks on the bridge are this phone's own.)
+  static const _ofThisPhone = [
+    'phoneId',
+    'homeAway',
+    'homeAwayLeftover',
+    'calendarLights',
+    'kidsLocked',
+  ];
+
+  /// Everything for a backup.
+  Map<String, Object?> exportAll() => {
+        for (final MapEntry(:key, :value) in _snapshot().entries)
+          if (!_ofThisPhone.contains(key)) key: value,
+      };
+
+  /// Puts back what [exportAll] gave, in place of everything here; throws,
+  /// changing nothing, when it cannot be read.
+  Future<void> restoreAll(Map<String, Object?> backup) {
+    // As it would be read from the disk: lists and maps of plain values.
+    Map<String, Object?> plain(Object? value) =>
+        (jsonDecode(jsonEncode(value)) as Map).cast<String, Object?>();
+    final before = plain(_snapshot());
+    try {
+      _apply({
+        ...plain(backup),
+        for (final key in _ofThisPhone) key: before[key],
+      });
+    } on Object {
+      _apply(before);
+      rethrow;
+    }
+    _nameFirstChild();
+    _changedWhileLoading = false;
+    // Restored, not changed now: another phone's later version still wins.
+    _familySeen = _familyNow();
+    _firstRun = false;
+    return _changed();
   }
 
   Future<void> toggleFavorite(String effectId) {
@@ -1535,81 +1579,83 @@ class PreferencesController extends ChangeNotifier {
     if (_unread) {
       return Future.value();
     }
-    final snapshot = jsonEncode({
-      'favorites': _favorites,
-      'recents': _recents,
-      'lastTarget': _lastTarget,
-      'restoreLights': _restoreLights,
-      'softFlashes': _softFlashes,
-      'flashWarningShown': _flashWarningShown,
-      'onboardingDone': _onboardingDone,
-      'keepPlayingScreenOff': _keepPlayingScreenOff,
-      'gentleStart': _gentleStart,
-      'soundOn': _soundOn,
-      'soundVolume': _soundVolume,
-      'soundDelay': _soundDelay.inMilliseconds,
-      'readAlong': _readAlong,
-      'readAloud': _readAloud,
-      'weatherPlace': _weatherPlace?.toJson(),
-      'simonBest': _simonBest,
-      'pianoEchoBest': _pianoEchoBest,
-      'countingBest': _countingBest,
-      'learnLanguage': _learnLanguage,
-      'napMinutes': _napMinutes,
-      'speechVoices': _speechVoices,
-      'goalTeam': _goalTeam,
-      'toothFairy': _toothFairy,
-      'bedtimes': _bedtimes,
-      'dreams': [for (final d in _dreams) d.toJson()],
-      'calendarLights': _calendarLights,
-      'homeAway': _homeAway,
-      'homeAwayLeftover': _homeAwayLeftover,
-      'phoneId': _phoneId,
-      'familyTimes': _familyTimes,
-      'familyGone': _familyGone,
-      'myTunes': {for (final t in _myTunes) t.name: t.encoded},
-      'noiseLimit': _noiseLimit,
-      'teethTune': _teethTune,
-      'naturalLights': _naturalLights,
-      'kidsEffects': _kidsEffects,
-      'kidsActivities': _kidsActivities,
-      'routineSteps': _routineSteps,
-      'stars': _stars,
-      'children': [for (final c in _children) c.toJson()],
-      'activeChild': _activeChild,
-      'starsSpent': _starsSpent,
-      'rewards': [for (final r in _rewards) r.toJson()],
-      'ritual': _ritual.toJson(),
-      'customSteps': [for (final s in _customSteps) s.toJson()],
-      'notificationLights': _notificationLights.toJson(),
-      'kidsLocked': _kidsLocked,
-      'adventOpened': _adventOpened,
-      'homePinned': _homePinned,
-      'homeHidden': [..._homeHidden],
-      'countdowns': [for (final c in _countdowns) c.toJson()],
-      'buttonActions': _buttonActions,
-      'bedtime': {
-        'story': _bedtimeStory,
-        'storyMinutes': _bedtimeStoryMinutes,
-        'glowMinutes': _bedtimeGlowMinutes,
-        'brightness': _bedtimeBrightness,
-      },
-      'musicSource': _musicSource.name,
-      'playlists': [for (final p in _playlists) p.toJson()],
-      'userScenes': [for (final s in _userScenes) s.toJson()],
-      'userStories': [for (final s in _userStories) s.toJson()],
-      'variants': _variants,
-      'excludedLights': _excludedLights,
-      'defaultControls': {
-        'brightness': _defaultControls.brightness,
-        'intensity': _defaultControls.intensity,
-        'speed': _defaultControls.speed,
-      },
-    });
+    final snapshot = jsonEncode(_snapshot());
     return _writes = _writes
         .then((_) => _store.write(_key, snapshot))
         .catchError((Object error) => debugPrint('Preferences: $error'));
   }
+
+  Map<String, Object?> _snapshot() => {
+        'favorites': _favorites,
+        'recents': _recents,
+        'lastTarget': _lastTarget,
+        'restoreLights': _restoreLights,
+        'softFlashes': _softFlashes,
+        'flashWarningShown': _flashWarningShown,
+        'onboardingDone': _onboardingDone,
+        'keepPlayingScreenOff': _keepPlayingScreenOff,
+        'gentleStart': _gentleStart,
+        'soundOn': _soundOn,
+        'soundVolume': _soundVolume,
+        'soundDelay': _soundDelay.inMilliseconds,
+        'readAlong': _readAlong,
+        'readAloud': _readAloud,
+        'weatherPlace': _weatherPlace?.toJson(),
+        'simonBest': _simonBest,
+        'pianoEchoBest': _pianoEchoBest,
+        'countingBest': _countingBest,
+        'learnLanguage': _learnLanguage,
+        'napMinutes': _napMinutes,
+        'speechVoices': _speechVoices,
+        'goalTeam': _goalTeam,
+        'toothFairy': _toothFairy,
+        'bedtimes': _bedtimes,
+        'dreams': [for (final d in _dreams) d.toJson()],
+        'calendarLights': _calendarLights,
+        'homeAway': _homeAway,
+        'homeAwayLeftover': _homeAwayLeftover,
+        'phoneId': _phoneId,
+        'familyTimes': _familyTimes,
+        'familyGone': _familyGone,
+        'myTunes': {for (final t in _myTunes) t.name: t.encoded},
+        'noiseLimit': _noiseLimit,
+        'teethTune': _teethTune,
+        'naturalLights': _naturalLights,
+        'kidsEffects': _kidsEffects,
+        'kidsActivities': _kidsActivities,
+        'routineSteps': _routineSteps,
+        'stars': _stars,
+        'children': [for (final c in _children) c.toJson()],
+        'activeChild': _activeChild,
+        'starsSpent': _starsSpent,
+        'rewards': [for (final r in _rewards) r.toJson()],
+        'ritual': _ritual.toJson(),
+        'customSteps': [for (final s in _customSteps) s.toJson()],
+        'notificationLights': _notificationLights.toJson(),
+        'kidsLocked': _kidsLocked,
+        'adventOpened': _adventOpened,
+        'homePinned': _homePinned,
+        'homeHidden': [..._homeHidden],
+        'countdowns': [for (final c in _countdowns) c.toJson()],
+        'buttonActions': _buttonActions,
+        'bedtime': {
+          'story': _bedtimeStory,
+          'storyMinutes': _bedtimeStoryMinutes,
+          'glowMinutes': _bedtimeGlowMinutes,
+          'brightness': _bedtimeBrightness,
+        },
+        'musicSource': _musicSource.name,
+        'playlists': [for (final p in _playlists) p.toJson()],
+        'userScenes': [for (final s in _userScenes) s.toJson()],
+        'userStories': [for (final s in _userStories) s.toJson()],
+        'variants': _variants,
+        'excludedLights': _excludedLights,
+        'defaultControls': {
+          'brightness': _defaultControls.brightness,
+          'intensity': _defaultControls.intensity,
+          'speed': _defaultControls.speed,
+        },
+      };
 
   static bool _flag(Object? value, {required bool or}) =>
       value is bool ? value : or;
