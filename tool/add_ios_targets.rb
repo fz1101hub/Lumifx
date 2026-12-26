@@ -55,6 +55,7 @@ end
 def configure(target, profile, settings)
   target.build_configurations.each do |configuration|
     configuration.base_configuration_reference = VERSIONS
+    configuration.build_settings.delete('ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME')
     configuration.build_settings.merge!(
       {
         'CURRENT_PROJECT_VERSION' => '$(FLUTTER_BUILD_NUMBER)',
@@ -116,6 +117,8 @@ if wanted.include?('watch') && !exists.call('LumiFXWatch')
     'LD_RUNPATH_SEARCH_PATHS' => '$(inherited) @executable_path/Frameworks',
     'PRODUCT_BUNDLE_IDENTIFIER' => "#{APP_ID}.watchkitapp",
     'SDKROOT' => 'watchos',
+    # The project says iphoneos, for every target.
+    'SUPPORTED_PLATFORMS' => 'watchos watchsimulator',
     'TARGETED_DEVICE_FAMILY' => '4',
   })
   embed(project, runner, watch, 'Embed Watch Content', :products_directory,
