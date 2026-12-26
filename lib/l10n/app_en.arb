@@ -7231,5 +7231,78 @@
   "licences": "Open-source licences",
   "@licences": {
     "description": "Settings: opens the licences of the open-source software used"
+  },
+  "homePinned": "First for you",
+  "@homePinned": {
+    "description": "Home: the features the user keeps first"
+  },
+  "homeCustomize": "Customise the home",
+  "@homeCustomize": {
+    "description": "Opens the screen to choose what the home shows"
+  },
+  "homeCustomizeSubtitle": "Keep first what you use, hide the rest.",
+  "@homeCustomizeSubtitle": {
+    "description": "Settings: about customising the home"
+  },
+  "homeCustomizeHelp": "Pin what you use most: it comes first on the home. What you hide is still found by the search.",
+  "@homeCustomizeHelp": {
+    "description": "Top of the screen to customise the home"
+  },
+  "homeReset": "Back to the original home",
+  "@homeReset": {
+    "description": "Button: the home as it was at the start"
+  },
+  "homePin": "Keep {name} first",
+  "@homePin": {
+    "description": "Button: keep this feature first on the home",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeUnpin": "Don't keep {name} first",
+  "@homeUnpin": {
+    "description": "Button: no longer keep this feature first",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeHide": "Hide {name}",
+  "@homeHide": {
+    "description": "Button: hide this feature",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeShow": "Show {name}",
+  "@homeShow": {
+    "description": "Button: show this hidden feature again",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homePinnedFull": "There's room for {count}: unpin one first.",
+  "@homePinnedFull": {
+    "description": "No more features can be kept first",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchEverything": "Search effects and features",
+  "@searchEverything": {
+    "description": "Hint of the search from the home: effects and features of the app"
+  },
+  "nothingFound": "Nothing found.",
+  "@nothingFound": {
+    "description": "The search from the home found nothing"
   }
 }

@@ -3626,7 +3626,7 @@ void main() {
 
   testWidgets('effects can be searched and filtered', (tester) async {
     await _pumpApp(tester);
-    await tester.tap(find.byTooltip('Search effects'));
+    await tester.tap(find.byTooltip('Search effects and features'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'storm');
     await tester.pump();
@@ -3634,7 +3634,7 @@ void main() {
     expect(find.text('Ocean'), findsNothing);
     await tester.enterText(find.byType(TextField), 'zzzz');
     await tester.pump();
-    expect(find.text('No effects found.'), findsOneWidget);
+    expect(find.text('Nothing found.'), findsOneWidget);
     await tester.tap(find.byTooltip('Clear'));
     await tester.pump();
     await tester.tap(find.widgetWithText(FilterChip, 'Scenes'));

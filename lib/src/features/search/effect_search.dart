@@ -6,6 +6,7 @@ import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/effect_palette.dart';
 import '../effects/player_route.dart';
+import '../home/app_features.dart';
 import '../library/effect_library.dart';
 
 /// Lower case without accents, so "aurora" finds "Aurora" and "noel"
@@ -32,8 +33,7 @@ List<LightingEffect> searchEffects(
   EffectKind? kind,
   String? collection,
 }) {
-  final words = foldForSearch(query).split(RegExp(r'\s+'))
-    ..removeWhere((w) => w.isEmpty);
+  final words = _wordsOf(query);
   return [
     for (final k in kind == null ? EffectKind.values : [kind])
       for (final effect in library.ofKind(k))
@@ -57,12 +57,35 @@ String? _collectionOf(
             ? l10n.myStories
             : l10n.collectionName(effect);
 
+List<String> _wordsOf(String query) =>
+    foldForSearch(query).split(RegExp(r'\s+'))..removeWhere((w) => w.isEmpty);
+
+/// The features whose name, line about them or contents (in the app's
+/// language) contain [query]; none for an empty one.
+List<AppFeature> searchFeatures(AppLocalizations l10n, String query) {
+  final words = _wordsOf(query);
+  return [
+    if (words.isNotEmpty)
+      for (final feature in appFeatures)
+        if (words.every(foldForSearch([
+          feature.title(l10n),
+          feature.subtitle(l10n),
+          ...feature.contents(l10n),
+        ].join(' '))
+            .contains))
+          feature,
+  ];
+}
+
 /// Search over every effect, with chips to narrow by kind and collection.
 class EffectSearchScreen extends StatefulWidget {
-  const EffectSearchScreen({this.kind, super.key});
+  const EffectSearchScreen({this.kind, this.features = false, super.key});
 
   /// Start narrowed to one kind (from a list screen).
   final EffectKind? kind;
+
+  /// Find the app's features too (from the home).
+  final bool features;
 
   @override
   State<EffectSearchScreen> createState() => _EffectSearchScreenState();
@@ -110,6 +133,11 @@ class _EffectSearchScreenState extends State<EffectSearchScreen> {
           kind: _kind,
           collection: _collection,
         );
+        final features = [
+          if (widget.features && _kind == null && _collection == null)
+            for (final feature in searchFeatures(l10n, _query.text))
+              if (feature.isAvailable(scope)) feature,
+        ];
         return Scaffold(
           appBar: AppBar(
             title: TextField(
@@ -117,7 +145,9 @@ class _EffectSearchScreenState extends State<EffectSearchScreen> {
               autofocus: true,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: l10n.searchEffects,
+                hintText: widget.features
+                    ? l10n.searchEverything
+                    : l10n.searchEffects,
                 border: InputBorder.none,
               ),
             ),
@@ -167,11 +197,21 @@ class _EffectSearchScreenState extends State<EffectSearchScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              if (results.isEmpty)
+              for (final feature in features)
+                ListTile(
+                  key: ValueKey('feature:${feature.id}'),
+                  contentPadding: EdgeInsets.zero,
+                  leading:
+                      SizedBox.square(dimension: 40, child: Icon(feature.icon)),
+                  title: Text(feature.title(l10n)),
+                  subtitle: Text(feature.subtitle(l10n)),
+                  onTap: () => feature.open(context),
+                ),
+              if (results.isEmpty && features.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 32),
                   child: Text(
-                    l10n.noEffectsFound,
+                    widget.features ? l10n.nothingFound : l10n.noEffectsFound,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyLarge,
                   ),

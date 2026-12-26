@@ -72,3 +72,16 @@ it); the guest page is served on the local network only, behind a code
 shown on the phone; geofencing needs background location and its own
 privacy-policy section; the watch apps are native targets (Wear OS in
 Gradle, watchOS needs an Xcode step like the iOS widget).
+
+## Round 15: a home of your own, and out of the house
+
+| # | Feature | Status |
+|---|---------|--------|
+| 31 | A home of your own: features kept first or hidden, and a search that finds features too | done |
+| 32 | Full backup to a file: profiles, stars, routines, settings, stories and recordings | todo |
+| 33 | Guided timing of light and sound: tap when they come together, the delay sets itself | todo |
+| 34 | Report a problem: a technical summary without names or keys, sent only if the user wants | todo |
+| 35 | The family's voice in the built-in stories too, with the lights following it | todo |
+| 36 | Hue door and window sensors: a welcome light, a window left open, the treasure chest | todo |
+| 37 | Control from outside the home (Hue remote API) | todo |
+| 38 | A real watch app (Wear OS, Apple Watch) and the iPhone widget | todo |

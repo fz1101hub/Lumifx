@@ -155,6 +155,64 @@ class PreferencesController extends ChangeNotifier {
     return _changed();
   }
 
+  var _homePinned = <String>[];
+  var _homeHidden = <String>{};
+
+  /// The features kept first on the home (`AppFeature.id`), in order.
+  List<String> get homePinned => List.unmodifiable(_homePinned);
+
+  /// The features not shown in the lists.
+  Set<String> get homeHidden => Set.unmodifiable(_homeHidden);
+
+  static const maxPinned = 12;
+
+  /// Keeps [id] first on the home, or no more; false when there is no
+  /// room for another.
+  Future<bool> setPinned(String id, bool pinned) async {
+    if (pinned &&
+        !_homePinned.contains(id) &&
+        _homePinned.length >= maxPinned) {
+      return false;
+    }
+    _homePinned = [
+      for (final p in _homePinned)
+        if (p != id) p,
+      if (pinned) id,
+    ];
+    _homeHidden = {..._homeHidden}..remove(id);
+    await _changed();
+    return true;
+  }
+
+  /// Moves [id], kept first, to where [target] is.
+  Future<void> movePinned(String id, String target) {
+    final to = _homePinned.indexOf(target);
+    if (to < 0 || !_homePinned.contains(id)) {
+      return Future.value();
+    }
+    _homePinned = [
+      for (final p in _homePinned)
+        if (p != id) p,
+    ]..insert(to, id);
+    return _changed();
+  }
+
+  Future<void> setHidden(String id, bool hidden) {
+    _homeHidden = {
+      for (final h in _homeHidden)
+        if (h != id) h,
+      if (hidden) id,
+    };
+    return _changed();
+  }
+
+  /// The home as it was at the start.
+  Future<void> resetHome() {
+    _homePinned = [];
+    _homeHidden = {};
+    return _changed();
+  }
+
   var _adventOpened = <String>[];
 
   /// Whether door [day] of the advent calendar of the season of [today]
@@ -996,6 +1054,8 @@ class PreferencesController extends ChangeNotifier {
       _readAloud = json['readAloud'] == true;
       _weatherPlace = WeatherPlace.fromJson(json['weatherPlace']);
       _adventOpened = _strings(json['adventOpened']).take(60).toList();
+      _homePinned = _featureIds(json['homePinned']).take(maxPinned).toList();
+      _homeHidden = _featureIds(json['homeHidden']).take(200).toSet();
       final countdowns = json['countdowns'];
       _countdowns = [
         if (countdowns is List)
@@ -1524,6 +1584,8 @@ class PreferencesController extends ChangeNotifier {
       'notificationLights': _notificationLights.toJson(),
       'kidsLocked': _kidsLocked,
       'adventOpened': _adventOpened,
+      'homePinned': _homePinned,
+      'homeHidden': [..._homeHidden],
       'countdowns': [for (final c in _countdowns) c.toJson()],
       'buttonActions': _buttonActions,
       'bedtime': {
@@ -1551,6 +1613,9 @@ class PreferencesController extends ChangeNotifier {
 
   static bool _flag(Object? value, {required bool or}) =>
       value is bool ? value : or;
+
+  static Set<String> _featureIds(Object? value) =>
+      _strings(value).where((id) => id.length <= 40).toSet();
 
   static List<String> _strings(Object? value) =>
       value is List ? value.whereType<String>().toList() : const [];

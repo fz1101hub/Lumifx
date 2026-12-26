@@ -1005,6 +1005,17 @@ iOS lists the languages in `CFBundleLocalizations`.
   actions (shown on Wear OS) come back as `action` on
   `com.lumifx/background`; see `docs/WATCH.md`.
 
+### Round 15 notes
+
+- The home as the user wants it: every place to go is one `AppFeature` in
+  `lib/src/features/home/app_features.dart` (stable id, group, icon, words
+  from the localisations, screen, what it needs). The home, Parties and
+  games, `HomeCustomizeScreen` and the search all read that list, so a new
+  screen is added there once. `PreferencesController.homePinned` (at most
+  12, in order) come first on the home; `homeHidden` are left out of the
+  lists but still found by `searchFeatures`, which also looks at what is
+  inside a screen (`contents`: night path is in Around the house).
+
 ### Lights in time with sound
 
 The sound is the clock and the lights follow it; every known delay is made

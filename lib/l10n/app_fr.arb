@@ -1712,5 +1712,17 @@
   "houseIncomplete": "Le Bridge n'a pas répondu : un réglage peut manquer ici.",
   "homeAwayWifi": "Le Bridge n'est joignable que par le Wi-Fi de la maison. S'il ne va pas jusqu'au cercle, les lumières peuvent rester allumées à votre départ : choisissez le plus petit cercle.",
   "privacyPolicy": "Politique de confidentialité",
-  "licences": "Licences open source"
+  "licences": "Licences open source",
+  "homePinned": "À la une",
+  "homeCustomize": "Personnaliser l'accueil",
+  "homeCustomizeSubtitle": "Mettez en avant ce que vous utilisez, masquez le reste.",
+  "homeCustomizeHelp": "Épinglez ce que vous utilisez le plus : il vient en premier sur l'accueil. Ce que vous masquez reste trouvable par la recherche.",
+  "homeReset": "Revenir à l'accueil d'origine",
+  "homePin": "Épingler {name}",
+  "homeUnpin": "Désépingler {name}",
+  "homeHide": "Masquer {name}",
+  "homeShow": "Afficher {name}",
+  "homePinnedFull": "Il y a de la place pour {count} : retirez-en d'abord une.",
+  "searchEverything": "Rechercher effets et fonctions",
+  "nothingFound": "Aucun résultat."
 }

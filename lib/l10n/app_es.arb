@@ -1712,5 +1712,17 @@
   "houseIncomplete": "El Bridge no ha respondido: aquí puede faltar algo configurado.",
   "homeAwayWifi": "Al Bridge solo se le puede avisar por el Wi-Fi de casa. Si no llega hasta el círculo, las luces pueden quedarse encendidas al salir: elige el círculo más pequeño.",
   "privacyPolicy": "Política de privacidad",
-  "licences": "Licencias de código abierto"
+  "licences": "Licencias de código abierto",
+  "homePinned": "En primer plano",
+  "homeCustomize": "Personalizar el inicio",
+  "homeCustomizeSubtitle": "Pon primero lo que usas y oculta el resto.",
+  "homeCustomizeHelp": "Fija lo que más usas: saldrá primero en el inicio. Lo que ocultes se sigue encontrando con la búsqueda.",
+  "homeReset": "Volver al inicio original",
+  "homePin": "Fijar {name}",
+  "homeUnpin": "No fijar {name}",
+  "homeHide": "Ocultar {name}",
+  "homeShow": "Mostrar {name}",
+  "homePinnedFull": "Hay sitio para {count}: quita una primero.",
+  "searchEverything": "Buscar efectos y funciones",
+  "nothingFound": "No se encontró nada."
 }

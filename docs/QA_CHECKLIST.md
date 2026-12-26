@@ -953,6 +953,15 @@ build before every store release.
 - [ ] The toy box, the savanna and Stromboli play to the end; "Hey Siri" finds
       the new names on iOS.
 
+## This round: your home, backup, problems, voices, sensors
+
+- [ ] Home › Customise the home (at the bottom, and in Settings): pin
+      Bedtime and Cinema mode, drag them into the other order, hide NFC
+      stickers. Back on the home: First for you with the two in that order,
+      NFC stickers gone; still so after a restart.
+- [ ] Search from the home: "night path" finds Around the house, "stickers"
+      finds the hidden NFC stickers; both open. Reset brings all back.
+
 ## iPad and tablets
 
 - [ ] On an iPad (or a 10" Android tablet) in portrait: the home shows

@@ -1,0 +1,55 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lumifx/src/app.dart';
+import 'package:lumifx/src/core/hue/hue_discovery.dart';
+import 'package:lumifx/src/core/hue/hue_models.dart';
+import 'package:lumifx/src/features/bridge/bridge_controller.dart';
+import 'package:lumifx/src/features/bridge/credential_store.dart';
+import 'package:lumifx/src/features/library/preferences_controller.dart';
+
+import 'fake_audio_input.dart';
+
+/// Starts the app past its welcome pages, at noon of a day in June, and
+/// gives back its preferences.
+Future<PreferencesController> pumpLumiFx(
+  WidgetTester tester, {
+  BridgeController? bridge,
+}) async {
+  final controller =
+      bridge ?? BridgeController(store: InMemoryCredentialStore());
+  if (bridge == null) {
+    await tester.runAsync(controller.initialize);
+  }
+  // In the test's own zone: later writes must chain onto futures of this
+  // zone to complete in fake time.
+  final preferences = PreferencesController(store: InMemoryKeyValueStore());
+  await preferences.setOnboardingDone();
+  await preferences.load();
+  await tester.pumpWidget(LumiFxApp(
+    bridge: controller,
+    discovery: const NoDiscovery(),
+    preferences: preferences,
+    audioInput: FakeAudioInput(),
+    clock: () => DateTime(2026, 6, 15, 12),
+  ));
+  await tester.pumpAndSettle();
+  return preferences;
+}
+
+class NoDiscovery implements BridgeDiscovery {
+  const NoDiscovery();
+
+  @override
+  Stream<HueBridgeInfo> discover(
+          {Duration timeout = const Duration(seconds: 5)}) =>
+      const Stream.empty();
+}
+
+/// Scrolls the page until [finder] shows.
+Future<void> scrollTo(WidgetTester tester, Finder finder,
+    {double step = 200}) async {
+  await tester.scrollUntilVisible(finder, step,
+      scrollable: find.byType(Scrollable).first);
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+}

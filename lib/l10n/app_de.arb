@@ -1712,5 +1712,17 @@
   "houseIncomplete": "Die Bridge hat nicht geantwortet: Hier kann etwas Eingestelltes fehlen.",
   "homeAwayWifi": "Die Bridge ist nur über das WLAN zu Hause erreichbar. Reicht es nicht bis zum Kreis, können die Lampen beim Gehen anbleiben: Wähle den kleinsten Kreis.",
   "privacyPolicy": "Datenschutzerklärung",
-  "licences": "Open-Source-Lizenzen"
+  "licences": "Open-Source-Lizenzen",
+  "homePinned": "Ganz oben",
+  "homeCustomize": "Startseite anpassen",
+  "homeCustomizeSubtitle": "Oben, was du nutzt; der Rest wird ausgeblendet.",
+  "homeCustomizeHelp": "Hefte an, was du am meisten nutzt: Es steht dann ganz oben. Ausgeblendetes findest du weiterhin über die Suche.",
+  "homeReset": "Ursprüngliche Startseite",
+  "homePin": "{name} oben anheften",
+  "homeUnpin": "{name} nicht mehr oben",
+  "homeHide": "{name} ausblenden",
+  "homeShow": "{name} einblenden",
+  "homePinnedFull": "Es ist Platz für {count}: Löse zuerst eine.",
+  "searchEverything": "Effekte und Funktionen suchen",
+  "nothingFound": "Nichts gefunden."
 }

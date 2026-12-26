@@ -13,6 +13,7 @@ import '../common/layout.dart';
 import '../entertainment/entertainment_areas_screen.dart';
 import '../library/preferences_controller.dart';
 import '../library/sharing.dart';
+import '../home/home_customize_screen.dart';
 import '../home/wall_panel_screen.dart';
 import '../links/links_screen.dart';
 import 'privacy_screen.dart';
@@ -180,6 +181,16 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+              ListTile(
+                leading: const Icon(Icons.tune),
+                title: Text(l10n.homeCustomize),
+                subtitle: Text(l10n.homeCustomizeSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const HomeCustomizeScreen()),
+                ),
+              ),
               ListTile(
                 leading: const Icon(Icons.tablet_outlined),
                 title: Text(l10n.wallPanel),

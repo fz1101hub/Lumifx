@@ -1712,5 +1712,17 @@
   "houseIncomplete": "De Bridge gaf geen antwoord: hier kan iets ontbreken dat is ingesteld.",
   "homeAwayWifi": "De Bridge is alleen bereikbaar via de wifi thuis. Reikt die niet tot de cirkel, dan kunnen de lampen aan blijven als je weggaat: kies de kleinste cirkel.",
   "privacyPolicy": "Privacybeleid",
-  "licences": "Opensourcelicenties"
+  "licences": "Opensourcelicenties",
+  "homePinned": "Bovenaan",
+  "homeCustomize": "Startscherm aanpassen",
+  "homeCustomizeSubtitle": "Zet bovenaan wat je gebruikt, verberg de rest.",
+  "homeCustomizeHelp": "Zet vast wat je het meest gebruikt: dat komt bovenaan. Wat je verbergt, vind je nog via zoeken.",
+  "homeReset": "Terug naar het oorspronkelijke startscherm",
+  "homePin": "{name} vastzetten",
+  "homeUnpin": "{name} losmaken",
+  "homeHide": "{name} verbergen",
+  "homeShow": "{name} tonen",
+  "homePinnedFull": "Er is plaats voor {count}: maak er eerst een los.",
+  "searchEverything": "Effecten en functies zoeken",
+  "nothingFound": "Niets gevonden."
 }

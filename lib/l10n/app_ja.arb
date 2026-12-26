@@ -1712,5 +1712,17 @@
   "houseIncomplete": "ブリッジが応答しませんでした。設定したものがここに出ていないことがあります。",
   "homeAwayWifi": "ブリッジには家のWi-Fiからしか伝えられません。Wi-Fiが円まで届かないと、出かけてもライトが点いたままになることがあります。いちばん小さい円を選んでください。",
   "privacyPolicy": "プライバシーポリシー",
-  "licences": "オープンソースライセンス"
+  "licences": "オープンソースライセンス",
+  "homePinned": "いつもの機能",
+  "homeCustomize": "ホームをカスタマイズ",
+  "homeCustomizeSubtitle": "よく使うものを上に、ほかは非表示に。",
+  "homeCustomizeHelp": "よく使うものを固定すると、ホームのいちばん上に出ます。非表示にしたものも検索で見つかります。",
+  "homeReset": "ホームを元に戻す",
+  "homePin": "{name}を固定",
+  "homeUnpin": "{name}の固定を外す",
+  "homeHide": "{name}を非表示",
+  "homeShow": "{name}を表示",
+  "homePinnedFull": "固定できるのは{count}個までです。先に1つ外してください。",
+  "searchEverything": "演出と機能を検索",
+  "nothingFound": "見つかりませんでした。"
 }
