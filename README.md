@@ -157,6 +157,9 @@ Also done ahead of schedule:
 - **Around the house** (on the bridge, phone off): away mode with
   randomised times, a night path on a Hue motion sensor, and natural
   light that follows the day (a smart scene).
+- **Doors and windows** with Hue contact sensors, while LumiFX is open: a
+  welcome light as a door opens, a word from the lamps if a window stays
+  open, and what is open on the wall panel.
 - **Morning and evening routines**: picture checklists with the steps a
   grown-up chooses; the lamps fill up step by step, then a party and a
   star, with a chart of the last seven days. "Brush your teeth" and
@@ -305,7 +308,8 @@ Also done ahead of schedule:
   room.
 - **Treasure hunt**: a riddle read aloud for each room in turn, the room
   glowing as a hint; found with a tap, the room's motion sensor or an NFC
-  sticker, then a golden treasure and a star.
+  sticker, then a golden treasure and a star; with a Hue contact sensor on
+  a box, a real chest to open.
 - **Family quiz**: questions read aloud for little ones, children or
   everyone; teams buzz on the phone in their colour and the room lights
   up in it.

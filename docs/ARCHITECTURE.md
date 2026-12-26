@@ -656,12 +656,14 @@ is the second a line comes at: an update that moves a line of a story must
 ### Halloween party and motion events (`lib/src/features/fun/haunted_party*.dart`, `lib/src/core/hue/hue_buttons.dart`)
 
 - `HueBridgeClient` reads the `data:` lines of the bridge's event stream
-  (`/eventstream/clip/v2`) once, for both `buttonEvents()` and the new
-  `motionEvents()`. `motionEventsOf` picks the `motion` resources, reads
+  (`/eventstream/clip/v2`) over one connection, for all who listen to
+  `buttonEvents()`, `contactEvents()` and `passageEvents()` (motion, or a
+  door opening); it closes at once as the last one stops, which an
+  `async*` would do only at the next event. `motionEventsOf` picks the `motion` resources, reads
   `motion_report.motion` (newer firmware) or `motion.motion`, and names
   the sensor by the last part of its `id_v1` (`/sensors/<id>`): the
   older-API id that `fetchMotionSensors` lists (`HueMotionSensor`, as
-  for the night path).
+  for the night path). `fetchPassageSensors` adds the contact sensors.
 - `HauntedPartyScreen` listens only while the party is started and the
   screen is open; when the stream fails or ends it listens again after
   5 s. Motion from the chosen sensor scares unless the last scare was
@@ -1058,6 +1060,17 @@ iOS lists the languages in `CFBundleLocalizations`.
   `ProblemReport` takes only kinds and numbers, and a test looks for names
   and keys in it. `appVersion` must match pubspec.yaml (tested); releases
   pass `LUMIFX_BUILD`.
+
+- Doors and windows (`lib/src/core/hue/hue_contact.dart`,
+  `lib/src/features/house/door*.dart`): the `contact` resource exists
+  only in the v2 API, so unlike the night path no rule on the bridge can
+  use it, and `DoorWatch` does the work while LumiFX is open: it listens
+  only when there is a `DoorRule` or a screen `look`s. It listens first,
+  then asks what is open, so nothing between is missed. A welcome lights
+  the room only if `grouped_light` says it is off. A door left open is
+  told of once: an amber `flash` over what plays, else `breathe` on the
+  rooms with a lamp on, never where it is dark. In the treasure hunt a
+  contact sensor can be the box to open at the end.
 
 ### Lights in time with sound
 

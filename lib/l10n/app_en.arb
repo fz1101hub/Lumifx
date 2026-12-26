@@ -4339,7 +4339,7 @@
   "@hauntedDescription": {
     "description": "Explains the Halloween party"
   },
-  "hauntedSensor": "Motion sensor",
+  "hauntedSensor": "Motion or door sensor",
   "@hauntedSensor": {
     "description": "Field: the motion sensor that triggers scares"
   },
@@ -7607,5 +7607,112 @@
   "recordingsDeleteAllText": "Your voice will no longer tell this story. This can't be undone.",
   "@recordingsDeleteAllText": {
     "description": "Asked before deleting them"
+  },
+  "doors": "Doors and windows",
+  "@doors": {
+    "description": "Screen: doors and windows with a Hue contact sensor"
+  },
+  "doorsSubtitle": "A light that welcomes you, a word if a window stays open",
+  "@doorsSubtitle": {
+    "description": "Home: about doors and windows"
+  },
+  "doorsDescription": "With Hue contact sensors. LumiFX looks after them while it is open: a tablet on the wall panel is perfect. With LumiFX closed, use the Hue app's own automations.",
+  "@doorsDescription": {
+    "description": "Top of the doors screen"
+  },
+  "doorsNone": "No Hue contact sensor found on your bridge. Add one in the Hue app, then refresh.",
+  "@doorsNone": {
+    "description": "No contact sensor on the bridge"
+  },
+  "doorOpen": "Open",
+  "@doorOpen": {
+    "description": "State of a door or window: open"
+  },
+  "doorOpenSince": "Open since {time}",
+  "@doorOpenSince": {
+    "description": "State of a door or window: open since a time",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "doorClosed": "Closed",
+  "@doorClosed": {
+    "description": "State of a door or window: closed"
+  },
+  "doorUnknown": "Not known right now",
+  "@doorUnknown": {
+    "description": "State of a door or window: not known"
+  },
+  "doorWelcome": "Welcome light when it opens",
+  "@doorWelcome": {
+    "description": "Label: the room to light as this door opens"
+  },
+  "doorWelcomeNone": "None",
+  "@doorWelcomeNone": {
+    "description": "No room lights up"
+  },
+  "doorEvenings": "Only from {from} to {to}",
+  "@doorEvenings": {
+    "description": "Switch: only in the evening and at night",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "doorWarn": "If it stays open",
+  "@doorWarn": {
+    "description": "Label: when to warn about a door left open"
+  },
+  "doorWarnNever": "No warning",
+  "@doorWarnNever": {
+    "description": "No warning about a door left open"
+  },
+  "doorWarnAfter": "The lamps that are on tell you after {minutes} min",
+  "@doorWarnAfter": {
+    "description": "Warn after some minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "doorLeftOpen": "{name}: still open",
+  "@doorLeftOpen": {
+    "description": "Notice: this door has been open for long",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "doorIKnow": "I know",
+  "@doorIKnow": {
+    "description": "Button: I know it is open, no more warnings"
+  },
+  "treasureChest": "A real treasure chest",
+  "@treasureChest": {
+    "description": "Label: the box with the treasure"
+  },
+  "treasureChestHint": "Put a Hue contact sensor on a box with a lid: opening it finds the treasure.",
+  "@treasureChestHint": {
+    "description": "Under the choice of the box"
+  },
+  "treasureChestNone": "No chest",
+  "@treasureChestNone": {
+    "description": "No real box"
+  },
+  "treasureOpenChest": "You found every room! Now look for the treasure chest, and open it.",
+  "@treasureOpenChest": {
+    "description": "Read aloud: the last clue"
+  },
+  "treasureOpened": "It's open!",
+  "@treasureOpened": {
+    "description": "Button: the box is open (if the sensor does not tell)"
   }
 }

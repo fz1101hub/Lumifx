@@ -36,6 +36,7 @@ import '../fun/treasure_hunt_screen.dart';
 import '../guests/guest_remote_screen.dart';
 import '../house/automations_calendar_screen.dart';
 import '../house/calendar_lights_screen.dart';
+import '../house/doors_screen.dart';
 import '../house/home_away_screen.dart';
 import '../house/house_screen.dart';
 import '../house/light_health_screen.dart';
@@ -287,6 +288,9 @@ final List<AppFeature> appFeatures = [
             l.lightReminders,
             l.nightOff,
           ]),
+  AppFeature('doors', FeatureGroup.house, Icons.meeting_room_outlined,
+      (l) => l.doors, (l) => l.doorsSubtitle, () => const DoorsScreen(),
+      needs: _connected),
   AppFeature(
       'lightBoard',
       FeatureGroup.house,

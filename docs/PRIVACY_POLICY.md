@@ -130,6 +130,13 @@ when that sensor sees someone, and answers with a scare on your lights.
 It uses only the motion reports; nothing is recorded, stored or sent
 anywhere else, and it stops listening when you leave the party screen.
 
+**Doors and windows.** If you have Hue contact sensors and ask LumiFX for
+a welcome light, a word about a window left open or a treasure chest, it
+asks your Hue Bridge, on your local network, which are open and since
+when, and listens for changes while it is open. It keeps on your phone
+only what you chose to do about each; when a door was opened is never
+stored or sent anywhere else.
+
 **Weather lights.** If you use Weather lights, the city name you type in
 the search is sent to Open-Meteo (open-meteo.com) to find matching places,
 and the coordinates of the place you choose are sent to Open-Meteo to get
@@ -232,8 +239,9 @@ share them, save a backup or sync your family's phones.
 
 - **Your Hue Bridge** on your local Wi-Fi network (HTTPS and, for fast
   effects, an encrypted DTLS stream). Notification lights send their
-  flash commands to it over HTTPS too, and the Halloween party listens
-  to its event stream for motion.
+  flash commands to it over HTTPS too, and Hue buttons, the Halloween
+  party, the treasure hunt and the doors and windows listen to its event
+  stream.
 - **discovery.meethue.com**, a service operated by Signify (Philips Hue),
   which helps find bridges on your network. The request contains no
   personal data beyond what any web request contains (your public IP
@@ -412,6 +420,13 @@ qualcuno, e risponde con uno spavento sulle luci. Usa solo le
 segnalazioni di movimento; nulla viene registrato, salvato o inviato
 altrove, e smette di ascoltare quando lasci la schermata della festa.
 
+**Porte e finestre.** Se hai sensori di contatto Hue e chiedi a LumiFX una
+luce di benvenuto, un avviso per una finestra rimasta aperta o un forziere
+per la caccia al tesoro, l'app chiede al tuo Hue Bridge, sulla rete locale,
+quali sono aperte e da quando, e ascolta i cambiamenti finché è aperta.
+Tiene sul telefono solo ciò che hai scelto di fare per ognuna; quando una
+porta è stata aperta non viene mai salvato né inviato altrove.
+
 **Meteo in luce.** Se usi Meteo in luce, il nome della città che scrivi
 nella ricerca viene inviato a Open-Meteo (open-meteo.com) per trovare i
 luoghi corrispondenti, e le coordinate del luogo che scegli vengono inviate
@@ -519,8 +534,9 @@ famiglia.
 
 - **Il tuo Bridge Hue** sulla rete Wi-Fi locale (HTTPS e, per gli effetti
   veloci, uno stream DTLS cifrato). Anche le luci per le notifiche gli
-  inviano i comandi di lampeggio in HTTPS, e la festa di Halloween ne
-  ascolta il flusso di eventi per i movimenti.
+  inviano i comandi di lampeggio in HTTPS, e i pulsanti Hue, la festa di
+  Halloween, la caccia al tesoro e le porte e finestre ne ascoltano il
+  flusso di eventi.
 - **discovery.meethue.com**, un servizio di Signify (Philips Hue) che aiuta
   a trovare i Bridge sulla rete. La richiesta non contiene dati personali
   oltre a quelli di qualsiasi richiesta web (l'indirizzo IP pubblico). Puoi

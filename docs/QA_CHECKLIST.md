@@ -989,6 +989,15 @@ build before every store release.
       story shows a microphone. Skip a line and turn Read aloud on: the
       phone reads that one.
 
+- [ ] With a Hue contact sensor: Doors and windows shows it open and
+      closed within a second. Welcome light on a dark room, in the
+      evening: opening the door lights it; with a lamp already on nothing
+      changes. "If it stays open" 5 min, with lamps on in one room and off
+      in another: only the first breathes, once; the wall panel shows it in
+      red until "I know" or it closes.
+- [ ] Treasure hunt with the sensor on a box: after the last room the
+      phone asks to open the chest; opening it starts the golden lights.
+
 ## iPad and tablets
 
 - [ ] On an iPad (or a 10" Android tablet) in portrait: the home shows

@@ -82,6 +82,6 @@ Gradle, watchOS needs an Xcode step like the iOS widget).
 | 33 | Guided timing of light and sound: tap when they come together, the delay sets itself | done |
 | 34 | Report a problem: a technical summary without names or keys, sent only if the user wants | done |
 | 35 | The family's voice in the built-in stories too, with the lights following it | done |
-| 36 | Hue door and window sensors: a welcome light, a window left open, the treasure chest | todo |
+| 36 | Hue door and window sensors: a welcome light, a window left open, the treasure chest | done |
 | 37 | Control from outside the home (Hue remote API) | todo |
 | 38 | A real watch app (Wear OS, Apple Watch) and the iPhone widget | todo |

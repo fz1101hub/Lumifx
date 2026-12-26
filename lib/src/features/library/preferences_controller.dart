@@ -13,6 +13,7 @@ import '../bedtime/dream_diary.dart';
 import '../bedtime/ritual.dart';
 import '../fun/countdown.dart';
 import '../house/calendar_lights.dart';
+import '../house/door_rule.dart';
 import '../house/home_away.dart';
 import '../music_box/my_tune.dart';
 import '../notifications/notification_lights.dart';
@@ -896,6 +897,23 @@ class PreferencesController extends ChangeNotifier {
     return _changed();
   }
 
+  Map<String, DoorRule> _doorRules = const {};
+
+  /// What to do about each door or window, by its contact sensor's id.
+  Map<String, DoorRule> get doorRules => _doorRules;
+
+  /// Sets what to do about [sensorId]; an empty rule leaves it alone.
+  Future<void> setDoorRule(String sensorId, DoorRule rule) {
+    _doorRules = {
+      for (final MapEntry(:key, :value) in _doorRules.entries)
+        if (key != sensorId) key: value,
+      if (!rule.isEmpty &&
+          (_doorRules.containsKey(sensorId) || _doorRules.length < _maxButtons))
+        sensorId: rule,
+    };
+    return _changed();
+  }
+
   static const defaultBedtimeStory = 'sleeping_dragon';
   static const bedtimeStoryChoices = [5, 10, 15, 20, 30];
   static const bedtimeGlowChoices = [5, 10, 20, 30, 45, 60];
@@ -1205,6 +1223,13 @@ class PreferencesController extends ChangeNotifier {
               key.length <= 80 &&
               value.length <= 80)
             key: value,
+    };
+    final doors = json['doorRules'];
+    _doorRules = {
+      if (doors is Map)
+        for (final MapEntry(:key, :value) in doors.entries.take(_maxButtons))
+          if (key is String && key.length <= 80)
+            if (DoorRule.fromJson(value) case final rule?) key: rule,
     };
     final bedtime = json['bedtime'];
     if (bedtime is Map) {
@@ -1639,6 +1664,10 @@ class PreferencesController extends ChangeNotifier {
         'homeHidden': [..._homeHidden],
         'countdowns': [for (final c in _countdowns) c.toJson()],
         'buttonActions': _buttonActions,
+        'doorRules': {
+          for (final MapEntry(:key, :value) in _doorRules.entries)
+            key: value.toJson(),
+        },
         'bedtime': {
           'story': _bedtimeStory,
           'storyMinutes': _bedtimeStoryMinutes,

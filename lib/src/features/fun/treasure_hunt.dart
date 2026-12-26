@@ -19,8 +19,9 @@ enum RoomKind {
 }
 
 /// A treasure hunt across the house: a riddle read aloud for each room
-/// in turn, the room lit as a hint, found with a tap, a motion sensor in
-/// the room or an NFC sticker, and a golden treasure at the end.
+/// in turn, the room lit as a hint, found with a tap, a motion sensor or a
+/// door's contact sensor in the room, or an NFC sticker, and a golden
+/// treasure at the end: in a real box, if there is a contact sensor on it.
 abstract final class TreasureHunt {
   static const minSteps = 2;
   static const maxSteps = 5;
@@ -43,15 +44,16 @@ abstract final class TreasureHunt {
         _ => RoomKind.other,
       };
 
-  /// The motion sensor in [room], by its name ("Hallway sensor" is in the
-  /// Hallway), if any.
-  static String? sensorIn(String room, List<HueMotionSensor> sensors) {
+  /// The sensor in [room], by its name ("Hallway sensor" is in the
+  /// Hallway), if any; never the one on the treasure's box, [chest].
+  static String? sensorIn(String room, List<HueMotionSensor> sensors,
+      {String? chest}) {
     final name = room.trim().toLowerCase();
     if (name.isEmpty) {
       return null;
     }
     return sensors
-        .where((s) => s.name.toLowerCase().contains(name))
+        .where((s) => s.id != chest && s.name.toLowerCase().contains(name))
         .firstOrNull
         ?.id;
   }

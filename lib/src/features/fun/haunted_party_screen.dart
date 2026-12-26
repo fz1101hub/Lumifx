@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
-import '../../core/hue/hue_bridge_client.dart';
 import '../../core/hue/hue_buttons.dart';
 import '../../core/hue/hue_house.dart';
 import '../common/app_text.dart';
@@ -15,15 +14,16 @@ import '../effects/playback_controller.dart';
 import 'haunted_party.dart';
 
 /// A Halloween party: the room glows spooky, and when someone walks past
-/// the Hue motion sensor (or a grown-up taps Scare now) the lamps flash
+/// the Hue motion sensor, opens a door with a contact sensor (or a grown-up
+/// taps Scare now) the lamps flash
 /// and the phone thunders. LumiFX stays open meanwhile.
 class HauntedPartyScreen extends StatefulWidget {
   const HauntedPartyScreen({this.motion, this.sensors, super.key});
 
-  /// Motion events instead of the bridge's (tests).
+  /// Someone going by, instead of the bridge's events (tests).
   final Stream<HueMotionEvent> Function()? motion;
 
-  /// Motion sensors instead of the bridge's (tests).
+  /// Sensors instead of the bridge's (tests).
   final List<HueMotionSensor>? sensors;
 
   @override
@@ -64,7 +64,7 @@ class _HauntedPartyScreenState extends State<HauntedPartyScreen> {
         (client == null
             ? const <HueMotionSensor>[]
             : await client
-                .fetchMotionSensors()
+                .fetchPassageSensors()
                 .catchError((Object _) => <HueMotionSensor>[]));
     if (mounted) {
       setState(() {
@@ -95,7 +95,7 @@ class _HauntedPartyScreenState extends State<HauntedPartyScreen> {
       return;
     }
     final client = AppScope.of(context).bridge.client;
-    final events = widget.motion?.call() ?? client?.motionEvents();
+    final events = widget.motion?.call() ?? client?.passageEvents();
     if (events == null) {
       return;
     }

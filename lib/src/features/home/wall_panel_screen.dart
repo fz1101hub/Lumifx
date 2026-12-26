@@ -5,11 +5,14 @@ import 'package:intl/intl.dart';
 
 import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
+import '../../core/hue/hue_contact.dart';
 import '../../core/screen_wake.dart';
 import '../common/app_text.dart';
 import '../effects/effect_palette.dart';
 import '../effects/effect_player_screen.dart';
 import '../effects/playback_controller.dart';
+import '../house/door_watch.dart';
+import '../house/doors_screen.dart';
 import '../rooms/rooms_screen.dart';
 
 /// A tablet on the wall: the time, what plays, every room with its switch,
@@ -35,6 +38,7 @@ class _WallPanelScreenState extends State<WallPanelScreen> {
   bool _dimmed = false;
   late DateTime _now;
   DateTime Function() _today = DateTime.now;
+  DoorWatch? _doors;
 
   @override
   void initState() {
@@ -53,6 +57,10 @@ class _WallPanelScreenState extends State<WallPanelScreen> {
     super.didChangeDependencies();
     _today = AppScope.of(context).clock;
     _now = _today();
+    if (_doors == null) {
+      final doors = _doors = AppScope.of(context).doors;
+      WidgetsBinding.instance.addPostFrameCallback((_) => doors?.look());
+    }
   }
 
   void _wake() {
@@ -69,6 +77,8 @@ class _WallPanelScreenState extends State<WallPanelScreen> {
 
   @override
   void dispose() {
+    final doors = _doors;
+    WidgetsBinding.instance.addPostFrameCallback((_) => doors?.lookAway());
     _clock.cancel();
     _dimTimer?.cancel();
     unawaited(widget.screenWake.keepOn(false));
@@ -102,8 +112,12 @@ class _WallPanelScreenState extends State<WallPanelScreen> {
           children: [
             SafeArea(
               child: ListenableBuilder(
-                listenable: Listenable.merge(
-                    [scope.bridge, scope.preferences, scope.playback]),
+                listenable: Listenable.merge([
+                  scope.bridge,
+                  scope.preferences,
+                  scope.playback,
+                  _doors,
+                ]),
                 builder: (context, _) {
                   final home = scope.bridge.home;
                   final client = scope.bridge.client;
@@ -147,6 +161,22 @@ class _WallPanelScreenState extends State<WallPanelScreen> {
                           ),
                         ],
                       ),
+                      if (_doors?.open case final open?
+                          when open.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final door in open)
+                              _DoorChip(
+                                door: door,
+                                leftOpen: _doors!.isLeftOpen(door),
+                                onKnown: () => _doors!.hush(door),
+                              ),
+                          ],
+                        ),
+                      ],
                       // What plays shows in the app's mini-player below.
                       if (favorites.isNotEmpty) ...[
                         const SizedBox(height: 16),
@@ -217,6 +247,32 @@ class _WallPanelScreenState extends State<WallPanelScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A door or a window that is open; tapped when it has been for long, it
+/// stops saying so.
+class _DoorChip extends StatelessWidget {
+  const _DoorChip({
+    required this.door,
+    required this.leftOpen,
+    required this.onKnown,
+  });
+
+  final HueContactSensor door;
+  final bool leftOpen;
+  final VoidCallback onKnown;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return ActionChip(
+      avatar: Icon(Icons.meeting_room_outlined,
+          color: leftOpen ? colors.onErrorContainer : null),
+      backgroundColor: leftOpen ? colors.errorContainer : null,
+      label: Text('${door.name} · ${DoorsScreen.stateOf(context, door)}'),
+      onPressed: leftOpen ? onKnown : () {},
     );
   }
 }

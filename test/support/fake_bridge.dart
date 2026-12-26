@@ -27,17 +27,21 @@ Map<String, List<Object>> bridgeOfOneRoom() => {
           'children': [
             {'rid': 'd1', 'rtype': 'device'},
           ],
-          'services': <Object>[],
+          'services': [
+            {'rid': 'g1', 'rtype': 'grouped_light'},
+          ],
         },
       ],
     };
 
 /// A controller connected to a bridge with [resources] (of the v2 API, by
-/// their type). What is written to it goes to [sent] as `PUT path body`.
+/// their type). What is written to it goes to [sent] as `PUT path body`;
+/// each connection to its event stream gets what [events] gives.
 Future<BridgeController> connectedBridge(
   WidgetTester tester, {
   Map<String, List<Object>>? resources,
   List<String>? sent,
+  Stream<String> Function()? events,
 }) async {
   final data = resources ?? bridgeOfOneRoom();
   final bridge = BridgeController(
@@ -48,19 +52,25 @@ Future<BridgeController> connectedBridge(
     clientFactory: (pin, key) => HueBridgeClient(
       host: pin.host,
       applicationKey: key,
-      client: MockClient((request) async {
+      client: MockClient.streaming((request, body) async {
         const v2 = '/clip/v2/resource/';
         final path = request.url.path;
+        if (path == '/eventstream/clip/v2') {
+          return http.StreamedResponse(
+              (events?.call() ?? const Stream<String>.empty())
+                  .map((data) => utf8.encode('data: $data\n\n')),
+              200);
+        }
         if (request.method != 'GET') {
-          sent?.add('${request.method} $path ${request.body}');
+          sent?.add('${request.method} $path ${await body.bytesToString()}');
         }
         final found = request.method == 'GET' && path.startsWith(v2)
             ? data[path.substring(v2.length)]
             : null;
-        return http.Response(
-            jsonEncode(path.startsWith('/api/')
+        return http.StreamedResponse(
+            Stream.value(utf8.encode(jsonEncode(path.startsWith('/api/')
                 ? <String, Object>{}
-                : {'data': found ?? const <Object>[]}),
+                : {'data': found ?? const <Object>[]}))),
             200);
       }),
     ),
