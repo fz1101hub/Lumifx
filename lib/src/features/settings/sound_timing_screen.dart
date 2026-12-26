@@ -15,7 +15,10 @@ enum _Stage { intro, sound, light, check, done }
 /// Sets the sound delay by itself: tap along with a sound, then with a
 /// light, then see (and hear) whether the two come together.
 class SoundTimingScreen extends StatefulWidget {
-  const SoundTimingScreen({super.key});
+  const SoundTimingScreen({this.position, super.key});
+
+  /// How far the beat is, instead of asking what plays (tests).
+  final Duration Function()? position;
 
   @override
   State<SoundTimingScreen> createState() => _SoundTimingScreenState();
@@ -89,7 +92,7 @@ class _SoundTimingScreenState extends State<SoundTimingScreen> {
       return;
     }
     unawaited(HapticFeedback.selectionClick());
-    setState(() => _taps.add(_playback.position));
+    setState(() => _taps.add(widget.position?.call() ?? _playback.position));
     if (!_taps.isComplete) {
       return;
     }

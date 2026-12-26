@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/features/home/home_screen.dart';
+import 'package:lumifx/src/features/settings/sound_timing.dart';
 import 'package:lumifx/src/features/settings/sound_timing_screen.dart';
 
 import '../support/fake_bridge.dart';
@@ -11,9 +12,14 @@ import '../support/pump_app.dart';
 void main() {
   usePhoneWindow();
 
+  /// How far into the tune, or the lights, each tap comes. (What plays
+  /// goes by the real clock: a slow machine would tap off the beat.)
+  var tapAt = Duration.zero;
+
   Future<void> open(WidgetTester tester) async {
     Navigator.of(tester.element(find.byType(HomeScreen))).push(
-        MaterialPageRoute<void>(builder: (_) => const SoundTimingScreen()));
+        MaterialPageRoute<void>(
+            builder: (_) => SoundTimingScreen(position: () => tapAt)));
     await tester.pumpAndSettle();
   }
 
@@ -29,22 +35,21 @@ void main() {
   testWidgets('tapping along with sound and light sets the delay',
       (tester) async {
     final bridge = await connectedBridge(tester);
-    // The tune is always 230 ms into a beat when a tap comes; without a
-    // tune the lights go by the clock, which stands still in a test.
-    final sound = FakeSoundPlayer()
-      ..tuneAt = () => const Duration(milliseconds: 1430);
-    final preferences = await pumpLumiFx(tester, bridge: bridge, sound: sound);
+    final preferences =
+        await pumpLumiFx(tester, bridge: bridge, sound: FakeSoundPlayer());
     await preferences.setLastTarget('group:r1');
     await open(tester);
     await tester.tap(find.text('Start'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.textContaining('hear the tick'), findsOneWidget);
+    tapAt = BeatTaps.beat * 2 + const Duration(milliseconds: 250);
     await tapAlong(tester);
     expect(find.textContaining('lamps flash'), findsOneWidget);
+    tapAt = BeatTaps.beat * 5 + const Duration(milliseconds: 20);
     await tapAlong(tester);
     expect(find.text('Together'), findsOneWidget);
     final set = preferences.soundDelay.inMilliseconds;
-    expect(set, closeTo(230, 60));
+    expect(set, 230);
     expect(find.text('$set ms'), findsOneWidget);
 
     await tester.tap(find.text('The light comes first'));
@@ -63,17 +68,18 @@ void main() {
 
   testWidgets('left before the end, the delay is as it was', (tester) async {
     final bridge = await connectedBridge(tester);
-    final sound = FakeSoundPlayer()
-      ..tuneAt = () => const Duration(milliseconds: 1430);
+    final sound = FakeSoundPlayer();
     final preferences = await pumpLumiFx(tester, bridge: bridge, sound: sound);
     await preferences.setLastTarget('group:r1');
     await preferences.setSoundDelay(const Duration(milliseconds: 60));
     await open(tester);
     await tester.tap(find.text('Start'));
     await tester.pump(const Duration(seconds: 1));
+    tapAt = const Duration(milliseconds: 250);
     await tapAlong(tester);
+    tapAt = Duration.zero;
     await tapAlong(tester);
-    expect(preferences.soundDelay.inMilliseconds, isNot(60));
+    expect(preferences.soundDelay.inMilliseconds, 310);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(preferences.soundDelay.inMilliseconds, 60);
