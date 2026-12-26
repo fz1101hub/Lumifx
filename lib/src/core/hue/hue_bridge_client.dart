@@ -58,10 +58,15 @@ class HueBridgeClient {
     required this.host,
     required http.Client client,
     this.applicationKey,
+    this.isRemote = false,
   }) : _client = client;
 
   final String host;
   final String? applicationKey;
+
+  /// Over the internet: switches and scenes, but nothing many times a
+  /// second, and no event stream.
+  final bool isRemote;
   final http.Client _client;
 
   static const _timeout = Duration(seconds: 6);

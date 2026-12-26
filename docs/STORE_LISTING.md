@@ -326,6 +326,12 @@ artifact, see RELEASE.md § 1b).
   needs are stored on the device, encrypted with an Android Keystore key.
 - NFC stickers: the app writes a `lumifx://` link on a sticker the user
   holds to the phone and opens such links; nothing is collected.
+- Control from anywhere (only in builds registered with Philips Hue, see
+  REMOTE.md): after the user signs in on Philips Hue's page, commands to
+  their own bridge go through api.meethue.com while they are out, encrypted.
+  A transfer the user starts, to the maker of their own lights: nothing
+  reaches us, so nothing more to declare as collected. Read the form's
+  wording again before the first release with it.
 - Story maker and learning games: the hero's name stays in the story on
   the device and is not saved; speech uses the system text-to-speech.
   Nothing to declare.
@@ -392,8 +398,8 @@ answer that it is designed for adults who play with their families.
   not linked to the user's identity, not used for tracking, purpose **App
   Functionality**. (The place the user types is sent to Open-Meteo.
   Microphone audio, photos, camera frames and calendar times are processed
-  on device and not stored on any server; bridge credentials never leave
-  the device.) This matches
+  on device and not stored on any server; the key of the home network's
+  bridge never leaves the device.) This matches
   `NSPrivacyCollectedDataTypes` in `ios/Runner/PrivacyInfo.xcprivacy`.
 - Tracking: **No.**
 - Privacy manifest: `ios/Runner/PrivacyInfo.xcprivacy` (no tracking, no

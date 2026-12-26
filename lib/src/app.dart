@@ -491,6 +491,11 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       _buttons.resume();
       _doors.resume();
       _calendarLights.resumed();
+      // Perhaps home again, or no longer.
+      if (widget.bridge.isAway ||
+          widget.bridge.status == BridgeStatus.unreachable) {
+        unawaited(widget.bridge.refresh(lookHome: true));
+      }
     }
   }
 

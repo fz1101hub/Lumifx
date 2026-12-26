@@ -160,6 +160,8 @@ Also done ahead of schedule:
 - **Doors and windows** with Hue contact sensors, while LumiFX is open: a
   welcome light as a door opens, a word from the lamps if a window stays
   open, and what is open on the wall panel.
+- **Control from anywhere**: rooms, lights and scenes when you are out,
+  with your Hue account (in builds registered with Philips Hue).
 - **Morning and evening routines**: picture checklists with the steps a
   grown-up chooses; the lamps fill up step by step, then a party and a
   star, with a chart of the last seven days. "Brush your teeth" and
@@ -388,4 +390,5 @@ lib/src/
 - [Release guide](docs/RELEASE.md) — signing, building and uploading to Google Play and the App Store.
 - [Store listing](docs/STORE_LISTING.md) — texts, data-safety and privacy answers, review notes.
 - [QA checklist](docs/QA_CHECKLIST.md) — what to verify on a real phone with a real bridge.
+- [Control from anywhere](docs/REMOTE.md) — registering with Philips Hue, and how it works.
 - [Privacy policy](docs/PRIVACY_POLICY.md) — published at <https://fz1101hub.github.io/Lumifx/privacy.html> together with the [support page](https://fz1101hub.github.io/Lumifx/) (source in `site/`).

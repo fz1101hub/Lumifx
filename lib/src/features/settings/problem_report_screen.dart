@@ -74,6 +74,7 @@ class _ProblemReportScreenState extends State<ProblemReportScreen> {
       bridge: bridge.status,
       bridgeProblem: bridge.problem,
       canStream: bridge.credentials?.clientKey != null,
+      away: bridge.isAway,
       home: bridge.home,
       health: _health,
       playing: idle ? null : playback.effect,

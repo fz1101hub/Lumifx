@@ -17,6 +17,8 @@
 ///   lumifx://app/import?d=…                    add shared scenes/playlists
 ///   lumifx://app/tune?n=…&d=…                  add a tune played on the
 ///                                              light piano
+///   lumifx://app/remote?code=…&state=…         back from the Hue account's
+///                                              page (see RemoteAccess)
 ///   lumifx://app/go/ritual                     open a screen (see
 ///                                              [AppScreen]): the bedtime
 ///                                              ritual, the routines…
@@ -83,6 +85,8 @@ sealed class AppLink {
         return host == null || port == null || code == null
             ? null
             : SyncLink(host, port, code);
+      case ['remote']:
+        return RemoteLink(query);
       case ['tune']:
         final name = param('n');
         final data = param('d');
@@ -173,6 +177,13 @@ enum AppScreen {
 
   /// Its name in links.
   final String slug;
+}
+
+/// The Hue account's page sends the user back with [answer].
+class RemoteLink extends AppLink {
+  const RemoteLink(this.answer);
+
+  final Map<String, String> answer;
 }
 
 /// Opens one of the app's screens.

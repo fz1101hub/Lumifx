@@ -997,6 +997,12 @@ build before every store release.
       red until "I know" or it closes.
 - [ ] Treasure hunt with the sensor on a box: after the last room the
       phone asks to open the chest; opening it starts the golden lights.
+- [ ] Control from anywhere (a build with the registration, REMOTE.md):
+      Settings › Control from anywhere › Sign in opens the Hue page and comes
+      back connected. With Wi-Fi off the home says "Out of home", rooms and
+      scenes answer, an effect says it needs home. Leave home while an
+      effect plays: it stops and the lamps go back. Wi-Fi on: the app is on
+      the local network again after coming back to it.
 
 ## iPad and tablets
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
+import '../bridge/remote_screen.dart';
 import '../alerts/sound_alerts_screen.dart';
 import '../automations/automations_screen.dart';
 import '../backup/backup_screen.dart';
@@ -482,4 +483,14 @@ final List<AppFeature> appFeatures = [
       () => const FamilyVoicesScreen(),
       needs: (scope) => scope.voices != null,
       contents: (l) => [l.recordVoices]),
+  AppFeature(
+      'remote',
+      FeatureGroup.elsewhere,
+      Icons.public,
+      (l) => l.remoteControl,
+      (l) => l.remoteSubtitle,
+      () => const RemoteScreen(),
+      needs: (scope) =>
+          scope.bridge.credentials != null &&
+          (scope.bridge.remote?.isAvailable ?? false)),
 ];

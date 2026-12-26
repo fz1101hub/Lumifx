@@ -6,6 +6,7 @@ import '../../core/audio/audio_input.dart';
 import '../../core/effects/engine/effect_renderer.dart';
 import '../../core/speech/speaker.dart';
 import '../bridge/bridge_controller.dart';
+import '../bridge/remote_screen.dart';
 import '../bridge/bridge_setup_screen.dart';
 import '../bridge/forget_bridge_dialog.dart';
 import '../common/app_text.dart';
@@ -305,12 +306,16 @@ class SettingsScreen extends StatelessWidget {
     return [
       ListTile(
         leading: Icon(
-          bridge.isConnected ? Icons.check_circle_outline : Icons.wifi_off,
+          bridge.isAway
+              ? Icons.public
+              : bridge.isConnected
+                  ? Icons.check_circle_outline
+                  : Icons.wifi_off,
         ),
         title: Text(credentials.bridge.displayName),
         subtitle: Text(
           bridge.isConnected
-              ? '${credentials.bridge.host} · '
+              ? '${bridge.isAway ? l10n.remoteNow : credentials.bridge.host} · '
                   '${l10n.lightCount(home?.lights.length ?? 0)}'
               : problem == null
                   ? l10n.notReachable
@@ -340,6 +345,18 @@ class SettingsScreen extends StatelessWidget {
                 )
             : null,
       ),
+      if (bridge.remote case final remote? when remote.isAvailable)
+        ListTile(
+          leading: const Icon(Icons.public),
+          title: Text(l10n.remoteControl),
+          subtitle: Text(remote.reaches(credentials.bridge.id)
+              ? l10n.remoteConnected
+              : l10n.remoteSubtitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const RemoteScreen()),
+          ),
+        ),
       ListTile(
         leading: const Icon(Icons.link_off),
         title: Text(l10n.forgetThisBridge),

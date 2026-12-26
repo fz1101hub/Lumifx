@@ -163,13 +163,16 @@ class DoorWatch extends ChangeNotifier {
 
   Future<void> _watch(HueBridgeClient client) async {
     _watching = client;
-    // Listening first: nothing that happens while asking is missed.
-    _events = client.contactEvents().listen(
-          _onEvent,
-          onError: (Object error) => _again(client, error),
-          onDone: () => _again(client),
-          cancelOnError: true,
-        );
+    // Listening first: nothing that happens while asking is missed. (Over
+    // the internet there is nothing to listen to.)
+    _events = client.isRemote
+        ? null
+        : client.contactEvents().listen(
+              _onEvent,
+              onError: (Object error) => _again(client, error),
+              onDone: () => _again(client),
+              cancelOnError: true,
+            );
     try {
       final doors = await client.fetchContactSensors();
       if (!identical(client, _watching)) {

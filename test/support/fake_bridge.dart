@@ -7,6 +7,7 @@ import 'package:lumifx/src/core/hue/hue_bridge_client.dart';
 import 'package:lumifx/src/core/hue/hue_models.dart';
 import 'package:lumifx/src/features/bridge/bridge_controller.dart';
 import 'package:lumifx/src/features/bridge/credential_store.dart';
+import 'package:lumifx/src/features/bridge/remote_access.dart';
 
 /// What the bridge of the tests has: a living room with one lamp.
 Map<String, List<Object>> bridgeOfOneRoom() => {
@@ -42,9 +43,11 @@ Future<BridgeController> connectedBridge(
   Map<String, List<Object>>? resources,
   List<String>? sent,
   Stream<String> Function()? events,
+  RemoteAccess? remote,
 }) async {
   final data = resources ?? bridgeOfOneRoom();
   final bridge = BridgeController(
+    remote: remote,
     store: InMemoryCredentialStore(const HueCredentials(
       bridge: HueBridgeInfo(id: '001788fffe123456', host: '127.0.0.1'),
       applicationKey: 'key',

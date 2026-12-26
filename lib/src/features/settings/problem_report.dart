@@ -18,6 +18,7 @@ class ProblemReport {
     required this.now,
     this.bridgeProblem,
     this.canStream = false,
+    this.away = false,
     this.home,
     this.health,
     this.playing,
@@ -35,6 +36,9 @@ class ProblemReport {
 
   /// Paired with a streaming key.
   final bool canStream;
+
+  /// Reached over the internet.
+  final bool away;
   final HueHome? home;
   final HueHealthReport? health;
 
@@ -95,7 +99,7 @@ class ProblemReport {
 
   Iterable<String> get _bridgeLines sync* {
     final problem = bridgeProblem;
-    yield 'Hue Bridge: ${bridge.name}'
+    yield 'Hue Bridge: ${bridge.name}${away ? ', over the internet' : ''}'
         '${problem == null ? '' : ' (${problem.name})'}'
         '${bridge == BridgeStatus.unpaired ? '' : ', streaming key ${canStream ? 'yes' : 'no'}'}';
     if (health case final health?) {

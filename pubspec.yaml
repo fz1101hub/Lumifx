@@ -26,6 +26,7 @@ dependencies:
   quick_actions: ^1.1.1
   record: ^7.1.2
   shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
   wakelock_plus: ^1.8.1
 dev_dependencies:
   flutter_test:

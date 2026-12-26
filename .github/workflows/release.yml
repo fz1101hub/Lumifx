@@ -88,8 +88,16 @@ jobs:
           } > android/key.properties
       # The build number comes from the run number, so every release has a
       # higher one than the last whatever pubspec.yaml says.
-      - run: flutter build appbundle --release --build-number=${{ needs.prepare.outputs.build }} --dart-define=LUMIFX_BUILD=${{ needs.prepare.outputs.build }}
-      - run: flutter build apk --release --build-number=${{ needs.prepare.outputs.build }} --dart-define=LUMIFX_BUILD=${{ needs.prepare.outputs.build }}
+      - run: flutter build appbundle --release --build-number=${{ needs.prepare.outputs.build }} --dart-define=LUMIFX_BUILD=${{ needs.prepare.outputs.build }} --dart-define=HUE_CLIENT_ID="$HUE_CLIENT_ID" --dart-define=HUE_CLIENT_SECRET="$HUE_CLIENT_SECRET"
+        env:
+          # Control from anywhere (docs/REMOTE.md); empty, the app does without.
+          HUE_CLIENT_ID: ${{ secrets.HUE_CLIENT_ID }}
+          HUE_CLIENT_SECRET: ${{ secrets.HUE_CLIENT_SECRET }}
+      - run: flutter build apk --release --build-number=${{ needs.prepare.outputs.build }} --dart-define=LUMIFX_BUILD=${{ needs.prepare.outputs.build }} --dart-define=HUE_CLIENT_ID="$HUE_CLIENT_ID" --dart-define=HUE_CLIENT_SECRET="$HUE_CLIENT_SECRET"
+        env:
+          # Control from anywhere (docs/REMOTE.md); empty, the app does without.
+          HUE_CLIENT_ID: ${{ secrets.HUE_CLIENT_ID }}
+          HUE_CLIENT_SECRET: ${{ secrets.HUE_CLIENT_SECRET }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: android-release
@@ -154,7 +162,7 @@ jobs:
           CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Distribution
           PROVISIONING_PROFILE_SPECIFIER = $PROFILE_NAME
           EOT
-          flutter build ios --release --no-codesign --build-number=${{ needs.prepare.outputs.build }} --dart-define=LUMIFX_BUILD=${{ needs.prepare.outputs.build }}
+          flutter build ios --release --no-codesign --build-number=${{ needs.prepare.outputs.build }} --dart-define=LUMIFX_BUILD=${{ needs.prepare.outputs.build }} --dart-define=HUE_CLIENT_ID="$HUE_CLIENT_ID" --dart-define=HUE_CLIENT_SECRET="$HUE_CLIENT_SECRET"
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
             -archivePath build/ios/Runner.xcarchive archive
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOT

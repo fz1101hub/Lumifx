@@ -83,5 +83,5 @@ Gradle, watchOS needs an Xcode step like the iOS widget).
 | 34 | Report a problem: a technical summary without names or keys, sent only if the user wants | done |
 | 35 | The family's voice in the built-in stories too, with the lights following it | done |
 | 36 | Hue door and window sensors: a welcome light, a window left open, the treasure chest | done |
-| 37 | Control from outside the home (Hue remote API) | todo |
+| 37 | Control from outside the home (Hue remote API) | done; needs the registration (REMOTE.md) |
 | 38 | A real watch app (Wear OS, Apple Watch) and the iPhone widget | todo |

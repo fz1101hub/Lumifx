@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'src/app.dart';
 import 'src/core/calendar/calendar_source.dart';
@@ -20,6 +21,7 @@ import 'src/core/weather/weather.dart';
 import 'src/core/hue/hue_discovery.dart';
 import 'src/features/bridge/bridge_controller.dart';
 import 'src/features/bridge/credential_store.dart';
+import 'src/features/bridge/remote_access.dart';
 import 'src/features/library/preferences_controller.dart';
 import 'src/features/shortcuts/app_shortcuts.dart';
 import 'src/features/shortcuts/home_widgets.dart';
@@ -40,6 +42,11 @@ Future<void> main() async {
   final bridge = BridgeController(
     store: credentials,
     discovery: discovery,
+    remote: RemoteAccess(
+      store: credentials,
+      openBrowser: (page) =>
+          launchUrl(page, mode: LaunchMode.externalApplication),
+    ),
   )..initialize();
   // Loaded before the first frame: nothing can be changed (and saved over
   // the stored scenes, profiles and stars) before they are read.

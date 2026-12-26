@@ -1072,6 +1072,11 @@ iOS lists the languages in `CFBundleLocalizations`.
   rooms with a lamp on, never where it is dark. In the treasure hunt a
   contact sensor can be the box to open at the end.
 
+- Control from anywhere (`lib/src/core/hue/hue_remote.dart`,
+  `lib/src/features/bridge/remote_*.dart`): see REMOTE.md.
+  `BridgeController.client` is the remote one while `isAway`; code that
+  sends many commands a second must check it.
+
 ### Lights in time with sound
 
 The sound is the clock and the lights follow it; every known delay is made

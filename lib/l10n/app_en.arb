@@ -7714,5 +7714,81 @@
   "treasureOpened": "It's open!",
   "@treasureOpened": {
     "description": "Button: the box is open (if the sensor does not tell)"
+  },
+  "remoteControl": "Control from anywhere",
+  "@remoteControl": {
+    "description": "Screen: controlling the lights when not at home"
+  },
+  "remoteSubtitle": "Your lights when you are out, with your Hue account",
+  "@remoteSubtitle": {
+    "description": "About controlling the lights from away"
+  },
+  "remoteDescription": "When you are out, LumiFX can reach your lights through your Philips Hue account. You sign in on the Philips Hue page: LumiFX never sees your password.",
+  "@remoteDescription": {
+    "description": "Top of the remote control screen"
+  },
+  "remoteWhat": "From away: rooms, lights, scenes and routines.",
+  "@remoteWhat": {
+    "description": "What works from away"
+  },
+  "remoteWhatNot": "Effects, stories and music need your home's Wi-Fi: they change the lights many times a second.",
+  "@remoteWhatNot": {
+    "description": "What does not work from away"
+  },
+  "remotePrivacy": "From away, commands go over the internet through Philips Hue. At home everything stays on your network, as always.",
+  "@remotePrivacy": {
+    "description": "Where commands go from away"
+  },
+  "remoteConnect": "Sign in with Philips Hue",
+  "@remoteConnect": {
+    "description": "Button: opens the Hue account page"
+  },
+  "remoteSigningIn": "Sign in on the page that opened and allow LumiFX: it brings you back here.",
+  "@remoteSigningIn": {
+    "description": "While the browser is open"
+  },
+  "remoteFinishing": "Reaching your bridge through Philips Hue…",
+  "@remoteFinishing": {
+    "description": "Back from the browser"
+  },
+  "remoteConnected": "Your lights also answer when you are out",
+  "@remoteConnected": {
+    "description": "It is set up"
+  },
+  "remoteNow": "Out of home, over the internet",
+  "@remoteNow": {
+    "description": "The bridge is reached over the internet now"
+  },
+  "remoteDisconnect": "Disconnect",
+  "@remoteDisconnect": {
+    "description": "Button: no longer reach the lights from away"
+  },
+  "remoteDisconnectNote": "This phone forgets the permission. To take it back everywhere, also remove LumiFX among the apps of your Hue account.",
+  "@remoteDisconnectNote": {
+    "description": "Under the disconnect button"
+  },
+  "remoteNoBrowser": "The Philips Hue page could not be opened.",
+  "@remoteNoBrowser": {
+    "description": "Problem: no browser"
+  },
+  "remoteRefused": "LumiFX was not allowed to reach your lights. You can try again.",
+  "@remoteRefused": {
+    "description": "Problem: the user did not allow it"
+  },
+  "remoteOtherBridge": "This Hue account belongs to another bridge. Sign in with the account of this one.",
+  "@remoteOtherBridge": {
+    "description": "Problem: the account has another bridge"
+  },
+  "remoteFailed": "Your bridge did not answer through Philips Hue. Check that the Hue app works away from home, then try again.",
+  "@remoteFailed": {
+    "description": "Problem: Philips Hue did not answer as expected"
+  },
+  "remoteEnded": "The permission has ended: sign in again.",
+  "@remoteEnded": {
+    "description": "Problem: the permission is over"
+  },
+  "noticeAwayFromHome": "You are out of home: effects need your home's Wi-Fi. Rooms, lights and scenes work from here too.",
+  "@noticeAwayFromHome": {
+    "description": "Notice: an effect was asked for from away"
   }
 }

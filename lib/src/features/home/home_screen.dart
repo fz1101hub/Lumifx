@@ -458,10 +458,12 @@ class _BridgeBanner extends StatelessWidget {
         final home = controller.home;
         return Card(
           child: ListTile(
-            leading: const Icon(Icons.check_circle_outline),
+            leading: Icon(
+                controller.isAway ? Icons.public : Icons.check_circle_outline),
             title: Text(
                 controller.credentials?.bridge.displayName ?? l10n.hueBridge),
             subtitle: Text([
+              if (controller.isAway) l10n.remoteNow,
               l10n.lightCount(home?.lights.length ?? 0),
               l10n.roomCount(home?.rooms.length ?? 0),
               l10n.zoneCount(home?.zones.length ?? 0),

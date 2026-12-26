@@ -5,9 +5,10 @@ _Last updated: 26 December 2026_
 LumiFX is an app that plays lighting effects on Philips Hue lights. It is
 designed to work on your phone and your home network. We do not run
 servers, we do not have accounts, and we do not collect, store or sell any
-personal data. Only two things ever leave your home network, both
+personal data. Only three things ever leave your home network, all
 described below: the search for your Hue Bridge, which asks a Philips Hue
-service, and "Weather lights", only if you use them.
+service; "Weather lights"; and "Control from anywhere", the last two only
+if you use them.
 
 ## What the app does with data
 
@@ -226,6 +227,18 @@ only if you send it yourself, with the app you choose, and any words you
 add go with it as you wrote them. The errors are kept in memory only and
 are gone when the app closes.
 
+**Control from anywhere.** If you sign in with your Philips Hue account
+(only where this version of LumiFX offers it), the app can reach your
+bridge when you are out. You sign in on Philips Hue's own page, and LumiFX
+never sees your password: it receives a permission and a key, kept in your
+phone's secure storage. When your phone is not on your home network, the
+app's commands to the bridge, and what it reads from it (the names and
+state of your lights, rooms and scenes), pass over the internet through
+Philips Hue's servers, encrypted, under Philips Hue's own privacy policy.
+At home nothing goes that way. "Disconnect" or "Forget this bridge" erases
+the permission from your phone; to withdraw it, remove LumiFX from the apps
+in your Hue account.
+
 **Routines and Hue scenes.** Wake-up and bedtime routines and saved Hue
 scenes are stored on your own Hue Bridge, like those made in the Hue app.
 
@@ -249,6 +262,9 @@ share them, save a backup or sync your family's phones.
 - **geocoding-api.open-meteo.com** and **api.open-meteo.com**, only when
   you use Weather lights: the city name you search for and the
   coordinates of the place you choose, as described above.
+- **api.meethue.com**, a service operated by Signify (Philips Hue), only
+  if you use Control from anywhere: signing in, and the commands to your
+  bridge while you are out.
 - **Guests' phones on your Wi-Fi**, only while the remote for guests is
   open: the app serves a small page at the phone's own address on the
   local network, which works only with the code shown on your screen
@@ -290,9 +306,9 @@ _Ultimo aggiornamento: 26 dicembre 2026_
 LumiFX è un'app che riproduce effetti luminosi sulle luci Philips Hue.
 Funziona sul telefono e sulla rete di casa. Non abbiamo server, non
 esistono account e non raccogliamo, conserviamo né vendiamo alcun dato
-personale. Solo due cose escono dalla rete di casa, descritte più sotto:
-la ricerca del Bridge Hue, che interroga un servizio di Philips Hue, e
-"Meteo in luce", solo se lo usi.
+personale. Solo tre cose escono dalla rete di casa, descritte più sotto:
+la ricerca del Bridge Hue, che interroga un servizio di Philips Hue;
+"Meteo in luce"; e "Controllo da fuori casa", le ultime due solo se le usi.
 
 ## Che cosa fa l'app con i dati
 
@@ -520,6 +536,18 @@ esce dal telefono solo se lo invii tu, con l'app che scegli, e le parole
 che aggiungi partono così come le hai scritte. Gli errori restano solo in
 memoria e spariscono quando l'app si chiude.
 
+**Controllo da fuori casa.** Se accedi con il tuo account Philips Hue (solo
+dove questa versione di LumiFX lo offre), l'app può raggiungere il tuo
+bridge quando sei fuori. L'accesso avviene sulla pagina di Philips Hue, e
+LumiFX non vede mai la tua password: riceve un'autorizzazione e una chiave,
+conservate nell'archivio sicuro del telefono. Quando il telefono non è
+sulla rete di casa, i comandi dell'app al bridge e ciò che legge da esso (i
+nomi e lo stato di luci, stanze e scene) passano su internet attraverso i
+server di Philips Hue, cifrati, secondo l'informativa sulla privacy di
+Philips Hue. In casa nulla passa di lì. "Scollega" o "Dimentica questo
+Bridge" cancella l'autorizzazione dal telefono; per revocarla, togli LumiFX
+dalle app del tuo account Hue.
+
 **Routine e scene Hue.** Le routine di sveglia e buonanotte e le scene Hue
 salvate sono memorizzate sul tuo Hue Bridge, come quelle create nell'app Hue.
 
@@ -544,6 +572,9 @@ famiglia.
 - **geocoding-api.open-meteo.com** e **api.open-meteo.com**, solo quando
   usi Meteo in luce: il nome della città cercata e le coordinate del luogo
   scelto, come descritto sopra.
+- **api.meethue.com**, un servizio di Signify (Philips Hue), solo se usi il
+  Controllo da fuori casa: l'accesso, e i comandi al bridge mentre sei
+  fuori.
 - **I telefoni degli ospiti sul tuo Wi-Fi**, solo mentre il telecomando
   per gli ospiti è aperto: l'app serve una piccola pagina all'indirizzo del
   telefono sulla rete locale, che funziona solo con il codice mostrato

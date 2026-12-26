@@ -37,6 +37,10 @@ enum PlaybackNoticeKind {
   /// Playing on the bridge was requested while it cannot be reached.
   bridgeUnreachable,
 
+  /// The bridge is reached over the internet: too slow, and too many
+  /// commands, for an effect.
+  awayFromHome,
+
   /// Every light in the chosen room is on/off only; [PlaybackNotice.name]
   /// is the room.
   onOffOnlyLights,
@@ -1130,6 +1134,10 @@ class PlaybackController extends ChangeNotifier {
             problem: _bridge.problem,
           ));
         }
+        if (_bridge.isAway) {
+          return _abortStart(
+              const PlaybackNotice(PlaybackNoticeKind.awayFromHome));
+        }
         final area = this.area;
         final rooms = roomGroups;
         if (area != null) {
@@ -1632,7 +1640,14 @@ class PlaybackController extends ChangeNotifier {
     _notice(PlaybackNotice(PlaybackNoticeKind.streamEnded, error: error));
   }
 
-  void _onBridgeChanged() => _notify();
+  void _onBridgeChanged() {
+    if (_bridge.isAway && _player != null && _activeLightIds.isNotEmpty) {
+      // Someone went out with the phone: the lamps go back as they were.
+      unawaited(stop());
+      _notice(const PlaybackNotice(PlaybackNoticeKind.awayFromHome));
+    }
+    _notify();
+  }
 
   /// The lamps have not answered for a while, or answer again: a fresh look
   /// at the bridge finds it at a new address, or says that it is gone.

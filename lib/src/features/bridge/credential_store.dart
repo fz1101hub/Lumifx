@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../core/hue/hue_models.dart';
+import '../../core/hue/hue_remote.dart';
 import '../library/preferences_controller.dart';
 
 /// Secure storage could not be read right now (e.g. the keychain is locked
@@ -27,6 +28,11 @@ abstract interface class CredentialStore {
   /// The other bridges paired, not in use now.
   Future<List<HueCredentials>> loadOthers();
   Future<void> saveOthers(List<HueCredentials> others);
+
+  /// The bridges also reached over the internet, with the user's Hue
+  /// account.
+  Future<List<HueRemoteLink>> loadRemote();
+  Future<void> saveRemote(List<HueRemoteLink> links);
 }
 
 class SecureCredentialStore implements CredentialStore {
@@ -35,6 +41,7 @@ class SecureCredentialStore implements CredentialStore {
 
   static const _key = 'hue_credentials';
   static const _othersKey = 'hue_credentials_others';
+  static const _remoteKey = 'hue_remote';
 
   final FlutterSecureStorage _storage;
 
@@ -99,6 +106,28 @@ class SecureCredentialStore implements CredentialStore {
       : _storage.write(
           key: _othersKey,
           value: jsonEncode([for (final c in others) c.toJson()]));
+
+  @override
+  Future<List<HueRemoteLink>> loadRemote() async {
+    final raw = await _storage.read(key: _remoteKey);
+    try {
+      return [
+        if (raw != null)
+          for (final item in jsonDecode(raw) as List)
+            if (HueRemoteLink.fromJson(item) case final link?) link,
+      ];
+    } on Object {
+      // Corrupt: the user signs in again.
+      return const [];
+    }
+  }
+
+  @override
+  Future<void> saveRemote(List<HueRemoteLink> links) => links.isEmpty
+      ? _storage.delete(key: _remoteKey)
+      : _storage.write(
+          key: _remoteKey,
+          value: jsonEncode([for (final link in links) link.toJson()]));
 }
 
 class InMemoryCredentialStore implements CredentialStore {
@@ -124,6 +153,15 @@ class InMemoryCredentialStore implements CredentialStore {
   @override
   Future<void> saveOthers(List<HueCredentials> others) async =>
       _others = [...others];
+
+  var _remote = <HueRemoteLink>[];
+
+  @override
+  Future<List<HueRemoteLink>> loadRemote() async => _remote;
+
+  @override
+  Future<void> saveRemote(List<HueRemoteLink> links) async =>
+      _remote = [...links];
 }
 
 /// Marks that this install of the app has been seen.
@@ -145,6 +183,7 @@ Future<void> forgetEarlierInstall(
     if (await store.read(PreferencesController.storageKey) == null) {
       await credentials.clear();
       await credentials.saveOthers(const []);
+      await credentials.saveRemote(const []);
     }
     await store.write(installedKey, '1');
   } on Object {

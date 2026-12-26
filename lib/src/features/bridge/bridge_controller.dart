@@ -12,6 +12,7 @@ import '../../core/hue/hue_exceptions.dart';
 import '../../core/hue/hue_models.dart';
 import '../../core/problems.dart';
 import 'credential_store.dart';
+import 'remote_access.dart';
 
 enum BridgeStatus {
   /// Reading saved credentials.
@@ -82,7 +83,10 @@ class BridgeController extends ChangeNotifier {
     required CredentialStore store,
     BridgeClientFactory clientFactory = _defaultClientFactory,
     BridgeDiscovery? discovery,
+    this.remote,
+    DateTime Function() now = DateTime.now,
   })  : _store = store,
+        _now = now,
         _clientFactory = clientFactory,
         _discovery = discovery;
 
@@ -92,6 +96,14 @@ class BridgeController extends ChangeNotifier {
   /// Used to find the bridge again when its IP address changes.
   final BridgeDiscovery? _discovery;
   bool _relocating = false;
+
+  /// Reaches the bridge over the internet when the phone is not at home.
+  final RemoteAccess? remote;
+  final DateTime Function() _now;
+
+  /// [remote]'s client while it is the one that works.
+  HueBridgeClient? _away;
+  DateTime? _lookedHome;
 
   BridgeStatus _status = BridgeStatus.initializing;
   HueCredentials? _credentials;
@@ -111,7 +123,10 @@ class BridgeController extends ChangeNotifier {
   BridgeProblem? get problem => _problem;
 
   /// Client for the paired bridge, or null when not paired.
-  HueBridgeClient? get client => _client;
+  HueBridgeClient? get client => _away ?? _client;
+
+  /// Reached over the internet: the phone is not at home.
+  bool get isAway => _away != null;
 
   /// The other bridges paired (a second home), to switch to.
   List<HueCredentials> get otherBridges => List.unmodifiable(_others);
@@ -120,6 +135,7 @@ class BridgeController extends ChangeNotifier {
 
   Future<void> initialize() async {
     HueCredentials? saved;
+    await remote?.load();
     try {
       _others = [...await _store.loadOthers()];
     } on Object {
@@ -179,7 +195,7 @@ class BridgeController extends ChangeNotifier {
 
     while (!_pairingCancelled && DateTime.now().isBefore(deadline)) {
       try {
-        final keys = await client.pair(deviceName: _deviceName());
+        final keys = await client.pair(deviceName: deviceName());
         final credentials = HueCredentials(
           bridge: bridge,
           applicationKey: keys.applicationKey,
@@ -227,8 +243,10 @@ class BridgeController extends ChangeNotifier {
 
   /// Reloads lights, rooms and zones. If the bridge cannot be reached at
   /// its saved address (routers hand out new ones), looks for it on the
-  /// network by id and retries at the new address.
-  Future<void> refresh() async {
+  /// network by id and retries at the new address; or goes through
+  /// [remote]. Away from home, [lookHome] asks at home again at once
+  /// instead of now and then.
+  Future<void> refresh({bool lookHome = false}) async {
     final client = _client;
     final pin = _pin;
     if (client == null) {
@@ -241,12 +259,24 @@ class BridgeController extends ChangeNotifier {
     if (_status == BridgeStatus.pairing) {
       return; // pair() reloads when it is done
     }
+    final id = _credentials?.bridge.id;
+    final reachable = remote?.reaches(id) ?? false;
+    if (reachable &&
+        isAway &&
+        !lookHome &&
+        _now().difference(_lookedHome ?? DateTime(2000)) < _lookHomeEvery &&
+        await _reachFromAway(client)) {
+      return;
+    }
     pin?.reset();
+    _lookedHome = _now();
     try {
-      final home = await client.fetchHome();
+      final asked = client.fetchHome();
+      final home = await (reachable ? asked.timeout(_homeAnswers) : asked);
       if (_client != client) {
         return; // forgotten or re-paired meanwhile
       }
+      _away = null;
       _home = home;
       _problem = null;
       _setStatus(BridgeStatus.connected);
@@ -254,8 +284,16 @@ class BridgeController extends ChangeNotifier {
       if (_client != client) {
         return;
       }
-      if (_isNetworkError(error, pin) && await _relocate()) {
-        return refresh();
+      if (_isNetworkError(error, pin)) {
+        if (reachable && await _reachFromAway(client)) {
+          // Or at home, with the bridge at a new address.
+          unawaited(_relocate().then((moved) => moved ? refresh() : null));
+          return;
+        }
+        _away = null;
+        if (await _relocate()) {
+          return refresh();
+        }
       }
       if (_client != client) {
         return;
@@ -263,6 +301,37 @@ class BridgeController extends ChangeNotifier {
       noteProblem('Bridge', error);
       _problem = _classify(error, pin);
       _setStatus(BridgeStatus.unreachable);
+    }
+  }
+
+  /// Away from home, how often to see whether the bridge is near again.
+  static const _lookHomeEvery = Duration(minutes: 1);
+
+  /// How long the bridge may take at home before trying from away.
+  static const _homeAnswers = Duration(seconds: 3);
+
+  /// Loads the home over the internet; false when that fails too.
+  Future<bool> _reachFromAway(HueBridgeClient local) async {
+    final id = _credentials?.bridge.id;
+    final client = id == null ? null : remote?.clientFor(id);
+    if (client == null) {
+      return false;
+    }
+    try {
+      final home = await client.fetchHome();
+      if (_client != local) {
+        return true; // forgotten or re-paired meanwhile: not ours to say
+      }
+      _away = client;
+      _home = home;
+      _problem = null;
+      remote?.tried(null);
+      _setStatus(BridgeStatus.connected);
+      return true;
+    } on Object catch (error) {
+      noteProblem('Remote access', error);
+      remote?.tried(error);
+      return false;
     }
   }
 
@@ -364,7 +433,7 @@ class BridgeController extends ChangeNotifier {
   }
 
   HueBridgeClient _requireClient() {
-    final client = _client;
+    final client = this.client;
     if (client == null) {
       throw const HueException('No bridge connected.');
     }
@@ -390,6 +459,23 @@ class BridgeController extends ChangeNotifier {
     await refresh();
   }
 
+  /// No longer reaches [bridgeId] over the internet.
+  Future<void> disconnectRemote(String? bridgeId) async {
+    final remote = this.remote;
+    if (remote == null || bridgeId == null || !remote.reaches(bridgeId)) {
+      return;
+    }
+    if (_credentials?.bridge.id == bridgeId && isAway) {
+      _away = null;
+      _setStatus(BridgeStatus.unreachable);
+    }
+    try {
+      await remote.disconnect(bridgeId);
+    } on Object catch (error) {
+      noteProblem('Remote access', error);
+    }
+  }
+
   Future<void> _keepOthers(List<HueCredentials> others,
       {required String without}) async {
     final seen = <String>{without};
@@ -406,6 +492,7 @@ class BridgeController extends ChangeNotifier {
 
   /// Forgets the bridge in use; another one paired before takes its place.
   Future<void> forget() async {
+    final forgotten = _credentials?.bridge.id;
     final next = _others.firstOrNull;
     if (next != null) {
       await _store.save(next);
@@ -414,6 +501,7 @@ class BridgeController extends ChangeNotifier {
       _home = null;
       _problem = null;
       _setStatus(BridgeStatus.initializing);
+      await disconnectRemote(forgotten);
       await refresh();
       return;
     }
@@ -421,10 +509,12 @@ class BridgeController extends ChangeNotifier {
     _credentials = null;
     _client?.close();
     _client = null;
+    _away = null;
     _pin = null;
     _home = null;
     _problem = null;
     _setStatus(BridgeStatus.unpaired);
+    await disconnectRemote(forgotten);
   }
 
   void _useCredentials(HueCredentials credentials) {
@@ -435,6 +525,7 @@ class BridgeController extends ChangeNotifier {
       fingerprint: credentials.certificateFingerprint,
     );
     _client?.close();
+    _away = null;
     _pin = pin;
     _client = _clientFactory(pin, credentials.applicationKey);
   }
@@ -444,7 +535,8 @@ class BridgeController extends ChangeNotifier {
     notifyListeners();
   }
 
-  static String _deviceName() {
+  /// The phone's kind, to name the app on the bridge.
+  static String deviceName() {
     try {
       return Platform.operatingSystem;
     } on Object {

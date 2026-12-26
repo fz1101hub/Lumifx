@@ -66,6 +66,7 @@ String describePlaybackNotice(AppLocalizations l10n, PlaybackNotice notice) =>
       PlaybackNoticeKind.bridgeUnreachable => notice.problem == null
           ? l10n.noticeBridgeUnreachable
           : describeBridgeProblem(l10n, notice.problem!),
+      PlaybackNoticeKind.awayFromHome => l10n.noticeAwayFromHome,
       PlaybackNoticeKind.onOffOnlyLights =>
         l10n.noticeOnOffOnlyLights(notice.name ?? ''),
       PlaybackNoticeKind.targetGone => l10n.noticeTargetGone,
