@@ -3626,7 +3626,7 @@ void main() {
 
   testWidgets('effects can be searched and filtered', (tester) async {
     await _pumpApp(tester);
-    await tester.tap(find.byTooltip('Search effects'));
+    await tester.tap(find.byTooltip('Search effects and features'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'storm');
     await tester.pump();
@@ -3634,7 +3634,7 @@ void main() {
     expect(find.text('Ocean'), findsNothing);
     await tester.enterText(find.byType(TextField), 'zzzz');
     await tester.pump();
-    expect(find.text('No effects found.'), findsOneWidget);
+    expect(find.text('Nothing found.'), findsOneWidget);
     await tester.tap(find.byTooltip('Clear'));
     await tester.pump();
     await tester.tap(find.widgetWithText(FilterChip, 'Scenes'));
@@ -4018,6 +4018,14 @@ void main() {
         widgets.effects.map((e) => e.name), ['La Villa Infestata', 'Aurora']);
     expect(widgets.effects.first.link, 'lumifx://app/play/haunted_manor');
     expect(widgets.effects.first.colors, isNotEmpty);
+
+    // A watch scrolls through more of them than the shortcuts can show.
+    for (final id in ['ocean', 'fireplace', 'thunderstorm', 'disco']) {
+      await preferences.toggleFavorite(id);
+    }
+    await tester.pump();
+    expect(shortcuts.items, hasLength(4));
+    expect(widgets.effects, hasLength(6));
 
     shortcuts.launch('effect:aurora');
     await tester.pumpAndSettle();

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../app_scope.dart';
 import '../../core/audio/audio_input.dart';
 import '../../core/color/light_color.dart';
+import '../../core/problems.dart';
 import '../../core/screen_wake.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
@@ -110,12 +111,12 @@ class _SoundAlertsScreenState extends State<SoundAlertsScreen>
             unawaited(_tell(alert));
           }
         }, onError: (Object error) {
-          debugPrint('Sound alerts: $error');
+          noteProblem('Sound alerts', error);
           unawaited(_stop());
         }, onDone: () => unawaited(_stop()));
       });
     } on Object catch (error) {
-      debugPrint('Sound alerts: $error');
+      noteProblem('Sound alerts', error);
       messenger
           .showSnackBar(SnackBar(content: Text(l10n.soundAlertsMicDenied)));
     } finally {

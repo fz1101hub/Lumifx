@@ -99,12 +99,18 @@ String randomLocaltime({
   );
 }
 
-/// A Hue motion sensor (its presence part), by its older-API id.
+/// A Hue motion sensor (its presence part), by its older-API id; or a
+/// contact sensor, where someone going by is a door opening.
 class HueMotionSensor {
-  const HueMotionSensor({required this.id, required this.name});
+  const HueMotionSensor({
+    required this.id,
+    required this.name,
+    this.isContact = false,
+  });
 
   final String id;
   final String name;
+  final bool isContact;
 }
 
 /// At night, motion on a sensor turns a room's lights on, dim and warm,

@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'problems.dart';
+
 /// Leaving and coming home, watched by the phone's own geofencing (a
 /// circle around home), with the app closed: HomeAway.kt on Android
 /// (a proximity alert), `HomeAwayBridge` in AppDelegate.swift on iOS
@@ -54,7 +56,7 @@ class ChannelHomeAway implements HomeAwayPlatform {
     try {
       return await _channel.invokeMethod<T>(method, arguments);
     } on PlatformException catch (error) {
-      debugPrint('Home and away: $error');
+      noteProblem('Home and away', error);
       return null;
     } on MissingPluginException {
       return null;

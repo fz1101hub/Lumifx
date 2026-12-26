@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/hue/hue_models.dart';
+import '../../core/problems.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -58,7 +59,7 @@ class _LightBoardScreenState extends State<LightBoardScreen> {
                 transition: Duration.zero),
       );
     } on Object catch (error) {
-      debugPrint('Light board: $error');
+      noteProblem('Light board', error);
     }
   }
 

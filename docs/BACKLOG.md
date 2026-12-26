@@ -65,10 +65,23 @@ Status: `todo`, `doing`, `done` (merged on `main`, with the PR number).
 | 27 | Remote for guests: a QR code opens a page on the home Wi-Fi to pick a colour or effect from a safe list | done (#28) |
 | 28 | Family in sync through the bridge: scenes, stories, favourites and profiles the same on both parents' phones | done (#28): over the home Wi-Fi, phone to phone, as the bridge has no room for app data |
 | 29 | Switch off when leaving: the last one out switches the lights off, the hall lights up on coming home in the evening | done (#28) |
-| 30 | Watch: play, stop, favourites and bedtime from Wear OS and Apple Watch | done (#28): Wear OS through the playback notification, Apple Watch through the Live Activity; native watch apps described in docs/WATCH.md |
+| 30 | Watch: play, stop, favourites and bedtime from Wear OS and Apple Watch | done (#28): Wear OS through the playback notification, Apple Watch through the Live Activity; native watch apps in round 15 |
 
 Notes for round 14: sound recognition runs on the phone (no audio leaves
 it); the guest page is served on the local network only, behind a code
 shown on the phone; geofencing needs background location and its own
 privacy-policy section; the watch apps are native targets (Wear OS in
 Gradle, watchOS needs an Xcode step like the iOS widget).
+
+## Round 15: a home of your own, and out of the house
+
+| # | Feature | Status |
+|---|---------|--------|
+| 31 | A home of your own: features kept first or hidden, and a search that finds features too | done |
+| 32 | Full backup to a file: profiles, stars, routines, settings, stories and recordings | done |
+| 33 | Guided timing of light and sound: tap when they come together, the delay sets itself | done |
+| 34 | Report a problem: a technical summary without names or keys, sent only if the user wants | done |
+| 35 | The family's voice in the built-in stories too, with the lights following it | done |
+| 36 | Hue door and window sensors: a welcome light, a window left open, the treasure chest | done |
+| 37 | Control from outside the home (Hue remote API) | done; needs the registration (REMOTE.md) |
+| 38 | A real watch app (Wear OS, Apple Watch) and the iPhone widget | done; the stores need a Wear OS track and two Apple profiles (WATCH.md, IOS_WIDGET.md) |

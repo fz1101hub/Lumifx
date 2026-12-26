@@ -213,6 +213,8 @@ class PlaybackService : Service() {
         @SuppressLint("StaticFieldLeak")
         private var instance: PlaybackService? = null
 
+        val isRunning get() = instance != null
+
         /**
          * Started, and not in the foreground yet: Android ends an app that
          * stops its service in between, so the stop waits.

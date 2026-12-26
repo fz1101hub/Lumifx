@@ -9,6 +9,7 @@ import 'package:lumifx/src/core/hue/bridge_http_client.dart';
 import 'package:lumifx/src/core/hue/hue_bridge_client.dart';
 import 'package:lumifx/src/core/hue/hue_discovery.dart';
 import 'package:lumifx/src/core/hue/hue_models.dart';
+import 'package:lumifx/src/core/hue/hue_remote.dart';
 import 'package:lumifx/src/features/bridge/bridge_controller.dart';
 import 'package:lumifx/src/features/bridge/credential_store.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
@@ -363,4 +364,10 @@ class _FlakyStore implements CredentialStore {
 
   @override
   Future<void> saveOthers(List<HueCredentials> others) async {}
+
+  @override
+  Future<List<HueRemoteLink>> loadRemote() async => const [];
+
+  @override
+  Future<void> saveRemote(List<HueRemoteLink> links) async {}
 }

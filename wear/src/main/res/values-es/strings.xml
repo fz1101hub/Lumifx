@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stop">Detener</string>
+    <string name="bedtime">Hora de dormir</string>
+    <string name="favourites">Favoritos</string>
+    <string name="empty">Marca efectos como favoritos en LumiFX en el teléfono para verlos aquí.</string>
+    <string name="sent">Hecho</string>
+    <string name="look_at_phone">Sigue en el teléfono</string>
+    <string name="out_of_reach">Tu teléfono está fuera de alcance o no tiene LumiFX.</string>
+</resources>

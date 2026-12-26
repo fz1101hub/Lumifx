@@ -53,6 +53,8 @@ extension HueHealthCheck on HueBridgeClient {
       bridgeUpdateReady: bridgeUpdate is Map &&
           const {'anyreadytoinstall', 'allreadytoinstall'}
               .contains(bridgeUpdate['state']),
+      bridgeModel: config is Map ? config['modelid'] as String? : null,
+      bridgeSoftware: config is Map ? config['swversion'] as String? : null,
     );
   }
 }

@@ -19,6 +19,7 @@ import '../../core/hue/hue_schedules.dart';
 import '../../core/screen_wake.dart';
 import '../../core/sound/melody.dart';
 import '../../core/sound/sound_player.dart';
+import '../../core/problems.dart';
 import '../../core/sound/soundscape.dart';
 import '../bridge/bridge_controller.dart';
 import '../library/preferences_controller.dart';
@@ -35,6 +36,10 @@ enum PlaybackStatus { idle, starting, playing, paused }
 enum PlaybackNoticeKind {
   /// Playing on the bridge was requested while it cannot be reached.
   bridgeUnreachable,
+
+  /// The bridge is reached over the internet: too slow, and too many
+  /// commands, for an effect.
+  awayFromHome,
 
   /// Every light in the chosen room is on/off only; [PlaybackNotice.name]
   /// is the room.
@@ -216,6 +221,16 @@ class PlaybackController extends ChangeNotifier {
 
   /// The effect playing, or the one that plays on the next [start].
   LightingEffect get effect => _effect;
+
+  /// How long the lamps take to show what they are told; null when
+  /// nothing plays.
+  Duration? get latency => _player?.output.latency;
+
+  /// Whether the lights are streamed to, rather than told one by one.
+  bool get isStreaming => _player?.output is EntertainmentLightOutput;
+
+  /// Where the effect playing is, by the clock its sound goes by.
+  Duration get position => _player?.position ?? Duration.zero;
 
   /// The playlist being played, if any.
   Playlist? get playlist => _playlist;
@@ -1119,6 +1134,10 @@ class PlaybackController extends ChangeNotifier {
             problem: _bridge.problem,
           ));
         }
+        if (_bridge.isAway) {
+          return _abortStart(
+              const PlaybackNotice(PlaybackNoticeKind.awayFromHome));
+        }
         final area = this.area;
         final rooms = roomGroups;
         if (area != null) {
@@ -1621,7 +1640,14 @@ class PlaybackController extends ChangeNotifier {
     _notice(PlaybackNotice(PlaybackNoticeKind.streamEnded, error: error));
   }
 
-  void _onBridgeChanged() => _notify();
+  void _onBridgeChanged() {
+    if (_bridge.isAway && _player != null && _activeLightIds.isNotEmpty) {
+      // Someone went out with the phone: the lamps go back as they were.
+      unawaited(stop());
+      _notice(const PlaybackNotice(PlaybackNoticeKind.awayFromHome));
+    }
+    _notify();
+  }
 
   /// The lamps have not answered for a while, or answer again: a fresh look
   /// at the bridge finds it at a new address, or says that it is gone.
@@ -1698,6 +1724,9 @@ class PlaybackController extends ChangeNotifier {
   }
 
   void _notice(PlaybackNotice notice) {
+    if (notice.error case final error?) {
+      noteProblem('Playback, ${notice.kind.name}', error);
+    }
     if (!_disposed) {
       _notices.add(notice);
     }

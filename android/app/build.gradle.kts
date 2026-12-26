@@ -83,4 +83,6 @@ flutter {
 dependencies {
     // Notification and service helpers for the phone-audio capture service.
     implementation("androidx.core:core-ktx:1.13.1")
+    // The favourites for the Wear OS app (wear/), and its taps.
+    implementation("com.google.android.gms:play-services-wearable:19.0.0")
 }

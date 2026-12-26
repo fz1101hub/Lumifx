@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../app_scope.dart';
 import '../../core/audio/audio_input.dart';
 import '../../core/effects/effect.dart';
+import '../../core/problems.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/playback_controller.dart';
@@ -165,7 +166,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
         });
       });
     } on Object catch (error) {
-      debugPrint('Birthday microphone: $error');
+      noteProblem('Birthday microphone', error);
       messenger.showSnackBar(SnackBar(content: Text(l10n.birthdayMicDenied)));
     }
   }

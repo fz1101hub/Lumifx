@@ -3,18 +3,47 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
+import '../../core/effects/effect.dart';
+import '../../core/problems.dart';
 import '../../core/speech/voice_recordings.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../effects/read_along.dart';
+import 'effect_library.dart';
 import 'scene_editor.dart';
-import 'user_story.dart';
 
-/// Records the lines of a story in the user's own voice: when the story
-/// plays, each recorded line is heard as the lights reach it.
+/// How many of a story's lines have a recording.
+extension RecordedLines on VoiceRecordings {
+  int countOf(String storyId, List<(int, String)> lines) =>
+      lines.where((line) => pathOf(storyId, line.$1) != null).length;
+}
+
+/// Records the lines of a story, the app's or the user's own, in the voice
+/// of the family: when the story plays, each recorded line is heard as the
+/// lights reach it.
 class VoiceRecordingScreen extends StatefulWidget {
-  const VoiceRecordingScreen({required this.story, super.key});
+  const VoiceRecordingScreen({
+    required this.storyId,
+    required this.lines,
+    super.key,
+  });
 
-  final UserStory story;
+  final String storyId;
+
+  /// What is told in one breath, and the second it comes at: a sentence
+  /// with lights of its own is a line of its own (see [spokenLinesOf]).
+  final List<(int, String)> lines;
+
+  /// The lines to record of [effect]; empty when it is not a story to
+  /// find again (a game, a timer, one made for one evening).
+  static List<(int, String)> linesOf(
+    LightingEffect effect,
+    AppLocalizations l10n,
+    EffectLibrary library,
+  ) =>
+      effect.kind != EffectKind.story || effect.isGenerated
+          ? const []
+          : spokenLinesOf(effect, narrationOf(effect, l10n, library));
 
   /// The longest a line may be.
   static const maxLength = Duration(seconds: VoiceRecordings.longest);
@@ -29,6 +58,7 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
   late VoicePlayer _player;
   int? _recording;
   Timer? _limit;
+  final _cards = <int, GlobalKey>{};
 
   @override
   void didChangeDependencies() {
@@ -61,7 +91,7 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
       return;
     }
     try {
-      final path = await _voices.newPath(widget.story.id, at);
+      final path = await _voices.newPath(widget.storyId, at);
       await _recorder.start(path);
       if (!mounted) {
         await _recorder.stop();
@@ -70,7 +100,7 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
       setState(() => _recording = at);
       _limit = Timer(VoiceRecordingScreen.maxLength, () => unawaited(_stop()));
     } on Object catch (error) {
-      debugPrint('Recording: $error');
+      noteProblem('Recording', error);
       messenger.showSnackBar(SnackBar(content: Text(l10n.recordingDenied)));
     }
   }
@@ -83,9 +113,44 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
       return;
     }
     await _recorder.stop();
-    _voices.saved(widget.story.id, at);
+    _voices.saved(widget.storyId, at);
     if (mounted) {
       setState(() => _recording = null);
+    }
+  }
+
+  /// Straight on with the line after: a story is read in one go.
+  Future<void> _next(int at) async {
+    await _start(at);
+    final card = _cards[at]?.currentContext;
+    if (card != null && card.mounted) {
+      await Scrollable.ensureVisible(card,
+          alignment: 0.3, duration: const Duration(milliseconds: 250));
+    }
+  }
+
+  Future<void> _deleteAll() async {
+    final l10n = context.l10n;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.recordingsDeleteAll),
+        content: Text(l10n.recordingsDeleteAllText),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (sure ?? false) {
+      await _player.stop();
+      await _voices.deleteStory(widget.storyId);
     }
   }
 
@@ -93,9 +158,23 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final lines = widget.story.narration;
+    final lines = widget.lines;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.recordVoices)),
+      appBar: AppBar(
+        title: Text(l10n.recordVoices),
+        actions: [
+          ListenableBuilder(
+            listenable: _voices,
+            builder: (context, _) => IconButton(
+              tooltip: l10n.recordingsDeleteAll,
+              icon: const Icon(Icons.delete_sweep_outlined),
+              onPressed: _recording == null && _voices.hasAny(widget.storyId)
+                  ? _deleteAll
+                  : null,
+            ),
+          ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: _voices,
         builder: (context, _) => ListView(
@@ -104,12 +183,21 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
             Text(l10n.recordVoicesDescription,
                 style: theme.textTheme.bodyMedium),
             const SizedBox(height: 16),
-            if (lines.isEmpty) Text(l10n.recordingNoWords),
-            for (final (at, words) in lines)
+            if (lines.isEmpty)
+              Text(l10n.recordingNoWords)
+            else
+              Text(
+                l10n.recordedLines(
+                    _voices.countOf(widget.storyId, lines), lines.length),
+                style: theme.textTheme.titleSmall,
+              ),
+            const SizedBox(height: 8),
+            for (final (index, (at, words)) in lines.indexed)
               Builder(builder: (context) {
-                final path = _voices.pathOf(widget.story.id, at);
+                final path = _voices.pathOf(widget.storyId, at);
                 final recording = _recording == at;
                 return Card(
+                  key: _cards[at] ??= GlobalKey(),
                   color: recording ? theme.colorScheme.errorContainer : null,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
@@ -141,7 +229,7 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             spacing: 4,
                             children: [
-                              if (recording)
+                              if (recording) ...[
                                 FilledButton.icon(
                                   style: FilledButton.styleFrom(
                                     backgroundColor: theme.colorScheme.error,
@@ -150,8 +238,14 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
                                   onPressed: _stop,
                                   icon: const Icon(Icons.stop),
                                   label: Text(l10n.stopRecording),
-                                )
-                              else ...[
+                                ),
+                                if (index + 1 < lines.length)
+                                  FilledButton.tonalIcon(
+                                    onPressed: () => _next(lines[index + 1].$1),
+                                    icon: const Icon(Icons.skip_next),
+                                    label: Text(l10n.recordingNextLine),
+                                  ),
+                              ] else ...[
                                 if (path != null) ...[
                                   IconButton(
                                     tooltip: l10n.playRecording,
@@ -162,7 +256,7 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
                                     tooltip: l10n.deleteRecording,
                                     icon: const Icon(Icons.delete_outline),
                                     onPressed: () =>
-                                        _voices.delete(widget.story.id, at),
+                                        _voices.delete(widget.storyId, at),
                                   ),
                                 ],
                                 FilledButton.tonalIcon(

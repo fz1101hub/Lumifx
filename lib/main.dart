@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'src/app.dart';
 import 'src/core/calendar/calendar_source.dart';
@@ -11,19 +12,23 @@ import 'src/features/tv/plugin_camera_input.dart';
 import 'src/core/live_activity.dart';
 import 'src/core/nfc/nfc_writer.dart';
 import 'src/core/notification_lights_platform.dart';
+import 'src/core/phone_files.dart';
 import 'src/core/photos/photo_picker.dart';
+import 'src/core/problems.dart';
 import 'src/core/speech/speaker.dart';
 import 'src/core/speech/voice_recordings.dart';
 import 'src/core/weather/weather.dart';
 import 'src/core/hue/hue_discovery.dart';
 import 'src/features/bridge/bridge_controller.dart';
 import 'src/features/bridge/credential_store.dart';
+import 'src/features/bridge/remote_access.dart';
 import 'src/features/library/preferences_controller.dart';
 import 'src/features/shortcuts/app_shortcuts.dart';
 import 'src/features/shortcuts/home_widgets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  watchForProblems();
   // One quick platform call: Android 10+ can also feed Music Sync with
   // what the phone itself plays.
   final phoneAudio = await PhoneAudioInput.ifSupported();
@@ -37,6 +42,11 @@ Future<void> main() async {
   final bridge = BridgeController(
     store: credentials,
     discovery: discovery,
+    remote: RemoteAccess(
+      store: credentials,
+      openBrowser: (page) =>
+          launchUrl(page, mode: LaunchMode.externalApplication),
+    ),
   )..initialize();
   // Loaded before the first frame: nothing can be changed (and saved over
   // the stored scenes, profiles and stars) before they are read.
@@ -65,6 +75,7 @@ Future<void> main() async {
       liveActivity: ChannelLiveActivity(),
       calendar: ChannelCalendar(),
       homeAway: ChannelHomeAway(),
+      files: ChannelPhoneFiles(),
     ),
   );
 }

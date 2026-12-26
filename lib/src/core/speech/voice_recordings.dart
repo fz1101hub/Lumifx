@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
+import '../problems.dart';
 import 'speaker.dart';
 
 /// Lines of a user's story read in their own voice: one sound file per
@@ -34,6 +35,16 @@ abstract class VoiceRecordings extends ChangeNotifier {
   Future<void> rearrange(String storyId, Map<int, int> moves);
 
   Future<void> deleteStory(String storyId);
+
+  /// Every recording: its place (`<story>/<second>.m4a`) and its file.
+  Map<String, String> get files;
+
+  /// An empty folder beside the recordings for [replaceAll]; null where
+  /// there are none.
+  Future<Directory?> newFolder();
+
+  /// Puts the recordings in [folder] in place of all those here.
+  Future<void> replaceAll(Directory folder);
 }
 
 /// For tests and platforms without files.
@@ -62,6 +73,15 @@ class NoVoiceRecordings extends VoiceRecordings {
 
   @override
   Future<void> deleteStory(String storyId) async {}
+
+  @override
+  Map<String, String> get files => const {};
+
+  @override
+  Future<Directory?> newFolder() async => null;
+
+  @override
+  Future<void> replaceAll(Directory folder) async {}
 }
 
 /// Recordings as files under [root]: `<story>/<second>.m4a`.
@@ -103,7 +123,7 @@ class FileVoiceRecordings extends VoiceRecordings {
       }
       notifyListeners();
     } on Object catch (error) {
-      debugPrint('Voices: $error');
+      noteProblem('Voices', error);
     }
   }
 
@@ -185,6 +205,49 @@ class FileVoiceRecordings extends VoiceRecordings {
     }
     _index.remove(folderOf(storyId));
     notifyListeners();
+  }
+
+  @override
+  Map<String, String> get files => {
+        if (_dir case final dir?)
+          for (final MapEntry(key: story, value: lines) in _index.entries)
+            for (final at in lines)
+              '$story/$at.m4a': '${dir.path}/$story/$at.m4a',
+      };
+
+  @override
+  Future<Directory?> newFolder() async {
+    final folder = Directory('${(await _ready()).path}.new');
+    if (folder.existsSync()) {
+      await folder.delete(recursive: true);
+    }
+    return folder.create(recursive: true);
+  }
+
+  @override
+  Future<void> replaceAll(Directory folder) async {
+    final dir = await _ready();
+    final old = Directory('${dir.path}.old');
+    if (old.existsSync()) {
+      await old.delete(recursive: true);
+    }
+    final had = dir.existsSync();
+    if (had) {
+      await dir.rename(old.path);
+    }
+    try {
+      await folder.rename(dir.path);
+    } on Object {
+      if (had) {
+        await old.rename(dir.path);
+      }
+      rethrow;
+    }
+    if (had) {
+      await old.delete(recursive: true);
+    }
+    _index.clear();
+    await load();
   }
 }
 
@@ -318,7 +381,7 @@ class AudioplayersVoicePlayer implements VoicePlayer {
         onStart?.call();
       }
     } on Object catch (error) {
-      debugPrint('Voice: $error');
+      noteProblem('Voice', error);
       if (generation == _generation) {
         onStart?.call();
       }

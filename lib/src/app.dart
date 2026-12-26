@@ -8,12 +8,14 @@ import 'core/calendar/calendar_source.dart';
 import 'core/home_away_platform.dart';
 import 'core/audio/audio_input.dart';
 import 'core/background_playback.dart';
+import 'core/hue/hue_contact.dart';
 import 'core/hue/hue_discovery.dart';
 import 'core/screen_wake.dart';
 import 'core/sound/sound_player.dart';
 import 'features/tv/camera_input.dart';
 import 'features/buttons/hue_button_listener.dart';
 import 'features/effects/read_aloud.dart';
+import 'core/phone_files.dart';
 import 'core/photos/photo_picker.dart';
 import 'core/live_activity.dart';
 import 'core/nfc/nfc_writer.dart';
@@ -32,6 +34,7 @@ import 'features/effects/playing_route.dart';
 import 'features/home/home_screen.dart';
 import 'features/kids/kids_mode.dart';
 import 'features/house/calendar_lights.dart';
+import 'features/house/door_watch.dart';
 import 'features/house/home_away.dart';
 import 'features/library/effect_library.dart';
 import 'features/onboarding/onboarding_screen.dart';
@@ -68,6 +71,7 @@ class LumiFxApp extends StatefulWidget {
     this.liveActivity = const NoLiveActivity(),
     this.calendar = const NoCalendar(),
     this.homeAway = const NoHomeAway(),
+    this.files = const NoPhoneFiles(),
     this.locale,
     @visibleForTesting this.fontFallback,
     super.key,
@@ -128,6 +132,9 @@ class LumiFxApp extends StatefulWidget {
 
   /// The phone's own geofencing, for leaving and coming home.
   final HomeAwayPlatform homeAway;
+
+  /// The system's file picker, for backups.
+  final PhoneFiles files;
   final VoiceRecorder voiceRecorder;
   final VoicePlayer voicePlayer;
 
@@ -152,6 +159,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
   late final VoiceRecordings _voices = widget.voices ?? NoVoiceRecordings();
   late final LinkHandler _links;
   late final HueButtonListener _buttons;
+  late final DoorWatch _doors;
   late final ReadAloud _readAloud;
   late final NotificationLightsSync _notificationLights;
   late final CalendarLightsSync _calendarLights;
@@ -200,6 +208,13 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       preferences: widget.preferences,
       playback: _playback,
       library: _library,
+    )..start();
+    _doors = DoorWatch(
+      bridge: widget.bridge,
+      preferences: widget.preferences,
+      playback: _playback,
+      clock: widget.clock,
+      onLeftOpen: _showLeftOpen,
     )..start();
     _readAloud = ReadAloud(
       playback: _playback,
@@ -431,6 +446,25 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       ));
   }
 
+  void _showLeftOpen(HueContactSensor door) {
+    final context = _navigatorKey.currentContext;
+    final messenger = _messengerKey.currentState;
+    if (context == null || messenger == null) {
+      return;
+    }
+    final l10n = context.l10n;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        duration: const Duration(seconds: 10),
+        content: Text(l10n.doorLeftOpen(door.name)),
+        action: SnackBarAction(
+          label: l10n.doorIKnow,
+          onPressed: () => _doors.hush(door),
+        ),
+      ));
+  }
+
   @override
   void didChangeAccessibilityFeatures() {
     final features =
@@ -451,10 +485,17 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       if (_playback.status != PlaybackStatus.playing ||
           !_playback.keepPlayingInBackground) {
         _buttons.pause();
+        _doors.pause();
       }
     } else if (state == AppLifecycleState.resumed) {
       _buttons.resume();
+      _doors.resume();
       _calendarLights.resumed();
+      // Perhaps home again, or no longer.
+      if (widget.bridge.isAway ||
+          widget.bridge.status == BridgeStatus.unreachable) {
+        unawaited(widget.bridge.refresh(lookHome: true));
+      }
     }
   }
 
@@ -476,6 +517,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     widget.bridge.removeListener(_maybeWelcome);
     unawaited(_notices?.cancel());
     _buttons.dispose();
+    _doors.dispose();
     _readAloud.dispose();
     _notificationLights.dispose();
     _calendarLights.dispose();
@@ -520,7 +562,9 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       liveActivity: widget.liveActivity,
       calendar: widget.calendar,
       calendarLights: _calendarLights,
+      doors: _doors,
       homeAway: widget.homeAway,
+      files: widget.files,
       child: MaterialApp(
         navigatorKey: _navigatorKey,
         scaffoldMessengerKey: _messengerKey,

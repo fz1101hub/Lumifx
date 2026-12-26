@@ -3,6 +3,8 @@ import CryptoKit
 import EventKit
 import Flutter
 import UIKit
+import UniformTypeIdentifiers
+import WatchConnectivity
 import WidgetKit
 
 #if canImport(ActivityKit)
@@ -18,6 +20,8 @@ import WidgetKit
     // Woken in the background by crossing the circle around home: the
     // location manager's delegate must exist before the event arrives.
     HomeAwayBridge.shared.start()
+    // Woken by a tap on the watch, too.
+    WatchBridge.shared.start()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
@@ -25,6 +29,7 @@ import WidgetKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LumiFXWidgetData") {
       WidgetData.register(with: registrar)
+      WatchBridge.shared.attach(registrar.messenger())
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LumiFXLiveActivity") {
       LiveActivityBridge.register(with: registrar)
@@ -34,6 +39,9 @@ import WidgetKit
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LumiFXHomeAway") {
       HomeAwayBridge.register(with: registrar)
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LumiFXFiles") {
+      FilesBridge.register(with: registrar)
     }
   }
 }
@@ -58,14 +66,124 @@ class WidgetData: NSObject, FlutterPlugin {
       return
     }
     if let arguments = call.arguments,
-      let defaults = UserDefaults(suiteName: WidgetData.appGroup),
       let data = try? JSONSerialization.data(withJSONObject: arguments),
       let json = String(data: data, encoding: .utf8)
     {
-      defaults.set(json, forKey: "content")
-      WidgetCenter.shared.reloadAllTimelines()
+      WatchBridge.shared.send(json)
+      if let defaults = UserDefaults(suiteName: WidgetData.appGroup) {
+        defaults.set(json, forKey: "content")
+        WidgetCenter.shared.reloadAllTimelines()
+      }
     }
     result(nil)
+  }
+}
+
+/// The iPhone's side of the Apple Watch app (ios/LumiFXWatch,
+/// docs/WATCH.md): the favourites go to the watch, links come back from it
+/// and reach the app like any other `lumifx://` link.
+class WatchBridge: NSObject, WCSessionDelegate {
+  static let shared = WatchBridge()
+
+  /// An effect plays on the lights, also with the phone locked.
+  var playing = false
+
+  private var navigation: FlutterMethodChannel?
+
+  /// The last favourites; nil until the app is up and can take a link.
+  private var content: String?
+
+  /// Asked for while LumiFX slept: iOS lets no one open it from the watch,
+  /// so it is done when the user does, soon after.
+  private var waiting: (link: String, since: Date)?
+
+  func start() {
+    guard WCSession.isSupported() else { return }
+    WCSession.default.delegate = self
+    WCSession.default.activate()
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(opened),
+      name: UIApplication.didBecomeActiveNotification, object: nil)
+  }
+
+  func attach(_ messenger: FlutterBinaryMessenger) {
+    navigation = FlutterMethodChannel(
+      name: "flutter/navigation", binaryMessenger: messenger,
+      codec: FlutterJSONMethodCodec.sharedInstance())
+  }
+
+  /// The watch keeps the last one, also when it is away now.
+  func send(_ json: String) {
+    let starting = content == nil
+    content = json
+    if starting {
+      opened()
+    }
+    guard WCSession.isSupported() else { return }
+    let session = WCSession.default
+    if session.activationState == .activated && session.isWatchAppInstalled {
+      try? session.updateApplicationContext(["content": json])
+    }
+  }
+
+  @objc private func opened() {
+    guard content != nil, UIApplication.shared.applicationState != .background else { return }
+    if let waiting = waiting, waiting.since.timeIntervalSinceNow > -120 {
+      open(waiting.link)
+    }
+    waiting = nil
+  }
+
+  private func open(_ link: String) {
+    navigation?.invokeMethod("pushRouteInformation", arguments: ["location": link])
+  }
+
+  func session(
+    _ session: WCSession, didReceiveMessage message: [String: Any],
+    replyHandler: @escaping ([String: Any]) -> Void
+  ) {
+    DispatchQueue.main.async {
+      guard let link = message["open"] as? String, link.hasPrefix("lumifx://app/") else {
+        replyHandler(["done": false])
+        return
+      }
+      // Asleep in the background it would be suspended halfway.
+      let able =
+        self.content != nil
+        && (self.playing || UIApplication.shared.applicationState != .background)
+      if able {
+        self.open(link)
+      } else {
+        self.waiting = (link, Date())
+      }
+      replyHandler(["done": able])
+    }
+  }
+
+  func session(
+    _ session: WCSession, activationDidCompleteWith state: WCSessionActivationState,
+    error: Error?
+  ) {
+    sendAgain()
+  }
+
+  /// The watch app was just installed, or another watch is on the wrist.
+  func sessionWatchStateDidChange(_ session: WCSession) {
+    sendAgain()
+  }
+
+  func sessionDidBecomeInactive(_ session: WCSession) {}
+
+  func sessionDidDeactivate(_ session: WCSession) {
+    session.activate()
+  }
+
+  private func sendAgain() {
+    DispatchQueue.main.async {
+      if let content = self.content {
+        self.send(content)
+      }
+    }
   }
 }
 
@@ -97,6 +215,7 @@ class LiveActivityBridge: NSObject, FlutterPlugin {
   }
 
   func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    WatchBridge.shared.playing = call.method == "update"
     #if canImport(ActivityKit)
       guard #available(iOS 16.1, *) else {
         result(false)
@@ -229,6 +348,104 @@ class CalendarBridge: NSObject, FlutterPlugin {
     default:
       result(FlutterMethodNotImplemented)
     }
+  }
+}
+
+/// `com.lumifx/files`: files the user keeps where they like, through the
+/// system's document picker. `save` puts a copy of `path` in the place
+/// chosen; `open` copies the file chosen to `path`; both answer false when
+/// the user goes back. `share` hands a text to another app.
+class FilesBridge: NSObject, FlutterPlugin, UIDocumentPickerDelegate {
+  /// The call waiting for the picker, and where to put the file chosen
+  /// (nil while saving).
+  private var pending: FlutterResult?
+  private var destination: URL?
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: "com.lumifx/files", binaryMessenger: registrar.messenger())
+    registrar.addMethodCallDelegate(FilesBridge(), channel: channel)
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    let arguments = call.arguments as? [String: Any] ?? [:]
+    guard let presenter = FilesBridge.presenter else {
+      result(FlutterError(code: "picker", message: "No window", details: nil))
+      return
+    }
+    switch call.method {
+    case "save", "open":
+      guard let path = arguments["path"] as? String else {
+        result(FlutterError(code: "path", message: "No path", details: nil))
+        return
+      }
+      let url = URL(fileURLWithPath: path)
+      let saving = call.method == "save"
+      let picker =
+        saving
+        ? UIDocumentPickerViewController(forExporting: [url], asCopy: true)
+        : UIDocumentPickerViewController(forOpeningContentTypes: [.data], asCopy: true)
+      answer(false)
+      pending = result
+      destination = saving ? nil : url
+      picker.delegate = self
+      presenter.present(picker, animated: true)
+    case "share":
+      let sheet = UIActivityViewController(
+        activityItems: [arguments["text"] as? String ?? ""], applicationActivities: nil)
+      // On an iPad the sheet needs a place to come from.
+      sheet.popoverPresentationController?.sourceView = presenter.view
+      sheet.popoverPresentationController?.sourceRect = CGRect(
+        x: presenter.view.bounds.midX, y: presenter.view.bounds.midY, width: 1, height: 1)
+      presenter.present(sheet, animated: true)
+      result(true)
+    default:
+      result(FlutterMethodNotImplemented)
+    }
+  }
+
+  private func answer(_ value: Any) {
+    pending?(value)
+    pending = nil
+    destination = nil
+  }
+
+  func documentPicker(
+    _ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]
+  ) {
+    guard let to = destination else {
+      answer(true)
+      return
+    }
+    guard let from = urls.first else {
+      answer(false)
+      return
+    }
+    do {
+      let files = FileManager.default
+      if files.fileExists(atPath: to.path) {
+        try files.removeItem(at: to)
+      }
+      try files.moveItem(at: from, to: to)
+      answer(true)
+    } catch {
+      answer(FlutterError(code: "copy", message: error.localizedDescription, details: nil))
+    }
+  }
+
+  func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+    answer(false)
+  }
+
+  private static var presenter: UIViewController? {
+    let windows = UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .flatMap { $0.windows }
+    var top = (windows.first { $0.isKeyWindow } ?? windows.first)?.rootViewController
+    while let next = top?.presentedViewController {
+      top = next
+    }
+    return top
   }
 }
 

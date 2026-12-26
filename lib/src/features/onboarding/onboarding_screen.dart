@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
+import '../backup/backup_screen.dart';
 import '../bridge/bridge_setup_screen.dart';
 import '../common/app_text.dart';
 
@@ -60,6 +61,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         body: l10n.onboardingWelcomeBody,
         actions: [
           FilledButton(onPressed: _next, child: Text(l10n.next)),
+          if (AppScope.of(context).files.isSupported)
+            TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const BackupScreen()),
+              ),
+              child: Text(l10n.backupHaveOne),
+            ),
         ],
       ),
       _Page(

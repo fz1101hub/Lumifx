@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
 import '../color/light_color.dart';
 import 'hue_buttons.dart';
+import 'hue_contact.dart';
 import 'hue_exceptions.dart';
 import 'hue_automations.dart';
 import 'hue_health.dart';
@@ -56,10 +58,15 @@ class HueBridgeClient {
     required this.host,
     required http.Client client,
     this.applicationKey,
+    this.isRemote = false,
   }) : _client = client;
 
   final String host;
   final String? applicationKey;
+
+  /// Over the internet: switches and scenes, but nothing many times a
+  /// second, and no event stream.
+  final bool isRemote;
   final http.Client _client;
 
   static const _timeout = Duration(seconds: 6);
@@ -322,21 +329,107 @@ class HueBridgeClient {
 
   /// Button presses as they happen, from the bridge's event stream. The
   /// stream ends when the connection drops; listen again to reconnect.
-  Stream<HueButtonEvent> buttonEvents() async* {
-    await for (final data in _events()) {
-      yield* Stream.fromIterable(buttonEventsOf(data));
-    }
+  Stream<HueButtonEvent> buttonEvents() => _events().expand(buttonEventsOf);
+
+  /// The contact sensors on doors and windows. None on a bridge too old
+  /// for them.
+  Future<List<HueContactSensor>> fetchContactSensors() async {
+    final results = await Future.wait([
+      _resources('contact').catchError(_noResources,
+          test: (error) => error is HueException && error.isGone),
+      _resources('device'),
+    ]);
+    return contactSensorsOf(results[0], results[1]);
   }
 
-  /// Motion on the bridge's motion sensors, while listened to.
-  Stream<HueMotionEvent> motionEvents() async* {
-    await for (final data in _events()) {
-      yield* Stream.fromIterable(motionEventsOf(data));
-    }
+  /// The sensors that tell when someone goes by: motion sensors first,
+  /// then doors.
+  Future<List<HueMotionSensor>> fetchPassageSensors() async {
+    final results = await Future.wait<Object>([
+      fetchMotionSensors(),
+      fetchContactSensors()
+          .catchError((Object _) => const <HueContactSensor>[]),
+    ]);
+    return [
+      ...results[0] as List<HueMotionSensor>,
+      for (final contact in results[1] as List<HueContactSensor>)
+        HueMotionSensor(id: contact.id, name: contact.name, isContact: true),
+    ];
   }
 
-  /// The `data:` lines of the bridge's event stream.
-  Stream<String> _events() async* {
+  /// Doors and windows opening and closing, while listened to.
+  Stream<HueContactEvent> contactEvents() => _events().expand(contactEventsOf);
+
+  /// Someone going by, while listened to: motion on a motion sensor, or a
+  /// door with a contact sensor opening.
+  Stream<HueMotionEvent> passageEvents() => _events().expand((data) => [
+        ...motionEventsOf(data),
+        for (final change in contactEventsOf(data))
+          HueMotionEvent(sensorId: change.sensorId, motion: change.isOpen),
+      ]);
+
+  StreamController<String>? _live;
+
+  /// The `data:` lines of the bridge's event stream: one connection for all
+  /// who listen, since a bridge holds only a few, closed as the last one
+  /// stops. (Not an `async*`: that would close only at the next event.)
+  Stream<String> _events() {
+    if (_live case final live?) {
+      return live.stream;
+    }
+    StreamSubscription<String>? source;
+    var wanted = false;
+    late final StreamController<String> live;
+    void over([Object? error, StackTrace? stack]) {
+      if (identical(_live, live)) {
+        _live = null;
+      }
+      if (error != null) {
+        live.addError(error, stack);
+      }
+      unawaited(source?.cancel());
+      unawaited(live.close());
+    }
+
+    Future<void> connect() async {
+      try {
+        final lines = (await _openEvents())
+            .transform(utf8.decoder)
+            .transform(const LineSplitter())
+            .listen(
+          (line) {
+            if (line.startsWith('data:')) {
+              live.add(line.substring(5).trim());
+            }
+          },
+          onError: over,
+          onDone: over,
+        );
+        source = lines;
+        if (!wanted) {
+          await lines.cancel();
+        }
+      } on Object catch (error, stack) {
+        over(error, stack);
+      }
+    }
+
+    live = StreamController<String>.broadcast(
+      onListen: () {
+        wanted = true;
+        unawaited(connect());
+      },
+      onCancel: () {
+        wanted = false;
+        if (!live.isClosed) {
+          over();
+        }
+      },
+    );
+    return (_live = live).stream;
+  }
+
+  Future<Stream<List<int>>> _openEvents() async {
     final request = http.Request('GET', Uri.https(host, '/eventstream/clip/v2'))
       ..headers.addAll({..._headers, 'accept': 'text/event-stream'});
     final response = await _client.send(request).timeout(_timeout);
@@ -347,13 +440,7 @@ class HueBridgeClient {
       throw HueException('Event stream refused (${response.statusCode})',
           statusCode: response.statusCode);
     }
-    final lines =
-        response.stream.transform(utf8.decoder).transform(const LineSplitter());
-    await for (final line in lines) {
-      if (line.startsWith('data:')) {
-        yield line.substring(5).trim();
-      }
-    }
+    return response.stream;
   }
 
   /// The effects the bridge plays at set times (see [HueEffectSchedule]).
@@ -926,6 +1013,19 @@ class HueBridgeClient {
   Future<void> setGroupedLight(
           String groupedLightId, HueLightCommand command) =>
       _put('grouped_light/$groupedLightId', command.toJson());
+
+  /// The rooms' and zones' `grouped_light` services with a lamp on.
+  Future<Set<String>> fetchLitGroups() async => {
+        for (final group in await _resources('grouped_light'))
+          if ((group['id'], group['on']) case (final String id, {'on': true}))
+            id,
+      };
+
+  /// The lamps of a group dim and come back once, by themselves.
+  Future<void> breathe(String groupedLightId) =>
+      _put('grouped_light/$groupedLightId', {
+        'alert': {'action': 'breathe'},
+      });
 
   Future<List<Map<String, Object?>>> _resources(String type) async {
     final response = await _client

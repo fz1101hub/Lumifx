@@ -279,6 +279,11 @@ is no JSON at all is copied to `lumifx.preferences.v1.broken` before
 anything is written over it; a store that cannot be read is tried three
 times, and if it still fails nothing is written until the next start.
 
+`exportAll`/`restoreAll` give and take the same JSON for a backup, less what
+is this phone's own (`_ofThisPhone`: its mark on the bridge, the circle
+around home, the calendar, kids mode's lock). A new value saved in
+`_snapshot` and read in `_apply` is in the backup too.
+
 ### Kids mode (`lib/src/features/kids`)
 
 `KidsModeScreen` is a route named `/kids` under a `PopScope` that cannot
@@ -300,6 +305,13 @@ start; `ReadAloud` plays a recorded line in place of the system voice,
 and plays recordings even with Read aloud off. When a story is edited,
 `rearrange` moves each recording to its line's new second and deletes those
 of lines taken out. Moments at the same second are one line.
+
+The app's own stories are recorded the same way, under the effect's id
+(`VoiceRecordingScreen.linesOf`, `FamilyVoicesScreen`). What is recorded
+there is `spokenLinesOf`, not the lines on screen: a sentence with lights
+of its own is a recording of its own, so the lights wait for each. The key
+is the second a line comes at: an update that moves a line of a story must
+`rearrange` its recordings, or they are no longer heard.
 
 ### Speech and photos
 
@@ -644,12 +656,14 @@ of lines taken out. Moments at the same second are one line.
 ### Halloween party and motion events (`lib/src/features/fun/haunted_party*.dart`, `lib/src/core/hue/hue_buttons.dart`)
 
 - `HueBridgeClient` reads the `data:` lines of the bridge's event stream
-  (`/eventstream/clip/v2`) once, for both `buttonEvents()` and the new
-  `motionEvents()`. `motionEventsOf` picks the `motion` resources, reads
+  (`/eventstream/clip/v2`) over one connection, for all who listen to
+  `buttonEvents()`, `contactEvents()` and `passageEvents()` (motion, or a
+  door opening); it closes at once as the last one stops, which an
+  `async*` would do only at the next event. `motionEventsOf` picks the `motion` resources, reads
   `motion_report.motion` (newer firmware) or `motion.motion`, and names
   the sensor by the last part of its `id_v1` (`/sensors/<id>`): the
   older-API id that `fetchMotionSensors` lists (`HueMotionSensor`, as
-  for the night path).
+  for the night path). `fetchPassageSensors` adds the contact sensors.
 - `HauntedPartyScreen` listens only while the party is started and the
   screen is open; when the stream fails or ends it listens again after
   5 s. Motion from the chosen sensor scares unless the last scare was
@@ -1004,6 +1018,74 @@ iOS lists the languages in `CFBundleLocalizations`.
 - On the watch: the playback notification's Next favourite and Bedtime
   actions (shown on Wear OS) come back as `action` on
   `com.lumifx/background`; see `docs/WATCH.md`.
+
+### Round 15 notes
+
+- The home as the user wants it: every place to go is one `AppFeature` in
+  `lib/src/features/home/app_features.dart` (stable id, group, icon, words
+  from the localisations, screen, what it needs). The home, Parties and
+  games, `HomeCustomizeScreen` and the search all read that list, so a new
+  screen is added there once. `PreferencesController.homePinned` (at most
+  12, in order) come first on the home; `homeHidden` are left out of the
+  lists but still found by `searchFeatures`, which also looks at what is
+  inside a screen (`contents`: night path is in Around the house).
+
+- Backup (`lib/src/features/backup/`): `BackupFile` writes one file, an
+  entry at a time in another isolate (so an hour of recordings need not fit
+  in memory): a header, `lumifx.json` (zlib), one entry for each recording
+  and an `end` entry with their number, which tells a file cut short. With
+  a password each entry is ChaCha20-Poly1305, its number the nonce, the key
+  from PBKDF2-HMAC-SHA256 with the file's own salt (AES-GCM in pure Dart
+  manages about 1 MB/s, this 25). Recordings are unpacked beside the
+  others and take their place in one rename. Files go in and out through
+  `PhoneFiles` (`com.lumifx/files`: FilesChannel.kt, `FilesBridge` in
+  AppDelegate.swift), the system's own picker, so no storage permission.
+
+- Guided timing (`lib/src/features/settings/sound_timing*.dart`): ten taps
+  along with a tick every 1.2 s, then ten with a flash; the first two of
+  each are warm-up. `BeatTaps` takes the median of the others after the
+  beat, by `PlaybackController.position` (the clock the tune sets), so the
+  screen's own delay and the person's habit of tapping early are in both
+  and cancel out: the difference is `soundDelay`. Taps further than 90 ms
+  from the middle on the whole are asked for again. Then both play
+  together, with two buttons that move the delay by 40 ms. Leaving before
+  the end puts the old delay back.
+
+- Problem report (`lib/src/core/problems.dart`,
+  `lib/src/features/settings/problem_report*.dart`): where the app goes on
+  after an error it calls `noteProblem(area, error)` instead of
+  `debugPrint`; `watchForProblems` adds the uncaught ones. `ProblemLog`
+  keeps the last 30 in memory, with the error's type, its number and a
+  line of ours, never its message, which may hold an address or a path.
+  `ProblemReport` takes only kinds and numbers, and a test looks for names
+  and keys in it. `appVersion` must match pubspec.yaml (tested); releases
+  pass `LUMIFX_BUILD`.
+
+- Doors and windows (`lib/src/core/hue/hue_contact.dart`,
+  `lib/src/features/house/door*.dart`): the `contact` resource exists
+  only in the v2 API, so unlike the night path no rule on the bridge can
+  use it, and `DoorWatch` does the work while LumiFX is open: it listens
+  only when there is a `DoorRule` or a screen `look`s. It listens first,
+  then asks what is open, so nothing between is missed. A welcome lights
+  the room only if `grouped_light` says it is off. A door left open is
+  told of once: an amber `flash` over what plays, else `breathe` on the
+  rooms with a lamp on, never where it is dark. In the treasure hunt a
+  contact sensor can be the box to open at the end.
+
+- Control from anywhere (`lib/src/core/hue/hue_remote.dart`,
+  `lib/src/features/bridge/remote_*.dart`): see REMOTE.md.
+  `BridgeController.client` is the remote one while `isAway`; code that
+  sends many commands a second must check it.
+
+- Watch apps (WATCH.md): `ShortcutsBridge` publishes up to twelve
+  favourites through `HomeWidgets.update`; the native side hands them to the
+  widget and to the watch (`Watch.kt`, `WatchBridge` in AppDelegate.swift).
+  A tap on the watch comes back as a `lumifx://app/…` link, pushed on the
+  navigation channel only if the app can act on it now: open, or playing
+  with the screen off.
+- iOS extensions (widget, watch) are not in the committed Xcode project:
+  `tool/add_ios_targets.rb` adds them in CI, and in a release only when
+  their profiles are there.
 
 ### Lights in time with sound
 

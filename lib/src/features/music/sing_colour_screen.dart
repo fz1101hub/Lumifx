@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
 import '../../core/audio/audio_input.dart';
+import '../../core/problems.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -104,12 +105,12 @@ class _SingColourScreenState extends State<SingColourScreen>
             setState(() => _sung = sung);
           }
         }, onError: (Object error) {
-          debugPrint('Sing microphone: $error');
+          noteProblem('Sing microphone', error);
           unawaited(_stop());
         }, onDone: () => unawaited(_stop()));
       });
     } on Object catch (error) {
-      debugPrint('Sing microphone: $error');
+      noteProblem('Sing microphone', error);
       messenger.showSnackBar(SnackBar(content: Text(l10n.singMicDenied)));
     } finally {
       if (mounted) {

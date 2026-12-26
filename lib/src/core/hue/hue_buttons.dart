@@ -77,30 +77,32 @@ List<HueButtonDevice> buttonDevicesOf(
   ]..sort((a, b) => a.name.compareTo(b.name));
 }
 
-/// The button presses in one `data:` line of the event stream (a JSON list
-/// of messages, each with a list of changed resources). Anything else is
-/// skipped.
-List<HueButtonEvent> buttonEventsOf(String data) {
+/// The changed resources of [type] in one `data:` line of the event stream
+/// (a JSON list of messages, each with a list of changed resources).
+/// Anything else is skipped.
+List<Map<Object?, Object?>> changesOf(String data, String type) {
   final Object? messages;
   try {
     messages = jsonDecode(data);
   } on FormatException {
     return const [];
   }
-  if (messages is! List) {
-    return const [];
-  }
   return [
-    for (final message in messages)
-      if (message is Map && message['data'] is List)
-        for (final resource in message['data'] as List)
-          if (resource is Map &&
-              resource['type'] == 'button' &&
-              resource['id'] is String)
-            if (_eventOf(resource['button']) case final String event)
-              HueButtonEvent(buttonId: resource['id'] as String, event: event),
+    if (messages is List)
+      for (final message in messages)
+        if (message is Map && message['data'] is List)
+          for (final resource in message['data'] as List)
+            if (resource is Map && resource['type'] == type) resource,
   ];
 }
+
+/// The button presses in one `data:` line of the event stream.
+List<HueButtonEvent> buttonEventsOf(String data) => [
+      for (final resource in changesOf(data, 'button'))
+        if ((resource['id'], _eventOf(resource['button']))
+            case (final String id, final String event))
+          HueButtonEvent(buttonId: id, event: event),
+    ];
 
 String? _eventOf(Object? button) {
   if (button is! Map) {
@@ -125,30 +127,12 @@ class HueMotionEvent {
 }
 
 /// The motion reports in one `data:` line of the event stream.
-List<HueMotionEvent> motionEventsOf(String data) {
-  final Object? messages;
-  try {
-    messages = jsonDecode(data);
-  } on FormatException {
-    return const [];
-  }
-  if (messages is! List) {
-    return const [];
-  }
-  return [
-    for (final message in messages)
-      if (message is Map && message['data'] is List)
-        for (final resource in message['data'] as List)
-          if (resource is Map &&
-              resource['type'] == 'motion' &&
-              resource['id_v1'] is String)
-            if (_motionOf(resource['motion']) case final bool motion)
-              HueMotionEvent(
-                sensorId: (resource['id_v1'] as String).split('/').last,
-                motion: motion,
-              ),
-  ];
-}
+List<HueMotionEvent> motionEventsOf(String data) => [
+      for (final resource in changesOf(data, 'motion'))
+        if ((resource['id_v1'], _motionOf(resource['motion']))
+            case (final String id, final bool motion))
+          HueMotionEvent(sensorId: id.split('/').last, motion: motion),
+    ];
 
 bool? _motionOf(Object? motion) {
   if (motion is! Map) {

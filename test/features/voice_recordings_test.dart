@@ -6,6 +6,8 @@ import 'package:lumifx/src/core/speech/speaker.dart';
 import 'package:lumifx/src/core/speech/voice_recordings.dart';
 import 'package:lumifx/src/features/bridge/bridge_controller.dart';
 import 'package:lumifx/src/features/bridge/credential_store.dart';
+import 'package:lumifx/src/features/effects/catalog/builtin_stories.dart';
+import 'package:lumifx/src/features/effects/catalog/effect_catalog.dart';
 import 'package:lumifx/src/features/effects/playback_controller.dart';
 import 'package:lumifx/src/features/effects/read_aloud.dart';
 import 'package:lumifx/src/features/library/effect_library.dart';
@@ -51,9 +53,18 @@ class _FakeVoicePlayer implements VoicePlayer {
   Future<void> play(String path,
       {VoidCallback? onStart, VoidCallback? onDone}) async {
     played.add(path);
-    onStart?.call();
-    onDone?.call();
+    starts = onStart;
+    ends = onDone;
+    if (prompt) {
+      onStart?.call();
+      onDone?.call();
+    }
   }
+
+  /// Answers at once unless a test takes over with [starts] and [ends].
+  bool prompt = true;
+  VoidCallback? starts;
+  VoidCallback? ends;
 
   @override
   Duration get startDelay => const Duration(milliseconds: 100);
@@ -174,6 +185,65 @@ void main() {
 
     await playback.pause();
     expect(player.stops, greaterThan(0));
+    readAloud.dispose();
+    await playback.stop(restore: false);
+    playback.dispose();
+  });
+
+  test('in a story of the app, the lights keep to the voice of the family',
+      () async {
+    final bridge = BridgeController(store: InMemoryCredentialStore());
+    await bridge.initialize();
+    final preferences = PreferencesController(store: InMemoryKeyValueStore());
+    final playback = PlaybackController(
+      effect: emeraldTrickster,
+      bridge: bridge,
+      preferences: preferences,
+      audioInput: FakeAudioInput(),
+      resolveEffect: effectById,
+      sound: FakeSoundPlayer(),
+      camera: FakeCameraInput(),
+    );
+    final voices = FileVoiceRecordings(() async => temp);
+    await voices.load();
+    // The golden spark (8 s) and its dash (10 s) are one line on screen,
+    // two to record.
+    for (final at in [8, 10]) {
+      await File(await voices.newPath(emeraldTrickster.id, at))
+          .writeAsBytes([1]);
+      voices.saved(emeraldTrickster.id, at);
+    }
+    final player = _FakeVoicePlayer()..prompt = false;
+    final readAloud = ReadAloud(
+      playback: playback,
+      preferences: preferences,
+      library: EffectLibrary(preferences),
+      speaker: _FakeSpeaker(),
+      locale: () => const Locale('en'),
+      voices: voices,
+      voicePlayer: player,
+    )..start();
+    Future<void> wait() =>
+        Future<void>.delayed(const Duration(milliseconds: 50));
+
+    await playback.start();
+    final lights = playback.player!
+      ..advance(const Duration(milliseconds: 7900));
+    await wait();
+    expect(player.played, [voices.pathOf(emeraldTrickster.id, 8)]);
+    lights.advance(const Duration(seconds: 1));
+    expect(lights.position, lessThan(const Duration(seconds: 8)),
+        reason: 'the spark waits for the voice');
+    player.starts!();
+    lights.advance(const Duration(seconds: 3));
+    await wait();
+    expect(lights.position, lessThan(const Duration(seconds: 12)));
+    expect(player.played, hasLength(1), reason: 'still telling of the spark');
+    player.ends!();
+    lights.advance(const Duration(milliseconds: 10));
+    await wait();
+    expect(player.played.last, voices.pathOf(emeraldTrickster.id, 10));
+
     readAloud.dispose();
     await playback.stop(restore: false);
     playback.dispose();

@@ -273,6 +273,15 @@ artifact, see RELEASE.md § 1b).
     profiles directly over the home Wi-Fi, end-to-end encrypted with a
     code read from the other phone's screen. Nothing reaches us or
     anybody else.
+  - **The watch app is not collection:** the favourites' names go to the
+    user's own watch through Google Play services, and taps come back;
+    nothing reaches us.
+  - **Backups are not collection:** the user saves a file with the
+    system's file picker, where they choose; nothing reaches us.
+  - **Problem reports are not automatic:** the user reads a summary
+    without names or keys and may share it with an app of their choice
+    (a user-initiated share, which Play leaves out of "shared"). Do not
+    declare "Crash logs" or "Diagnostics".
   - If Play insists on a "shared" answer, declare it shared with purpose
     App functionality; nothing else changes.
 - Is all of the user data collected by your app encrypted in transit?
@@ -285,8 +294,7 @@ artifact, see RELEASE.md § 1b).
   data types list, do **not** declare "Audio files" or "Voice or sound
   recordings"; audio is processed ephemerally on device and never stored
   or sent (Play's definition of "collected" excludes ephemeral processing).
-- Voice recordings: users can record their own voice for stories they
-  made, and a child can tell a dream aloud in the dream diary; the files
+- Voice recordings: users can record their own voice for stories, and a child can tell a dream aloud in the dream diary; the files
   stay on the device (Android backup is off) and are never transmitted.
   Not "collected" in Play's sense: do not declare "Voice or sound
   recordings".
@@ -321,6 +329,12 @@ artifact, see RELEASE.md § 1b).
   needs are stored on the device, encrypted with an Android Keystore key.
 - NFC stickers: the app writes a `lumifx://` link on a sticker the user
   holds to the phone and opens such links; nothing is collected.
+- Control from anywhere (only in builds registered with Philips Hue, see
+  REMOTE.md): after the user signs in on Philips Hue's page, commands to
+  their own bridge go through api.meethue.com while they are out, encrypted.
+  A transfer the user starts, to the maker of their own lights: nothing
+  reaches us, so nothing more to declare as collected. Read the form's
+  wording again before the first release with it.
 - Story maker and learning games: the hero's name stays in the story on
   the device and is not saved; speech uses the system text-to-speech.
   Nothing to declare.
@@ -387,8 +401,8 @@ answer that it is designed for adults who play with their families.
   not linked to the user's identity, not used for tracking, purpose **App
   Functionality**. (The place the user types is sent to Open-Meteo.
   Microphone audio, photos, camera frames and calendar times are processed
-  on device and not stored on any server; bridge credentials never leave
-  the device.) This matches
+  on device and not stored on any server; the key of the home network's
+  bridge never leaves the device.) This matches
   `NSPrivacyCollectedDataTypes` in `ios/Runner/PrivacyInfo.xcprivacy`.
 - Tracking: **No.**
 - Privacy manifest: `ios/Runner/PrivacyInfo.xcprivacy` (no tracking, no
@@ -403,8 +417,9 @@ answer that it is designed for adults who play with their families.
 **Export compliance:** `ITSAppUsesNonExemptEncryption` is `false`, so
 TestFlight does not ask on every build. The app uses only standard
 algorithms: TLS to the bridge (OS), OS secure storage, AES-128-GCM for
-the Hue DTLS stream and AES-256-GCM (key from PBKDF2) between the phones
-of a family, implemented with the open-source `pointycastle`
+the Hue DTLS stream, AES-256-GCM (key from PBKDF2) between the phones
+of a family and ChaCha20-Poly1305 (key from PBKDF2) for backups with a
+password, implemented with the open-source `pointycastle`
 library rather than taken from the OS. Standard, non-proprietary
 encryption falls under mass-market category 5D992.c: exempt from Apple's
 documentation requirements, but US law expects an annual self-
@@ -510,9 +525,15 @@ Paste this in "Notes for review":
 > a Stop button that opens the app, which stops the effect. No push
 > notifications are used.
 >
+> Wear OS / Apple Watch: the watch app shows the favourites, Stop and
+> Bedtime, and asks the paired phone to do what is tapped. It needs the
+> phone with LumiFX nearby; with LumiFX open on the phone, a favourite
+> tapped on the watch plays there.
+>
 > The app is not affiliated with Signify / Philips Hue.
 
-Leave out the Live Activities paragraph until the widget extension ships
+Leave out the watch paragraph where the watch app is not in the build
+(`docs/WATCH.md`), and the Live Activities paragraph until the widget extension ships
 in the build (`docs/IOS_WIDGET.md`): without it nothing is drawn on the
 lock screen. The Android-only paragraphs can stay in the App Store notes
 or be dropped there, and the iOS ones in Play's. A Play reviewer without

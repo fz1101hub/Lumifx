@@ -953,6 +953,69 @@ build before every store release.
 - [ ] The toy box, the savanna and Stromboli play to the end; "Hey Siri" finds
       the new names on iOS.
 
+## This round: your home, backup, problems, voices, sensors
+
+- [ ] Home › Customise the home (at the bottom, and in Settings): pin
+      Bedtime and Cinema mode, drag them into the other order, hide NFC
+      stickers. Back on the home: First for you with the two in that order,
+      NFC stickers gone; still so after a restart.
+- [ ] Search from the home: "night path" finds Around the house, "stickers"
+      finds the hidden NFC stickers; both open. Reset brings all back.
+
+- [ ] Settings › Backup, with two children, some stars, a story of your own
+      with a recorded line and a dream told aloud: save one with a password
+      (phone's files) and one without (a cloud drive). Phone and cloud show
+      `LumiFX <date>.lumifx`.
+- [ ] Delete the app, install it again: the first welcome page offers "I
+      have a backup". A wrong password is refused; with the right one the
+      dialog lists the children, stars and recordings; Restore: everything
+      is back, the recorded line plays, the bridge asks for its button.
+- [ ] Choose a photo instead of a backup: "not a LumiFX backup", nothing
+      changes. On an iPad the pickers open too.
+
+- [ ] Settings › Set it by tapping, on real lamps, with the phone's own
+      speaker: the delay ends within about 50 ms of zero and "Together" is
+      true. With a Bluetooth speaker: 100 to 400 ms, and the music box and
+      a story read aloud are then in time. Tapping at random asks again.
+
+- [ ] Settings › Report a problem, with the bridge unplugged for a minute
+      first: the summary lists the lamps by model and the bridge problem,
+      with no name of a room, lamp or child and no address. "Choose how to
+      send it" opens the system's share sheet with the same text.
+
+- [ ] Goblin Mine › Record your voice: Record, then Next line to the end.
+      Play it on the lamps with Read aloud off: your voice tells it, each
+      flash comes on its word even if you read slowly, and the card of the
+      story shows a microphone. Skip a line and turn Read aloud on: the
+      phone reads that one.
+
+- [ ] With a Hue contact sensor: Doors and windows shows it open and
+      closed within a second. Welcome light on a dark room, in the
+      evening: opening the door lights it; with a lamp already on nothing
+      changes. "If it stays open" 5 min, with lamps on in one room and off
+      in another: only the first breathes, once; the wall panel shows it in
+      red until "I know" or it closes.
+- [ ] Treasure hunt with the sensor on a box: after the last room the
+      phone asks to open the chest; opening it starts the golden lights.
+- [ ] Control from anywhere (a build with the registration, REMOTE.md):
+      Settings › Control from anywhere › Sign in opens the Hue page and comes
+      back connected. With Wi-Fi off the home says "Out of home", rooms and
+      scenes answer, an effect says it needs home. Leave home while an
+      effect plays: it stops and the lamps go back. Wi-Fi on: the app is on
+      the local network again after coming back to it.
+
+- [ ] Wear OS watch with both apps (same signature): the favourites show in
+      the phone's language and follow a change within seconds. With LumiFX
+      open on the phone, a favourite, Stop and Bedtime each say "Done" and
+      the lights follow; the same with the phone locked while an effect with
+      "Keep playing" is on. With LumiFX closed: "it goes on there", and the
+      unlocked phone opens it. Phone switched off: "out of reach".
+- [ ] Apple Watch (a build with its profile, WATCH.md): the same; with
+      LumiFX closed the effect starts when it is opened within two minutes.
+- [ ] iPhone widget (a build with its profile, IOS_WIDGET.md): the
+      favourites show, a tap plays one, and the lock screen shows the effect
+      playing with Stop.
+
 ## iPad and tablets
 
 - [ ] On an iPad (or a 10" Android tablet) in portrait: the home shows

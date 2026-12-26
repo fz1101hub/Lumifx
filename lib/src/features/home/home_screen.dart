@@ -2,20 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
-import '../automations/automations_screen.dart';
-import '../board/light_board_screen.dart';
-import '../alerts/sound_alerts_screen.dart';
-import '../bedtime/dream_diary_screen.dart';
-import '../bedtime/bedtime_screen.dart';
-import '../bedtime/monster_spray_screen.dart';
-import '../bedtime/moon_screen.dart';
-import '../bedtime/nap_light_screen.dart';
-import '../bedtime/tooth_fairy_screen.dart';
-import '../timers/interval_training_screen.dart';
-import '../timers/light_clock_screen.dart';
-import '../calm/feelings_screen.dart';
 import '../bedtime/ritual_screen.dart';
-import '../cinema/cinema_screen.dart';
 import '../bridge/bridge_controller.dart';
 import '../bridge/bridge_setup_screen.dart';
 import '../bridge/forget_bridge_dialog.dart';
@@ -24,29 +11,12 @@ import '../common/layout.dart';
 import '../effects/effect_list_screen.dart';
 import '../effects/effect_palette.dart';
 import '../effects/player_route.dart';
-import '../playlists/playlists_screen.dart';
-import '../calm/breathing_screen.dart';
-import '../fun/fun_screen.dart';
-import '../family/family_sync_screen.dart';
-import '../guests/guest_remote_screen.dart';
-import '../house/automations_calendar_screen.dart';
-import '../house/calendar_lights_screen.dart';
-import '../house/home_away_screen.dart';
-import '../house/house_screen.dart';
-import '../house/light_health_screen.dart';
-import '../kids/kids_mode.dart';
-import '../links/nfc_stickers_screen.dart';
-import '../notifications/notification_lights_screen.dart';
-import '../music_box/music_box_screen.dart';
-import '../rooms/rooms_screen.dart';
 import '../routines/kid_routine.dart';
 import '../routines/routines_screen.dart';
-import '../routines/weekly_report_screen.dart';
 import '../search/effect_search.dart';
 import '../settings/settings_screen.dart';
-import '../tales/tale_maker_screen.dart';
-import '../timers/timers_screen.dart';
-import '../weather/weather_screen.dart';
+import 'app_features.dart';
+import 'home_customize_screen.dart';
 import 'seasons.dart';
 import 'wall_panel_screen.dart';
 
@@ -75,11 +45,11 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           IconButton(
-            tooltip: l10n.searchEffects,
+            tooltip: l10n.searchEverything,
             icon: const Icon(Icons.search),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                  builder: (_) => const EffectSearchScreen()),
+                  builder: (_) => const EffectSearchScreen(features: true)),
             ),
           ),
           IconButton(
@@ -154,114 +124,39 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             _HomeGroup(
-              title: l10n.homeFamily,
-              entries: [
-                _HomeEntry(Icons.nights_stay_outlined, l10n.ritual,
-                    l10n.ritualSubtitle, () => const BedtimeRitualScreen()),
-                _HomeEntry(Icons.bedtime_outlined, l10n.bedtime,
-                    l10n.bedtimeSubtitle, () => const BedtimeScreen()),
-                _HomeEntry(Icons.wb_twilight, l10n.napLight,
-                    l10n.napLightSubtitle, () => const NapLightScreen()),
-                _HomeEntry(Icons.nightlight_round, l10n.moon, l10n.moonSubtitle,
-                    () => const MoonScreen()),
-                _HomeEntry(Icons.cloud_outlined, l10n.dreamDiary,
-                    l10n.dreamDiarySubtitle, () => const DreamDiaryScreen()),
-                _HomeEntry(Icons.auto_awesome, l10n.toothFairy,
-                    l10n.toothFairySubtitle, () => const ToothFairyScreen()),
-                _HomeEntry(
-                    Icons.sanitizer_outlined,
-                    l10n.monsterSpray,
-                    l10n.monsterSpraySubtitle,
-                    () => const MonsterSprayScreen()),
-                _HomeEntry(
-                    Icons.music_note_outlined,
-                    l10n.lullabies,
-                    l10n.lullabiesSubtitle,
-                    () => const MusicBoxScreen(festive: false)),
-                _HomeEntry(Icons.auto_stories_outlined, l10n.storyMaker,
-                    l10n.storyMakerSubtitle, () => const TaleMakerScreen()),
-                _HomeEntry(Icons.spa_outlined, l10n.breathe,
-                    l10n.breatheSubtitle, () => const BreathingScreen()),
-                _HomeEntry(Icons.mood, l10n.feelings, l10n.feelingsSubtitle,
-                    () => const FeelingsScreen()),
-                _HomeEntry(Icons.timer_outlined, l10n.timers,
-                    l10n.timersSubtitle, () => const TimersScreen()),
-                _HomeEntry(Icons.traffic_outlined, l10n.lightClock,
-                    l10n.lightClockSubtitle, () => const LightClockScreen()),
-                _HomeEntry(Icons.checklist, l10n.kidRoutines,
-                    l10n.kidRoutinesSubtitle, () => const RoutinesScreen()),
-                _HomeEntry(
-                    Icons.insights_outlined,
-                    l10n.weeklyReport,
-                    l10n.weeklyReportSubtitle,
-                    () => const WeeklyReportScreen()),
-                _HomeEntry(Icons.celebration_outlined, l10n.fun,
-                    l10n.funSubtitle, () => const FunScreen()),
-                _HomeEntry(Icons.child_care, l10n.kidsMode,
-                    l10n.kidsModeSubtitle, () => const KidsSetupScreen()),
+              title: l10n.homePinned,
+              features: [
+                for (final id in preferences.homePinned)
+                  if (AppFeature.byId(id) case final feature?)
+                    if (feature.isAvailable(scope)) feature,
               ],
             ),
-            _HomeGroup(
-              title: l10n.homeMore,
-              entries: [
-                _HomeEntry(Icons.queue_music, l10n.playlists,
-                    l10n.playlistsSubtitle, () => const PlaylistsScreen()),
-                _HomeEntry(Icons.devices_outlined, l10n.familySync,
-                    l10n.familySyncSubtitle, () => const FamilySyncScreen()),
-                _HomeEntry(Icons.qr_code_2, l10n.guestRemote,
-                    l10n.guestRemoteSubtitle, () => const GuestRemoteScreen()),
-                _HomeEntry(Icons.hearing_outlined, l10n.soundAlerts,
-                    l10n.soundAlertsSubtitle, () => const SoundAlertsScreen()),
-                _HomeEntry(Icons.wb_sunny_outlined, l10n.weather,
-                    l10n.weatherSubtitle, () => const WeatherScreen()),
-                _HomeEntry(
-                    Icons.fitness_center,
-                    l10n.intervals,
-                    l10n.intervalsSubtitle,
-                    () => const IntervalTrainingScreen()),
-                _HomeEntry(Icons.movie_outlined, l10n.cinema,
-                    l10n.cinemaSubtitle, () => const CinemaScreen()),
-                _HomeEntry(Icons.nfc, l10n.nfcStickers,
-                    l10n.nfcStickersSubtitle, () => const NfcStickersScreen()),
-              ],
-            ),
-            if (bridge.isConnected)
+            for (final (group, title) in [
+              (FeatureGroup.family, l10n.homeFamily),
+              (FeatureGroup.more, l10n.homeMore),
+              (FeatureGroup.house, l10n.homeYourHome),
+            ])
               _HomeGroup(
-                title: l10n.homeYourHome,
-                entries: [
-                  _HomeEntry(Icons.meeting_room_outlined, l10n.roomsAndZones,
-                      l10n.roomsAndZonesSubtitle, () => const RoomsScreen()),
-                  _HomeEntry(Icons.alarm, l10n.routines, l10n.routinesSubtitle,
-                      () => const AutomationsScreen()),
-                  _HomeEntry(Icons.directions_walk, l10n.homeAway,
-                      l10n.homeAwaySubtitle, () => const HomeAwayScreen()),
-                  _HomeEntry(
-                      Icons.event_available_outlined,
-                      l10n.calendarLights,
-                      l10n.calendarLightsSubtitle,
-                      () => const CalendarLightsScreen()),
-                  _HomeEntry(
-                      Icons.calendar_view_week,
-                      l10n.automationsCalendar,
-                      l10n.automationsCalendarSubtitle,
-                      () => const AutomationsCalendarScreen()),
-                  _HomeEntry(Icons.house_outlined, l10n.house,
-                      l10n.houseSubtitle, () => const HouseScreen()),
-                  _HomeEntry(Icons.brush_outlined, l10n.lightBoard,
-                      l10n.lightBoardSubtitle, () => const LightBoardScreen()),
-                  _HomeEntry(
-                      Icons.health_and_safety_outlined,
-                      l10n.lightHealth,
-                      l10n.lightHealthSubtitle,
-                      () => const LightHealthScreen()),
-                  if (AppScope.of(context).notificationLights.isSupported)
-                    _HomeEntry(
-                        Icons.notifications_active_outlined,
-                        l10n.notificationLights,
-                        l10n.notificationLightsSubtitle,
-                        () => const NotificationLightsScreen()),
+                title: title,
+                features: [
+                  for (final feature in appFeatures)
+                    if (feature.group == group &&
+                        feature.isAvailable(scope) &&
+                        !preferences.homePinned.contains(feature.id) &&
+                        !preferences.homeHidden.contains(feature.id))
+                      feature,
                 ],
               ),
+            Center(
+              child: TextButton.icon(
+                icon: const Icon(Icons.tune),
+                label: Text(l10n.homeCustomize),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const HomeCustomizeScreen()),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -269,7 +164,6 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-/// One place to go from the home: an icon, a title, a line about it.
 /// What fits the time of day: the morning routine from 6 to 10, the
 /// bedtime ritual from half past six to ten in the evening.
 _HomeEntry? _nowEntry(AppLocalizations l10n, DateTime now) {
@@ -334,16 +228,21 @@ class _HomeEntry {
   final Widget Function() screen;
 }
 
-/// A titled group of [entries] in one card, so the home stays short.
+/// A titled group of [features] in one card, so the home stays short;
+/// nothing without any.
 class _HomeGroup extends StatelessWidget {
-  const _HomeGroup({required this.title, required this.entries});
+  const _HomeGroup({required this.title, required this.features});
 
   final String title;
-  final List<_HomeEntry> entries;
+  final List<AppFeature> features;
 
   @override
   Widget build(BuildContext context) {
+    if (features.isEmpty) {
+      return const SizedBox.shrink();
+    }
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(
@@ -360,17 +259,15 @@ class _HomeGroup extends StatelessWidget {
             margin: EdgeInsets.zero,
             child: Column(
               children: [
-                for (final (i, entry) in entries.indexed) ...[
+                for (final (i, feature) in features.indexed) ...[
                   if (i > 0) const Divider(height: 1, indent: 72),
                   ListTile(
                     minVerticalPadding: 14,
-                    leading: Icon(entry.icon),
-                    title: Text(entry.title),
-                    subtitle: Text(entry.subtitle),
+                    leading: Icon(feature.icon),
+                    title: Text(feature.title(l10n)),
+                    subtitle: Text(feature.subtitle(l10n)),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(builder: (_) => entry.screen()),
-                    ),
+                    onTap: () => feature.open(context),
                   ),
                 ],
               ],
@@ -561,10 +458,12 @@ class _BridgeBanner extends StatelessWidget {
         final home = controller.home;
         return Card(
           child: ListTile(
-            leading: const Icon(Icons.check_circle_outline),
+            leading: Icon(
+                controller.isAway ? Icons.public : Icons.check_circle_outline),
             title: Text(
                 controller.credentials?.bridge.displayName ?? l10n.hueBridge),
             subtitle: Text([
+              if (controller.isAway) l10n.remoteNow,
               l10n.lightCount(home?.lights.length ?? 0),
               l10n.roomCount(home?.rooms.length ?? 0),
               l10n.zoneCount(home?.zones.length ?? 0),

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stop">Stop</string>
+    <string name="bedtime">Bedtime</string>
+    <string name="favourites">Favourites</string>
+    <string name="empty">Star effects in LumiFX on your phone to see them here.</string>
+    <string name="sent">Done</string>
+    <string name="look_at_phone">Continue on your phone</string>
+    <string name="out_of_reach">Your phone is out of reach, or LumiFX is not on it.</string>
+</resources>

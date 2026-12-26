@@ -6,16 +6,22 @@ import '../../core/audio/audio_input.dart';
 import '../../core/effects/engine/effect_renderer.dart';
 import '../../core/speech/speaker.dart';
 import '../bridge/bridge_controller.dart';
+import '../bridge/remote_screen.dart';
 import '../bridge/bridge_setup_screen.dart';
 import '../bridge/forget_bridge_dialog.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../entertainment/entertainment_areas_screen.dart';
+import '../library/family_voices_screen.dart';
 import '../library/preferences_controller.dart';
 import '../library/sharing.dart';
+import '../backup/backup_screen.dart';
+import '../home/home_customize_screen.dart';
 import '../home/wall_panel_screen.dart';
 import '../links/links_screen.dart';
 import 'privacy_screen.dart';
+import 'problem_report_screen.dart';
+import 'sound_timing_screen.dart';
 import 'voice_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -104,6 +110,17 @@ class SettingsScreen extends StatelessWidget {
               const Divider(height: 32),
               _Header(l10n.readAloud),
               const _VoiceTile(),
+              if (AppScope.of(context).voices != null)
+                ListTile(
+                  leading: const Icon(Icons.mic_none),
+                  title: Text(l10n.familyVoices),
+                  subtitle: Text(l10n.familyVoicesSubtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                        builder: (_) => const FamilyVoicesScreen()),
+                  ),
+                ),
               const Divider(height: 32),
               _Header(l10n.soundTiming),
               Padding(
@@ -114,6 +131,16 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               _SoundDelayTile(preferences: preferences),
+              ListTile(
+                leading: const Icon(Icons.touch_app_outlined),
+                title: Text(l10n.timingGuided),
+                subtitle: Text(l10n.timingGuidedSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const SoundTimingScreen()),
+                ),
+              ),
               if (scope.phoneAudioInput != null) ...[
                 const Divider(height: 32),
                 _Header(l10n.musicSource),
@@ -168,6 +195,17 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ],
               const Divider(height: 32),
+              if (scope.files.isSupported)
+                ListTile(
+                  leading: const Icon(Icons.settings_backup_restore),
+                  title: Text(l10n.backup),
+                  subtitle: Text(l10n.backupSubtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                        builder: (_) => const BackupScreen()),
+                  ),
+                ),
               if (AppScope.of(context).bridge.isConnected)
                 ListTile(
                   leading: const Icon(Icons.radio_button_checked),
@@ -180,6 +218,16 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+              ListTile(
+                leading: const Icon(Icons.tune),
+                title: Text(l10n.homeCustomize),
+                subtitle: Text(l10n.homeCustomizeSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const HomeCustomizeScreen()),
+                ),
+              ),
               ListTile(
                 leading: const Icon(Icons.tablet_outlined),
                 title: Text(l10n.wallPanel),
@@ -206,6 +254,16 @@ class SettingsScreen extends StatelessWidget {
               ListTile(
                 title: Text(l10n.appTitle),
                 subtitle: Text(l10n.aboutDescription),
+              ),
+              ListTile(
+                leading: const Icon(Icons.support_outlined),
+                title: Text(l10n.reportProblem),
+                subtitle: Text(l10n.reportSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const ProblemReportScreen()),
+                ),
               ),
               ListTile(
                 leading: const Icon(Icons.privacy_tip_outlined),
@@ -248,12 +306,16 @@ class SettingsScreen extends StatelessWidget {
     return [
       ListTile(
         leading: Icon(
-          bridge.isConnected ? Icons.check_circle_outline : Icons.wifi_off,
+          bridge.isAway
+              ? Icons.public
+              : bridge.isConnected
+                  ? Icons.check_circle_outline
+                  : Icons.wifi_off,
         ),
         title: Text(credentials.bridge.displayName),
         subtitle: Text(
           bridge.isConnected
-              ? '${credentials.bridge.host} · '
+              ? '${bridge.isAway ? l10n.remoteNow : credentials.bridge.host} · '
                   '${l10n.lightCount(home?.lights.length ?? 0)}'
               : problem == null
                   ? l10n.notReachable
@@ -283,6 +345,18 @@ class SettingsScreen extends StatelessWidget {
                 )
             : null,
       ),
+      if (bridge.remote case final remote? when remote.isAvailable)
+        ListTile(
+          leading: const Icon(Icons.public),
+          title: Text(l10n.remoteControl),
+          subtitle: Text(remote.reaches(credentials.bridge.id)
+              ? l10n.remoteConnected
+              : l10n.remoteSubtitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const RemoteScreen()),
+          ),
+        ),
       ListTile(
         leading: const Icon(Icons.link_off),
         title: Text(l10n.forgetThisBridge),

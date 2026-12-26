@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 
+import '../problems.dart';
 import 'melody.dart';
 import 'soundscape.dart';
 import 'synth.dart';
@@ -167,7 +168,7 @@ class AudioplayersSoundPlayer implements SoundPlayer {
           await player.play(DeviceFileSource(path), volume: _volume);
         }
       } on Object catch (error) {
-        debugPrint('Sound: $error');
+        noteProblem('Sound', error);
       }
     }
     for (final ambience in soundscape.ambiences) {
@@ -191,7 +192,7 @@ class AudioplayersSoundPlayer implements SoundPlayer {
           await player.play(DeviceFileSource(path), volume: loudness);
         }
       } on Object catch (error) {
-        debugPrint('Sound: $error');
+        noteProblem('Sound', error);
       }
     }
   }
@@ -314,7 +315,7 @@ class AudioplayersSoundPlayer implements SoundPlayer {
         await _notePlayers();
       }
     } on Object catch (error) {
-      debugPrint('Sound: $error');
+      noteProblem('Sound', error);
     }
   }
 
@@ -328,7 +329,7 @@ class AudioplayersSoundPlayer implements SoundPlayer {
         await player.setAudioContext(_context);
         await player.setReleaseMode(ReleaseMode.stop);
       } on Object catch (error) {
-        debugPrint('Sound: $error');
+        noteProblem('Sound', error);
       }
     }
   }
@@ -347,7 +348,7 @@ class AudioplayersSoundPlayer implements SoundPlayer {
       await player.stop();
       await player.play(DeviceFileSource(path), volume: volume);
     } on Object catch (error) {
-      debugPrint('Sound: $error');
+      noteProblem('Sound', error);
     }
   }
 
@@ -365,7 +366,7 @@ class AudioplayersSoundPlayer implements SoundPlayer {
       await player.stop();
       await player.play(DeviceFileSource(path), volume: volume);
     } on Object catch (error) {
-      debugPrint('Sound: $error');
+      noteProblem('Sound', error);
     }
   }
 }

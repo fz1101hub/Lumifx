@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
+import '../../core/problems.dart';
 import '../../core/speech/voice_recordings.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
@@ -234,7 +235,7 @@ class _DreamEditorScreenState extends State<DreamEditorScreen> {
       setState(() => _recording = true);
       _limit = Timer(DreamEditorScreen.maxRecording, () => unawaited(_stop()));
     } on Object catch (error) {
-      debugPrint('Dream recording: $error');
+      noteProblem('Dream recording', error);
       messenger.showSnackBar(SnackBar(content: Text(l10n.recordingDenied)));
     }
   }

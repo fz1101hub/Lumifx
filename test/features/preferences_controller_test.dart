@@ -104,6 +104,41 @@ void main() {
     expect(second.defaultControls.speed, 2);
   });
 
+  test('the home keeps some features first, in order, and hides others',
+      () async {
+    final store = InMemoryKeyValueStore();
+    final preferences = PreferencesController(store: store);
+    for (final id in ['bedtime', 'cinema', 'moon']) {
+      expect(await preferences.setPinned(id, true), isTrue);
+    }
+    await preferences.setHidden('nfcStickers', true);
+    await preferences.movePinned('moon', 'bedtime');
+    expect(preferences.homePinned, ['moon', 'bedtime', 'cinema']);
+    await preferences.movePinned('moon', 'cinema');
+    expect(preferences.homePinned, ['bedtime', 'cinema', 'moon']);
+
+    final again = PreferencesController(store: store);
+    await again.load();
+    expect(again.homePinned, ['bedtime', 'cinema', 'moon']);
+    expect(again.homeHidden, {'nfcStickers'});
+
+    // Kept first after being hidden: it shows again.
+    await again.setPinned('nfcStickers', true);
+    expect(again.homeHidden, isEmpty);
+    for (var i = again.homePinned.length;
+        i < PreferencesController.maxPinned;
+        i++) {
+      await again.setPinned('f$i', true);
+    }
+    expect(await again.setPinned('one more', true), isFalse);
+    expect(await again.setPinned('moon', true), isTrue,
+        reason: 'already there');
+    expect(again.homePinned, hasLength(PreferencesController.maxPinned));
+
+    await again.resetHome();
+    expect(again.homePinned, isEmpty);
+  });
+
   test('dreams are kept per child, newest first, and read back', () async {
     final store = InMemoryKeyValueStore();
     final first = PreferencesController(store: store);

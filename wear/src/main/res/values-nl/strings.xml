@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stop">Stop</string>
+    <string name="bedtime">Bedtijd</string>
+    <string name="favourites">Favorieten</string>
+    <string name="empty">Maak effecten favoriet in LumiFX op je telefoon om ze hier te zien.</string>
+    <string name="sent">Klaar</string>
+    <string name="look_at_phone">Ga verder op je telefoon</string>
+    <string name="out_of_reach">Je telefoon is buiten bereik of heeft geen LumiFX.</string>
+</resources>

@@ -13,9 +13,11 @@ class MainActivity : FlutterActivity() {
     private var notificationLights: NotificationLightsChannel? = null
     private var calendar: CalendarChannel? = null
     private var homeAway: HomeAwayChannel? = null
+    private var files: FilesChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        Watch.attach(flutterEngine)
         phoneAudio = PhoneAudioCapture(this, flutterEngine.dartExecutor.binaryMessenger)
         background = BackgroundPlaybackChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         nfc = NfcChannel(this, flutterEngine.dartExecutor.binaryMessenger)
@@ -23,6 +25,7 @@ class MainActivity : FlutterActivity() {
             NotificationLightsChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         calendar = CalendarChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         homeAway = HomeAwayChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+        files = FilesChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         // The home-screen widget's content: stored, then every widget redrawn.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.lumifx/widgets")
             .setMethodCallHandler { call, result ->
@@ -31,6 +34,7 @@ class MainActivity : FlutterActivity() {
                     if (content != null) {
                         WidgetData.save(applicationContext, content)
                         FavoritesWidgetProvider.updateAll(applicationContext)
+                        Watch.send(applicationContext, content)
                     }
                     result.success(null)
                 } else {
@@ -39,8 +43,20 @@ class MainActivity : FlutterActivity() {
             }
     }
 
+    override fun onStart() {
+        super.onStart()
+        Watch.onScreen(true)
+    }
+
+    override fun onStop() {
+        Watch.onScreen(false)
+        super.onStop()
+    }
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (phoneAudio?.onActivityResult(requestCode, resultCode, data) != true) {
+        if (phoneAudio?.onActivityResult(requestCode, resultCode, data) != true &&
+            files?.onActivityResult(requestCode, resultCode, data) != true
+        ) {
             super.onActivityResult(requestCode, resultCode, data)
         }
     }
@@ -58,6 +74,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        Watch.detach(flutterEngine)
         phoneAudio?.dispose()
         phoneAudio = null
         background?.dispose()
@@ -70,6 +87,8 @@ class MainActivity : FlutterActivity() {
         calendar = null
         homeAway?.dispose()
         homeAway = null
+        files?.dispose()
+        files = null
         super.onDestroy()
     }
 }

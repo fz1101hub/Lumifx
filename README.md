@@ -88,6 +88,12 @@ Also done ahead of schedule:
   thunder that answers the lightning), generated on the phone.
 - **Several rooms at once** from the player's "Play on" menu.
 - **Search and filters** across every effect, in every language.
+- **Backup**: everything LumiFX keeps, voice recordings included, in one
+  file of yours, with a password if you like, to put back on a new phone.
+- **Report a problem**: a technical summary without names or keys, to read
+  first and send only if you like.
+- **A home of your own**: keep first the features you use, in your order,
+  hide the others; the search finds features as well as effects.
 - **Wall panel** for a tablet on the wall: clock, rooms, favourites, dims
   by itself.
 - **Read-along stories**: the words of each story appear in time with its
@@ -123,7 +129,8 @@ Also done ahead of schedule:
   game calls) as the lights reach it, in the app's language.
 - **Lights in time with sound**: the lights wait for the storyteller's
   voice and follow the music box note by note, Music Sync foretells a
-  steady beat, and a slider in Settings makes up for a Bluetooth speaker.
+  steady beat, and Settings makes up for a Bluetooth speaker: tap along
+  with a sound and a light, and the delay sets itself.
 - **Scene from a photo**: the scene editor takes the main colours of a
   photo, read on the phone.
 - **Birthday party**: candles on the lamps, a wish, blow them out (a tap
@@ -145,11 +152,16 @@ Also done ahead of schedule:
   start only those effects meanwhile. It can also offer the light piano,
   counting, colour words, colour mixing, light memory and calm breathing,
   as a grown-up chooses; nothing on them leads out of kids mode.
-- **Your own voice**: record the lines of your stories; they play in time
-  with the lights.
+- **Your own voice**: record the lines of any story, the app's or your
+  own; the lights follow whoever reads.
 - **Around the house** (on the bridge, phone off): away mode with
   randomised times, a night path on a Hue motion sensor, and natural
   light that follows the day (a smart scene).
+- **Doors and windows** with Hue contact sensors, while LumiFX is open: a
+  welcome light as a door opens, a word from the lamps if a window stays
+  open, and what is open on the wall panel.
+- **Control from anywhere**: rooms, lights and scenes when you are out,
+  with your Hue account (in builds registered with Philips Hue).
 - **Morning and evening routines**: picture checklists with the steps a
   grown-up chooses; the lamps fill up step by step, then a party and a
   star, with a chart of the last seven days. "Brush your teeth" and
@@ -298,7 +310,8 @@ Also done ahead of schedule:
   room.
 - **Treasure hunt**: a riddle read aloud for each room in turn, the room
   glowing as a hint; found with a tap, the room's motion sensor or an NFC
-  sticker, then a golden treasure and a star.
+  sticker, then a golden treasure and a star; with a Hue contact sensor on
+  a box, a real chest to open.
 - **Family quiz**: questions read aloud for little ones, children or
   everyone; teams buzz on the phone in their colour and the room lights
   up in it.
@@ -320,8 +333,9 @@ Also done ahead of schedule:
   coming home after dark lights the hall, with the app closed. It goes
   through the home Wi-Fi: where that ends before the circle does, leaving
   may not switch the lights off.
-- **On the watch**: Stop, the next favourite and bedtime from a Wear OS
-  watch; on the Apple Watch, the Siri phrases (see `docs/WATCH.md`).
+- **On the watch**: an app for Wear OS and one for the Apple Watch with Stop,
+  bedtime and the favourites; the phone moves the lights (`wear/`,
+  `ios/LumiFXWatch/`, see `docs/WATCH.md`).
 
 ## Development
 
@@ -377,4 +391,5 @@ lib/src/
 - [Release guide](docs/RELEASE.md) — signing, building and uploading to Google Play and the App Store.
 - [Store listing](docs/STORE_LISTING.md) — texts, data-safety and privacy answers, review notes.
 - [QA checklist](docs/QA_CHECKLIST.md) — what to verify on a real phone with a real bridge.
+- [Control from anywhere](docs/REMOTE.md) — registering with Philips Hue, and how it works.
 - [Privacy policy](docs/PRIVACY_POLICY.md) — published at <https://fz1101hub.github.io/Lumifx/privacy.html> together with the [support page](https://fz1101hub.github.io/Lumifx/) (source in `site/`).

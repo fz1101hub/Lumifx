@@ -64,6 +64,14 @@ class LinkHandler {
         return _voice(words);
       case ScreenLink(:final screen):
         return _screen(screen);
+      case RemoteLink(:final answer):
+        // The screen that asked for it is still open, and shows the rest.
+        final connected = await bridge.remote
+            ?.finish(answer, deviceName: BridgeController.deviceName());
+        if (connected ?? false) {
+          await bridge.refresh(lookHome: true);
+        }
+        return connected ?? false;
       case ImportLink(:final data):
         await _ready();
         if (preferences.kidsLocked) {

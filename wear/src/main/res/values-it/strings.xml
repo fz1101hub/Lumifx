@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stop">Stop</string>
+    <string name="bedtime">Modalità nanna</string>
+    <string name="favourites">Preferiti</string>
+    <string name="empty">Aggiungi effetti ai preferiti in LumiFX sul telefono per vederli qui.</string>
+    <string name="sent">Fatto</string>
+    <string name="look_at_phone">Continua sul telefono</string>
+    <string name="out_of_reach">Il telefono non è raggiungibile, o non ha LumiFX.</string>
+</resources>

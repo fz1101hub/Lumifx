@@ -5,10 +5,10 @@ import 'package:flutter/services.dart';
 
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
-import '../../core/hue/hue_bridge_client.dart';
 import '../../core/hue/hue_buttons.dart';
 import '../../core/hue/hue_house.dart';
 import '../../core/hue/hue_models.dart';
+import '../../core/problems.dart';
 import '../../core/speech/speaker.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
@@ -16,18 +16,18 @@ import '../effects/playback_controller.dart';
 import 'treasure_hunt.dart';
 
 /// The treasure hunt: rooms chosen in order, a riddle read aloud for each,
-/// the room lit as a hint, found with a tap, its motion sensor or a
-/// sticker, then the golden treasure and a star.
+/// the room lit as a hint, found with a tap, its sensor or a sticker, then
+/// the box to open, if there is one, the golden treasure and a star.
 class TreasureHuntScreen extends StatefulWidget {
   const TreasureHuntScreen({this.motion, this.sensors, this.rooms, super.key});
 
   /// Rooms instead of the bridge's (tests).
   final List<HueGroup>? rooms;
 
-  /// Motion events instead of the bridge's (tests).
+  /// Someone going by, instead of the bridge's events (tests).
   final Stream<HueMotionEvent> Function()? motion;
 
-  /// Motion sensors instead of the bridge's (tests).
+  /// Sensors instead of the bridge's (tests).
   final List<HueMotionSensor>? sensors;
 
   static String riddle(AppLocalizations l10n, HueGroup room) =>
@@ -51,6 +51,12 @@ class TreasureHuntScreen extends StatefulWidget {
 class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
   final _chosen = <HueGroup>[];
   var _sensors = const <HueMotionSensor>[];
+
+  /// The contact sensor on the box with the treasure, if there is one.
+  String? _chest;
+
+  /// Every room is found; the box is still to be opened.
+  bool _atChest = false;
 
   /// The clue being looked for; null before the start, the number of
   /// rooms once the treasure is found.
@@ -79,7 +85,7 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
         (client == null
             ? const <HueMotionSensor>[]
             : await client
-                .fetchMotionSensors()
+                .fetchPassageSensors()
                 .catchError((Object _) => <HueMotionSensor>[]));
     if (mounted) {
       setState(() => _sensors = sensors);
@@ -111,7 +117,7 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
           HueLightCommand.fromColor(LightColor.fromHex(color), 1,
               transition: const Duration(milliseconds: 400)));
     } on Object catch (error) {
-      debugPrint('Treasure hunt: $error');
+      noteProblem('Treasure hunt', error);
     }
   }
 
@@ -119,6 +125,7 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
     final l10n = context.l10n;
     setState(() {
       _step = step;
+      _atChest = false;
       _stepStarted = DateTime.now();
     });
     _say('$before${TreasureHuntScreen.riddle(l10n, _chosen[step])}'.trim());
@@ -135,7 +142,8 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
     }
   }
 
-  /// Watches the motion sensor named after the room being looked for.
+  /// Watches the sensor named after the room being looked for, or the one
+  /// on the box.
   void _listen() {
     unawaited(_motion?.cancel());
     _motion = null;
@@ -143,12 +151,14 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
     if (step == null || step >= _chosen.length) {
       return;
     }
-    final sensor = TreasureHunt.sensorIn(_chosen[step].name, _sensors);
+    final sensor = _atChest
+        ? _chest
+        : TreasureHunt.sensorIn(_chosen[step].name, _sensors, chest: _chest);
     if (sensor == null) {
       return;
     }
     final client = AppScope.of(context).bridge.client;
-    final events = widget.motion?.call() ?? client?.motionEvents();
+    final events = widget.motion?.call() ?? client?.passageEvents();
     _motion = events?.listen(
       (event) {
         final started = _stepStarted;
@@ -172,10 +182,21 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
     final l10n = context.l10n;
     final scope = AppScope.of(context);
     unawaited(HapticFeedback.heavyImpact());
-    unawaited(_light(_chosen[step], TreasureHunt.found));
-    if (step + 1 < _chosen.length) {
-      _ask(step + 1, before: '${l10n.treasureWellDone} ');
-      return;
+    if (!_atChest) {
+      unawaited(_light(_chosen[step], TreasureHunt.found));
+      if (step + 1 < _chosen.length) {
+        _ask(step + 1, before: '${l10n.treasureWellDone} ');
+        return;
+      }
+      if (_chest != null) {
+        setState(() {
+          _atChest = true;
+          _stepStarted = DateTime.now();
+        });
+        _say(l10n.treasureOpenChest);
+        _listen();
+        return;
+      }
     }
     unawaited(_motion?.cancel());
     _motion = null;
@@ -248,6 +269,26 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
               ),
           ],
         ),
+        if (_sensors.any((s) => s.isContact)) ...[
+          const SizedBox(height: 16),
+          DropdownButtonFormField<String?>(
+            initialValue: _chest,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: l10n.treasureChest,
+              helperText: l10n.treasureChestHint,
+              helperMaxLines: 3,
+              border: const OutlineInputBorder(),
+            ),
+            items: [
+              DropdownMenuItem(child: Text(l10n.treasureChestNone)),
+              for (final sensor in _sensors)
+                if (sensor.isContact)
+                  DropdownMenuItem(value: sensor.id, child: Text(sensor.name)),
+            ],
+            onChanged: (id) => setState(() => _chest = id),
+          ),
+        ],
         const SizedBox(height: 24),
         FilledButton.icon(
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
@@ -264,12 +305,17 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final room = _chosen[step];
-    final riddle = TreasureHuntScreen.riddle(l10n, room);
+    final riddle = _atChest
+        ? l10n.treasureOpenChest
+        : TreasureHuntScreen.riddle(l10n, room);
     return ListView(
       padding: context.pageInsets(),
       children: [
-        Text(l10n.treasureStep(step + 1, _chosen.length),
-            textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
+        if (_atChest)
+          const Icon(Icons.inventory_2_outlined, size: 64, color: Colors.amber)
+        else
+          Text(l10n.treasureStep(step + 1, _chosen.length),
+              textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
         const SizedBox(height: 16),
         Card(
           child: Padding(
@@ -305,7 +351,7 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(64)),
           onPressed: _found,
           icon: const Icon(Icons.check_circle_outline),
-          label: Text(l10n.treasureFound),
+          label: Text(_atChest ? l10n.treasureOpened : l10n.treasureFound),
         ),
       ],
     );

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/l10n/generated/app_localizations.dart';
 import 'package:lumifx/src/core/effects/effect.dart';
+import 'package:lumifx/src/features/home/app_features.dart';
 import 'package:lumifx/src/features/library/effect_library.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
 import 'package:lumifx/src/features/library/user_scene.dart';
@@ -30,6 +31,29 @@ void main() {
     // French names: "Feu de cheminée" or similar for Fireplace.
     final fireplace = searchEffects(fr, library, fr.effectNameFireplace);
     expect(fireplace.map((e) => e.id), contains('fireplace'));
+  });
+
+  test('the features of the app are found by name and contents', () {
+    List<String> ids(AppLocalizations l10n, String query) =>
+        [for (final f in searchFeatures(l10n, query)) f.id];
+    expect(ids(en, 'star shop'), contains('starShop'));
+    expect(ids(en, 'night path'), ['house']);
+    expect(ids(fr, fr.nightPath), contains('house'));
+    expect(ids(en, en.treasureHunt), contains('treasureHunt'));
+    expect(ids(en, ''), isEmpty, reason: 'only the effects are browsed');
+    expect(ids(en, 'zzzz'), isEmpty);
+  });
+
+  test('every feature has its own id and words in every language', () {
+    expect({for (final f in appFeatures) f.id}, hasLength(appFeatures.length));
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l10n = lookupAppLocalizations(locale);
+      for (final feature in appFeatures) {
+        expect(feature.id.length, lessThanOrEqualTo(40));
+        expect(feature.title(l10n), isNotEmpty);
+        expect(feature.subtitle(l10n), isNotEmpty);
+      }
+    }
   });
 
   test('narrows by kind and collection', () {

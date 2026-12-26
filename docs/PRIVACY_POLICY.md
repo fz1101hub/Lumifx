@@ -1,13 +1,14 @@
 # LumiFX Privacy Policy
 
-_Last updated: 25 December 2026_
+_Last updated: 26 December 2026_
 
 LumiFX is an app that plays lighting effects on Philips Hue lights. It is
 designed to work on your phone and your home network. We do not run
 servers, we do not have accounts, and we do not collect, store or sell any
-personal data. Only two things ever leave your home network, both
+personal data. Only three things ever leave your home network, all
 described below: the search for your Hue Bridge, which asks a Philips Hue
-service, and "Weather lights", only if you use them.
+service; "Weather lights"; and "Control from anywhere", the last two only
+if you use them.
 
 ## What the app does with data
 
@@ -55,17 +56,19 @@ baby crying, and flashes the lights when it finds one. Nothing is
 recorded, stored or transmitted, and the microphone is switched off when
 you tap Stop, leave the screen or the app goes to the background.
 
-**Your voice (stories of your own).** In the story editor you can record
-yourself reading the lines of a story you made. The recordings are saved
+**Your voice (stories).** You can record yourself reading the lines of a
+story, one of the app's or one you made. The recordings are saved
 as sound files on your phone only, play when that story plays, are never
-uploaded or shared (not even when you share the story), and are deleted
-with the story or one by one. On iPhone they may be part of your own
+uploaded or shared (not even when you share the story; only a backup you
+save can hold them), and are deleted one by one, all together or with the
+story you made. On iPhone they may be part of your own
 iCloud device backup, like other app data; Android backups are off for
 LumiFX.
 
 **Your voice (dream diary).** In the dream diary a child can tell last
 night's dream aloud. The recording is saved as a sound file on your phone
-only, is never uploaded or shared, and is deleted with the dream. The
+only, is never uploaded or shared (only a backup you save can hold it),
+and is deleted with the dream. The
 words written are kept on the phone too; only the colours they choose are
 shown on the lights.
 
@@ -127,6 +130,13 @@ listens to your Hue Bridge's event stream on your local network to know
 when that sensor sees someone, and answers with a scare on your lights.
 It uses only the motion reports; nothing is recorded, stored or sent
 anywhere else, and it stops listening when you leave the party screen.
+
+**Doors and windows.** If you have Hue contact sensors and ask LumiFX for
+a welcome light, a word about a window left open or a treasure chest, it
+asks your Hue Bridge, on your local network, which are open and since
+when, and listens for changes while it is open. It keeps on your phone
+only what you chose to do about each; when a door was opened is never
+stored or sent anywhere else.
 
 **Weather lights.** If you use Weather lights, the city name you type in
 the search is sent to Open-Meteo (open-meteo.com) to find matching places,
@@ -198,6 +208,43 @@ scene, story or playlist is packed into a link or QR code that you pass on
 yourself. It contains only the names, colours, words and settings you
 made; LumiFX sends it nowhere.
 
+**Backup.** If you save a backup, LumiFX writes what it keeps (the
+preferences below, the children's profiles, dreams, your scenes and
+stories and, if you leave the switch on, the voice recordings) into one
+file and hands it to your phone's own file picker, which puts it where you
+choose: on the phone or in a cloud drive of yours, under that service's
+terms. With a password the file is encrypted and only those who know the
+password can read it; without one, whoever has the file can. The key of
+your Hue Bridge and the place you set as home are never in it. LumiFX
+sends the file nowhere and keeps no copy.
+
+**Problem reports.** If something does not work, Settings can write a
+technical summary: the versions of the app, of the phone's system and of
+your bridge, how many lamps of which model you have, some settings, and
+which kinds of errors happened since the app was opened. It holds no
+names, addresses or keys. You see all of it first; it leaves the phone
+only if you send it yourself, with the app you choose, and any words you
+add go with it as you wrote them. The errors are kept in memory only and
+are gone when the app closes.
+
+**Control from anywhere.** If you sign in with your Philips Hue account
+(only where this version of LumiFX offers it), the app can reach your
+bridge when you are out. You sign in on Philips Hue's own page, and LumiFX
+never sees your password: it receives a permission and a key, kept in your
+phone's secure storage. When your phone is not on your home network, the
+app's commands to the bridge, and what it reads from it (the names and
+state of your lights, rooms and scenes), pass over the internet through
+Philips Hue's servers, encrypted, under Philips Hue's own privacy policy.
+At home nothing goes that way. "Disconnect" or "Forget this bridge" erases
+the permission from your phone; to withdraw it, remove LumiFX from the apps
+in your Hue account.
+
+**On your watch.** If LumiFX is on your watch too, the phone hands it the
+names and colours of up to twelve favourite or recent effects, and the
+watch hands back what you tap. It passes between your own two devices with
+the systems' own means (Google Play services' Wearable Data Layer, Apple's
+WatchConnectivity), and nothing of it reaches us.
+
 **Routines and Hue scenes.** Wake-up and bedtime routines and saved Hue
 scenes are stored on your own Hue Bridge, like those made in the Hue app.
 
@@ -205,14 +252,15 @@ scenes are stored on your own Hue Bridge, like those made in the Hue app.
 the stars and steps of the morning and evening routines, the children's
 names, the star shop's rewards, the bedtime ritual's choices, and the
 scenes and stories you make are stored on your phone only, unless you
-share them or sync your family's phones.
+share them, save a backup or sync your family's phones.
 
 ## Network connections
 
 - **Your Hue Bridge** on your local Wi-Fi network (HTTPS and, for fast
   effects, an encrypted DTLS stream). Notification lights send their
-  flash commands to it over HTTPS too, and the Halloween party listens
-  to its event stream for motion.
+  flash commands to it over HTTPS too, and Hue buttons, the Halloween
+  party, the treasure hunt and the doors and windows listen to its event
+  stream.
 - **discovery.meethue.com**, a service operated by Signify (Philips Hue),
   which helps find bridges on your network. The request contains no
   personal data beyond what any web request contains (your public IP
@@ -220,6 +268,9 @@ share them or sync your family's phones.
 - **geocoding-api.open-meteo.com** and **api.open-meteo.com**, only when
   you use Weather lights: the city name you search for and the
   coordinates of the place you choose, as described above.
+- **api.meethue.com**, a service operated by Signify (Philips Hue), only
+  if you use Control from anywhere: signing in, and the commands to your
+  bridge while you are out.
 - **Guests' phones on your Wi-Fi**, only while the remote for guests is
   open: the app serves a small page at the phone's own address on the
   local network, which works only with the code shown on your screen
@@ -233,7 +284,7 @@ share them or sync your family's phones.
   internet.
 
 The app makes no other network connections. It contains no analytics, no
-advertising, no crash reporting and no tracking of any kind.
+advertising, no automatic crash reporting and no tracking of any kind.
 
 ## Children
 
@@ -256,14 +307,14 @@ Questions about privacy: fz1101hub@gmail.com
 
 # Informativa sulla privacy di LumiFX
 
-_Ultimo aggiornamento: 25 dicembre 2026_
+_Ultimo aggiornamento: 26 dicembre 2026_
 
 LumiFX è un'app che riproduce effetti luminosi sulle luci Philips Hue.
 Funziona sul telefono e sulla rete di casa. Non abbiamo server, non
 esistono account e non raccogliamo, conserviamo né vendiamo alcun dato
-personale. Solo due cose escono dalla rete di casa, descritte più sotto:
-la ricerca del Bridge Hue, che interroga un servizio di Philips Hue, e
-"Meteo in luce", solo se lo usi.
+personale. Solo tre cose escono dalla rete di casa, descritte più sotto:
+la ricerca del Bridge Hue, che interroga un servizio di Philips Hue;
+"Meteo in luce"; e "Controllo da fuori casa", le ultime due solo se le usi.
 
 ## Che cosa fa l'app con i dati
 
@@ -309,18 +360,20 @@ di un campanello o del pianto di un bimbo, e fa lampeggiare le luci quando
 lo trova. Nulla viene registrato, salvato o trasmesso, e il microfono si
 spegne quando tocchi Stop, lasci la schermata o l'app va in background.
 
-**La tua voce (storie create da te).** Nell'editor delle storie puoi
-registrarti mentre leggi le frasi di una storia che hai creato. Le
+**La tua voce (storie).** Puoi registrarti mentre leggi le frasi di una
+storia, dell'app o creata da te. Le
 registrazioni sono salvate come file audio solo sul telefono, si sentono
 quando quella storia è in riproduzione, non vengono mai caricate né
-condivise (neanche quando condividi la storia) e si eliminano con la storia
-o una per una. Su iPhone possono far parte del tuo backup iCloud del
+condivise (neanche quando condividi la storia: solo un backup che salvi tu
+può contenerle) e si eliminano una per una,
+tutte insieme o con la storia che hai creato. Su iPhone possono far parte del tuo backup iCloud del
 dispositivo, come gli altri dati delle app; per LumiFX i backup Android sono
 disattivati.
 
 **La tua voce (diario dei sogni).** Nel diario dei sogni un bambino può
 raccontare a voce il sogno della notte. La registrazione è salvata come file
-audio solo sul telefono, non viene mai caricata né condivisa e si elimina
+audio solo sul telefono, non viene mai caricata né condivisa (solo un
+backup che salvi tu può contenerla) e si elimina
 insieme al sogno. Anche le parole scritte restano sul telefono; sulle luci
 si vedono solo i colori che scelgono.
 
@@ -388,6 +441,13 @@ tuo Hue Bridge sulla rete locale per sapere quando quel sensore vede
 qualcuno, e risponde con uno spavento sulle luci. Usa solo le
 segnalazioni di movimento; nulla viene registrato, salvato o inviato
 altrove, e smette di ascoltare quando lasci la schermata della festa.
+
+**Porte e finestre.** Se hai sensori di contatto Hue e chiedi a LumiFX una
+luce di benvenuto, un avviso per una finestra rimasta aperta o un forziere
+per la caccia al tesoro, l'app chiede al tuo Hue Bridge, sulla rete locale,
+quali sono aperte e da quando, e ascolta i cambiamenti finché è aperta.
+Tiene sul telefono solo ciò che hai scelto di fare per ognuna; quando una
+porta è stata aperta non viene mai salvato né inviato altrove.
 
 **Meteo in luce.** Se usi Meteo in luce, il nome della città che scrivi
 nella ricerca viene inviato a Open-Meteo (open-meteo.com) per trovare i
@@ -463,6 +523,43 @@ la scena, la storia o la playlist viene inserita in un link o codice QR che
 passi tu. Contiene solo i nomi, i colori, le parole e le impostazioni che hai
 creato; LumiFX non lo invia da nessuna parte.
 
+**Backup.** Se salvi un backup, LumiFX scrive ciò che conserva (le
+preferenze qui sotto, i profili dei bambini, i sogni, le tue scene e storie
+e, se lasci acceso l'interruttore, le registrazioni vocali) in un unico
+file e lo affida al selettore di file del telefono, che lo mette dove
+scegli tu: sul telefono o in un tuo spazio cloud, secondo le condizioni di
+quel servizio. Con una password il file è cifrato e lo legge solo chi la
+conosce; senza, lo legge chiunque abbia il file. La chiave del tuo Hue
+Bridge e il luogo impostato come casa non ci sono mai. LumiFX non invia il
+file da nessuna parte e non ne tiene copia.
+
+**Segnalazioni di problemi.** Se qualcosa non funziona, le Impostazioni
+possono scrivere un riepilogo tecnico: le versioni dell'app, del sistema
+del telefono e del tuo bridge, quante lampade hai e di quale modello,
+alcune impostazioni e quali tipi di errore sono avvenuti da quando l'app è
+stata aperta. Non contiene nomi, indirizzi o chiavi. Lo vedi tutto prima;
+esce dal telefono solo se lo invii tu, con l'app che scegli, e le parole
+che aggiungi partono così come le hai scritte. Gli errori restano solo in
+memoria e spariscono quando l'app si chiude.
+
+**Controllo da fuori casa.** Se accedi con il tuo account Philips Hue (solo
+dove questa versione di LumiFX lo offre), l'app può raggiungere il tuo
+bridge quando sei fuori. L'accesso avviene sulla pagina di Philips Hue, e
+LumiFX non vede mai la tua password: riceve un'autorizzazione e una chiave,
+conservate nell'archivio sicuro del telefono. Quando il telefono non è
+sulla rete di casa, i comandi dell'app al bridge e ciò che legge da esso (i
+nomi e lo stato di luci, stanze e scene) passano su internet attraverso i
+server di Philips Hue, cifrati, secondo l'informativa sulla privacy di
+Philips Hue. In casa nulla passa di lì. "Scollega" o "Dimentica questo
+Bridge" cancella l'autorizzazione dal telefono; per revocarla, togli LumiFX
+dalle app del tuo account Hue.
+
+**Sull'orologio.** Se LumiFX è anche sul tuo orologio, il telefono gli
+passa i nomi e i colori di al massimo dodici effetti preferiti o recenti, e
+l'orologio gli rimanda ciò che tocchi. Tutto passa fra i tuoi due
+dispositivi con i mezzi dei loro sistemi (il Wearable Data Layer di Google
+Play services, WatchConnectivity di Apple), e niente arriva a noi.
+
 **Routine e scene Hue.** Le routine di sveglia e buonanotte e le scene Hue
 salvate sono memorizzate sul tuo Hue Bridge, come quelle create nell'app Hue.
 
@@ -470,14 +567,16 @@ salvate sono memorizzate sul tuo Hue Bridge, come quelle create nell'app Hue.
 le stelline e i passi delle routine del mattino e della sera, i nomi dei
 bambini, i premi del negozio delle stelle, le scelte del rituale della
 nanna e le scene e storie che crei sono salvati solo sul telefono, a meno
-che tu non li condivida o sincronizzi i telefoni della famiglia.
+che tu non li condivida, salvi un backup o sincronizzi i telefoni della
+famiglia.
 
 ## Connessioni di rete
 
 - **Il tuo Bridge Hue** sulla rete Wi-Fi locale (HTTPS e, per gli effetti
   veloci, uno stream DTLS cifrato). Anche le luci per le notifiche gli
-  inviano i comandi di lampeggio in HTTPS, e la festa di Halloween ne
-  ascolta il flusso di eventi per i movimenti.
+  inviano i comandi di lampeggio in HTTPS, e i pulsanti Hue, la festa di
+  Halloween, la caccia al tesoro e le porte e finestre ne ascoltano il
+  flusso di eventi.
 - **discovery.meethue.com**, un servizio di Signify (Philips Hue) che aiuta
   a trovare i Bridge sulla rete. La richiesta non contiene dati personali
   oltre a quelli di qualsiasi richiesta web (l'indirizzo IP pubblico). Puoi
@@ -485,6 +584,9 @@ che tu non li condivida o sincronizzi i telefoni della famiglia.
 - **geocoding-api.open-meteo.com** e **api.open-meteo.com**, solo quando
   usi Meteo in luce: il nome della città cercata e le coordinate del luogo
   scelto, come descritto sopra.
+- **api.meethue.com**, un servizio di Signify (Philips Hue), solo se usi il
+  Controllo da fuori casa: l'accesso, e i comandi al bridge mentre sei
+  fuori.
 - **I telefoni degli ospiti sul tuo Wi-Fi**, solo mentre il telecomando
   per gli ospiti è aperto: l'app serve una piccola pagina all'indirizzo del
   telefono sulla rete locale, che funziona solo con il codice mostrato
@@ -499,7 +601,7 @@ che tu non li condivida o sincronizzi i telefoni della famiglia.
   niente passa da internet.
 
 L'app non effettua altre connessioni. Non contiene analytics, pubblicità,
-segnalazione di crash né alcuna forma di tracciamento.
+segnalazione automatica di crash né alcuna forma di tracciamento.
 
 ## Minori
 

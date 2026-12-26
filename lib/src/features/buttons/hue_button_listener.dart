@@ -77,6 +77,7 @@ class HueButtonListener {
         !_paused &&
         client != null &&
         bridge.isConnected &&
+        !bridge.isAway &&
         preferences.buttonActions.isNotEmpty;
     if (!wanted) {
       _close();
