@@ -81,7 +81,26 @@ android {
     }
 }
 
+// The Android the tests run on. Robolectric would download it in the middle
+// of a test and fail at the first hiccup; Gradle tries again and keeps it.
+// Its version goes with Robolectric's and with the sdk in WatchAppTest.
+val testAndroid: Configuration by configurations.creating { isTransitive = false }
+val testAndroidFiles = tasks.register<Sync>("testAndroidFiles") {
+    from(testAndroid)
+    into(layout.buildDirectory.dir("test-android"))
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(testAndroidFiles)
+    systemProperty("robolectric.offline", "true")
+    systemProperty(
+        "robolectric.dependency.dir",
+        layout.buildDirectory.dir("test-android").get().asFile.path,
+    )
+}
+
 dependencies {
+    testAndroid("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+
     implementation("androidx.activity:activity-compose:1.12.4")
     implementation("androidx.wear.compose:compose-material3:1.5.6")
     implementation("androidx.wear.compose:compose-foundation:1.5.6")
