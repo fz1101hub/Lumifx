@@ -127,7 +127,8 @@ Also done ahead of schedule:
   game calls) as the lights reach it, in the app's language.
 - **Lights in time with sound**: the lights wait for the storyteller's
   voice and follow the music box note by note, Music Sync foretells a
-  steady beat, and a slider in Settings makes up for a Bluetooth speaker.
+  steady beat, and Settings makes up for a Bluetooth speaker: tap along
+  with a sound and a light, and the delay sets itself.
 - **Scene from a photo**: the scene editor takes the main colours of a
   photo, read on the phone.
 - **Birthday party**: candles on the lamps, a wish, blow them out (a tap

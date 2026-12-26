@@ -973,6 +973,11 @@ build before every store release.
 - [ ] Choose a photo instead of a backup: "not a LumiFX backup", nothing
       changes. On an iPad the pickers open too.
 
+- [ ] Settings › Set it by tapping, on real lamps, with the phone's own
+      speaker: the delay ends within about 50 ms of zero and "Together" is
+      true. With a Bluetooth speaker: 100 to 400 ms, and the music box and
+      a story read aloud are then in time. Tapping at random asks again.
+
 ## iPad and tablets
 
 - [ ] On an iPad (or a 10" Android tablet) in portrait: the home shows

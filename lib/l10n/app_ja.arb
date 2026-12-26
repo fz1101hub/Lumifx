@@ -1755,5 +1755,20 @@
   "backupFavorites": "{count, plural, other{お気に入り{count}件}}",
   "backupVoices": "{count, plural, other{声の録音{count}件}}",
   "backupReplaces": "このスマホにあるLumiFXのデータと置き換わります。",
-  "backupRestoreConfirm": "復元"
+  "backupRestoreConfirm": "復元",
+  "timingGuided": "タップして調整",
+  "timingGuidedSubtitle": "音に合わせて、次に光に合わせてタップすると、ずれが自動で調整されます。スピーカーごとに行ってください。",
+  "timingIntro": "使うスピーカーをつないで音量を上げ、ライトが見える場所にいてください。カチッという音に、次に光に合わせて8回ずつタップします。",
+  "timingNoLights": "先に再生する場所を選んでください。演出を開いて部屋を選びます。",
+  "timingStart": "スタート",
+  "timingTapSound": "カチッと聞こえるたびにタップしてください。最初の2回はリズムをつかむためです。",
+  "timingTapLight": "今度はライトが光るたびにタップしてください。スマホではなくライトを見てください。",
+  "timingTap": "ここをタップ",
+  "timingRetry": "リズムがばらばらでした。もう一度、拍に合わせてください。",
+  "timingCheck": "見て、聞いてください。音と光は同時になりましたか?",
+  "timingTogether": "同時です",
+  "timingLightFirst": "光が先",
+  "timingSoundFirst": "音が先",
+  "timingAgain": "もう一度再生",
+  "timingDone": "設定しました。ライトは音を{delay}待ちます。"
 }

@@ -1755,5 +1755,20 @@
   "backupFavorites": "{count, plural, =1{1 preferito} other{{count} preferiti}}",
   "backupVoices": "{count, plural, =1{1 registrazione vocale} other{{count} registrazioni vocali}}",
   "backupReplaces": "Prenderà il posto di ciò che LumiFX conserva ora su questo telefono.",
-  "backupRestoreConfirm": "Ripristina"
+  "backupRestoreConfirm": "Ripristina",
+  "timingGuided": "Regola toccando a tempo",
+  "timingGuidedSubtitle": "Tocca a tempo con un suono, poi con una luce: il ritardo si regola da solo. Rifallo per ogni cassa.",
+  "timingIntro": "Collega la cassa che usi, alza il volume e mettiti dove vedi le lampade. Toccherai otto volte a tempo con un ticchettio, poi con un lampo.",
+  "timingNoLights": "Prima scegli dove riprodurre: apri un effetto qualsiasi e scegli una stanza in Riproduci su.",
+  "timingStart": "Inizia",
+  "timingTapSound": "Tocca ogni volta che senti il ticchettio. I primi due servono a prendere il ritmo.",
+  "timingTapLight": "Ora tocca ogni volta che le lampade lampeggiano. Guarda loro, non il telefono.",
+  "timingTap": "Tocca qui",
+  "timingRetry": "I tocchi erano troppo irregolari. Ancora una volta, a tempo.",
+  "timingCheck": "Guarda e ascolta: ora il ticchettio e il lampo arrivano insieme?",
+  "timingTogether": "Insieme",
+  "timingLightFirst": "Prima arriva la luce",
+  "timingSoundFirst": "Prima arriva il suono",
+  "timingAgain": "Ripeti",
+  "timingDone": "Fatto: ora le luci aspettano il suono di {delay}."
 }

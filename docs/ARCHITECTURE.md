@@ -1032,6 +1032,16 @@ iOS lists the languages in `CFBundleLocalizations`.
   `PhoneFiles` (`com.lumifx/files`: FilesChannel.kt, `FilesBridge` in
   AppDelegate.swift), the system's own picker, so no storage permission.
 
+- Guided timing (`lib/src/features/settings/sound_timing*.dart`): ten taps
+  along with a tick every 1.2 s, then ten with a flash; the first two of
+  each are warm-up. `BeatTaps` takes the median of the others after the
+  beat, by `PlaybackController.position` (the clock the tune sets), so the
+  screen's own delay and the person's habit of tapping early are in both
+  and cancel out: the difference is `soundDelay`. Taps further than 90 ms
+  from the middle on the whole are asked for again. Then both play
+  together, with two buttons that move the delay by 40 ms. Leaving before
+  the end puts the old delay back.
+
 ### Lights in time with sound
 
 The sound is the clock and the lights follow it; every known delay is made

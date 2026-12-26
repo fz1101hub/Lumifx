@@ -1755,5 +1755,20 @@
   "backupFavorites": "{count, plural, =1{1 favorito} other{{count} favoritos}}",
   "backupVoices": "{count, plural, =1{1 grabación de voz} other{{count} grabaciones de voz}}",
   "backupReplaces": "Sustituirá lo que LumiFX guarda ahora en este móvil.",
-  "backupRestoreConfirm": "Restaurar"
+  "backupRestoreConfirm": "Restaurar",
+  "timingGuided": "Ajustar tocando",
+  "timingGuidedSubtitle": "Toca al ritmo de un sonido y luego de una luz: el retraso se ajusta solo. Repítelo con cada altavoz.",
+  "timingIntro": "Conecta el altavoz que usas, sube el volumen y quédate donde veas las lámparas. Tocarás ocho veces al ritmo de un tic y luego de un destello.",
+  "timingNoLights": "Elige primero dónde reproducir: abre cualquier efecto y escoge una habitación.",
+  "timingStart": "Empezar",
+  "timingTapSound": "Toca cada vez que oigas el tic. Los dos primeros son para coger el ritmo.",
+  "timingTapLight": "Ahora toca cada vez que destellen las lámparas. Míralas a ellas, no al móvil.",
+  "timingTap": "Toca aquí",
+  "timingRetry": "Han sido muy irregulares. Otra vez, con el ritmo.",
+  "timingCheck": "Mira y escucha: ¿llegan juntos ahora el tic y el destello?",
+  "timingTogether": "Juntos",
+  "timingLightFirst": "La luz llega antes",
+  "timingSoundFirst": "El sonido llega antes",
+  "timingAgain": "Repetir",
+  "timingDone": "Listo: las luces esperan ahora {delay} al sonido."
 }

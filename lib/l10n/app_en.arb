@@ -7466,5 +7466,70 @@
   "backupRestoreConfirm": "Restore",
   "@backupRestoreConfirm": {
     "description": "Button: restore the backup"
+  },
+  "timingGuided": "Set it by tapping",
+  "@timingGuided": {
+    "description": "Settings: the guided way to time lights and sound"
+  },
+  "timingGuidedSubtitle": "Tap along with a sound, then with a light: the delay sets itself. Do it again with each speaker.",
+  "@timingGuidedSubtitle": {
+    "description": "Settings: about the guided timing"
+  },
+  "timingIntro": "Connect the speaker you use, turn up the volume and stay where you see the lamps. You will tap along eight times with a tick, then with a flash.",
+  "@timingIntro": {
+    "description": "First page of the guided timing"
+  },
+  "timingNoLights": "First choose where to play: open any effect and pick a room under Play on.",
+  "@timingNoLights": {
+    "description": "No room is chosen to play on"
+  },
+  "timingStart": "Start",
+  "@timingStart": {
+    "description": "Button: start (or start again) tapping along"
+  },
+  "timingTapSound": "Tap each time you hear the tick. The first two are to get the rhythm.",
+  "@timingTapSound": {
+    "description": "Step 1: tap along with the sound"
+  },
+  "timingTapLight": "Now tap each time the lamps flash. Look at them, not at the phone.",
+  "@timingTapLight": {
+    "description": "Step 2: tap along with the light"
+  },
+  "timingTap": "Tap here",
+  "@timingTap": {
+    "description": "The large pad to tap"
+  },
+  "timingRetry": "Those taps were too far apart. Once more, with the beat.",
+  "@timingRetry": {
+    "description": "The taps followed no rhythm"
+  },
+  "timingCheck": "Watch and listen: do the tick and the flash come together now?",
+  "@timingCheck": {
+    "description": "Step 3: do sound and light come together now?"
+  },
+  "timingTogether": "Together",
+  "@timingTogether": {
+    "description": "Button: sound and light come together"
+  },
+  "timingLightFirst": "The light comes first",
+  "@timingLightFirst": {
+    "description": "Button: the light comes before the sound"
+  },
+  "timingSoundFirst": "The sound comes first",
+  "@timingSoundFirst": {
+    "description": "Button: the sound comes before the light"
+  },
+  "timingAgain": "Play it again",
+  "@timingAgain": {
+    "description": "Button: play the beat again"
+  },
+  "timingDone": "Set: the lights now wait {delay} for the sound.",
+  "@timingDone": {
+    "description": "The delay is set",
+    "placeholders": {
+      "delay": {
+        "type": "String"
+      }
+    }
   }
 }

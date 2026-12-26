@@ -1755,5 +1755,20 @@
   "backupFavorites": "{count, plural, =1{1 favorito} other{{count} favoritos}}",
   "backupVoices": "{count, plural, =1{1 gravação de voz} other{{count} gravações de voz}}",
   "backupReplaces": "Ele substituirá o que o LumiFX guarda agora neste celular.",
-  "backupRestoreConfirm": "Restaurar"
+  "backupRestoreConfirm": "Restaurar",
+  "timingGuided": "Ajustar tocando",
+  "timingGuidedSubtitle": "Toque no ritmo de um som e depois de uma luz: o atraso se ajusta sozinho. Repita com cada caixa de som.",
+  "timingIntro": "Conecte a caixa de som que você usa, aumente o volume e fique onde veja as lâmpadas. Você vai tocar oito vezes no ritmo de um tique e depois de um clarão.",
+  "timingNoLights": "Primeiro escolha onde reproduzir: abra um efeito e selecione um cômodo.",
+  "timingStart": "Começar",
+  "timingTapSound": "Toque cada vez que ouvir o tique. Os dois primeiros são para pegar o ritmo.",
+  "timingTapLight": "Agora toque cada vez que as lâmpadas piscarem. Olhe para elas, não para o celular.",
+  "timingTap": "Toque aqui",
+  "timingRetry": "Foram muito irregulares. Mais uma vez, no ritmo.",
+  "timingCheck": "Veja e ouça: agora o tique e o clarão chegam juntos?",
+  "timingTogether": "Juntos",
+  "timingLightFirst": "A luz chega antes",
+  "timingSoundFirst": "O som chega antes",
+  "timingAgain": "Tocar de novo",
+  "timingDone": "Pronto: agora as luzes esperam {delay} pelo som."
 }

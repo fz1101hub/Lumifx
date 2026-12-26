@@ -196,6 +196,16 @@ const carols = [jingleBells, silentNight, merryChristmas];
 /// Simple tunes to learn on the light piano, besides the lullabies.
 const pianoTunes = [hotCrossBuns, maryLamb, odeToJoy];
 
-Melody? melodyById(String id) => [...lullabies, ...carols, ...pianoTunes]
-    .where((m) => m.id == id)
-    .firstOrNull;
+/// A tick every 1.2 seconds, to time the lights with the sound.
+final metronome = Melody(
+  id: 'beat',
+  bpm: 50,
+  notes: List.filled(24, const Note(84, 1)),
+);
+
+Melody? melodyById(String id) => [
+      ...lullabies,
+      ...carols,
+      ...pianoTunes,
+      metronome
+    ].where((m) => m.id == id).firstOrNull;

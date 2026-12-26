@@ -217,6 +217,9 @@ class PlaybackController extends ChangeNotifier {
   /// The effect playing, or the one that plays on the next [start].
   LightingEffect get effect => _effect;
 
+  /// Where the effect playing is, by the clock its sound goes by.
+  Duration get position => _player?.position ?? Duration.zero;
+
   /// The playlist being played, if any.
   Playlist? get playlist => _playlist;
 

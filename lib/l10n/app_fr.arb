@@ -1755,5 +1755,20 @@
   "backupFavorites": "{count, plural, =1{1 favori} other{{count} favoris}}",
   "backupVoices": "{count, plural, =1{1 enregistrement vocal} other{{count} enregistrements vocaux}}",
   "backupReplaces": "Elle remplacera ce que LumiFX conserve actuellement sur ce téléphone.",
-  "backupRestoreConfirm": "Restaurer"
+  "backupRestoreConfirm": "Restaurer",
+  "timingGuided": "Régler en tapant",
+  "timingGuidedSubtitle": "Tapez en rythme avec un son, puis une lumière : le décalage se règle tout seul. À refaire pour chaque enceinte.",
+  "timingIntro": "Connectez l'enceinte que vous utilisez, montez le volume et restez là où vous voyez les lampes. Vous taperez huit fois en rythme avec un tic, puis avec un éclair.",
+  "timingNoLights": "Choisissez d'abord où jouer : ouvrez un effet et choisissez une pièce.",
+  "timingStart": "Commencer",
+  "timingTapSound": "Tapez chaque fois que vous entendez le tic. Les deux premiers servent à prendre le rythme.",
+  "timingTapLight": "Maintenant, tapez à chaque éclair des lampes. Regardez-les, pas le téléphone.",
+  "timingTap": "Tapez ici",
+  "timingRetry": "C'était trop irrégulier. Encore une fois, en rythme.",
+  "timingCheck": "Regardez et écoutez : le tic et l'éclair arrivent-ils ensemble ?",
+  "timingTogether": "Ensemble",
+  "timingLightFirst": "La lumière arrive d'abord",
+  "timingSoundFirst": "Le son arrive d'abord",
+  "timingAgain": "Rejouer",
+  "timingDone": "C'est réglé : les lumières attendent maintenant le son de {delay}."
 }

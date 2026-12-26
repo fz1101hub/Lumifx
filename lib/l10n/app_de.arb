@@ -1755,5 +1755,20 @@
   "backupFavorites": "{count, plural, =1{1 Favorit} other{{count} Favoriten}}",
   "backupVoices": "{count, plural, =1{1 Sprachaufnahme} other{{count} Sprachaufnahmen}}",
   "backupReplaces": "Sie ersetzt, was LumiFX jetzt auf diesem Handy aufbewahrt.",
-  "backupRestoreConfirm": "Wiederherstellen"
+  "backupRestoreConfirm": "Wiederherstellen",
+  "timingGuided": "Durch Tippen einstellen",
+  "timingGuidedSubtitle": "Tippe im Takt eines Tons, dann eines Lichts: Die Verzögerung stellt sich von selbst ein. Für jeden Lautsprecher neu machen.",
+  "timingIntro": "Verbinde deinen Lautsprecher, stelle ihn laut und bleib, wo du die Lampen siehst. Du tippst achtmal im Takt eines Ticks, dann eines Blitzes.",
+  "timingNoLights": "Wähle zuerst, wo gespielt wird: Öffne einen Effekt und wähle bei der Wiedergabe einen Raum.",
+  "timingStart": "Los",
+  "timingTapSound": "Tippe jedes Mal, wenn du den Tick hörst. Die ersten zwei sind zum Einschwingen.",
+  "timingTapLight": "Tippe jetzt jedes Mal, wenn die Lampen aufblitzen. Schau auf sie, nicht aufs Handy.",
+  "timingTap": "Hier tippen",
+  "timingRetry": "Das war zu unregelmäßig. Noch einmal, im Takt.",
+  "timingCheck": "Schau und hör: Kommen Tick und Blitz jetzt zusammen?",
+  "timingTogether": "Zusammen",
+  "timingLightFirst": "Das Licht kommt zuerst",
+  "timingSoundFirst": "Der Ton kommt zuerst",
+  "timingAgain": "Noch einmal abspielen",
+  "timingDone": "Eingestellt: Die Lichter warten jetzt {delay} auf den Ton."
 }

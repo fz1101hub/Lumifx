@@ -18,6 +18,7 @@ import '../home/home_customize_screen.dart';
 import '../home/wall_panel_screen.dart';
 import '../links/links_screen.dart';
 import 'privacy_screen.dart';
+import 'sound_timing_screen.dart';
 import 'voice_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -116,6 +117,16 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               _SoundDelayTile(preferences: preferences),
+              ListTile(
+                leading: const Icon(Icons.touch_app_outlined),
+                title: Text(l10n.timingGuided),
+                subtitle: Text(l10n.timingGuidedSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const SoundTimingScreen()),
+                ),
+              ),
               if (scope.phoneAudioInput != null) ...[
                 const Divider(height: 32),
                 _Header(l10n.musicSource),

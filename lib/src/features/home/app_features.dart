@@ -57,6 +57,7 @@ import '../routines/routines_screen.dart';
 import '../routines/star_shop_screen.dart';
 import '../routines/weekly_report_screen.dart';
 import '../settings/settings_screen.dart';
+import '../settings/sound_timing_screen.dart';
 import '../tales/tale_maker_screen.dart';
 import '../timers/interval_training_screen.dart';
 import '../timers/light_clock_screen.dart';
@@ -450,7 +451,13 @@ final List<AppFeature> appFeatures = [
             l.gentleStart,
             l.restoreLights,
             l.softFlashes,
-            l.soundTiming,
             l.homeCustomize,
           ]),
+  AppFeature(
+      'soundTiming',
+      FeatureGroup.elsewhere,
+      Icons.touch_app_outlined,
+      (l) => l.soundTiming,
+      (l) => l.timingGuidedSubtitle,
+      () => const SoundTimingScreen()),
 ];

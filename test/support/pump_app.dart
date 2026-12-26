@@ -4,6 +4,7 @@ import 'package:lumifx/src/app.dart';
 import 'package:lumifx/src/core/hue/hue_discovery.dart';
 import 'package:lumifx/src/core/hue/hue_models.dart';
 import 'package:lumifx/src/core/phone_files.dart';
+import 'package:lumifx/src/core/sound/sound_player.dart';
 import 'package:lumifx/src/features/bridge/bridge_controller.dart';
 import 'package:lumifx/src/features/bridge/credential_store.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
@@ -16,6 +17,7 @@ Future<PreferencesController> pumpLumiFx(
   WidgetTester tester, {
   BridgeController? bridge,
   PhoneFiles files = const NoPhoneFiles(),
+  SoundPlayer sound = const NoSoundPlayer(),
 }) async {
   final controller =
       bridge ?? BridgeController(store: InMemoryCredentialStore());
@@ -33,6 +35,7 @@ Future<PreferencesController> pumpLumiFx(
     preferences: preferences,
     audioInput: FakeAudioInput(),
     files: files,
+    sound: sound,
     clock: () => DateTime(2026, 6, 15, 12),
   ));
   await tester.pumpAndSettle();

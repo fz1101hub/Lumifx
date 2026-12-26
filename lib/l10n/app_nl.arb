@@ -1755,5 +1755,20 @@
   "backupFavorites": "{count, plural, =1{1 favoriet} other{{count} favorieten}}",
   "backupVoices": "{count, plural, =1{1 spraakopname} other{{count} spraakopnames}}",
   "backupReplaces": "Dit vervangt wat LumiFX nu op deze telefoon bewaart.",
-  "backupRestoreConfirm": "Terugzetten"
+  "backupRestoreConfirm": "Terugzetten",
+  "timingGuided": "Instellen door te tikken",
+  "timingGuidedSubtitle": "Tik mee met een geluid en dan met een lamp: de vertraging stelt zichzelf in. Doe het opnieuw per luidspreker.",
+  "timingIntro": "Verbind je luidspreker, zet het volume omhoog en blijf waar je de lampen ziet. Je tikt acht keer mee met een tik en daarna met een flits.",
+  "timingNoLights": "Kies eerst waar je afspeelt: open een effect en kies een kamer.",
+  "timingStart": "Start",
+  "timingTapSound": "Tik elke keer dat je de tik hoort. De eerste twee zijn om in het ritme te komen.",
+  "timingTapLight": "Tik nu elke keer dat de lampen flitsen. Kijk naar de lampen, niet naar je telefoon.",
+  "timingTap": "Tik hier",
+  "timingRetry": "Dat was te onregelmatig. Nog een keer, op de maat.",
+  "timingCheck": "Kijk en luister: komen de tik en de flits nu samen?",
+  "timingTogether": "Samen",
+  "timingLightFirst": "Het licht komt eerst",
+  "timingSoundFirst": "Het geluid komt eerst",
+  "timingAgain": "Nog eens afspelen",
+  "timingDone": "Ingesteld: de lampen wachten nu {delay} op het geluid."
 }
