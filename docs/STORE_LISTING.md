@@ -291,8 +291,7 @@ artifact, see RELEASE.md § 1b).
   data types list, do **not** declare "Audio files" or "Voice or sound
   recordings"; audio is processed ephemerally on device and never stored
   or sent (Play's definition of "collected" excludes ephemeral processing).
-- Voice recordings: users can record their own voice for stories they
-  made, and a child can tell a dream aloud in the dream diary; the files
+- Voice recordings: users can record their own voice for stories, and a child can tell a dream aloud in the dream diary; the files
   stay on the device (Android backup is off) and are never transmitted.
   Not "collected" in Play's sense: do not declare "Voice or sound
   recordings".

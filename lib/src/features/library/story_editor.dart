@@ -217,7 +217,8 @@ class _StoryEditorState extends State<StoryEditor> {
               icon: const Icon(Icons.mic_none),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => VoiceRecordingScreen(story: story),
+                  builder: (_) => VoiceRecordingScreen(
+                      storyId: story.id, lines: story.narration),
                 ),
               ),
             ),

@@ -856,7 +856,7 @@
   "kidsGateWrong": "ちがいます。",
   "kidsGateOk": "終了",
   "recordVoices": "自分の声を録音",
-  "recordVoicesDescription": "お話の一文ずつを声に出して読んでください。お話が流れると、明かりに合わせてあなたの声が語ります。録音はこのスマートフォンにだけ保存され、お話と一緒に共有されません。",
+  "recordVoicesDescription": "おはなしの文を一つずつ声に出して読んでください。再生すると、離れていてもあなたの声が光に合わせて語ります。録音しなかった文は、読み上げがオンならスマホが読みます。録音はこのスマホにだけ保存され、おはなしと一緒に共有されることはありません。",
   "recordLine": "録音",
   "stopRecording": "停止",
   "playRecording": "聞く",
@@ -1780,5 +1780,12 @@
   "reportSend": "送る方法を選ぶ",
   "reportCopy": "コピー",
   "reportCopied": "コピーしました",
-  "reportWhere": "送り先のメールアドレスは、プライバシーポリシーの最後にあります。"
+  "reportWhere": "送り先のメールアドレスは、プライバシーポリシーの最後にあります。",
+  "familyVoices": "あなたの声で読むおはなし",
+  "familyVoicesSubtitle": "文を録音すると、光があなたの声に合わせて動きます",
+  "familyVoicesDescription": "お父さんやお母さん、おじいちゃんやおばあちゃん、子どもたちでも。おはなしを選んで一文ずつ読んでください。再生するとその声が語り、光が待ってくれます。",
+  "recordedLines": "{total}文のうち{count}文を録音済み",
+  "recordingNextLine": "次の文",
+  "recordingsDeleteAll": "すべての録音を削除",
+  "recordingsDeleteAllText": "あなたの声でこのおはなしは語られなくなります。元に戻せません。"
 }

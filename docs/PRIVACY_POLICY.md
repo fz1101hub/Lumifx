@@ -55,12 +55,12 @@ baby crying, and flashes the lights when it finds one. Nothing is
 recorded, stored or transmitted, and the microphone is switched off when
 you tap Stop, leave the screen or the app goes to the background.
 
-**Your voice (stories of your own).** In the story editor you can record
-yourself reading the lines of a story you made. The recordings are saved
+**Your voice (stories).** You can record yourself reading the lines of a
+story, one of the app's or one you made. The recordings are saved
 as sound files on your phone only, play when that story plays, are never
 uploaded or shared (not even when you share the story; only a backup you
-save can hold them), and are deleted
-with the story or one by one. On iPhone they may be part of your own
+save can hold them), and are deleted one by one, all together or with the
+story you made. On iPhone they may be part of your own
 iCloud device backup, like other app data; Android backups are off for
 LumiFX.
 
@@ -330,13 +330,13 @@ di un campanello o del pianto di un bimbo, e fa lampeggiare le luci quando
 lo trova. Nulla viene registrato, salvato o trasmesso, e il microfono si
 spegne quando tocchi Stop, lasci la schermata o l'app va in background.
 
-**La tua voce (storie create da te).** Nell'editor delle storie puoi
-registrarti mentre leggi le frasi di una storia che hai creato. Le
+**La tua voce (storie).** Puoi registrarti mentre leggi le frasi di una
+storia, dell'app o creata da te. Le
 registrazioni sono salvate come file audio solo sul telefono, si sentono
 quando quella storia è in riproduzione, non vengono mai caricate né
 condivise (neanche quando condividi la storia: solo un backup che salvi tu
-può contenerle) e si eliminano con la storia
-o una per una. Su iPhone possono far parte del tuo backup iCloud del
+può contenerle) e si eliminano una per una,
+tutte insieme o con la storia che hai creato. Su iPhone possono far parte del tuo backup iCloud del
 dispositivo, come gli altri dati delle app; per LumiFX i backup Android sono
 disattivati.
 

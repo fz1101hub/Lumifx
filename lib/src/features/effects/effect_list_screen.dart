@@ -215,7 +215,8 @@ class _EffectCard extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final colors = effectPalette(effect);
-    final library = AppScope.of(context).library;
+    final scope = AppScope.of(context);
+    final library = scope.library;
     final collection = library.isUserScene(effect.id)
         ? l10n.myScenes
         : library.isUserStory(effect.id)
@@ -249,6 +250,16 @@ class _EffectCard extends StatelessWidget {
                         child: Text(l10n.effectName(effect),
                             style: theme.textTheme.titleMedium),
                       ),
+                      if (scope.voices case final voices?)
+                        ListenableBuilder(
+                          listenable: voices,
+                          builder: (context, _) => voices.hasAny(effect.id)
+                              ? Tooltip(
+                                  message: l10n.familyVoices,
+                                  child: const Icon(Icons.mic, size: 20),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
                       if (effect.prefersStreaming)
                         Tooltip(
                           message: l10n.bestOnEntertainmentArea,

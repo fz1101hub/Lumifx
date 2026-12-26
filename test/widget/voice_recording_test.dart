@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/app.dart';
@@ -13,110 +11,24 @@ import 'package:lumifx/src/features/bridge/bridge_controller.dart';
 import 'package:lumifx/src/features/bridge/credential_store.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
 import 'package:lumifx/src/features/library/user_scene.dart';
+import 'package:lumifx/src/features/library/family_voices_screen.dart';
 import 'package:lumifx/src/features/library/story_editor.dart';
+import 'package:lumifx/src/features/common/app_text.dart';
+import 'package:lumifx/src/features/effects/catalog/effect_catalog.dart';
+import 'package:lumifx/src/features/effects/player_route.dart';
+import 'package:lumifx/src/features/effects/read_along.dart';
+import 'package:lumifx/src/core/effects/effect.dart';
 import 'package:lumifx/src/features/library/user_story.dart';
 import 'package:lumifx/src/features/library/voice_recording_screen.dart';
 
 import '../support/fake_audio_input.dart';
+import '../support/fake_voices.dart';
 import '../support/phone_window.dart';
 
 class _NoDiscovery implements BridgeDiscovery {
   @override
   Stream<HueBridgeInfo> discover({Duration timeout = Duration.zero}) =>
       const Stream.empty();
-}
-
-/// Recordings kept in memory.
-class _MemoryVoices extends VoiceRecordings {
-  final recorded = <(String, int)>{};
-
-  @override
-  Future<void> load() async {}
-
-  @override
-  Map<String, String> get files => const {};
-
-  @override
-  Future<Directory?> newFolder() async => null;
-
-  @override
-  Future<void> replaceAll(Directory folder) async {}
-
-  @override
-  String? pathOf(String storyId, int at) =>
-      recorded.contains((storyId, at)) ? '/voices/$storyId/$at.m4a' : null;
-
-  @override
-  bool hasAny(String storyId) => recorded.any((r) => r.$1 == storyId);
-
-  @override
-  Future<String> newPath(String storyId, int at) async =>
-      '/voices/$storyId/$at.m4a';
-
-  @override
-  void saved(String storyId, int at) {
-    recorded.add((storyId, at));
-    notifyListeners();
-  }
-
-  @override
-  Future<void> delete(String storyId, int at) async {
-    recorded.remove((storyId, at));
-    notifyListeners();
-  }
-
-  @override
-  Future<void> rearrange(String storyId, Map<int, int> moves) async {
-    final before = {...recorded.where((r) => r.$1 == storyId)};
-    recorded
-      ..removeAll(before)
-      ..addAll([
-        for (final (_, at) in before)
-          if (moves[at] case final to?) (storyId, to),
-      ]);
-    notifyListeners();
-  }
-
-  @override
-  Future<void> deleteStory(String storyId) async {
-    recorded.removeWhere((r) => r.$1 == storyId);
-    notifyListeners();
-  }
-}
-
-class _FakeRecorder implements VoiceRecorder {
-  _FakeRecorder({this.granted = true});
-
-  final bool granted;
-  final started = <String>[];
-  int stops = 0;
-
-  @override
-  Future<bool> requestPermission() async => granted;
-
-  @override
-  Future<void> start(String path) async => started.add(path);
-
-  @override
-  Future<void> stop() async => stops++;
-}
-
-class _FakePlayer implements VoicePlayer {
-  final played = <String>[];
-
-  @override
-  Future<void> play(String path,
-      {VoidCallback? onStart, VoidCallback? onDone}) async {
-    played.add(path);
-    onStart?.call();
-    onDone?.call();
-  }
-
-  @override
-  Duration get startDelay => const Duration(milliseconds: 100);
-
-  @override
-  Future<void> stop() async {}
 }
 
 final _story = UserStory(
@@ -158,7 +70,8 @@ Future<void> _open(
   // ignore: unawaited_futures
   tester.state<NavigatorState>(find.byType(Navigator).first).push(
         MaterialPageRoute<void>(
-            builder: (_) => VoiceRecordingScreen(story: _story)),
+            builder: (_) => VoiceRecordingScreen(
+                storyId: _story.id, lines: _story.narration)),
       );
   await tester.pumpAndSettle();
 }
@@ -166,12 +79,13 @@ Future<void> _open(
 void main() {
   usePhoneWindow();
   dreamTests();
+  familyTests();
 
   testWidgets('each line with words can be recorded, heard and removed',
       (tester) async {
-    final voices = _MemoryVoices();
-    final recorder = _FakeRecorder();
-    final player = _FakePlayer();
+    final voices = MemoryVoices();
+    final recorder = FakeVoiceRecorder();
+    final player = FakeVoicePlayer();
     await _open(tester, voices, recorder, player);
     // In story order; the moment without words is left out.
     expect(find.text('Once upon'), findsOneWidget);
@@ -196,9 +110,9 @@ void main() {
   });
 
   testWidgets('a line moved in the editor keeps its recording', (tester) async {
-    final voices = _MemoryVoices()
+    final voices = MemoryVoices()
       ..recorded.addAll({('story:7', 0), ('story:7', 5)});
-    await _open(tester, voices, _FakeRecorder(), _FakePlayer());
+    await _open(tester, voices, FakeVoiceRecorder(), FakeVoicePlayer());
     // ignore: unawaited_futures
     tester.state<NavigatorState>(find.byType(Navigator).first).push(
         MaterialPageRoute<void>(builder: (_) => StoryEditor(story: _story)));
@@ -234,9 +148,9 @@ void main() {
   });
 
   testWidgets('a line stops by itself after 30 seconds', (tester) async {
-    final voices = _MemoryVoices();
-    final recorder = _FakeRecorder();
-    await _open(tester, voices, recorder, _FakePlayer());
+    final voices = MemoryVoices();
+    final recorder = FakeVoiceRecorder();
+    await _open(tester, voices, recorder, FakeVoicePlayer());
     await tester.tap(find.text('Record').last);
     await tester.pump();
     await tester.pump(const Duration(seconds: 31));
@@ -246,8 +160,8 @@ void main() {
   });
 
   testWidgets('without the microphone it says so', (tester) async {
-    final recorder = _FakeRecorder(granted: false);
-    await _open(tester, _MemoryVoices(), recorder, _FakePlayer());
+    final recorder = FakeVoiceRecorder(granted: false);
+    await _open(tester, MemoryVoices(), recorder, FakeVoicePlayer());
     await tester.tap(find.text('Record').first);
     await tester.pump();
     expect(find.textContaining('needs the microphone'), findsOneWidget);
@@ -255,12 +169,88 @@ void main() {
   });
 }
 
+void familyTests() {
+  Future<LightingEffect> open(WidgetTester tester, MemoryVoices voices,
+      FakeVoiceRecorder recorder, FakeVoicePlayer player) async {
+    await _open(tester, voices, recorder, player);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    // ignore: unawaited_futures
+    tester.state<NavigatorState>(find.byType(Navigator).first).push(
+        MaterialPageRoute<void>(builder: (_) => const FamilyVoicesScreen()));
+    await tester.pumpAndSettle();
+    return effectById('goblin_mine')!;
+  }
+
+  testWidgets('a story of the app is recorded in one go, line after line',
+      (tester) async {
+    final voices = MemoryVoices();
+    final recorder = FakeVoiceRecorder();
+    final goblins = await open(tester, voices, recorder, FakeVoicePlayer());
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    final tile = find.text(l10n.effectName(goblins));
+    await tester.scrollUntilVisible(tile, 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    final lines = spokenLinesOf(goblins, [
+      for (final (at, text) in storyNarration['goblin_mine']!) (at, text(l10n)),
+    ]);
+    // A sentence with lights of its own is recorded by itself.
+    expect(lines.length, greaterThan(storyNarration['goblin_mine']!.length));
+    expect(find.text('0 of ${lines.length} lines recorded'), findsOneWidget);
+
+    await tester.tap(find.text('Record').first);
+    await tester.pumpAndSettle();
+    for (var i = 1; i < lines.length; i++) {
+      await tester.tap(find.text('Next line'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Next line'), findsNothing);
+    await tester.tap(find.text('Stop'));
+    await tester.pumpAndSettle();
+    expect(voices.recorded, {for (final (at, _) in lines) ('goblin_mine', at)});
+    expect(recorder.stops, lines.length);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, 9000));
+    await tester.pumpAndSettle();
+    // The one begun comes first.
+    expect(tester.getTopLeft(find.text(l10n.effectName(goblins))).dy,
+        lessThan(tester.getTopLeft(find.text('Grandma tells')).dy));
+    await tester.tap(find.text(l10n.effectName(goblins)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Delete all the recordings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(voices.recorded, isEmpty);
+  });
+
+  testWidgets('a story the family tells is known by its microphone',
+      (tester) async {
+    final voices = MemoryVoices()..saved('goblin_mine', 0);
+    await open(tester, voices, FakeVoiceRecorder(), FakeVoicePlayer());
+    final context = tester.element(find.byType(FamilyVoicesScreen));
+    openPlayer(context, effectById('goblin_mine')!);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    final tile = find.text('Record your voice');
+    await tester.scrollUntilVisible(tile, 300,
+        scrollable: find.byType(Scrollable).first);
+    expect(find.textContaining('1 of '), findsWidgets);
+  });
+}
+
 void dreamTests() {
   testWidgets('a dream is told, recorded, shown in the room and deleted',
       (tester) async {
-    final voices = _MemoryVoices();
-    final recorder = _FakeRecorder();
-    final player = _FakePlayer();
+    final voices = MemoryVoices();
+    final recorder = FakeVoiceRecorder();
+    final player = FakeVoicePlayer();
     final bridge = BridgeController(store: InMemoryCredentialStore());
     await tester.runAsync(bridge.initialize);
     final preferences = PreferencesController(store: InMemoryKeyValueStore());
@@ -325,8 +315,8 @@ void dreamTests() {
 
   testWidgets('a dream told but not kept leaves no recording behind',
       (tester) async {
-    final voices = _MemoryVoices();
-    final recorder = _FakeRecorder();
+    final voices = MemoryVoices();
+    final recorder = FakeVoiceRecorder();
     final bridge = BridgeController(store: InMemoryCredentialStore());
     await tester.runAsync(bridge.initialize);
     final preferences = PreferencesController(store: InMemoryKeyValueStore());
@@ -339,7 +329,7 @@ void dreamTests() {
       audioInput: FakeAudioInput(),
       voices: voices,
       voiceRecorder: recorder,
-      voicePlayer: _FakePlayer(),
+      voicePlayer: FakeVoicePlayer(),
     ));
     await tester.pumpAndSettle();
     // ignore: unawaited_futures

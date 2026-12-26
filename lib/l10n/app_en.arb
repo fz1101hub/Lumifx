@@ -3218,7 +3218,7 @@
   "@recordVoices": {
     "description": "Record your own voice reading a story"
   },
-  "recordVoicesDescription": "Read each line of your story aloud: when the story plays, your voice tells it in time with the lights, even far from home. Recordings stay on this phone and are not shared with the story.",
+  "recordVoicesDescription": "Read each line of the story aloud: when it plays, your voice tells it in time with the lights, even far from home. Lines you leave out are read by the phone, if Read aloud is on. Recordings stay on this phone and are not shared with the story.",
   "@recordVoicesDescription": {
     "description": "Explains recording one's voice"
   },
@@ -7571,5 +7571,41 @@
   "reportWhere": "The e-mail address to write to is at the bottom of the privacy policy.",
   "@reportWhere": {
     "description": "Where to send the report; the button to the policy is right below"
+  },
+  "familyVoices": "Stories in your voice",
+  "@familyVoices": {
+    "description": "Settings and screen title: stories told in the family voice"
+  },
+  "familyVoicesSubtitle": "Record the lines: the lights follow your voice",
+  "@familyVoicesSubtitle": {
+    "description": "About recording a story"
+  },
+  "familyVoicesDescription": "A parent, a grandparent, or the children themselves: choose a story and read it line by line. When it plays, your voice tells it and the lights wait for you.",
+  "@familyVoicesDescription": {
+    "description": "Top of the list of stories to record"
+  },
+  "recordedLines": "{count} of {total} lines recorded",
+  "@recordedLines": {
+    "description": "How many lines of a story are recorded",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "recordingNextLine": "Next line",
+  "@recordingNextLine": {
+    "description": "Button while recording: stop this line and record the next"
+  },
+  "recordingsDeleteAll": "Delete all the recordings",
+  "@recordingsDeleteAll": {
+    "description": "Delete every recording of this story"
+  },
+  "recordingsDeleteAllText": "Your voice will no longer tell this story. This can't be undone.",
+  "@recordingsDeleteAllText": {
+    "description": "Asked before deleting them"
   }
 }

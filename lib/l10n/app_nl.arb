@@ -856,7 +856,7 @@
   "kidsGateWrong": "Dat klopt niet.",
   "kidsGateOk": "Afsluiten",
   "recordVoices": "Neem je stem op",
-  "recordVoicesDescription": "Lees elke zin van je verhaal hardop voor: als het verhaal speelt, vertelt jouw stem het op het ritme van het licht, ook van ver weg. De opnames blijven op deze telefoon en worden niet met het verhaal gedeeld.",
+  "recordVoicesDescription": "Lees elke zin van het verhaal voor: bij het afspelen vertelt jouw stem het in de maat van de lampen, ook van ver weg. Zinnen die je overslaat leest de telefoon voor, als Voorlezen aan staat. Opnamen blijven op deze telefoon en worden niet met het verhaal gedeeld.",
   "recordLine": "Opnemen",
   "stopRecording": "Stop",
   "playRecording": "Luisteren",
@@ -1780,5 +1780,12 @@
   "reportSend": "Kies hoe je het verstuurt",
   "reportCopy": "Kopiëren",
   "reportCopied": "Gekopieerd",
-  "reportWhere": "Het e-mailadres om naar te schrijven staat onderaan het privacybeleid."
+  "reportWhere": "Het e-mailadres om naar te schrijven staat onderaan het privacybeleid.",
+  "familyVoices": "Verhalen in jouw stem",
+  "familyVoicesSubtitle": "Neem de zinnen op: de lampen volgen je stem",
+  "familyVoicesDescription": "Een ouder, een grootouder of de kinderen zelf: kies een verhaal en lees het zin voor zin. Bij het afspelen vertelt jouw stem en wachten de lampen op je.",
+  "recordedLines": "{count} van {total} zinnen opgenomen",
+  "recordingNextLine": "Volgende zin",
+  "recordingsDeleteAll": "Alle opnamen verwijderen",
+  "recordingsDeleteAllText": "Jouw stem vertelt dit verhaal dan niet meer. Dit kan niet ongedaan worden gemaakt."
 }

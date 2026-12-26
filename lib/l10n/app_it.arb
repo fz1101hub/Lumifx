@@ -856,7 +856,7 @@
   "kidsGateWrong": "Non è giusto.",
   "kidsGateOk": "Esci",
   "recordVoices": "Registra la tua voce",
-  "recordVoicesDescription": "Leggi ad alta voce ogni frase della tua storia: quando la storia parte, la tua voce la racconta a tempo con le luci, anche da lontano. Le registrazioni restano su questo telefono e non vengono condivise con la storia.",
+  "recordVoicesDescription": "Leggi ad alta voce ogni frase della storia: quando parte, la racconta la tua voce, a tempo con le luci, anche da lontano. Le frasi che salti le legge il telefono, se Leggi ad alta voce è attivo. Le registrazioni restano su questo telefono e non vengono condivise con la storia.",
   "recordLine": "Registra",
   "stopRecording": "Ferma",
   "playRecording": "Ascolta",
@@ -1780,5 +1780,12 @@
   "reportSend": "Scegli come inviarlo",
   "reportCopy": "Copia",
   "reportCopied": "Copiato",
-  "reportWhere": "L'indirizzo e-mail a cui scrivere è in fondo all'informativa sulla privacy."
+  "reportWhere": "L'indirizzo e-mail a cui scrivere è in fondo all'informativa sulla privacy.",
+  "familyVoices": "Storie con la tua voce",
+  "familyVoicesSubtitle": "Registra le frasi: le luci seguono la tua voce",
+  "familyVoicesDescription": "Un genitore, un nonno o i bambini stessi: scegli una storia e leggila frase per frase. Quando parte, la racconta la tua voce e le luci ti aspettano.",
+  "recordedLines": "{count} frasi registrate su {total}",
+  "recordingNextLine": "Frase seguente",
+  "recordingsDeleteAll": "Elimina tutte le registrazioni",
+  "recordingsDeleteAllText": "La tua voce non racconterà più questa storia. Non si può annullare."
 }

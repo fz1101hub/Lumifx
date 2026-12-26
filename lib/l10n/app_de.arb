@@ -856,7 +856,7 @@
   "kidsGateWrong": "Das stimmt nicht.",
   "kidsGateOk": "Beenden",
   "recordVoices": "Deine Stimme aufnehmen",
-  "recordVoicesDescription": "Lies jede Zeile deiner Geschichte laut vor: Wenn die Geschichte läuft, erzählt deine Stimme sie im Takt mit dem Licht, auch wenn du weit weg bist. Die Aufnahmen bleiben auf diesem Telefon und werden nicht mit der Geschichte geteilt.",
+  "recordVoicesDescription": "Lies jeden Satz der Geschichte vor: Beim Abspielen erzählt deine Stimme im Takt der Lichter, auch wenn du weit weg bist. Ausgelassene Sätze liest das Handy, wenn Vorlesen an ist. Aufnahmen bleiben auf diesem Handy und werden nicht mit der Geschichte geteilt.",
   "recordLine": "Aufnehmen",
   "stopRecording": "Stopp",
   "playRecording": "Anhören",
@@ -1780,5 +1780,12 @@
   "reportSend": "Versandart wählen",
   "reportCopy": "Kopieren",
   "reportCopied": "Kopiert",
-  "reportWhere": "Die E-Mail-Adresse dafür steht am Ende der Datenschutzerklärung."
+  "reportWhere": "Die E-Mail-Adresse dafür steht am Ende der Datenschutzerklärung.",
+  "familyVoices": "Geschichten mit deiner Stimme",
+  "familyVoicesSubtitle": "Nimm die Sätze auf: Die Lichter folgen deiner Stimme",
+  "familyVoicesDescription": "Eltern, Großeltern oder die Kinder selbst: Wähle eine Geschichte und lies sie Satz für Satz. Beim Abspielen erzählt deine Stimme, und die Lichter warten auf dich.",
+  "recordedLines": "{count} von {total} Sätzen aufgenommen",
+  "recordingNextLine": "Nächster Satz",
+  "recordingsDeleteAll": "Alle Aufnahmen löschen",
+  "recordingsDeleteAllText": "Deine Stimme erzählt diese Geschichte dann nicht mehr. Das lässt sich nicht rückgängig machen."
 }

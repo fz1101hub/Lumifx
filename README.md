@@ -152,8 +152,8 @@ Also done ahead of schedule:
   start only those effects meanwhile. It can also offer the light piano,
   counting, colour words, colour mixing, light memory and calm breathing,
   as a grown-up chooses; nothing on them leads out of kids mode.
-- **Your own voice**: record the lines of your stories; they play in time
-  with the lights.
+- **Your own voice**: record the lines of any story, the app's or your
+  own; the lights follow whoever reads.
 - **Around the house** (on the bridge, phone off): away mode with
   randomised times, a night path on a Hue motion sensor, and natural
   light that follows the day (a smart scene).

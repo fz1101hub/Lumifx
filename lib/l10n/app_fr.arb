@@ -856,7 +856,7 @@
   "kidsGateWrong": "Ce n'est pas ça.",
   "kidsGateOk": "Quitter",
   "recordVoices": "Enregistrer ta voix",
-  "recordVoicesDescription": "Lis à voix haute chaque phrase de ton histoire : quand l'histoire se lance, ta voix la raconte au rythme des lumières, même de loin. Les enregistrements restent sur ce téléphone et ne sont pas partagés avec l'histoire.",
+  "recordVoicesDescription": "Lisez chaque phrase de l'histoire à voix haute : à la lecture, votre voix la raconte au rythme des lumières, même de loin. Les phrases que vous passez sont lues par le téléphone, si Lire à voix haute est activé. Les enregistrements restent sur ce téléphone et ne sont pas partagés avec l'histoire.",
   "recordLine": "Enregistrer",
   "stopRecording": "Arrêter",
   "playRecording": "Écouter",
@@ -1780,5 +1780,12 @@
   "reportSend": "Choisir comment l'envoyer",
   "reportCopy": "Copier",
   "reportCopied": "Copié",
-  "reportWhere": "L'adresse e-mail à laquelle écrire se trouve au bas de la politique de confidentialité."
+  "reportWhere": "L'adresse e-mail à laquelle écrire se trouve au bas de la politique de confidentialité.",
+  "familyVoices": "Les histoires avec votre voix",
+  "familyVoicesSubtitle": "Enregistrez les phrases : les lumières suivent votre voix",
+  "familyVoicesDescription": "Un parent, un grand-parent ou les enfants eux-mêmes : choisissez une histoire et lisez-la phrase par phrase. À la lecture, c'est votre voix qui raconte et les lumières vous attendent.",
+  "recordedLines": "{count} phrases enregistrées sur {total}",
+  "recordingNextLine": "Phrase suivante",
+  "recordingsDeleteAll": "Supprimer tous les enregistrements",
+  "recordingsDeleteAllText": "Votre voix ne racontera plus cette histoire. C'est irréversible."
 }

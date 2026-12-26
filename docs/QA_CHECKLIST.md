@@ -983,6 +983,12 @@ build before every store release.
       with no name of a room, lamp or child and no address. "Choose how to
       send it" opens the system's share sheet with the same text.
 
+- [ ] Goblin Mine › Record your voice: Record, then Next line to the end.
+      Play it on the lamps with Read aloud off: your voice tells it, each
+      flash comes on its word even if you read slowly, and the card of the
+      story shows a microphone. Skip a line and turn Read aloud on: the
+      phone reads that one.
+
 ## iPad and tablets
 
 - [ ] On an iPad (or a 10" Android tablet) in portrait: the home shows

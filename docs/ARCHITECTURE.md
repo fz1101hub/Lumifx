@@ -306,6 +306,13 @@ and plays recordings even with Read aloud off. When a story is edited,
 `rearrange` moves each recording to its line's new second and deletes those
 of lines taken out. Moments at the same second are one line.
 
+The app's own stories are recorded the same way, under the effect's id
+(`VoiceRecordingScreen.linesOf`, `FamilyVoicesScreen`). What is recorded
+there is `spokenLinesOf`, not the lines on screen: a sentence with lights
+of its own is a recording of its own, so the lights wait for each. The key
+is the second a line comes at: an update that moves a line of a story must
+`rearrange` its recordings, or they are no longer heard.
+
 ### Speech and photos
 
 - `ReadAloud` (`lib/src/features/effects/read_aloud.dart`) follows the

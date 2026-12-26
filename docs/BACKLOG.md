@@ -81,7 +81,7 @@ Gradle, watchOS needs an Xcode step like the iOS widget).
 | 32 | Full backup to a file: profiles, stars, routines, settings, stories and recordings | done |
 | 33 | Guided timing of light and sound: tap when they come together, the delay sets itself | done |
 | 34 | Report a problem: a technical summary without names or keys, sent only if the user wants | done |
-| 35 | The family's voice in the built-in stories too, with the lights following it | todo |
+| 35 | The family's voice in the built-in stories too, with the lights following it | done |
 | 36 | Hue door and window sensors: a welcome light, a window left open, the treasure chest | todo |
 | 37 | Control from outside the home (Hue remote API) | todo |
 | 38 | A real watch app (Wear OS, Apple Watch) and the iPhone widget | todo |

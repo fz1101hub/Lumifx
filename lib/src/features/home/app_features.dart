@@ -45,6 +45,7 @@ import '../learn/colour_words_screen.dart';
 import '../learn/counting_screen.dart';
 import '../learn/farm_screen.dart';
 import '../learn/morse_screen.dart';
+import '../library/family_voices_screen.dart';
 import '../links/links_screen.dart';
 import '../links/nfc_stickers_screen.dart';
 import '../music/sing_colour_screen.dart';
@@ -468,4 +469,13 @@ final List<AppFeature> appFeatures = [
       (l) => l.reportProblem,
       (l) => l.reportSubtitle,
       () => const ProblemReportScreen()),
+  AppFeature(
+      'familyVoices',
+      FeatureGroup.elsewhere,
+      Icons.mic_none,
+      (l) => l.familyVoices,
+      (l) => l.familyVoicesSubtitle,
+      () => const FamilyVoicesScreen(),
+      needs: (scope) => scope.voices != null,
+      contents: (l) => [l.recordVoices]),
 ];

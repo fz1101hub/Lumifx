@@ -17,6 +17,7 @@ import '../entertainment/entertainment_area_editor.dart';
 import '../library/scene_editor.dart';
 import '../library/sharing.dart';
 import '../library/story_editor.dart';
+import '../library/voice_recording_screen.dart';
 import '../automations/automations_screen.dart';
 import '../../core/hue/hue_schedules.dart';
 import '../music/music_sync_controller.dart';
@@ -665,6 +666,29 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
                 value: preferences.readAloud,
                 onChanged: preferences.setReadAloud,
               ),
+            if (AppScope.of(context).voices case final voices?)
+              if (VoiceRecordingScreen.linesOf(
+                      effect, l10n, AppScope.of(context).library)
+                  case final lines when lines.isNotEmpty)
+                ListenableBuilder(
+                  listenable: voices,
+                  builder: (context, _) => ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.mic_none),
+                    title: Text(l10n.recordVoices),
+                    subtitle: Text(voices.hasAny(effect.id)
+                        ? l10n.recordedLines(
+                            voices.countOf(effect.id, lines), lines.length)
+                        : l10n.familyVoicesSubtitle),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => VoiceRecordingScreen(
+                            storyId: effect.id, lines: lines),
+                      ),
+                    ),
+                  ),
+                ),
           ];
           if (context.isWide) {
             return ListView(

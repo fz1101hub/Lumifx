@@ -856,7 +856,7 @@
   "kidsGateWrong": "No es correcto.",
   "kidsGateOk": "Salir",
   "recordVoices": "Grabar tu voz",
-  "recordVoicesDescription": "Lee en voz alta cada frase de tu cuento: cuando el cuento se reproduce, tu voz lo narra al ritmo de las luces, incluso desde lejos. Las grabaciones se quedan en este teléfono y no se comparten con el cuento.",
+  "recordVoicesDescription": "Lee en voz alta cada frase del cuento: al reproducirlo, tu voz lo cuenta al compás de las luces, incluso desde lejos. Las frases que dejes las lee el teléfono, si Leer en voz alta está activado. Las grabaciones se quedan en este teléfono y no se comparten con el cuento.",
   "recordLine": "Grabar",
   "stopRecording": "Detener",
   "playRecording": "Escuchar",
@@ -1780,5 +1780,12 @@
   "reportSend": "Elegir cómo enviarlo",
   "reportCopy": "Copiar",
   "reportCopied": "Copiado",
-  "reportWhere": "La dirección de correo a la que escribir está al final de la política de privacidad."
+  "reportWhere": "La dirección de correo a la que escribir está al final de la política de privacidad.",
+  "familyVoices": "Cuentos con tu voz",
+  "familyVoicesSubtitle": "Graba las frases: las luces siguen tu voz",
+  "familyVoicesDescription": "Padres, abuelos o los propios niños: elige un cuento y léelo frase a frase. Al reproducirlo, lo cuenta tu voz y las luces te esperan.",
+  "recordedLines": "{count} de {total} frases grabadas",
+  "recordingNextLine": "Frase siguiente",
+  "recordingsDeleteAll": "Eliminar todas las grabaciones",
+  "recordingsDeleteAllText": "Tu voz ya no contará este cuento. No se puede deshacer."
 }
