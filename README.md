@@ -333,8 +333,9 @@ Also done ahead of schedule:
   coming home after dark lights the hall, with the app closed. It goes
   through the home Wi-Fi: where that ends before the circle does, leaving
   may not switch the lights off.
-- **On the watch**: Stop, the next favourite and bedtime from a Wear OS
-  watch; on the Apple Watch, the Siri phrases (see `docs/WATCH.md`).
+- **On the watch**: an app for Wear OS and one for the Apple Watch with Stop,
+  bedtime and the favourites; the phone moves the lights (`wear/`,
+  `ios/LumiFXWatch/`, see `docs/WATCH.md`).
 
 ## Development
 

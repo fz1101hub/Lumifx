@@ -70,12 +70,20 @@ jobs:
           echo "No ANDROID_KEYSTORE_BASE64 secret: release signed with the debug key, not uploadable (docs/RELEASE.md § 1)." >> "$GITHUB_STEP_SUMMARY"
       - run: flutter build appbundle --release
       - run: flutter build apk --release
+      # The Wear OS app (docs/WATCH.md), with the Gradle that Flutter set up.
+      - run: ./gradlew -p ../wear testDebugUnitTest assembleRelease
+        working-directory: android
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: android-release
           path: |
             build/app/outputs/bundle/release/app-release.aab
             build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: wear-release
+          path: wear/build/outputs/apk/release/lumifx-wear-release.apk
           retention-days: 7
 
   screenshots:
@@ -118,4 +126,12 @@ jobs:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
+      # With the widget and the Apple Watch app, which a release adds once
+      # they have their profiles.
+      - run: gem list -i '^xcodeproj$' > /dev/null || gem install --no-document xcodeproj
+      - run: ruby tool/add_ios_targets.rb widget watch
       - run: flutter build ios --release --no-codesign
+      - name: The widget and the watch app are in the app
+        run: |
+          test -d build/ios/iphoneos/Runner.app/PlugIns/LumiFXWidget.appex
+          test -d build/ios/iphoneos/Runner.app/Watch/LumiFXWatch.app

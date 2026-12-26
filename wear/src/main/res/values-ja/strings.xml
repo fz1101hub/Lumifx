@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stop">停止</string>
+    <string name="bedtime">おやすみモード</string>
+    <string name="favourites">お気に入り</string>
+    <string name="empty">スマホのLumiFXでエフェクトをお気に入りにすると、ここに表示されます。</string>
+    <string name="sent">完了</string>
+    <string name="look_at_phone">スマホで続けてください</string>
+    <string name="out_of_reach">スマホが圏外か、LumiFXが入っていません。</string>
+</resources>

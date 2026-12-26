@@ -113,7 +113,8 @@ pushes. `.github/workflows/release.yml` then:
    with the workflow's run number plus 100 as build number, so every
    release has a higher build number than the last and than the first
    ones uploaded by hand (keep those below 101);
-3. attaches them to a GitHub Release named after the version;
+3. attaches them to a GitHub Release named after the version, with the
+   Wear OS app's bundle, which goes to its own track by hand (WATCH.md);
 4. with `PLAY_SERVICE_ACCOUNT_JSON` set, uploads the bundle to Google
    Play's **internal testing** track;
 5. with the iOS secrets set, archives the app on macOS, exports it for
@@ -141,6 +142,8 @@ the *App Manager* role (`.p8` file, key id, issuer id). Then set:
 | `IOS_CERTIFICATE_PASSWORD` | the `.p12` password |
 | `IOS_PROVISIONING_PROFILE_BASE64` | `base64 < profile.mobileprovision \| tr -d '\n'` |
 | `IOS_TEAM_ID` | the 10-character team id |
+| `IOS_WIDGET_PROVISIONING_PROFILE_BASE64` | optional: adds the home-screen widget (IOS_WIDGET.md) |
+| `IOS_WATCH_PROVISIONING_PROFILE_BASE64` | optional: adds the Apple Watch app (WATCH.md) |
 | `APP_STORE_CONNECT_KEY_ID` | the API key id |
 | `APP_STORE_CONNECT_ISSUER_ID` | the issuer id |
 | `APP_STORE_CONNECT_API_KEY_BASE64` | `base64 < AuthKey_XXXX.p8 \| tr -d '\n'` |
@@ -208,7 +211,7 @@ then promote to Production.
    `com.lumifx.lumifx` (create it in Certificates, Identifiers & Profiles
    first with the App ID, no special capabilities needed: background
    audio is a key in `Info.plist`, Live Activities need none and NFC is
-   not used on iOS), SKU `lumifx`.
+   not used on iOS; the widget needs an App Group, IOS_WIDGET.md), SKU `lumifx`.
 3. Fill in from `docs/STORE_LISTING.md`: description, keywords, support URL
    (<https://fz1101hub.github.io/Lumifx/>), privacy policy URL
    (<https://fz1101hub.github.io/Lumifx/privacy.html>), App Privacy
@@ -317,8 +320,8 @@ last upload. For a build made by hand, pass `--build-number` to
   locked; App Review checks that the app really plays audible sound in
   the background, which the review notes explain.
   `NSSupportsLiveActivities` lets the app show the effect on the lock
-  screen; nothing shows until the widget extension that draws it is added
-  (`docs/IOS_WIDGET.md`), so the listing does not promise it.
+  screen; nothing shows until a release has the widget extension that
+  draws it (`docs/IOS_WIDGET.md`), so the listing does not promise it.
 - **Export compliance.** See STORE_LISTING.md; `ITSAppUsesNonExemptEncryption`
   is set to false so TestFlight does not ask every time.
 - **Trademark.** The listing says the app is not affiliated with Signify.

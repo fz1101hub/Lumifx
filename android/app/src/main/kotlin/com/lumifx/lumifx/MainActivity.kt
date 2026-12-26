@@ -17,6 +17,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        Watch.attach(flutterEngine)
         phoneAudio = PhoneAudioCapture(this, flutterEngine.dartExecutor.binaryMessenger)
         background = BackgroundPlaybackChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         nfc = NfcChannel(this, flutterEngine.dartExecutor.binaryMessenger)
@@ -33,12 +34,23 @@ class MainActivity : FlutterActivity() {
                     if (content != null) {
                         WidgetData.save(applicationContext, content)
                         FavoritesWidgetProvider.updateAll(applicationContext)
+                        Watch.send(applicationContext, content)
                     }
                     result.success(null)
                 } else {
                     result.notImplemented()
                 }
             }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Watch.onScreen(true)
+    }
+
+    override fun onStop() {
+        Watch.onScreen(false)
+        super.onStop()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -62,6 +74,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        Watch.detach(flutterEngine)
         phoneAudio?.dispose()
         phoneAudio = null
         background?.dispose()

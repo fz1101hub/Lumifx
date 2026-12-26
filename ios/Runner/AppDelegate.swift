@@ -4,6 +4,7 @@ import EventKit
 import Flutter
 import UIKit
 import UniformTypeIdentifiers
+import WatchConnectivity
 import WidgetKit
 
 #if canImport(ActivityKit)
@@ -19,6 +20,8 @@ import WidgetKit
     // Woken in the background by crossing the circle around home: the
     // location manager's delegate must exist before the event arrives.
     HomeAwayBridge.shared.start()
+    // Woken by a tap on the watch, too.
+    WatchBridge.shared.start()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
@@ -26,6 +29,7 @@ import WidgetKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LumiFXWidgetData") {
       WidgetData.register(with: registrar)
+      WatchBridge.shared.attach(registrar.messenger())
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LumiFXLiveActivity") {
       LiveActivityBridge.register(with: registrar)
@@ -62,14 +66,124 @@ class WidgetData: NSObject, FlutterPlugin {
       return
     }
     if let arguments = call.arguments,
-      let defaults = UserDefaults(suiteName: WidgetData.appGroup),
       let data = try? JSONSerialization.data(withJSONObject: arguments),
       let json = String(data: data, encoding: .utf8)
     {
-      defaults.set(json, forKey: "content")
-      WidgetCenter.shared.reloadAllTimelines()
+      WatchBridge.shared.send(json)
+      if let defaults = UserDefaults(suiteName: WidgetData.appGroup) {
+        defaults.set(json, forKey: "content")
+        WidgetCenter.shared.reloadAllTimelines()
+      }
     }
     result(nil)
+  }
+}
+
+/// The iPhone's side of the Apple Watch app (ios/LumiFXWatch,
+/// docs/WATCH.md): the favourites go to the watch, links come back from it
+/// and reach the app like any other `lumifx://` link.
+class WatchBridge: NSObject, WCSessionDelegate {
+  static let shared = WatchBridge()
+
+  /// An effect plays on the lights, also with the phone locked.
+  var playing = false
+
+  private var navigation: FlutterMethodChannel?
+
+  /// The last favourites; nil until the app is up and can take a link.
+  private var content: String?
+
+  /// Asked for while LumiFX slept: iOS lets no one open it from the watch,
+  /// so it is done when the user does, soon after.
+  private var waiting: (link: String, since: Date)?
+
+  func start() {
+    guard WCSession.isSupported() else { return }
+    WCSession.default.delegate = self
+    WCSession.default.activate()
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(opened),
+      name: UIApplication.didBecomeActiveNotification, object: nil)
+  }
+
+  func attach(_ messenger: FlutterBinaryMessenger) {
+    navigation = FlutterMethodChannel(
+      name: "flutter/navigation", binaryMessenger: messenger,
+      codec: FlutterJSONMethodCodec.sharedInstance())
+  }
+
+  /// The watch keeps the last one, also when it is away now.
+  func send(_ json: String) {
+    let starting = content == nil
+    content = json
+    if starting {
+      opened()
+    }
+    guard WCSession.isSupported() else { return }
+    let session = WCSession.default
+    if session.activationState == .activated && session.isWatchAppInstalled {
+      try? session.updateApplicationContext(["content": json])
+    }
+  }
+
+  @objc private func opened() {
+    guard content != nil, UIApplication.shared.applicationState != .background else { return }
+    if let waiting = waiting, waiting.since.timeIntervalSinceNow > -120 {
+      open(waiting.link)
+    }
+    waiting = nil
+  }
+
+  private func open(_ link: String) {
+    navigation?.invokeMethod("pushRouteInformation", arguments: ["location": link])
+  }
+
+  func session(
+    _ session: WCSession, didReceiveMessage message: [String: Any],
+    replyHandler: @escaping ([String: Any]) -> Void
+  ) {
+    DispatchQueue.main.async {
+      guard let link = message["open"] as? String, link.hasPrefix("lumifx://app/") else {
+        replyHandler(["done": false])
+        return
+      }
+      // Asleep in the background it would be suspended halfway.
+      let able =
+        self.content != nil
+        && (self.playing || UIApplication.shared.applicationState != .background)
+      if able {
+        self.open(link)
+      } else {
+        self.waiting = (link, Date())
+      }
+      replyHandler(["done": able])
+    }
+  }
+
+  func session(
+    _ session: WCSession, activationDidCompleteWith state: WCSessionActivationState,
+    error: Error?
+  ) {
+    sendAgain()
+  }
+
+  /// The watch app was just installed, or another watch is on the wrist.
+  func sessionWatchStateDidChange(_ session: WCSession) {
+    sendAgain()
+  }
+
+  func sessionDidBecomeInactive(_ session: WCSession) {}
+
+  func sessionDidDeactivate(_ session: WCSession) {
+    session.activate()
+  }
+
+  private func sendAgain() {
+    DispatchQueue.main.async {
+      if let content = self.content {
+        self.send(content)
+      }
+    }
   }
 }
 
@@ -101,6 +215,7 @@ class LiveActivityBridge: NSObject, FlutterPlugin {
   }
 
   func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    WatchBridge.shared.playing = call.method == "update"
     #if canImport(ActivityKit)
       guard #available(iOS 16.1, *) else {
         result(false)

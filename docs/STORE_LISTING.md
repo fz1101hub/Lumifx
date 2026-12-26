@@ -273,6 +273,9 @@ artifact, see RELEASE.md § 1b).
     profiles directly over the home Wi-Fi, end-to-end encrypted with a
     code read from the other phone's screen. Nothing reaches us or
     anybody else.
+  - **The watch app is not collection:** the favourites' names go to the
+    user's own watch through Google Play services, and taps come back;
+    nothing reaches us.
   - **Backups are not collection:** the user saves a file with the
     system's file picker, where they choose; nothing reaches us.
   - **Problem reports are not automatic:** the user reads a summary
@@ -522,9 +525,15 @@ Paste this in "Notes for review":
 > a Stop button that opens the app, which stops the effect. No push
 > notifications are used.
 >
+> Wear OS / Apple Watch: the watch app shows the favourites, Stop and
+> Bedtime, and asks the paired phone to do what is tapped. It needs the
+> phone with LumiFX nearby; with LumiFX open on the phone, a favourite
+> tapped on the watch plays there.
+>
 > The app is not affiliated with Signify / Philips Hue.
 
-Leave out the Live Activities paragraph until the widget extension ships
+Leave out the watch paragraph where the watch app is not in the build
+(`docs/WATCH.md`), and the Live Activities paragraph until the widget extension ships
 in the build (`docs/IOS_WIDGET.md`): without it nothing is drawn on the
 lock screen. The Android-only paragraphs can stay in the App Store notes
 or be dropped there, and the iOS ones in Play's. A Play reviewer without

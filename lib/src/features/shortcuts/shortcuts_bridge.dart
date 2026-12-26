@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../common/app_text.dart';
@@ -34,6 +35,9 @@ class ShortcutsBridge extends StatefulWidget {
 
   /// At most this many shortcuts; both platforms show about four.
   static const maxShortcuts = 4;
+
+  /// The widget shows as many as fit; a watch scrolls through them all.
+  static const maxWidgetEffects = 12;
   static const _prefix = 'effect:';
 
   @override
@@ -41,7 +45,7 @@ class ShortcutsBridge extends StatefulWidget {
 }
 
 class _ShortcutsBridgeState extends State<ShortcutsBridge> {
-  List<String> _published = const [];
+  List<String>? _published;
   String? _pendingLaunch;
 
   @override
@@ -55,7 +59,7 @@ class _ShortcutsBridgeState extends State<ShortcutsBridge> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Also runs when the locale changes: titles are republished.
-    _published = const [];
+    _published = null;
     _publish();
   }
 
@@ -73,11 +77,14 @@ class _ShortcutsBridgeState extends State<ShortcutsBridge> {
     if (_pendingLaunch != null && preferences.isLoaded) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _launchPending());
     }
+    if (!preferences.isLoaded) {
+      return;
+    }
     final ids = (preferences.favorites.isNotEmpty
             ? preferences.favorites
             : preferences.recents)
         .where((id) => widget.library.byId(id) != null)
-        .take(ShortcutsBridge.maxShortcuts)
+        .take(ShortcutsBridge.maxWidgetEffects)
         .toList();
     final l10n = context.l10n;
     final specs = [
@@ -88,11 +95,12 @@ class _ShortcutsBridgeState extends State<ShortcutsBridge> {
         ),
     ];
     final key = [for (final s in specs) '${s.id}=${s.title}'];
-    if (key.toString() == _published.toString()) {
+    if (listEquals(key, _published)) {
       return;
     }
     _published = key;
-    widget.shortcuts.setShortcuts(specs);
+    widget.shortcuts
+        .setShortcuts(specs.take(ShortcutsBridge.maxShortcuts).toList());
     widget.widgets.update(
       title: l10n.favorites,
       empty: l10n.widgetEmpty,

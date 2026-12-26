@@ -4019,6 +4019,14 @@ void main() {
     expect(widgets.effects.first.link, 'lumifx://app/play/haunted_manor');
     expect(widgets.effects.first.colors, isNotEmpty);
 
+    // A watch scrolls through more of them than the shortcuts can show.
+    for (final id in ['ocean', 'fireplace', 'thunderstorm', 'disco']) {
+      await preferences.toggleFavorite(id);
+    }
+    await tester.pump();
+    expect(shortcuts.items, hasLength(4));
+    expect(widgets.effects, hasLength(6));
+
     shortcuts.launch('effect:aurora');
     await tester.pumpAndSettle();
     expect(find.text('Riproduci'), findsOneWidget);

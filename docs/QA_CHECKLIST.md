@@ -1004,6 +1004,18 @@ build before every store release.
       effect plays: it stops and the lamps go back. Wi-Fi on: the app is on
       the local network again after coming back to it.
 
+- [ ] Wear OS watch with both apps (same signature): the favourites show in
+      the phone's language and follow a change within seconds. With LumiFX
+      open on the phone, a favourite, Stop and Bedtime each say "Done" and
+      the lights follow; the same with the phone locked while an effect with
+      "Keep playing" is on. With LumiFX closed: "it goes on there", and the
+      unlocked phone opens it. Phone switched off: "out of reach".
+- [ ] Apple Watch (a build with its profile, WATCH.md): the same; with
+      LumiFX closed the effect starts when it is opened within two minutes.
+- [ ] iPhone widget (a build with its profile, IOS_WIDGET.md): the
+      favourites show, a tap plays one, and the lock screen shows the effect
+      playing with Stop.
+
 ## iPad and tablets
 
 - [ ] On an iPad (or a 10" Android tablet) in portrait: the home shows

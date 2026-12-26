@@ -239,6 +239,12 @@ At home nothing goes that way. "Disconnect" or "Forget this bridge" erases
 the permission from your phone; to withdraw it, remove LumiFX from the apps
 in your Hue account.
 
+**On your watch.** If LumiFX is on your watch too, the phone hands it the
+names and colours of up to twelve favourite or recent effects, and the
+watch hands back what you tap. It passes between your own two devices with
+the systems' own means (Google Play services' Wearable Data Layer, Apple's
+WatchConnectivity), and nothing of it reaches us.
+
 **Routines and Hue scenes.** Wake-up and bedtime routines and saved Hue
 scenes are stored on your own Hue Bridge, like those made in the Hue app.
 
@@ -547,6 +553,12 @@ server di Philips Hue, cifrati, secondo l'informativa sulla privacy di
 Philips Hue. In casa nulla passa di lì. "Scollega" o "Dimentica questo
 Bridge" cancella l'autorizzazione dal telefono; per revocarla, togli LumiFX
 dalle app del tuo account Hue.
+
+**Sull'orologio.** Se LumiFX è anche sul tuo orologio, il telefono gli
+passa i nomi e i colori di al massimo dodici effetti preferiti o recenti, e
+l'orologio gli rimanda ciò che tocchi. Tutto passa fra i tuoi due
+dispositivi con i mezzi dei loro sistemi (il Wearable Data Layer di Google
+Play services, WatchConnectivity di Apple), e niente arriva a noi.
 
 **Routine e scene Hue.** Le routine di sveglia e buonanotte e le scene Hue
 salvate sono memorizzate sul tuo Hue Bridge, come quelle create nell'app Hue.

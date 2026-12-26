@@ -1077,6 +1077,16 @@ iOS lists the languages in `CFBundleLocalizations`.
   `BridgeController.client` is the remote one while `isAway`; code that
   sends many commands a second must check it.
 
+- Watch apps (WATCH.md): `ShortcutsBridge` publishes up to twelve
+  favourites through `HomeWidgets.update`; the native side hands them to the
+  widget and to the watch (`Watch.kt`, `WatchBridge` in AppDelegate.swift).
+  A tap on the watch comes back as a `lumifx://app/…` link, pushed on the
+  navigation channel only if the app can act on it now: open, or playing
+  with the screen off.
+- iOS extensions (widget, watch) are not in the committed Xcode project:
+  `tool/add_ios_targets.rb` adds them in CI, and in a release only when
+  their profiles are there.
+
 ### Lights in time with sound
 
 The sound is the clock and the lights follow it; every known delay is made
