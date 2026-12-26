@@ -1809,7 +1809,7 @@
   "treasureChestNone": "Sin cofre",
   "treasureOpenChest": "¡Habéis encontrado todas las habitaciones! Ahora buscad el cofre del tesoro y abridlo.",
   "treasureOpened": "¡Está abierto!",
-  "remoteControl": "Control desde fuera de casa",
+  "remoteControl": "Control fuera de casa",
   "remoteSubtitle": "Tus luces también cuando estás fuera, con tu cuenta Hue",
   "remoteDescription": "Cuando estás fuera, LumiFX puede llegar a tus luces con tu cuenta de Philips Hue. Inicias sesión en la página de Philips Hue: LumiFX nunca ve tu contraseña.",
   "remoteWhat": "Desde fuera: habitaciones, luces, escenas y rutinas.",
