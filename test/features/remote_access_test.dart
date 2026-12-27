@@ -175,6 +175,20 @@ void main() {
       expect(cloud.renewals, 1);
     });
 
+    test('forgotten while it is being renewed, it does not come back',
+        () async {
+      await signIn();
+      final client = remote.clientFor(_id)!;
+      now = now.add(const Duration(days: 7));
+      final asking =
+          client.fetchHome().then<void>((_) {}, onError: (Object _) {});
+      await remote.disconnect(_id);
+      await asking;
+      expect(cloud.renewals, 1);
+      expect(remote.reaches(_id), isFalse);
+      expect(await store.loadRemote(), isEmpty);
+    });
+
     test('goes to Philips Hue only', () async {
       await signIn();
       final client = HueRemoteHttpClient(

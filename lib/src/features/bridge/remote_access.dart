@@ -105,7 +105,12 @@ class RemoteAccess extends ChangeNotifier {
         api: _api,
         tokens: link.tokens,
         client: _httpClient(),
-        onRenewed: (tokens) => _keep(link.withTokens(tokens)),
+        // Unless it was forgotten meanwhile.
+        onRenewed: (tokens) async {
+          if (_links.any((l) => l.applicationKey == link.applicationKey)) {
+            await _keep(link.withTokens(tokens));
+          }
+        },
       ),
     );
   }
