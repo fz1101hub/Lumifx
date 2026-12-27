@@ -7735,7 +7735,7 @@
   "@remoteWhatNot": {
     "description": "What does not work from away"
   },
-  "remotePrivacy": "From away, commands go over the internet through Philips Hue. At home everything stays on your network, as always.",
+  "remotePrivacy": "From away, commands go over the internet through Philips Hue. At home, as long as your bridge answers, everything stays on your network.",
   "@remotePrivacy": {
     "description": "Where commands go from away"
   },
@@ -7954,5 +7954,9 @@
   "soundDescriptionShow": "The music plays from this phone or the speaker connected to it, and the lights keep time with it.",
   "@soundDescriptionShow": {
     "description": "Under the Sound switch in the player of a light show"
+  },
+  "remoteNotErased": "This phone could not erase the permission. Try again.",
+  "@remoteNotErased": {
+    "description": "Reaching the bridge from anywhere: the phone could not erase the permission given (its secure storage did not answer)"
   }
 }

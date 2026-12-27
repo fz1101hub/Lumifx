@@ -52,6 +52,7 @@ class RemoteScreen extends StatelessWidget {
                             RemoteProblem.otherBridge => l10n.remoteOtherBridge,
                             RemoteProblem.failed => l10n.remoteFailed,
                             RemoteProblem.ended => l10n.remoteEnded,
+                            RemoteProblem.notErased => l10n.remoteNotErased,
                           }),
                         ),
                       ),

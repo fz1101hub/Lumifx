@@ -235,9 +235,9 @@ phone's secure storage. When your phone is not on your home network, the
 app's commands to the bridge, and what it reads from it (the names and
 state of your lights, rooms and scenes), pass over the internet through
 Philips Hue's servers, encrypted, under Philips Hue's own privacy policy.
-At home nothing goes that way. "Disconnect" or "Forget this bridge" erases
-the permission from your phone; to withdraw it, remove LumiFX from the apps
-in your Hue account.
+At home nothing goes that way, except while your bridge does not answer
+there. "Disconnect" or "Forget this bridge" erases the permission from your
+phone; to withdraw it, remove LumiFX from the apps in your Hue account.
 
 **On your watch.** If LumiFX is on your watch too, the phone hands it the
 names and colours of up to twelve favourite or recent effects, and the
@@ -550,9 +550,10 @@ conservate nell'archivio sicuro del telefono. Quando il telefono non è
 sulla rete di casa, i comandi dell'app al bridge e ciò che legge da esso (i
 nomi e lo stato di luci, stanze e scene) passano su internet attraverso i
 server di Philips Hue, cifrati, secondo l'informativa sulla privacy di
-Philips Hue. In casa nulla passa di lì. "Scollega" o "Dimentica questo
-Bridge" cancella l'autorizzazione dal telefono; per revocarla, togli LumiFX
-dalle app del tuo account Hue.
+Philips Hue. In casa nulla passa di lì, tranne quando il bridge non
+risponde sulla rete di casa. "Scollega" o "Dimentica questo Bridge" cancella
+l'autorizzazione dal telefono; per revocarla, togli LumiFX dalle app del
+tuo account Hue.
 
 **Sull'orologio.** Se LumiFX è anche sul tuo orologio, il telefono gli
 passa i nomi e i colori di al massimo dodici effetti preferiti o recenti, e

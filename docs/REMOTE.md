@@ -53,15 +53,22 @@ privacy policy must then mention that server.
   sends it to no other host.
 - `RemoteAccess` (`lib/src/features/bridge/remote_access.dart`): the
   sign-in, step by step. The answer counts only with the random `state` the
-  app sent, once; the account's bridge must be the paired one. Permissions
-  live in the phone's secure storage, one per bridge.
+  app sent, once and within an hour; the state is kept in the secure
+  storage meanwhile, as the phone may close the app while the browser is
+  open. The account's bridge must be the paired one. Permissions live in
+  the phone's secure storage, one per bridge; one that could not be erased
+  with its bridge goes at the next launch.
 - `BridgeController.refresh` always asks at home first (three seconds when
-  there is another way), then goes through `RemoteAccess`: `isAway`. Every
+  there is another way), then goes through `RemoteAccess`: `isAway`. An
+  answer from home that comes later wins. While an effect plays
+  (`patient`) the bridge has all the time it needs: it is busy, not far.
+  Every
   minute at most, and when the app comes back to the screen, it looks at
   home again; a search finds the bridge at a new address meanwhile.
 - Away, `PlaybackController` starts no effect and stops the one playing
   (`PlaybackNoticeKind.awayFromHome`): an effect sends many commands a
-  second. Hue buttons and door events are not listened to.
+  second. Hue buttons and door events are not listened to; before a door
+  is said to be still open, the bridge is asked again.
 
 ## Not confirmed
 

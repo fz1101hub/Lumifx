@@ -149,6 +149,20 @@ void main() {
     await again.cancel();
   });
 
+  test('nobody listens any more as the connection fails: no error', () async {
+    final failing = Completer<http.StreamedResponse>();
+    final client = HueBridgeClient(
+      host: 'bridge',
+      applicationKey: 'key',
+      client: MockClient.streaming((_, __) => failing.future),
+    );
+    final listener = client.contactEvents().listen((_) {});
+    await pumpEventQueue();
+    await listener.cancel();
+    failing.completeError(http.ClientException('gone'));
+    await pumpEventQueue();
+  });
+
   test('a rule goes to the disk and back, and an empty one is none', () {
     const rule = DoorRule(
         welcome: 'r1', eveningsOnly: false, warnAfter: Duration(minutes: 10));

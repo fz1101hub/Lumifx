@@ -1814,7 +1814,7 @@
   "remoteDescription": "外出中は、Philips Hueアカウントを通してライトを操作できます。サインインはPhilips Hueのページで行い、LumiFXがパスワードを見ることはありません。",
   "remoteWhat": "外出先から:部屋、ライト、シーン、ルーティン。",
   "remoteWhatNot": "エフェクト、お話、音楽は1秒に何度も光を変えるため、自宅のWi-Fiが必要です。",
-  "remotePrivacy": "外出先からの操作は、インターネットとPhilips Hueを経由します。自宅ではこれまでどおり、すべて家のネットワーク内で行われます。",
+  "remotePrivacy": "外出先からの操作は、インターネットとPhilips Hueを経由します。自宅では、ブリッジが応答している限り、すべて家のネットワーク内で行われます。",
   "remoteConnect": "Philips Hueでサインイン",
   "remoteSigningIn": "開いたページでサインインし、LumiFXを許可してください。ここに戻ります。",
   "remoteFinishing": "Philips Hueを通してブリッジに接続しています…",
@@ -1866,5 +1866,6 @@
   "effectDescriptionShowRussianDance": "ブーツとジャンプとタンバリン。めぐるたびに速くなります。",
   "effectNameShowToccata": "真夜中のトッカータ",
   "effectDescriptionShowToccata": "誰もいない城で大オルガンが鳴り響く。弾いているのは誰？",
-  "soundDescriptionShow": "音楽はこのスマートフォン、または接続したスピーカーから流れ、光がリズムに合わせて動きます。"
+  "soundDescriptionShow": "音楽はこのスマートフォン、または接続したスピーカーから流れ、光がリズムに合わせて動きます。",
+  "remoteNotErased": "このスマートフォンから許可を削除できませんでした。もう一度お試しください。"
 }

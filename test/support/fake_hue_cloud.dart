@@ -26,11 +26,17 @@ class FakeHueCloud {
   /// The user took the permission back.
   bool revoked = false;
   bool reachable = true;
+
+  /// How long each answer takes.
+  Duration takes = Duration.zero;
   Duration expiresIn = const Duration(days: 7);
 
   http.Client client() => MockClient((request) async {
         if (!reachable) {
           throw http.ClientException('unreachable');
+        }
+        if (takes > Duration.zero) {
+          await Future<void>.delayed(takes);
         }
         asked.add('${request.method} ${request.url.path}');
         requests.add(request);

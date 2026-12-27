@@ -33,6 +33,10 @@ abstract interface class CredentialStore {
   /// account.
   Future<List<HueRemoteLink>> loadRemote();
   Future<void> saveRemote(List<HueRemoteLink> links);
+
+  /// The sign-in under way with that account; null for none.
+  Future<HueSignIn?> loadSignIn();
+  Future<void> saveSignIn(HueSignIn? signIn);
 }
 
 class SecureCredentialStore implements CredentialStore {
@@ -42,6 +46,7 @@ class SecureCredentialStore implements CredentialStore {
   static const _key = 'hue_credentials';
   static const _othersKey = 'hue_credentials_others';
   static const _remoteKey = 'hue_remote';
+  static const _signInKey = 'hue_remote_sign_in';
 
   final FlutterSecureStorage _storage;
 
@@ -128,6 +133,34 @@ class SecureCredentialStore implements CredentialStore {
       : _storage.write(
           key: _remoteKey,
           value: jsonEncode([for (final link in links) link.toJson()]));
+
+  @override
+  Future<HueSignIn?> loadSignIn() async {
+    final raw = await _storage.read(key: _signInKey);
+    try {
+      return switch (raw == null ? null : jsonDecode(raw)) {
+        [final String state, final String bridgeId, final String until] => (
+            state: state,
+            bridgeId: bridgeId,
+            until: DateTime.parse(until),
+          ),
+        _ => null,
+      };
+    } on FormatException {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> saveSignIn(HueSignIn? signIn) => signIn == null
+      ? _storage.delete(key: _signInKey)
+      : _storage.write(
+          key: _signInKey,
+          value: jsonEncode([
+            signIn.state,
+            signIn.bridgeId,
+            signIn.until.toUtc().toIso8601String(),
+          ]));
 }
 
 class InMemoryCredentialStore implements CredentialStore {
@@ -162,6 +195,14 @@ class InMemoryCredentialStore implements CredentialStore {
   @override
   Future<void> saveRemote(List<HueRemoteLink> links) async =>
       _remote = [...links];
+
+  HueSignIn? _signIn;
+
+  @override
+  Future<HueSignIn?> loadSignIn() async => _signIn;
+
+  @override
+  Future<void> saveSignIn(HueSignIn? signIn) async => _signIn = signIn;
 }
 
 /// Marks that this install of the app has been seen.
@@ -184,6 +225,7 @@ Future<void> forgetEarlierInstall(
       await credentials.clear();
       await credentials.saveOthers(const []);
       await credentials.saveRemote(const []);
+      await credentials.saveSignIn(null);
     }
     await store.write(installedKey, '1');
   } on Object {

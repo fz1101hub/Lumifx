@@ -1814,7 +1814,7 @@
   "remoteDescription": "Quand vous êtes sorti, LumiFX peut joindre vos lumières grâce à votre compte Philips Hue. Vous vous connectez sur la page de Philips Hue : LumiFX ne voit jamais votre mot de passe.",
   "remoteWhat": "À distance : pièces, lumières, scènes et routines.",
   "remoteWhatNot": "Les effets, les histoires et la musique ont besoin du Wi-Fi de la maison : ils changent les lumières plusieurs fois par seconde.",
-  "remotePrivacy": "À distance, les commandes passent par internet et par Philips Hue. À la maison, tout reste sur votre réseau, comme toujours.",
+  "remotePrivacy": "À distance, les commandes passent par internet et par Philips Hue. À la maison, tant que votre pont répond, tout reste sur votre réseau.",
   "remoteConnect": "Se connecter avec Philips Hue",
   "remoteSigningIn": "Connectez-vous sur la page ouverte et autorisez LumiFX : elle vous ramène ici.",
   "remoteFinishing": "Connexion à votre pont par Philips Hue…",
@@ -1866,5 +1866,6 @@
   "effectDescriptionShowRussianDance": "Des bottes, des sauts et des tambourins, plus vite à chaque tour.",
   "effectNameShowToccata": "Toccata à minuit",
   "effectDescriptionShowToccata": "Un grand orgue dans un château vide. Qui joue ?",
-  "soundDescriptionShow": "La musique vient de ce téléphone ou de l'enceinte connectée, et les lumières suivent le rythme."
+  "soundDescriptionShow": "La musique vient de ce téléphone ou de l'enceinte connectée, et les lumières suivent le rythme.",
+  "remoteNotErased": "Ce téléphone n'a pas pu effacer l'autorisation. Réessayez."
 }

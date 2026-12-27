@@ -1814,7 +1814,7 @@
   "remoteDescription": "Unterwegs erreicht LumiFX deine Lampen über dein Philips Hue Konto. Du meldest dich auf der Seite von Philips Hue an: LumiFX sieht dein Passwort nie.",
   "remoteWhat": "Unterwegs: Räume, Lampen, Szenen und Routinen.",
   "remoteWhatNot": "Effekte, Geschichten und Musik brauchen dein WLAN zu Hause: Sie ändern das Licht viele Male pro Sekunde.",
-  "remotePrivacy": "Unterwegs laufen die Befehle über das Internet und Philips Hue. Zu Hause bleibt wie immer alles in deinem Netz.",
+  "remotePrivacy": "Unterwegs laufen die Befehle über das Internet und Philips Hue. Zu Hause bleibt alles in deinem Netz, solange deine Bridge antwortet.",
   "remoteConnect": "Mit Philips Hue anmelden",
   "remoteSigningIn": "Melde dich auf der geöffneten Seite an und erlaube LumiFX: Sie bringt dich hierher zurück.",
   "remoteFinishing": "Deine Bridge wird über Philips Hue gesucht…",
@@ -1866,5 +1866,6 @@
   "effectDescriptionShowRussianDance": "Stiefel, Sprünge und Tamburine, mit jeder Runde schneller.",
   "effectNameShowToccata": "Toccata um Mitternacht",
   "effectDescriptionShowToccata": "Eine große Orgel in einem leeren Schloss. Wer spielt da?",
-  "soundDescriptionShow": "Die Musik kommt aus diesem Telefon oder dem verbundenen Lautsprecher, und das Licht bleibt im Takt."
+  "soundDescriptionShow": "Die Musik kommt aus diesem Telefon oder dem verbundenen Lautsprecher, und das Licht bleibt im Takt.",
+  "remoteNotErased": "Dieses Telefon konnte die Erlaubnis nicht löschen. Versuch es noch einmal."
 }

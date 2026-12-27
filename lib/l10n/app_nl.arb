@@ -1814,7 +1814,7 @@
   "remoteDescription": "Als je weg bent, kan LumiFX je lampen bereiken via je Philips Hue-account. Je logt in op de pagina van Philips Hue: LumiFX ziet je wachtwoord nooit.",
   "remoteWhat": "Van buitenshuis: kamers, lampen, scènes en routines.",
   "remoteWhatNot": "Effecten, verhalen en muziek hebben je wifi thuis nodig: ze veranderen het licht vele keren per seconde.",
-  "remotePrivacy": "Van buitenshuis gaan opdrachten via internet en Philips Hue. Thuis blijft alles op je eigen netwerk, zoals altijd.",
+  "remotePrivacy": "Van buitenshuis gaan opdrachten via internet en Philips Hue. Thuis blijft alles op je eigen netwerk, zolang je bridge antwoordt.",
   "remoteConnect": "Inloggen met Philips Hue",
   "remoteSigningIn": "Log in op de geopende pagina en geef LumiFX toestemming: je komt dan hier terug.",
   "remoteFinishing": "Je bridge wordt via Philips Hue bereikt…",
@@ -1866,5 +1866,6 @@
   "effectDescriptionShowRussianDance": "Laarzen, sprongen en tamboerijnen, elke ronde sneller.",
   "effectNameShowToccata": "Toccata om middernacht",
   "effectDescriptionShowToccata": "Een groot orgel in een leeg kasteel. Wie speelt daar?",
-  "soundDescriptionShow": "De muziek komt uit deze telefoon of de verbonden speaker, en het licht blijft in de maat."
+  "soundDescriptionShow": "De muziek komt uit deze telefoon of de verbonden speaker, en het licht blijft in de maat.",
+  "remoteNotErased": "Deze telefoon kon de toestemming niet wissen. Probeer het opnieuw."
 }

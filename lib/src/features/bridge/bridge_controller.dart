@@ -105,6 +105,13 @@ class BridgeController extends ChangeNotifier {
   HueBridgeClient? _away;
   DateTime? _lookedHome;
 
+  /// How many times the bridge has answered at home.
+  int _answeredAtHome = 0;
+
+  /// An effect plays on the lamps, or is about to: whoever plays it is at
+  /// home, and a bridge that takes its time is only busy.
+  bool patient = false;
+
   BridgeStatus _status = BridgeStatus.initializing;
   HueCredentials? _credentials;
   HueBridgeClient? _client;
@@ -136,9 +143,11 @@ class BridgeController extends ChangeNotifier {
   Future<void> initialize() async {
     HueCredentials? saved;
     await remote?.load();
+    var allRead = true;
     try {
       _others = [...await _store.loadOthers()];
     } on Object {
+      allRead = false;
       // The others can wait for the next launch.
     }
     try {
@@ -152,6 +161,13 @@ class BridgeController extends ChangeNotifier {
     } on Object {
       // Never leave the app on the loading state because storage failed.
       saved = null;
+      allRead = false;
+    }
+    if (allRead) {
+      await remote?.keepOnly({
+        if (saved != null) saved.bridge.id,
+        for (final other in _others) other.bridge.id,
+      });
     }
     if (saved == null) {
       _setStatus(BridgeStatus.unpaired);
@@ -270,21 +286,20 @@ class BridgeController extends ChangeNotifier {
     }
     pin?.reset();
     _lookedHome = _now();
+    final asked = client.fetchHome();
     try {
-      final asked = client.fetchHome();
-      final home = await (reachable ? asked.timeout(_homeAnswers) : asked);
-      if (_client != client) {
-        return; // forgotten or re-paired meanwhile
-      }
-      _away = null;
-      _home = home;
-      _problem = null;
-      _setStatus(BridgeStatus.connected);
+      _atHome(client,
+          await (reachable && !patient ? asked.timeout(_homeAnswers) : asked));
     } on Object catch (error) {
       if (_client != client) {
         return;
       }
       if (_isNetworkError(error, pin)) {
+        if (error is TimeoutException) {
+          // Perhaps only slow: at home after all as soon as it answers.
+          unawaited(asked.then((home) => _atHome(client, home),
+              onError: (Object _) {}));
+        }
         if (reachable && await _reachFromAway(client)) {
           // Or at home, with the bridge at a new address.
           unawaited(_relocate().then((moved) => moved ? refresh() : null));
@@ -304,6 +319,18 @@ class BridgeController extends ChangeNotifier {
     }
   }
 
+  /// [client], the bridge at home, answered with [home].
+  void _atHome(HueBridgeClient client, HueHome home) {
+    if (_client != client) {
+      return; // forgotten or re-paired meanwhile
+    }
+    _answeredAtHome++;
+    _away = null;
+    _home = home;
+    _problem = null;
+    _setStatus(BridgeStatus.connected);
+  }
+
   /// Away from home, how often to see whether the bridge is near again.
   static const _lookHomeEvery = Duration(minutes: 1);
 
@@ -317,10 +344,13 @@ class BridgeController extends ChangeNotifier {
     if (client == null) {
       return false;
     }
+    final before = _answeredAtHome;
     try {
       final home = await client.fetchHome();
-      if (_client != local) {
-        return true; // forgotten or re-paired meanwhile: not ours to say
+      if (_client != local || _answeredAtHome != before) {
+        // Forgotten or re-paired meanwhile, or near after all: not ours to
+        // say.
+        return true;
       }
       _away = client;
       _home = home;
@@ -459,20 +489,18 @@ class BridgeController extends ChangeNotifier {
     await refresh();
   }
 
-  /// No longer reaches [bridgeId] over the internet.
+  /// No longer reaches [bridgeId] over the internet, nor finishes signing
+  /// in for it.
   Future<void> disconnectRemote(String? bridgeId) async {
-    final remote = this.remote;
-    if (remote == null || bridgeId == null || !remote.reaches(bridgeId)) {
+    if (bridgeId == null) {
       return;
     }
-    if (_credentials?.bridge.id == bridgeId && isAway) {
+    await remote?.disconnect(bridgeId);
+    if (_credentials?.bridge.id == bridgeId &&
+        isAway &&
+        !(remote?.reaches(bridgeId) ?? false)) {
       _away = null;
       _setStatus(BridgeStatus.unreachable);
-    }
-    try {
-      await remote.disconnect(bridgeId);
-    } on Object catch (error) {
-      noteProblem('Remote access', error);
     }
   }
 

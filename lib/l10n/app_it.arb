@@ -1814,7 +1814,7 @@
   "remoteDescription": "Quando sei fuori, LumiFX può raggiungere le tue luci attraverso il tuo account Philips Hue. L'accesso avviene sulla pagina di Philips Hue: LumiFX non vede mai la tua password.",
   "remoteWhat": "Da fuori: stanze, luci, scene e routine.",
   "remoteWhatNot": "Effetti, storie e musica hanno bisogno del Wi-Fi di casa: cambiano le luci molte volte al secondo.",
-  "remotePrivacy": "Da fuori, i comandi passano su internet attraverso Philips Hue. In casa tutto resta sulla tua rete, come sempre.",
+  "remotePrivacy": "Da fuori, i comandi passano su internet attraverso Philips Hue. In casa, finché il bridge risponde, tutto resta sulla tua rete.",
   "remoteConnect": "Accedi con Philips Hue",
   "remoteSigningIn": "Accedi nella pagina che si è aperta e autorizza LumiFX: ti riporta qui.",
   "remoteFinishing": "Raggiungo il tuo bridge attraverso Philips Hue…",
@@ -1866,5 +1866,6 @@
   "effectDescriptionShowRussianDance": "Stivali, salti e tamburelli, a ogni giro più veloce.",
   "effectNameShowToccata": "Toccata a mezzanotte",
   "effectDescriptionShowToccata": "Un grande organo in un castello vuoto. Chi sta suonando?",
-  "soundDescriptionShow": "La musica suona da questo telefono o dalla cassa collegata, e le luci vanno a tempo."
+  "soundDescriptionShow": "La musica suona da questo telefono o dalla cassa collegata, e le luci vanno a tempo.",
+  "remoteNotErased": "Questo telefono non è riuscito a cancellare l'autorizzazione. Riprova."
 }

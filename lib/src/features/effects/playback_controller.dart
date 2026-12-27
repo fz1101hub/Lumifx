@@ -1812,6 +1812,7 @@ class PlaybackController extends ChangeNotifier {
 
   void _setStatus(PlaybackStatus status) {
     _status = status;
+    _bridge.patient = status != PlaybackStatus.idle && selectedTarget != null;
     _notify();
   }
 

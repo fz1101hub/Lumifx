@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/effects/effect.dart';
 import '../bridge/bridge_controller.dart';
+import '../bridge/remote_screen.dart';
 import '../effects/effect_player_screen.dart';
 import '../family/family_sync.dart';
 import '../family/family_sync_screen.dart';
@@ -65,13 +66,20 @@ class LinkHandler {
       case ScreenLink(:final screen):
         return _screen(screen);
       case RemoteLink(:final answer):
-        // The screen that asked for it is still open, and shows the rest.
-        final connected = await bridge.remote
-            ?.finish(answer, deviceName: BridgeController.deviceName());
-        if (connected ?? false) {
+        final remote = bridge.remote;
+        final connected = await remote?.finish(answer,
+                deviceName: BridgeController.deviceName()) ??
+            false;
+        if (connected) {
           await bridge.refresh(lookHome: true);
         }
-        return connected ?? false;
+        // The screen that asked for it is still open, and shows the rest;
+        // unless the phone closed the app meanwhile.
+        if ((remote?.resumed ?? false) && !preferences.kidsLocked) {
+          unawaited(navigatorKey.currentState?.push(
+              MaterialPageRoute<void>(builder: (_) => const RemoteScreen())));
+        }
+        return connected;
       case ImportLink(:final data):
         await _ready();
         if (preferences.kidsLocked) {
