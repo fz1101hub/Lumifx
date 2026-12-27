@@ -50,6 +50,8 @@ void main() {
     expect(effectsOfSeason(Season.newYear).first.id, 'new_year_countdown');
     expect(effectsOfSeason(Season.newYear).map((e) => e.collection),
         contains('Christmas Stories'));
+    expect(effectsOfSeason(Season.christmas).map((e) => e.id),
+        contains('show_carol_of_the_bells'));
   });
 
   test('holiday stories never flash', () {

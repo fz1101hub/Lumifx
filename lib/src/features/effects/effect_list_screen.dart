@@ -7,6 +7,7 @@ import '../paths/path_story_screen.dart';
 import '../library/scene_editor.dart';
 import '../library/story_editor.dart';
 import '../search/effect_search.dart';
+import '../shows/shows_header.dart';
 import '../tales/tale_maker_screen.dart';
 import '../common/layout.dart';
 import 'effect_palette.dart';
@@ -79,7 +80,7 @@ class EffectListScreen extends StatelessWidget {
               ? _EffectGrid(effects, header: _header(kind))
               : ListView.separated(
                   padding: EdgeInsets.fromLTRB(
-                      20, 20, 20, kind == EffectKind.interactive ? 20 : 96),
+                      20, 20, 20, _canCreate(kind) ? 96 : 20),
                   itemCount: effects.length + (_header(kind) == null ? 0 : 1),
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
@@ -147,11 +148,18 @@ class _EffectGrid extends StatelessWidget {
   }
 }
 
+/// Whether the user can make their own (a button floats over the list).
+bool _canCreate(EffectKind kind) =>
+    kind == EffectKind.scene || kind == EffectKind.story;
+
 /// Above the stories: the ways to the choose-your-path stories and to
-/// the story maker.
-Widget? _header(EffectKind kind) => kind == EffectKind.story
-    ? const Column(children: [_PathStoriesCard(), _StoryMakerCard()])
-    : null;
+/// the story maker. Above the light shows: the concert.
+Widget? _header(EffectKind kind) => switch (kind) {
+      EffectKind.story =>
+        const Column(children: [_PathStoriesCard(), _StoryMakerCard()]),
+      EffectKind.show => const ShowsHeader(),
+      _ => null,
+    };
 
 class _PathStoriesCard extends StatelessWidget {
   const _PathStoriesCard();

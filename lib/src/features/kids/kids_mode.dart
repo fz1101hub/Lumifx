@@ -81,7 +81,9 @@ bool isKidsModeRoute(String? routeName) =>
 /// needs the microphone or the camera.
 bool kidsSafe(LightingEffect effect) =>
     !effect.hasRapidFlashes &&
-    (effect.kind == EffectKind.scene || effect.kind == EffectKind.story);
+    !effect.usesMicrophone &&
+    !effect.usesCamera &&
+    effect.kind != EffectKind.interactive;
 
 /// What kids mode offers before a grown-up chooses: the gentle scenes
 /// and stories, eight at most.
@@ -151,7 +153,11 @@ class KidsSetupScreen extends StatelessWidget {
           final chosen =
               (preferences.kidsEffects ?? defaultKidsEffects(library)).toSet();
           final candidates = [
-            for (final kind in const [EffectKind.story, EffectKind.scene])
+            for (final kind in const [
+              EffectKind.story,
+              EffectKind.scene,
+              EffectKind.show,
+            ])
               for (final effect in library.ofKind(kind))
                 if (!effect.isGenerated) effect,
           ];

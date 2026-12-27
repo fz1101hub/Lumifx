@@ -271,6 +271,7 @@ class _EffectPickerState extends State<_EffectPicker> {
       (l10n.scenes, library.ofKind(EffectKind.scene, builtInOnly: true)),
       (l10n.myStories, library.userStories),
       (l10n.stories, library.ofKind(EffectKind.story, builtInOnly: true)),
+      (l10n.lightShows, library.ofKind(EffectKind.show)),
       (l10n.interactive, library.ofKind(EffectKind.interactive)),
     ];
     return DraggableScrollableSheet(

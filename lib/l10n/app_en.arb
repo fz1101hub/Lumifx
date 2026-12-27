@@ -7790,5 +7790,169 @@
   "noticeAwayFromHome": "You are out of home: effects need your home's Wi-Fi. Rooms, lights and scenes work from here too.",
   "@noticeAwayFromHome": {
     "description": "Notice: an effect was asked for from away"
+  },
+  "lightShows": "Light shows",
+  "@lightShows": {
+    "description": "Section and screen: pieces of music with lights made for them"
+  },
+  "lightShowsSubtitle": "Music from this phone, with the lights in time.",
+  "@lightShowsSubtitle": {
+    "description": "Home: line under Light shows"
+  },
+  "concert": "Concert",
+  "@concert": {
+    "description": "Button and playlist name: every light show one after the other"
+  },
+  "concertSubtitle": "{count} shows one after the other, about {minutes} min",
+  "@concertSubtitle": {
+    "description": "Under Concert: how many shows and how long they take",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionClassics": "Classical music",
+  "@collectionClassics": {
+    "description": "Collection of light shows on classical pieces"
+  },
+  "collectionChristmasShows": "Christmas music",
+  "@collectionChristmasShows": {
+    "description": "Collection of light shows for Christmas"
+  },
+  "effectNameShowMountainKing": "Hall of the Mountain King",
+  "@effectNameShowMountainKing": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowMountainKing": "On tiptoe in the dark, then faster and faster: the whole mountain is after you.",
+  "@effectDescriptionShowMountainKing": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowCanCan": "Can-can",
+  "@effectNameShowCanCan": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowCanCan": "Offenbach's galop: everyone in a row, legs in the air.",
+  "@effectDescriptionShowCanCan": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowWilliamTell": "William Tell gallop",
+  "@effectNameShowWilliamTell": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowWilliamTell": "Rossini's famous gallop, with horses running round the room.",
+  "@effectDescriptionShowWilliamTell": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowSpring": "Vivaldi's Spring",
+  "@effectNameShowSpring": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowSpring": "Spring arrives with its birds, a storm breaks and passes, and the sun is back.",
+  "@effectDescriptionShowSpring": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowOdeToJoy": "Ode to Joy",
+  "@effectNameShowOdeToJoy": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowOdeToJoy": "One voice in the dark, then more and more, until everyone sings together.",
+  "@effectDescriptionShowOdeToJoy": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowBlueDanube": "The Blue Danube",
+  "@effectNameShowBlueDanube": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowBlueDanube": "Round and round the ballroom, in all the blues of the river.",
+  "@effectDescriptionShowBlueDanube": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowBumblebee": "Flight of the Bumblebee",
+  "@effectNameShowBumblebee": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowBumblebee": "One very busy light zigzags through the room. Can you follow it?",
+  "@effectDescriptionShowBumblebee": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowCanonInD": "Canon in D",
+  "@effectNameShowCanonInD": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowCanonInD": "Pachelbel's melody chases itself, one voice after the other, ever warmer.",
+  "@effectDescriptionShowCanonInD": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowGymnopedie": "Gymnopédie",
+  "@effectNameShowGymnopedie": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowGymnopedie": "Satie at dusk: a slow piano, one soft light at a time.",
+  "@effectDescriptionShowGymnopedie": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowNeon": "Neon",
+  "@effectNameShowNeon": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowNeon": "A night at the club: it builds, it holds its breath, and it drops.",
+  "@effectDescriptionShowNeon": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowHappyBirthday": "Happy Birthday to You",
+  "@effectNameShowHappyBirthday": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowHappyBirthday": "Candles one by one, then the whole room sings along. Bring in the cake!",
+  "@effectDescriptionShowHappyBirthday": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowRadetzkyMarch": "Radetzky March",
+  "@effectNameShowRadetzkyMarch": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowRadetzkyMarch": "How Vienna greets the new year: clap along with the lights.",
+  "@effectDescriptionShowRadetzkyMarch": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowCarolOfTheBells": "Carol of the Bells",
+  "@effectNameShowCarolOfTheBells": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowCarolOfTheBells": "Bells answer bells, one more voice every time round.",
+  "@effectDescriptionShowCarolOfTheBells": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowSugarPlumFairy": "Dance of the Sugar Plum Fairy",
+  "@effectNameShowSugarPlumFairy": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowSugarPlumFairy": "Tiny steps on glass bells, sparkling like icing sugar.",
+  "@effectDescriptionShowSugarPlumFairy": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowRussianDance": "Nutcracker: Russian Dance",
+  "@effectNameShowRussianDance": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowRussianDance": "Boots, jumps and tambourines, faster at every turn.",
+  "@effectDescriptionShowRussianDance": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowToccata": "Toccata at midnight",
+  "@effectNameShowToccata": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowToccata": "A great organ in an empty castle. Who is playing?",
+  "@effectDescriptionShowToccata": {
+    "description": "Description of a light show"
+  },
+  "soundDescriptionShow": "The music plays from this phone or the speaker connected to it, and the lights keep time with it.",
+  "@soundDescriptionShow": {
+    "description": "Under the Sound switch in the player of a light show"
   }
 }

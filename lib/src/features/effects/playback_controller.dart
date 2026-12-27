@@ -247,7 +247,7 @@ class PlaybackController extends ChangeNotifier {
     }
     _soundPlaying = true;
     final started = _sound.play(scape, volume: _preferences.soundVolume);
-    if (scape.melody != null && _effect.id.startsWith(melodyEffectPrefix)) {
+    if (scape.melody != null && followsTune(_effect)) {
       unawaited(_followTune(player, scape, started));
     } else {
       unawaited(started);
@@ -443,7 +443,7 @@ class PlaybackController extends ChangeNotifier {
     }
     if (_playlist == playlist) {
       if (_status == PlaybackStatus.playing) {
-        _armPlaylistTimer(playlist.each);
+        _followPlaylist(playlist);
       } else {
         // It could not start (bridge away, microphone refused): no
         // playlist left behind that would never move on.
@@ -574,6 +574,10 @@ class PlaybackController extends ChangeNotifier {
     if (playlist == null || effects.isEmpty) {
       return;
     }
+    if (playlist.once && _playlistIndex + 1 >= effects.length) {
+      await stop();
+      return;
+    }
     var next = (_playlistIndex + 1) % effects.length;
     if (playlist.shuffle && effects.length > 1) {
       next = _random.nextInt(effects.length - 1);
@@ -582,11 +586,51 @@ class PlaybackController extends ChangeNotifier {
       }
     }
     _playlistIndex = next;
-    await _switchEffect(effects[next]);
+    if (identical(effects[next], _effect)) {
+      _playAgain();
+    } else {
+      await _switchEffect(effects[next]);
+    }
     if (_playlist == playlist && _status == PlaybackStatus.playing) {
-      _armPlaylistTimer(playlist.each);
+      _followPlaylist(playlist);
     }
     _notify();
+  }
+
+  /// The effect of [playlist] playing now began: it moves on after its
+  /// time, or at the end of the music if it is a show.
+  void _followPlaylist(Playlist playlist) {
+    if (_effect.kind != EffectKind.show) {
+      _armPlaylistTimer(playlist.each);
+      return;
+    }
+    _playlistTimer?.cancel();
+    _playlistTimer = null;
+    _playlistNextAt = null;
+    _playlistLeft = null;
+    final effects = _playlistEffects(playlist);
+    if (!playlist.shuffle && effects.length > 1) {
+      prepareShow(effects[(_playlistIndex + 1) % effects.length]);
+    }
+  }
+
+  /// Makes the music of [show] ahead (it takes the phone a moment the first
+  /// time), so that it starts at once when it is its turn.
+  void prepareShow(LightingEffect show) {
+    if (show.kind == EffectKind.show && _preferences.soundOn) {
+      unawaited(_sound.prepare(tune: soundscapeOf(show).melody));
+    }
+  }
+
+  /// A one-shot effect alone in its playlist: from the start.
+  void _playAgain() {
+    final player = _player;
+    if (player == null || _effect.isLooping) {
+      return;
+    }
+    player.crossfadeTo(effectToPlay);
+    _watchEnd();
+    _startSound(player);
   }
 
   void _armPlaylistTimer(Duration after) {
@@ -863,8 +907,9 @@ class PlaybackController extends ChangeNotifier {
         _ => Duration.zero,
       };
 
-  /// A one-shot effect (a timer, a game) stops by itself at its end and
-  /// puts the lights back; looping effects play until stopped.
+  /// A one-shot effect (a timer, a game, a show) stops by itself at its end
+  /// and puts the lights back, or gives way to the next of the playlist;
+  /// looping effects play until stopped.
   void _watchEnd() {
     _endWatch?.cancel();
     _endWatch = null;
@@ -891,8 +936,15 @@ class PlaybackController extends ChangeNotifier {
           }
           return;
         }
+        if (_playlist != null) {
+          unawaited(nextInPlaylist());
+          return;
+        }
         unawaited(stop());
-        _notice(PlaybackNotice(PlaybackNoticeKind.finished, name: name));
+        // The end of a show speaks for itself.
+        if (_effect.kind != EffectKind.show) {
+          _notice(PlaybackNotice(PlaybackNoticeKind.finished, name: name));
+        }
       }
     });
   }
@@ -918,6 +970,8 @@ class PlaybackController extends ChangeNotifier {
     }
     _notify();
   }
+
+  static const _toShow = Duration(milliseconds: 600);
 
   Future<void> _switchEffect(
     LightingEffect next, {
@@ -949,7 +1003,13 @@ class PlaybackController extends ChangeNotifier {
     if (!identical(_player, player)) {
       return;
     }
-    player.crossfadeTo(effectToPlay, over: crossfade);
+    player.crossfadeTo(
+      effectToPlay,
+      // The first notes of a show are its own.
+      over: next.kind == EffectKind.show && crossfade > _toShow
+          ? _toShow
+          : crossfade,
+    );
     _watchEnd();
     _startSound(player);
     if (_status == PlaybackStatus.paused && _soundPlaying) {

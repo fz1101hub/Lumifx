@@ -1,6 +1,7 @@
 import 'package:lumifx/src/core/sound/melody.dart';
 import 'package:lumifx/src/core/sound/sound_player.dart';
 import 'package:lumifx/src/core/sound/soundscape.dart';
+import 'package:lumifx/src/core/sound/tune.dart';
 
 class FakeSoundPlayer implements SoundPlayer {
   final calls = <String>[];
@@ -53,9 +54,13 @@ class FakeSoundPlayer implements SoundPlayer {
     Iterable<int> midis = const [],
     Instrument instrument = Instrument.musicBox,
     bool thunder = false,
+    Tune? tune,
   }) async =>
-      prepared
-          .addAll([for (final m in midis) 'note $m', if (thunder) 'thunder']);
+      prepared.addAll([
+        for (final m in midis) 'note $m',
+        if (thunder) 'thunder',
+        if (tune != null) 'tune ${tune.id}',
+      ]);
 
   @override
   Future<void> thunder({required double volume}) async => calls.add('thunder');

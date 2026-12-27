@@ -1,4 +1,5 @@
 import '../../../core/effects/effect.dart';
+import '../../shows/show_catalog.dart';
 import 'builtin_adventures.dart';
 import 'builtin_holidays.dart';
 import 'builtin_interactive.dart';
@@ -18,6 +19,7 @@ final List<LightingEffect> effectCatalog = [
   ...builtinSeasonal,
   ...builtinHolidays,
   ...builtinInteractive,
+  ...builtinShows,
 ];
 
 LightingEffect? effectById(String id) =>

@@ -4,6 +4,9 @@ enum EffectKind {
   scene,
   story,
   interactive,
+
+  /// A light show: a piece of music with lights that follow it.
+  show,
 }
 
 /// An alternative colour set for an effect: the same timeline with every

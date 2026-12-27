@@ -623,7 +623,7 @@ List<(int, String)> narrationOf(
 /// theirs, the voice only calling out.
 bool narrationLeads(LightingEffect effect) =>
     !effect.keepsRealTime &&
-    !effect.id.startsWith(melodyEffectPrefix) &&
+    !followsTune(effect) &&
     Birthday.of(effect) == null &&
     GamePlan.of(effect) == null &&
     BreathingPattern.of(effect) == null &&

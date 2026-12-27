@@ -6,8 +6,10 @@ import 'package:flutter/foundation.dart';
 
 import '../problems.dart';
 import 'melody.dart';
+import 'score.dart';
 import 'soundscape.dart';
 import 'synth.dart';
+import 'tune.dart';
 
 /// Plays the sounds under an effect.
 abstract interface class SoundPlayer {
@@ -37,12 +39,14 @@ abstract interface class SoundPlayer {
   /// One note of [instrument] on top (the light piano).
   Future<void> note(int midi, Instrument instrument, {required double volume});
 
-  /// Gets [midis] of [instrument] and the thunder ready ahead, so the
-  /// first tap or strike sounds at once instead of after the sound is made.
+  /// Gets [midis] of [instrument], the thunder and [tune] ready ahead, so
+  /// the first tap, strike or bar sounds at once instead of after the sound
+  /// is made.
   Future<void> prepare({
     Iterable<int> midis = const [],
     Instrument instrument = Instrument.musicBox,
     bool thunder = false,
+    Tune? tune,
   });
 }
 
@@ -73,6 +77,7 @@ class NoSoundPlayer implements SoundPlayer {
     Iterable<int> midis = const [],
     Instrument instrument = Instrument.musicBox,
     bool thunder = false,
+    Tune? tune,
   }) async {}
 }
 
@@ -141,6 +146,10 @@ class AudioplayersSoundPlayer implements SoundPlayer {
         throw error;
       });
 
+  static Future<String> _tuneFile(Tune tune, int times) => _file(
+      'v1_${tune is Score ? 'show' : 'melody'}_${tune.id}_x$times',
+      () => wavOf(tune.synthesize(times: times)));
+
   static Uint8List _ambienceWav(Ambience a) => wavOf(synthesizeAmbience(a));
 
   @override
@@ -151,8 +160,7 @@ class AudioplayersSoundPlayer implements SoundPlayer {
     await _stopLoops();
     if (soundscape.melody case final melody?) {
       final times = soundscape.melodyTimes;
-      final path = await _file('v1_melody_${melody.id}_x$times',
-          () => wavOf(synthesizeMelody(melody, times: times)));
+      final path = await _tuneFile(melody, times);
       if (generation != _generation) {
         return;
       }
@@ -304,12 +312,14 @@ class AudioplayersSoundPlayer implements SoundPlayer {
     Iterable<int> midis = const [],
     Instrument instrument = Instrument.musicBox,
     bool thunder = false,
+    Tune? tune,
   }) async {
     try {
       await Future.wait([
         for (final midi in midis) _noteFile(midi, instrument),
         if (thunder)
           for (var variant = 0; variant < 3; variant++) _thunderFile(variant),
+        if (tune != null) _tuneFile(tune, 1),
       ]);
       if (midis.isNotEmpty) {
         await _notePlayers();

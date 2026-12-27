@@ -110,7 +110,7 @@ Route<void> routeForPlaying(LightingEffect effect) {
     screen = const AdventScreen();
   } else if (Countdown.sleepsOf(effect) != null) {
     screen = const CountdownsScreen();
-  } else if (soundscapeOf(effect).melody case final melody?) {
+  } else if (soundscapeOf(effect).melody case final Melody melody) {
     screen = MusicBoxScreen(festive: melody.instrument == Instrument.bells);
   } else if (MonsterHunt.isHunting(effect) || MonsterHunt.isGuardian(effect)) {
     screen = MonsterSprayScreen(playing: effect);

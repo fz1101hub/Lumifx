@@ -127,12 +127,16 @@ List<LightingEffect> effectsOfFestival(Festival festival) {
 /// The built-in effects of [season], seasonal collection first.
 List<LightingEffect> effectsOfSeason(Season season) {
   final collections = switch (season) {
-    Season.newYear => const ['New Year', 'Christmas Stories'],
+    Season.newYear => const [
+        'New Year',
+        'Christmas Stories',
+        'Christmas Shows',
+      ],
     Season.valentine => const ['Valentine'],
     Season.carnival => const ['Carnival'],
     Season.easter => const ['Easter'],
     Season.halloween => const ['Halloween', 'Haunted'],
-    Season.christmas => const ['Christmas Stories'],
+    Season.christmas => const ['Christmas Stories', 'Christmas Shows'],
   };
   return [
     for (final collection in collections)

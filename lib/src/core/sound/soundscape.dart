@@ -1,8 +1,9 @@
 import '../effects/effect.dart';
 import '../effects/effect_event.dart';
 import 'melodies.dart';
-import 'melody.dart';
+import 'show_music.dart';
 import 'synth.dart';
+import 'tune.dart';
 
 /// What an effect sounds like: ambiences played in a loop under it, and
 /// whether its lightning brings thunder.
@@ -19,7 +20,7 @@ class Soundscape {
 
   /// A tune played once, [melodyTimes] times through, in time with the
   /// lights (music box and light shows).
-  final Melody? melody;
+  final Tune? melody;
   final int melodyTimes;
 
   static const silent = Soundscape([]);
@@ -29,6 +30,14 @@ class Soundscape {
 
 /// The id prefix of the effects that play a melody.
 const melodyEffectPrefix = '${LightingEffect.generatedPrefix}melody:';
+
+/// The id prefix of the light shows: the rest is the id of their music.
+const showPrefix = 'show_';
+
+/// Whether the lights of [effect] keep to the sound of its tune, note by
+/// note (a timer's tune only keeps it company).
+bool followsTune(LightingEffect effect) =>
+    effect.kind == EffectKind.show || effect.id.startsWith(melodyEffectPrefix);
 
 /// Ends the id of a light timer that plays a tune while it counts down.
 const timerTuneSuffix = ':tune';
@@ -72,11 +81,21 @@ const _byEffect = <String, Soundscape>{
   'counting_sheep': Soundscape([Ambience.wind]),
 };
 
+final _scores = {
+  for (final score in showScores) '$showPrefix${score.id}': score
+};
+
 /// The sounds of [effect]. Music Sync effects stay silent: the microphone
 /// would hear them. Effects not listed get thunder if they have lightning.
 Soundscape soundscapeOf(LightingEffect effect) {
   if (effect.usesMicrophone) {
     return Soundscape.silent;
+  }
+  if (effect.kind == EffectKind.show) {
+    final score = _scores[effect.id];
+    return score == null
+        ? Soundscape.silent
+        : Soundscape(const [], melody: score);
   }
   if (effect.id.startsWith(melodyEffectPrefix)) {
     final [id, times, ...] = [

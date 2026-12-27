@@ -115,6 +115,12 @@ class HomeScreen extends StatelessWidget {
                   kind: EffectKind.story,
                 ),
                 _SectionCard(
+                  title: l10n.lightShows,
+                  subtitle: l10n.lightShowsSubtitle,
+                  icon: Icons.library_music_outlined,
+                  kind: EffectKind.show,
+                ),
+                _SectionCard(
                   title: l10n.interactive,
                   subtitle: l10n.interactiveSubtitle,
                   icon: Icons.graphic_eq,
@@ -279,8 +285,8 @@ class _HomeGroup extends StatelessWidget {
   }
 }
 
-/// The three experience cards: stacked on a phone, side by side on a
-/// tablet, where each card is as tall as the tallest.
+/// The experience cards: stacked on a phone, side by side on a tablet,
+/// where each card is as tall as the tallest of its row.
 class _Sections extends StatelessWidget {
   const _Sections({required this.wide, required this.children});
 
@@ -300,16 +306,27 @@ class _Sections extends StatelessWidget {
         ],
       );
     }
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, child) in children.indexed) ...[
-            if (i > 0) const SizedBox(width: 12),
-            Expanded(child: child),
-          ],
+    // Four in a row on a large tablet, two and two on a small one.
+    final columns =
+        MediaQuery.sizeOf(context).width >= 1000 ? children.length : 2;
+    return Column(
+      children: [
+        for (var row = 0; row < children.length; row += columns) ...[
+          if (row > 0) const SizedBox(height: 12),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, child)
+                    in children.skip(row).take(columns).indexed) ...[
+                  if (i > 0) const SizedBox(width: 12),
+                  Expanded(child: child),
+                ],
+              ],
+            ),
+          ),
         ],
-      ),
+      ],
     );
   }
 }

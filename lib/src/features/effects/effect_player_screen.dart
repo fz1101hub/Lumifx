@@ -66,6 +66,7 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && c.status == PlaybackStatus.idle) {
           unawaited(c.switchEffect(_latest));
+          c.prepareShow(_latest);
         }
       });
     }
@@ -622,7 +623,8 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
                 max: 2.5,
                 onChanged: c.setSensitivity,
               )
-            else
+            // A show keeps the tempo of its music.
+            else if (effect.kind != EffectKind.show)
               _ControlSlider(
                 label: l10n.speed,
                 value: controls.speed,
@@ -637,7 +639,9 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
                     ? Icons.volume_up_outlined
                     : Icons.volume_off_outlined),
                 title: Text(l10n.sound),
-                subtitle: Text(l10n.soundDescription),
+                subtitle: Text(effect.kind == EffectKind.show
+                    ? l10n.soundDescriptionShow
+                    : l10n.soundDescription),
                 value: preferences.soundOn,
                 onChanged: preferences.setSoundOn,
               ),

@@ -1051,6 +1051,81 @@ void main() {
     controller.dispose();
   });
 
+  test('a concert: each show plays to its end, then the next, then silence',
+      () async {
+    final sound = FakeSoundPlayer();
+    final (controller, _, _) = await _setUp(sound: sound);
+    await controller.changeTarget(null);
+    final notices = <PlaybackNotice>[];
+    controller.notices.listen(notices.add);
+    const concert = Playlist(
+      id: 'concert',
+      name: 'Concert',
+      effectIds: ['show_can_can', 'show_neon'],
+      each: Duration(milliseconds: 100),
+      once: true,
+    );
+    await controller.playPlaylist(concert);
+    expect(controller.effect.id, 'show_can_can');
+    expect(sound.playing!.melody!.id, 'can_can');
+    expect(sound.prepared, ['tune neon'],
+        reason: 'the next piece is made while this one plays');
+    await _wait(500);
+    expect(controller.effect.id, 'show_can_can',
+        reason: 'a show is never cut short by the clock of the playlist');
+
+    controller.player!.advance(controller.effect.cycleLength);
+    await _wait(350);
+    expect(controller.effect.id, 'show_neon');
+    expect(controller.isPlaying, isTrue);
+    expect(sound.playing!.melody!.id, 'neon');
+
+    controller.player!.advance(controller.effect.cycleLength);
+    await _wait(350);
+    expect(controller.status, PlaybackStatus.idle);
+    expect(controller.playlist, isNull);
+    expect(sound.playing, isNull);
+    expect(notices, isEmpty);
+    controller.dispose();
+  });
+
+  test('a show alone in a playlist starts again; among scenes it moves on',
+      () async {
+    final sound = FakeSoundPlayer();
+    final (controller, _, _) = await _setUp(sound: sound);
+    await controller.changeTarget(null);
+    await controller.playPlaylist(
+        const Playlist(id: 'a', name: 'Again', effectIds: ['show_can_can']));
+    await _wait(50); // Until the music is heard the lights wait.
+    controller.player!.advance(controller.effect.cycleLength);
+    await _wait(350);
+    expect(controller.isPlaying, isTrue);
+    expect(controller.player!.position, lessThan(const Duration(seconds: 2)));
+    expect(sound.calls.where((c) => c.startsWith('play')), hasLength(2));
+
+    await controller.playPlaylist(const Playlist(
+      id: 'b',
+      name: 'Mixed',
+      effectIds: ['show_neon', 'ocean'],
+      each: Duration(milliseconds: 300),
+    ));
+    await _wait(50);
+    controller.player!.advance(controller.effect.cycleLength);
+    await _wait(350);
+    expect(controller.effect.id, 'ocean');
+    await _wait(350);
+    expect(controller.effect.id, 'show_neon', reason: 'and round again');
+    await controller.stop();
+    controller.dispose();
+  });
+
+  test('a show keeps the tempo of its music at any speed', () async {
+    final (controller, _, _) = await _setUp(effect: effectById('show_can_can'));
+    controller.setControls(controller.controls.copyWith(speed: 2.5));
+    expect(controller.effectiveSpeed, 1);
+    controller.dispose();
+  });
+
   test('a shuffled playlist never repeats the same effect twice in a row',
       () async {
     final (controller, _, _) = await _setUp(random: math.Random(7));

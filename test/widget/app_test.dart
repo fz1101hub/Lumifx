@@ -349,13 +349,71 @@ void main() {
   _tabletTests();
   _auditTests();
 
-  testWidgets('home offers bridge setup and the three experience types',
+  testWidgets('home offers bridge setup and the kinds of experience',
       (tester) async {
     await _pumpApp(tester);
     expect(find.text('Connect your Hue Bridge'), findsOneWidget);
     expect(find.text('Scenes'), findsOneWidget);
     expect(find.text('Stories'), findsOneWidget);
+    expect(find.text('Light shows'), findsOneWidget);
     expect(find.text('Interactive'), findsOneWidget);
+  });
+
+  testWidgets('a light show plays with its music, and all in a concert',
+      (tester) async {
+    final sound = FakeSoundPlayer();
+    await _pumpApp(tester, sound: sound);
+    final preferences =
+        AppScope.of(tester.element(find.byType(HomeScreen))).preferences;
+    await preferences.setSoundOn(false);
+    await tester.tap(find.text('Light shows'));
+    await tester.pumpAndSettle();
+    // Without sounds a show is half a show: one switch away.
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(preferences.soundOn, isTrue);
+    expect(find.byType(Switch), findsNothing);
+
+    await tester.scrollUntilVisible(find.text('Can-can'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Can-can'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Can-can'));
+    await tester.pumpAndSettle();
+    expect(sound.prepared, ['tune can_can'], reason: 'ready before Play');
+    expect(find.text('Speed'), findsNothing, reason: 'the music sets the pace');
+    final playback =
+        AppScope.of(tester.element(find.byType(EffectPlayerScreen))).playback;
+    await tester.tap(find.text('Play'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(playback.isPlaying, isTrue);
+    expect(sound.playing!.melody!.id, 'can_can');
+    // At its end it stops by itself, without a word.
+    playback.player!.advance(playback.effect.cycleLength);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(seconds: 2));
+    expect(playback.isPlaying, isFalse);
+    expect(find.byType(SnackBar), findsNothing);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Concert'), -200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Concert'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Concert'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(playback.playlist?.name, 'Concert');
+    expect(playback.effect.id, 'show_mountain_king');
+    expect(find.textContaining('Concert'), findsWidgets);
+    await tester.tap(find.byTooltip('Next effect'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(playback.effect.id, 'show_gymnopedie');
+    await tester.runAsync(playback.stop);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('a story can be previewed without a bridge', (tester) async {
@@ -5090,7 +5148,11 @@ void _tabletTests() {
     await _pumpWideApp(tester);
     final scenes = tester.getTopLeft(find.text('Scenes'));
     final stories = tester.getTopLeft(find.text('Stories'));
+    final shows = tester.getTopLeft(find.text('Light shows'));
     final interactive = tester.getTopLeft(find.text('Interactive'));
+    expect(shows.dy, scenes.dy);
+    expect(shows.dx, greaterThan(stories.dx));
+    expect(interactive.dx, greaterThan(shows.dx));
     expect(stories.dy, scenes.dy);
     expect(interactive.dy, scenes.dy);
     expect(stories.dx, greaterThan(scenes.dx));

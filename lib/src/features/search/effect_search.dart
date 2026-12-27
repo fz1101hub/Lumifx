@@ -106,6 +106,7 @@ class _EffectSearchScreenState extends State<EffectSearchScreen> {
         EffectKind.scene => l10n.scenes,
         EffectKind.story => l10n.stories,
         EffectKind.interactive => l10n.interactive,
+        EffectKind.show => l10n.lightShows,
       };
 
   @override
