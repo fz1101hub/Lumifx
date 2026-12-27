@@ -1032,7 +1032,15 @@ build before every store release.
 - [ ] Concert: the shows follow one another with no gap to speak of; Next
       skips one; lock the phone (Android, and iPhone with "Keep playing"):
       it goes on to the next piece; after Ode to Joy it stops by itself.
+- [ ] Concert with a 15 min sleep timer: after the last piece it begins
+      again, and at fifteen minutes music and lights fade and stay off.
+- [ ] Concert, then another room, or a lamp left out: it goes on from the
+      same piece.
 - [ ] Pause in the middle of a show and go on: music and lights together.
+      The same switching the sounds off and on again. Pause, Next, Play:
+      the next piece plays to its end.
+- [ ] iPhone without a bridge: Brahms's Lullaby, lock the phone: the music
+      box plays to its end (App Review tries this). Ocean stops instead.
 - [ ] Put a show between two scenes in a playlist of one minute each: the
       show plays to its end.
 - [ ] Sounds off: the list offers to switch them on.

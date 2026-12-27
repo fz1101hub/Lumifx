@@ -446,104 +446,109 @@ warning before they first play, with a "Soften flashes" choice that is also
 a switch in Settings (it limits how fast brightness may change). Mention it
 in the review notes if a reviewer asks about flashing content.
 
-## Review notes (both stores)
+## Review notes
 
-Paste this in "Notes for review":
+### App Store ("Notes", at most 4,000 bytes)
 
-> LumiFX controls Philips Hue lights on the reviewer's local Wi-Fi network.
-> No account or login is needed. Without a Hue Bridge the app still works
-> in preview mode: open Scenes, Stories or Interactive, choose any effect
-> and press Play to see it animate on the virtual lamps on screen. "Play
-> on" stays on "Preview only" when no bridge is paired.
+> LumiFX controls Philips Hue lights on the local Wi-Fi network. No account
+> or login is needed; "Control from anywhere", optional, signs in on
+> Philips Hue's own page. Without a Hue Bridge the app works in preview mode:
+> open Scenes, Stories, Interactive or Light shows, choose an effect and
+> press Play to see it on the virtual lamps on screen.
 >
-> Local-network permission (iOS) is needed to discover and talk to the Hue
-> Bridge. Microphone permission is requested only when a Music Sync effect
-> is started; audio is analysed in real time on the device and never
-> recorded or transmitted. On Android 10+, Settings offers "This phone's
-> audio" as the Music Sync source: it uses Android's playback capture
-> (media projection consent and a foreground-service notification) to
-> receive the sound of other apps, never the screen. Camera permission is
-> requested only when TV Sync (Interactive › TV Sync) is started: the
-> camera looks at the TV and a few pixels of each frame are averaged on the
-> device to colour the lights; nothing is recorded or transmitted.
-> Calendar access is requested only when "Lights before appointments"
-> (Home › Your home) is switched on: the start times of the next day's
-> appointments become schedules on the user's own Hue Bridge so a room
-> glows a few minutes before; titles never leave the phone.
+> Local network: to find and talk to the Hue Bridge.
+>
+> Microphone, only after the user starts one of these; the sound is
+> analysed on the device, never recorded or sent: Music Sync; Light alerts
+> for sounds (Home › More: smoke alarm, doorbell, baby crying); in Parties
+> and games, Birthday party (blowing out the candles), Noise light, Sing
+> and colour. Only the recordings the user makes on purpose (their voice
+> for a story, a dream in the Dream diary) are kept, on the device.
+>
+> Camera: only in TV Sync (Interactive › TV Sync), to average the colours
+> of the TV on the device; nothing is recorded or sent.
+>
+> Photos: only after "From a photo" in the scene editor, to take the
+> colours of one photo on the device.
+>
+> Calendar: only when "Lights before appointments" (Home › Your home) is
+> switched on: start times become schedules on the user's Hue Bridge;
+> titles never leave the phone.
+>
+> Location, also in the background: only for "Leaving and coming home"
+> (Home › Your home), switched on by the user. It is read once to set
+> home, then region monitoring watches a circle around it, so the lights
+> go off when the last person leaves and the hall lights up on coming home
+> after dark, also with the app closed. The location never leaves the
+> phone; the Hue Bridge is told only "home" or "away".
+>
+> Weather lights send the city the user types to Open-Meteo.
+>
 > The remote for guests (Home › More) serves a small page on the local
-> network only while that screen is open, protected by a code shown on
-> the screen; it offers colours and calm effects.
-> Light alerts for sounds (Home › More) listen with the microphone only
-> while that screen is open, for a smoke alarm, a doorbell or a baby
-> crying, recognised on the device; the lights flash, nothing is recorded.
-> Siri phrases (iOS) and Google Assistant App Actions only open LumiFX's
-> own links; no speech is handled by the app itself.
-> Photo library access is used only when the user taps "From a photo" in
-> the scene editor, to take the colours of one photo on the device. At a
-> birthday party (Parties and games › Birthday party) the microphone is
-> used only after tapping "Blow on the phone", to hear the candles being
-> blown out; nothing is recorded. The noise light (Parties and games ›
-> Noise light) uses the microphone only after tapping "Start listening",
-> to measure how loud the room is; nothing is recorded. Sing and colour
-> (Parties and games › Sing and colour) uses it only after tapping "Start
-> singing", to work out the pitch of the voice; nothing is recorded.
-> Weather lights (home › Weather lights)
-> send the city the user types to Open-Meteo (open-meteo.com) to show the
-> weather. The device location is requested only for "Leaving and coming
-> home" (home › Your home), switched on by the user: the location is read
-> once to set home, then iOS's region monitoring watches a circle around
-> it so the lights go off when the last one leaves and the hall lights up
-> on coming home after dark, also with the app closed; the location never
-> leaves the phone, only "home" or "away" reaches the Hue Bridge.
+> network only while that screen is open, protected by a code shown there.
 >
-> Notification lights (Android only; home › Your home › Notification
-> lights, shown once a Hue Bridge is paired) are a core feature the user
-> sets up: they pick apps and a colour for each, and when one of those
-> apps posts a notification their Hue lights flash in that colour, also
-> with LumiFX closed. The screen says before asking: "LumiFX only sees
-> which app posted a notification, never what it says, and keeps
-> nothing." Tapping "Allow" opens Android's notification access page for
-> LumiFX; nothing happens until the user allows it there. The
-> notification listener reads only the package name of the posting app,
-> never the title, text or other content, stores nothing, and sends
-> nothing except the flash command to the user's own Hue Bridge on the
-> local network. Access can be revoked at any time in Android's
-> settings.
+> Siri phrases only open LumiFX's own links.
 >
-> NFC (Android) is used only when the user taps "Write on a sticker"
-> (home › More › NFC stickers) to write a lumifx:// link on an NFC
-> sticker; touching the sticker later opens that link in LumiFX. NFC
-> hardware is not required.
+> Background audio: effects have audible sounds (fire, waves, rain, a
+> music box with lullabies and carols, the music of the light shows).
+> Those sounds, and the lights that go with them, continue when the iPhone
+> is locked, for instance a lullaby at bedtime; effects without sound
+> stop. It can be turned off in Settings › Keep playing with the screen
+> off. To try it without a bridge: Home › For the family › Lullabies ›
+> Brahms's Lullaby, then lock the phone; the music box plays to its end.
 >
-> iOS background audio: LumiFX plays audible sounds with its effects
-> (crackling fire, waves, rain and thunder, lullabies and carols on a
-> synthesised music box, and the music of the light shows). The audio
-> background mode lets those sounds, and the lights that go with them,
-> continue when the iPhone is locked, for instance a lullaby at bedtime;
-> effects without sound stop when the app leaves the screen. It can be
-> turned off in Settings › Keep playing with the screen off. To try it
-> without a bridge: home › For the family › Lullabies › Brahms's Lullaby,
-> then lock the phone; the music box goes on.
+> Live Activities: while an effect plays on Hue lights, the lock screen
+> and the Dynamic Island show its name, room and colours, with a Stop
+> button that opens the app. No push notifications are used.
 >
-> Live Activities (iOS 16.1+): while an effect plays on Hue lights, the
-> lock screen and the Dynamic Island show its name, room and colours with
-> a Stop button that opens the app, which stops the effect. No push
-> notifications are used.
+> Apple Watch: the watch app shows the favourites, Stop and Bedtime, and
+> asks the paired iPhone, nearby and with LumiFX open, to do what is
+> tapped.
 >
-> Wear OS / Apple Watch: the watch app shows the favourites, Stop and
-> Bedtime, and asks the paired phone to do what is tapped. It needs the
-> phone with LumiFX nearby; with LumiFX open on the phone, a favourite
-> tapped on the watch plays there.
->
-> The app is not affiliated with Signify / Philips Hue.
+> Not affiliated with Signify / Philips Hue.
 
 Leave out the watch paragraph where the watch app is not in the build
-(`docs/WATCH.md`), and the Live Activities paragraph until the widget extension ships
-in the build (`docs/IOS_WIDGET.md`): without it nothing is drawn on the
-lock screen. The Android-only paragraphs can stay in the App Store notes
-or be dropped there, and the iOS ones in Play's. A Play reviewer without
-a bridge cannot open Notification lights: if Play asks, send a short
-video of the notification access flow (`docs/QA_CHECKLIST.md`).
+(`docs/WATCH.md`), and the Live Activities paragraph until the widget
+extension ships in it (`docs/IOS_WIDGET.md`): without it nothing is drawn
+on the lock screen. Leave out "Control from anywhere" in a build made
+without the Hue registration (`docs/REMOTE.md`), which does not show it.
+
+### Google Play
+
+The first paragraphs above, up to the remote for guests, are true on
+Android too, except for the location ("iOS's region monitoring" is
+Android's geofencing). Add, where Play asks about these permissions:
+
+> Music Sync can also follow "This phone's audio" (Settings): it uses
+> Android's playback capture (media projection consent and a
+> foreground-service notification) to receive the sound of other apps,
+> never the screen.
+>
+> Notification lights (home › Your home › Notification lights, shown once
+> a Hue Bridge is paired) are a core feature the user sets up: they pick
+> apps and a colour for each, and when one of those apps posts a
+> notification their Hue lights flash in that colour, also with LumiFX
+> closed. The screen says before asking: "LumiFX only sees which app
+> posted a notification, never what it says, and keeps nothing." Tapping
+> "Allow" opens Android's notification access page for LumiFX; nothing
+> happens until the user allows it there. The notification listener reads
+> only the package name of the posting app, never the title, text or other
+> content, stores nothing, and sends nothing except the flash command to
+> the user's own Hue Bridge on the local network. Access can be revoked at
+> any time in Android's settings.
+>
+> NFC is used only when the user taps "Write on a sticker" (home › More ›
+> NFC stickers) to write a lumifx:// link on an NFC sticker; touching the
+> sticker later opens that link in LumiFX. NFC hardware is not required.
+>
+> Google Assistant App Actions only open LumiFX's own links.
+>
+> Wear OS: the watch app shows the favourites, Stop and Bedtime, and asks
+> the paired phone, nearby, to do what is tapped.
+
+A Play reviewer without a bridge cannot open Notification lights: if Play
+asks, send a short video of the notification access flow
+(`docs/QA_CHECKLIST.md`).
 
 ## Screenshots
 

@@ -274,6 +274,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     playback.keepPlayingInBackground =
         (background.isSupported && preferences.keepPlayingScreenOff) ||
             iosAudio;
+    playback.keepMusicInBackground = iosAudio;
     _syncLiveActivity();
     final context = _navigatorKey.currentContext;
     final wanted = playback.keepPlayingInBackground &&

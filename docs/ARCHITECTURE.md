@@ -396,7 +396,8 @@ is the second a line comes at: an update that moves a line of a story must
   evened out so that a quiet beginning is still heard, and a soft limit
   keeps it from breaking up. A minute and a half of music takes well under
   a second on a computer; the player makes it in an isolate, keeps it as
-  a WAV in the temporary folder (`v1_show_<id>_x1`) and
+  a WAV in the temporary folder (`SoundFiles`, until the app is updated)
+  and
   `PlaybackController.prepareShow` asks for it ahead (when the player
   opens, and for the next show of a concert).
 - The pieces (`show_music.dart`) are by composers long in the public
@@ -410,8 +411,9 @@ is the second a line comes at: an update that moves a line of a story must
   faster than lights may change, the strongest are kept: first beat of
   the bar, then the middle one, the other beats, the notes of the tune.
   Whole-room moments are at least 0.42 s apart and notes that pass from
-  lamp to lamp 0.21 s, so a show is within three flashes a second before
-  the `FlashGuard` looks at it (`light_show_test.dart`). Cymbals light
+  lamp to lamp 0.21 s, so the `FlashGuard`, which keeps every show within
+  three flashes a second, has little to hold back (at most a frame in
+  twenty, `light_show_test.dart`). Cymbals light
   the whole room, and so does the last note, which rings out.
 - Two event types serve them: `notes` (moments in milliseconds, and where
   each one shines) and `follow` (a path of points); `ambient_palette`
@@ -420,7 +422,8 @@ is the second a line comes at: an update that moves a line of a story must
   slider, is synchronised to the music like the melodies (`followsTune`)
   and stops without a notice. In a playlist it plays to its end whatever
   the playlist's minutes say; `Playlist.once` (the concert, never saved)
-  stops after the last one. `concertShows` picks the programme: Christmas
+  stops after the last one. With a sleep timer set, a show or a concert
+  begins again until it is time to switch the lights off. `concertShows` picks the programme: Christmas
   pieces only in season, Happy Birthday never.
 - To add one: write the score, run `show_music_test.dart`, add its
   `LightShow` with a `Look` per passage, its name and description in the

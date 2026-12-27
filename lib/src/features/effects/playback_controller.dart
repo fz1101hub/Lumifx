@@ -246,8 +246,14 @@ class PlaybackController extends ChangeNotifier {
       return;
     }
     _soundPlaying = true;
-    final started = _sound.play(scape, volume: _preferences.soundVolume);
-    if (scape.melody != null && followsTune(_effect)) {
+    final follows = scape.melody != null && followsTune(_effect);
+    final started = _sound.play(
+      scape,
+      volume: _preferences.soundVolume,
+      // Switched on halfway: from where the lights are.
+      from: follows ? player.position : Duration.zero,
+    );
+    if (follows) {
       unawaited(_followTune(player, scape, started));
     } else {
       unawaited(started);
@@ -425,16 +431,20 @@ class PlaybackController extends ChangeNotifier {
       ];
 
   /// Plays [playlist] from its first effect (or a random one when it
-  /// shuffles), starting playback if nothing plays. Nothing happens when
-  /// none of its effects exists any more.
-  Future<void> playPlaylist(Playlist playlist) async {
+  /// shuffles, or number [from]), starting playback if nothing plays.
+  /// Nothing happens when none of its effects exists any more.
+  Future<void> playPlaylist(Playlist playlist, {int? from}) async {
     final effects = _playlistEffects(playlist);
     if (effects.isEmpty) {
       return;
     }
     _endBedtime();
     _playlist = playlist;
-    _playlistIndex = playlist.shuffle ? _random.nextInt(effects.length) : 0;
+    _playlistIndex = from != null && from < effects.length
+        ? from
+        : playlist.shuffle
+            ? _random.nextInt(effects.length)
+            : 0;
     await _switchEffect(effects[_playlistIndex]);
     if (_status == PlaybackStatus.idle) {
       await start();
@@ -574,7 +584,9 @@ class PlaybackController extends ChangeNotifier {
     if (playlist == null || effects.isEmpty) {
       return;
     }
-    if (playlist.once && _playlistIndex + 1 >= effects.length) {
+    if (playlist.once &&
+        _playlistIndex + 1 >= effects.length &&
+        _sleepTimer == null) {
       await stop();
       return;
     }
@@ -591,8 +603,13 @@ class PlaybackController extends ChangeNotifier {
     } else {
       await _switchEffect(effects[next]);
     }
-    if (_playlist == playlist && _status == PlaybackStatus.playing) {
-      _followPlaylist(playlist);
+    if (_playlist == playlist) {
+      if (_status == PlaybackStatus.playing) {
+        _followPlaylist(playlist);
+      } else {
+        // Paused: the time left was of the effect before.
+        _playlistLeft = null;
+      }
     }
     _notify();
   }
@@ -628,9 +645,13 @@ class PlaybackController extends ChangeNotifier {
     if (player == null || _effect.isLooping) {
       return;
     }
-    player.crossfadeTo(effectToPlay);
+    player.crossfadeTo(effectToPlay,
+        over: _fadeInto(_effect, const Duration(milliseconds: 1500)));
     _watchEnd();
     _startSound(player);
+    if (_status == PlaybackStatus.paused && _soundPlaying) {
+      unawaited(_sound.pause());
+    }
   }
 
   void _armPlaylistTimer(Duration after) {
@@ -767,6 +788,7 @@ class PlaybackController extends ChangeNotifier {
     }
     final wasPlaying = _status == PlaybackStatus.playing;
     final playlist = _playlist;
+    final index = _playlistIndex;
     if (_status != PlaybackStatus.idle) {
       await stop();
     }
@@ -774,7 +796,7 @@ class PlaybackController extends ChangeNotifier {
     _notify();
     if (wasPlaying) {
       if (playlist != null) {
-        await playPlaylist(playlist);
+        await playPlaylist(playlist, from: index);
       } else {
         await start();
       }
@@ -923,21 +945,25 @@ class PlaybackController extends ChangeNotifier {
         _endWatch = null;
         return;
       }
-      if (player.position >= _effect.cycleLength) {
+      // Fading out already: the last instant is held until the lights are
+      // off.
+      if (player.position >= _effect.cycleLength && !_fadingOut) {
+        if (_offAtEnd && _status == PlaybackStatus.playing) {
+          _offAtEnd = false;
+          _cancelSleepTimer();
+          _onSleepElapsed();
+          return;
+        }
         _endWatch?.cancel();
         _endWatch = null;
         final name = _effect.name;
-        if (_offAtEnd && _status == PlaybackStatus.playing) {
-          // Hold the last instant while it fades, then switch off.
-          _offAtEnd = false;
-          if (!_fadingOut) {
-            _cancelSleepTimer();
-            _onSleepElapsed();
-          }
-          return;
-        }
         if (_playlist != null) {
           unawaited(nextInPlaylist());
+          return;
+        }
+        if (_effect.kind == EffectKind.show && _sleepTimer != null) {
+          // Once more, until it is time to switch the lights off.
+          _playAgain();
           return;
         }
         unawaited(stop());
@@ -971,6 +997,10 @@ class PlaybackController extends ChangeNotifier {
     _notify();
   }
 
+  /// How long the lights take to reach [next]: at most a moment for a show,
+  /// whose first notes are its own.
+  static Duration _fadeInto(LightingEffect next, Duration usual) =>
+      next.kind == EffectKind.show && usual > _toShow ? _toShow : usual;
   static const _toShow = Duration(milliseconds: 600);
 
   Future<void> _switchEffect(
@@ -1003,13 +1033,7 @@ class PlaybackController extends ChangeNotifier {
     if (!identical(_player, player)) {
       return;
     }
-    player.crossfadeTo(
-      effectToPlay,
-      // The first notes of a show are its own.
-      over: next.kind == EffectKind.show && crossfade > _toShow
-          ? _toShow
-          : crossfade,
-    );
+    player.crossfadeTo(effectToPlay, over: _fadeInto(next, crossfade));
     _watchEnd();
     _startSound(player);
     if (_status == PlaybackStatus.paused && _soundPlaying) {
@@ -1281,8 +1305,10 @@ class PlaybackController extends ChangeNotifier {
         ..softFlashes = softFlashes
         ..soundDelay = _preferences.soundDelay;
       if (_preferences.gentleStart) {
-        player
-            .fadeInFrom(before ?? List.filled(lightIds.length, LightFrame.off));
+        player.fadeInFrom(
+          before ?? List.filled(lightIds.length, LightFrame.off),
+          over: _fadeInto(_effect, const Duration(milliseconds: 2500)),
+        );
       }
       player.play();
       _startSound(player);
@@ -1343,9 +1369,13 @@ class PlaybackController extends ChangeNotifier {
     }
     player.play();
     unawaited(_screenWake.keepOn(true));
-    final left = _playlistLeft;
-    if (_playlist != null && left != null) {
-      _armPlaylistTimer(left);
+    if (_playlist case final playlist?) {
+      if (_playlistLeft case final left?) {
+        _armPlaylistTimer(left);
+      } else {
+        // A show, or an effect moved on to while paused.
+        _followPlaylist(playlist);
+      }
     }
     if (_soundPlaying) {
       unawaited(_sound.resume());
@@ -1416,17 +1446,24 @@ class PlaybackController extends ChangeNotifier {
   /// screen off (Android) and the user wants that.
   bool keepPlayingInBackground = false;
 
+  /// The phone lets the app go on for its sound alone (iOS).
+  bool keepMusicInBackground = false;
+
   /// The app went to the background. Unless it can keep running there,
   /// it cannot keep driving the lights, so it stops cleanly instead of
-  /// leaving them frozen mid-effect. The preview always stops: nobody
-  /// sees it.
+  /// leaving them frozen mid-effect. The preview stops too, as nobody sees
+  /// it, unless it is a piece of music to be heard to its end.
   Future<void> handleAppPaused() async {
     if (_status == PlaybackStatus.idle) {
       return;
     }
     // The camera closes in the background, so TV Sync cannot go on.
-    if (keepPlayingInBackground &&
-        selectedTarget != null &&
+    if ((selectedTarget != null
+            ? keepPlayingInBackground
+            : keepMusicInBackground &&
+                _soundPlaying &&
+                _playlist == null &&
+                followsTune(_effect)) &&
         _status != PlaybackStatus.starting &&
         !_effect.usesCamera) {
       return;
@@ -1440,6 +1477,7 @@ class PlaybackController extends ChangeNotifier {
     }
     final wasPlaying = _status == PlaybackStatus.playing;
     final playlist = _playlist;
+    final index = _playlistIndex;
     await stop();
     _targetKey = targetKey;
     _targetChosen = true;
@@ -1447,7 +1485,7 @@ class PlaybackController extends ChangeNotifier {
     _notify();
     if (wasPlaying) {
       if (playlist != null) {
-        await playPlaylist(playlist);
+        await playPlaylist(playlist, from: index);
       } else {
         await start();
       }

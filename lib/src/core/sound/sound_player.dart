@@ -4,18 +4,22 @@ import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 
+import '../app_version.dart';
 import '../problems.dart';
 import 'melody.dart';
 import 'score.dart';
+import 'sound_files.dart';
 import 'soundscape.dart';
 import 'synth.dart';
 import 'tune.dart';
 
 /// Plays the sounds under an effect.
 abstract interface class SoundPlayer {
-  /// Starts [soundscape]'s ambiences (replacing what played), looping.
-  /// Completes once they play: a tune's sound may first have to be made.
-  Future<void> play(Soundscape soundscape, {required double volume});
+  /// Starts [soundscape]'s ambiences (replacing what played), looping, and
+  /// its tune, [from] where it is to begin. Completes once they play: a
+  /// tune's sound may first have to be made.
+  Future<void> play(Soundscape soundscape,
+      {required double volume, Duration from = Duration.zero});
 
   Future<void> pause();
   Future<void> resume();
@@ -54,7 +58,8 @@ class NoSoundPlayer implements SoundPlayer {
   const NoSoundPlayer();
 
   @override
-  Future<void> play(Soundscape soundscape, {required double volume}) async {}
+  Future<void> play(Soundscape soundscape,
+      {required double volume, Duration from = Duration.zero}) async {}
   @override
   Future<void> pause() async {}
   @override
@@ -122,38 +127,20 @@ class AudioplayersSoundPlayer implements SoundPlayer {
     ),
   );
 
-  static final _files = <String, Future<String>>{};
+  static final _files = SoundFiles(
+    Directory('${Directory.systemTemp.path}/lumifx_sounds'),
+    version: appBuild ?? testBuild ?? 'v1',
+  );
 
-  /// The WAV file of [name], made by [render] the first time. Written
-  /// under another name and renamed, so an app killed mid-write never
-  /// leaves half a file; a failure is not remembered, so the next play
-  /// tries again.
-  static Future<String> _file(String name, Uint8List Function() render) =>
-      _files[name] ??= () async {
-        final dir = Directory('${Directory.systemTemp.path}/lumifx_sounds');
-        final file = File('${dir.path}/$name.wav');
-        if (!file.existsSync()) {
-          dir.createSync(recursive: true);
-          final bytes = await compute((_) => render(), null);
-          final partial = File('${file.path}.part');
-          await partial.writeAsBytes(bytes, flush: true);
-          await partial.rename(file.path);
-        }
-        return file.path;
-      }()
-          .catchError((Object error) {
-        _files.remove(name);
-        throw error;
-      });
-
-  static Future<String> _tuneFile(Tune tune, int times) => _file(
-      'v1_${tune is Score ? 'show' : 'melody'}_${tune.id}_x$times',
+  static Future<String> _tuneFile(Tune tune, int times) => _files.of(
+      '${tune is Score ? 'show' : 'melody'}_${tune.id}_x$times',
       () => wavOf(tune.synthesize(times: times)));
 
   static Uint8List _ambienceWav(Ambience a) => wavOf(synthesizeAmbience(a));
 
   @override
-  Future<void> play(Soundscape soundscape, {required double volume}) async {
+  Future<void> play(Soundscape soundscape,
+      {required double volume, Duration from = Duration.zero}) async {
     final generation = ++_generation;
     _volume = volume;
     _paused = false;
@@ -169,19 +156,23 @@ class AudioplayersSoundPlayer implements SoundPlayer {
       try {
         await player.setAudioContext(_context);
         await player.setReleaseMode(ReleaseMode.stop);
+        final start = from > Duration.zero ? from : null;
         if (_paused) {
           await player.setSource(DeviceFileSource(path));
           await player.setVolume(_volume);
+          if (start != null) {
+            await player.seek(start);
+          }
         } else {
-          await player.play(DeviceFileSource(path), volume: _volume);
+          await player.play(DeviceFileSource(path),
+              volume: _volume, position: start);
         }
       } on Object catch (error) {
         noteProblem('Sound', error);
       }
     }
     for (final ambience in soundscape.ambiences) {
-      final path =
-          await _file('v1_${ambience.name}', () => _ambienceWav(ambience));
+      final path = await _files.of(ambience.name, () => _ambienceWav(ambience));
       if (generation != _generation) {
         return;
       }
@@ -294,12 +285,12 @@ class AudioplayersSoundPlayer implements SoundPlayer {
     }
   }
 
-  static Future<String> _thunderFile(int variant) => _file(
-      'v1_thunder_$variant',
+  static Future<String> _thunderFile(int variant) => _files.of(
+      'thunder_$variant',
       () => wavOf(synthesizeCue(SoundCue.thunder, seed: variant + 1)));
 
-  static Future<String> _noteFile(int midi, Instrument instrument) => _file(
-      'v1_note_${instrument.name}_$midi',
+  static Future<String> _noteFile(int midi, Instrument instrument) => _files.of(
+      'note_${instrument.name}_$midi',
       () => wavOf(synthesizeMelody(Melody(
             id: 'note',
             bpm: 120,

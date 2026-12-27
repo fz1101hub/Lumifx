@@ -1119,6 +1119,161 @@ void main() {
     controller.dispose();
   });
 
+  test('Next while paused: what plays then has its own time', () async {
+    final sound = FakeSoundPlayer();
+    final (controller, _, _) = await _setUp(sound: sound);
+    await controller.changeTarget(null);
+
+    // From a show, which has no time of the playlist's, to scenes.
+    await controller.playPlaylist(const Playlist(
+      id: 'a',
+      name: 'A',
+      effectIds: ['show_can_can', 'ocean', 'aurora'],
+      each: Duration(milliseconds: 300),
+    ));
+    await controller.pause();
+    await controller.nextInPlaylist();
+    expect(controller.effect.id, 'ocean');
+    expect(controller.status, PlaybackStatus.paused);
+    await controller.resume();
+    await _wait(350);
+    expect(controller.effect.id, 'aurora');
+
+    // From a scene to a show, which the scene's last moments do not cut.
+    sound.prepared.clear();
+    await controller.playPlaylist(const Playlist(
+      id: 'b',
+      name: 'B',
+      effectIds: ['ocean', 'show_can_can', 'show_neon'],
+      each: Duration(milliseconds: 300),
+    ));
+    await _wait(200);
+    await controller.pause();
+    await controller.nextInPlaylist();
+    sound.prepared.clear();
+    await controller.resume();
+    expect(sound.prepared, ['tune neon']);
+    await _wait(400);
+    expect(controller.effect.id, 'show_can_can');
+
+    // Paused and resumed only, an effect keeps the time it had left.
+    await controller.playPlaylist(const Playlist(
+      id: 'c',
+      name: 'C',
+      effectIds: ['ocean', 'aurora'],
+      each: Duration(milliseconds: 300),
+    ));
+    await _wait(200);
+    await controller.pause();
+    await controller.resume();
+    await _wait(200);
+    expect(controller.effect.id, 'aurora');
+    await controller.stop();
+    controller.dispose();
+  });
+
+  test('a show or a concert goes on until the sleep timer ends it', () async {
+    final (controller, fake, _) =
+        await _setUp(sleepFade: const Duration(milliseconds: 400));
+    controller.setSleepTimer(const Duration(milliseconds: 900));
+    await controller.playPlaylist(const Playlist(
+      id: 'concert',
+      name: 'Concert',
+      effectIds: ['show_can_can', 'show_neon'],
+      once: true,
+    ));
+    await controller.nextInPlaylist();
+    await _wait(50);
+    controller.player!.advance(controller.effect.cycleLength);
+    await _wait(350);
+    expect(controller.effect.id, 'show_can_can', reason: 'round again');
+    expect(controller.sleepRemaining, isNotNull);
+
+    // The end of a piece while the lights fade: they still go off.
+    await _wait(550);
+    expect(controller.isFadingOut, isTrue);
+    controller.player!.advance(controller.effect.cycleLength);
+    await _wait(300);
+    expect(controller.effect.id, 'show_can_can');
+    await _wait(1200);
+    expect(controller.status, PlaybackStatus.idle);
+    final last = {for (final (id, body) in fake.puts) id: body};
+    expect(last['color']!['on'], {'on': false});
+    controller.dispose();
+
+    // A single show too.
+    final (alone, _, _) = await _setUp(effect: effectById('show_can_can'));
+    alone.setSleepTimer(const Duration(minutes: 15));
+    await alone.start();
+    await _wait(50);
+    alone.player!.advance(alone.effect.cycleLength);
+    await _wait(350);
+    expect(alone.isPlaying, isTrue);
+    expect(alone.player!.position, lessThan(const Duration(seconds: 2)));
+    expect(alone.sleepRemaining, isNotNull);
+    await alone.stop();
+    alone.dispose();
+  });
+
+  test('sounds switched on halfway through a show join it there', () async {
+    final sound = FakeSoundPlayer();
+    final preferences = PreferencesController(store: InMemoryKeyValueStore());
+    await preferences.setSoundOn(false);
+    final (controller, _, _) = await _setUp(
+        effect: effectById('show_can_can'),
+        sound: sound,
+        preferences: preferences);
+    await controller.start();
+    controller.player!.advance(const Duration(seconds: 20));
+    await preferences.setSoundOn(true);
+    expect(sound.playing!.melody!.id, 'can_can');
+    expect(sound.from, greaterThanOrEqualTo(const Duration(seconds: 20)));
+    expect(controller.player!.position,
+        greaterThanOrEqualTo(const Duration(seconds: 20)));
+    await controller.stop();
+    controller.dispose();
+  });
+
+  test('a concert goes on from its piece on other lights', () async {
+    final (controller, _, _) = await _setUp();
+    await controller.playPlaylist(const Playlist(
+      id: 'concert',
+      name: 'Concert',
+      effectIds: ['show_can_can', 'show_neon'],
+      once: true,
+    ));
+    await controller.nextInPlaylist();
+    await controller.toggleLight('white');
+    expect(controller.isPlaying, isTrue);
+    expect(controller.effect.id, 'show_neon');
+    expect(controller.playlistIndex, 1);
+    await controller.changeTarget(null);
+    expect(controller.effect.id, 'show_neon');
+    await controller.stop();
+    controller.dispose();
+  });
+
+  test('a piece of music is heard to its end with the phone locked', () async {
+    final (controller, _, _) = await _setUp(effect: effectById('show_can_can'));
+    await controller.changeTarget(null);
+    controller.keepPlayingInBackground = true;
+    await controller.start();
+    await controller.handleAppPaused();
+    expect(controller.status, PlaybackStatus.idle,
+        reason: 'without lights there is nothing to go on for');
+
+    controller.keepMusicInBackground = true;
+    await controller.start();
+    await controller.handleAppPaused();
+    expect(controller.isPlaying, isTrue);
+
+    // A scene has no end: it would go on all night.
+    await controller.switchEffect(ocean);
+    await controller.handleAppPaused();
+    expect(controller.status, PlaybackStatus.idle);
+    controller.dispose();
+  });
+
   test('a show keeps the tempo of its music at any speed', () async {
     final (controller, _, _) = await _setUp(effect: effectById('show_can_can'));
     controller.setControls(controller.controls.copyWith(speed: 2.5));

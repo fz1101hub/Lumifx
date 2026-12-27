@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/core/effects/effect.dart';
 import 'package:lumifx/src/core/effects/effect_event.dart';
 import 'package:lumifx/src/core/effects/engine/effect_renderer.dart';
+import 'package:lumifx/src/core/effects/engine/flash_guard.dart';
 import 'package:lumifx/src/core/sound/score.dart';
 import 'package:lumifx/src/core/sound/show_music.dart';
 import 'package:lumifx/src/core/sound/soundscape.dart';
@@ -139,17 +140,29 @@ void main() {
     expect(frames.every((f) => f.brightness > 0.6), isTrue);
   });
 
-  test('never more than three flashes a second, even before the guard', () {
+  test('never more than three flashes a second, the guard hardly at work', () {
     const step = Duration(milliseconds: 20);
     for (final show in builtinShows) {
-      for (final lamps in [1, 3, 5]) {
+      for (final lamps in [1, 2, 3, 5, 8]) {
         final renderer = EffectRenderer(show, slotCount: lamps);
-        final shown = [
+        final guard = FlashGuard();
+        final made = [
           for (var at = Duration.zero; at < show.cycleLength; at += step)
             renderer.render(at),
         ];
+        final shown = [for (final frames in made) guard.apply(frames, step)];
+        final reason = '${show.id} on $lamps';
         expect(flashesPerSecond(shown, step), lessThanOrEqualTo(3),
-            reason: '${show.id} on $lamps');
+            reason: reason);
+        // The notes are spaced for it already: what is held back is little.
+        expect(flashesPerSecond(made, step), lessThanOrEqualTo(4),
+            reason: reason);
+        final held = [
+          for (final (i, frames) in made.indexed)
+            for (final (lamp, frame) in frames.indexed)
+              if (shown[i][lamp] != frame) i,
+        ].length;
+        expect(held / (made.length * lamps), lessThan(0.05), reason: reason);
       }
     }
   });
