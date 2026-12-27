@@ -66,4 +66,17 @@ abstract final class EffectEventTypes {
   /// in `to`, one after the other (from the last with `fromEnd`), the rest
   /// dim in `from`.
   static const progress = 'progress';
+
+  /// Lights that change on the notes of a tune, at the moments listed in
+  /// `at` (ms from the start of the event). `where` says which light up:
+  /// `tune` the one at each note's place along the room (`positions`,
+  /// 0..1), `halves` every other light in turn, `steps` one after the
+  /// other (from the last with `reverse`), `all` the whole room. Between close notes the light is handed
+  /// over, as bright all along; before a longer wait it dies away.
+  static const notes = 'notes';
+
+  /// A spot of light that moves along the room without a break, through
+  /// `points`: moments (ms from the start of the event) and places (0..1)
+  /// one after the other.
+  static const follow = 'follow';
 }

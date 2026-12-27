@@ -23,6 +23,8 @@ const _knownTypes = {
   EffectEventTypes.countdown,
   EffectEventTypes.ramp,
   EffectEventTypes.progress,
+  EffectEventTypes.notes,
+  EffectEventTypes.follow,
 };
 
 LightingEffect _effect(List<EffectEvent> events, {Duration? loop}) =>
@@ -46,6 +48,122 @@ const _greenAmbient = EffectEvent(
 );
 
 void main() {
+  group('lights on the notes', () {
+    const night = EffectEvent(
+      at: Duration.zero,
+      duration: Duration(seconds: 10),
+      type: EffectEventTypes.ambientPalette,
+      parameters: {
+        'palette': <String>['#000020'],
+        'brightnessMin': 0.1,
+        'brightnessMax': 0.1,
+      },
+    );
+    List<double> levels(EffectEvent event, int ms, {int slots = 4}) => [
+          for (final frame
+              in EffectRenderer(_effect([night, event]), slotCount: slots)
+                  .render(Duration(milliseconds: ms)))
+            frame.brightness,
+        ];
+    EffectEvent notes(Map<String, Object> more) => EffectEvent(
+          at: Duration.zero,
+          duration: const Duration(seconds: 4),
+          type: EffectEventTypes.notes,
+          parameters: {
+            'at': const [1000, 2000, 2250],
+            'palette': const ['#FF0000', '#0000FF'],
+            'brightness': 1.0,
+            ...more,
+          },
+        );
+
+    test('nothing before the first note, then all the room at once', () {
+      final all = notes({'where': 'all'});
+      expect(levels(all, 990), everyElement(closeTo(0.1, 1e-6)));
+      expect(levels(all, 1080), everyElement(greaterThan(0.75)));
+      // A long note dies away until the next one.
+      expect(levels(all, 1700), everyElement(lessThan(0.45)));
+      expect(levels(all, 2080), everyElement(greaterThan(0.75)));
+    });
+
+    test('the tune lights the lamp where its note falls', () {
+      final tune = notes({
+        'where': 'tune',
+        'positions': [0.0, 1.0, 0.34],
+      });
+      int brightest(int ms) {
+        final l = levels(tune, ms);
+        return l.indexOf(l.reduce(math.max));
+      }
+
+      expect(brightest(1100), 0);
+      expect(brightest(2100), 3);
+      // The next note comes so soon that the light is handed over.
+      expect(brightest(2240), 3);
+      expect(levels(tune, 2240)[3], greaterThan(0.9));
+      expect(brightest(2340), 1);
+      expect(levels(tune, 2340)[3], closeTo(0.1, 1e-6));
+    });
+
+    test('halves and steps take turns', () {
+      final halves = notes({'where': 'halves'});
+      final first = levels(halves, 1090);
+      expect(first[0], greaterThan(0.7));
+      expect(first[1], closeTo(0.1, 1e-6));
+      final second = levels(halves, 2090);
+      expect(second[0], closeTo(0.1, 1e-6));
+      expect(second[1], greaterThan(0.9));
+
+      expect(levels(notes({'where': 'steps'}), 2090)[1], greaterThan(0.9));
+      expect(levels(notes({'where': 'steps', 'reverse': true}), 2090)[2],
+          greaterThan(0.9));
+    });
+
+    test('a spot goes along with a run of notes', () {
+      const run = EffectEvent(
+        at: Duration.zero,
+        duration: Duration(seconds: 4),
+        type: EffectEventTypes.follow,
+        parameters: {
+          'points': [0, 0, 2000, 1, 4000, 0],
+          'palette': ['#FF0000', '#00FF00'],
+          'brightness': 1.0,
+        },
+      );
+      expect(levels(run, 1000)[1], closeTo(levels(run, 1000)[2], 1e-6),
+          reason: 'half way: between the two middle lamps');
+      final there = levels(run, 2000);
+      expect(there[3], greaterThan(0.95));
+      expect(there[0], closeTo(0.1, 1e-6));
+      // One lamp alone brightens and dims instead.
+      expect(levels(run, 2000, slots: 1).single,
+          greaterThan(levels(run, 500, slots: 1).single + 0.3));
+    });
+
+    test('a background can swell with the music', () {
+      final frames = EffectRenderer(
+        _effect([
+          const EffectEvent(
+            at: Duration.zero,
+            duration: Duration(seconds: 10),
+            type: EffectEventTypes.ambientPalette,
+            parameters: {
+              'palette': <String>['#FF0000'],
+              'brightnessMin': 0.2,
+              'brightnessMax': 0.2,
+              'swell': 3.0,
+            },
+          ),
+        ]),
+        slotCount: 1,
+      );
+      double at(int s) => frames.render(Duration(seconds: s)).single.brightness;
+      expect(at(1), closeTo(0.24, 0.02));
+      expect(at(5), closeTo(0.4, 0.02));
+      expect(at(9), closeTo(0.56, 0.02));
+    });
+  });
+
   group('colour variants', () {
     test('withPalette swaps every palette and nothing else', () {
       final rose = aurora.withVariant('rose_gold');
