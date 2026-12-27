@@ -1016,10 +1016,33 @@ build before every store release.
       favourites show, a tap plays one, and the lock screen shows the effect
       playing with Stop.
 
+## This round: light shows
+
+- [ ] Home › Light shows › Hall of the Mountain King on an Entertainment
+      area: the lamps change exactly with the notes, get faster with the
+      music and all light up at the crashes; after the last note rings out
+      the lights go back to how they were.
+- [ ] The same on a room (no Entertainment area): fewer changes, but those
+      that come fall on the beat.
+- [ ] Listen to all sixteen on the phone's own loudspeaker: the tune is
+      always clear, none much louder than the others, no crackling. Then
+      on a Bluetooth speaker with "Lights and sound together" adjusted.
+- [ ] Flight of the Bumblebee, Neon and William Tell, lights off in the
+      room: lively but never a strobe.
+- [ ] Concert: the shows follow one another with no gap to speak of; Next
+      skips one; lock the phone (Android, and iPhone with "Keep playing"):
+      it goes on to the next piece; after Ode to Joy it stops by itself.
+- [ ] Pause in the middle of a show and go on: music and lights together.
+- [ ] Put a show between two scenes in a playlist of one minute each: the
+      show plays to its end.
+- [ ] Sounds off: the list offers to switch them on.
+- [ ] Kids mode › choose a show: it plays from its big button.
+- [ ] "Play Can-can in LumiFX" with Siri, and as a favourite on the watch.
+
 ## iPad and tablets
 
 - [ ] On an iPad (or a 10" Android tablet) in portrait: the home shows
-      the three experience tiles side by side, Stories is a grid of two
+      the four experience tiles two by two (four in a row in landscape), Stories is a grid of two
       or three columns, and the player has the setup on the left and the
       lamps, buttons and sliders on the right.
 - [ ] Rotate to landscape and back: nothing overflows, the selected

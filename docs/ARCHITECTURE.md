@@ -379,6 +379,54 @@ is the second a line comes at: an update that moves a line of a story must
   which a new soundscape calls too.
 - Tested in `test/core/sound/melody_test.dart`.
 
+### Light shows (`lib/src/core/sound/score*.dart`, `show_music.dart`, `lib/src/features/shows`)
+
+- A `Score` is a piece for several voices. Its `Passage`s have a tempo and
+  a loudness (which may change evenly to `bpmTo` and `loudTo`), the `tune`
+  the lights follow, the lines that accompany it and drum patterns. Lines
+  are text: `c4 d4:.5 e4+g4:2 | r |` is a note, a shorter one, a chord, a
+  bar line and a rest; a length holds until the next one, a line shorter
+  than its passage goes round again, and a bar line in the wrong place
+  throws (`show_music_test.dart` reads every line of every piece). Both
+  `Melody` and `Score` are `Tune`s, all that the sound player needs.
+- `synthesizeScore` plays it with additive and filtered-noise voices, in a
+  hall whose size the piece chooses. The tune has a buffer of its own: in
+  each passage it is brought at least level with the rest as a phone's
+  loudspeaker plays them (without the low bass), then the loudness is
+  evened out so that a quiet beginning is still heard, and a soft limit
+  keeps it from breaking up. A minute and a half of music takes well under
+  a second on a computer; the player makes it in an isolate, keeps it as
+  a WAV in the temporary folder (`v1_show_<id>_x1`) and
+  `PlaybackController.prepareShow` asks for it ahead (when the player
+  opens, and for the next show of a concert).
+- The pieces (`show_music.dart`) are by composers long in the public
+  domain, arranged here, plus one track of our own; nothing is recorded or
+  taken from an existing arrangement.
+- `LightShow` (`light_show.dart`) works its events out from the score the
+  first time they are asked for. A `Look` per passage has the background,
+  the colours of the notes and the moves, which take turns every four
+  bars: `tune` (the lamp at the pitch of each note), `pulse`, `halves`,
+  `steps`, `follow` (a spot along a fast run) and `wave`. When notes come
+  faster than lights may change, the strongest are kept: first beat of
+  the bar, then the middle one, the other beats, the notes of the tune.
+  Whole-room moments are at least 0.42 s apart and notes that pass from
+  lamp to lamp 0.21 s, so a show is within three flashes a second before
+  the `FlashGuard` looks at it (`light_show_test.dart`). Cymbals light
+  the whole room, and so does the last note, which rings out.
+- Two event types serve them: `notes` (moments in milliseconds, and where
+  each one shines) and `follow` (a path of points); `ambient_palette`
+  takes a `swell`, how much brighter it is at its end.
+- `EffectKind.show` is a kind of its own: it does not loop, has no speed
+  slider, is synchronised to the music like the melodies (`followsTune`)
+  and stops without a notice. In a playlist it plays to its end whatever
+  the playlist's minutes say; `Playlist.once` (the concert, never saved)
+  stops after the last one. `concertShows` picks the programme: Christmas
+  pieces only in season, Happy Birthday never.
+- To add one: write the score, run `show_music_test.dart`, add its
+  `LightShow` with a `Look` per passage, its name and description in the
+  eight ARB files and in `app_text.dart`, and run
+  `tool/gen_ios_intents.py`.
+
 ### Story maker (`lib/src/features/tales`)
 
 - A `Tale` is a `TaleHero` (six, each with a default name, a colour and

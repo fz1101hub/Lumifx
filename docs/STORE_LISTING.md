@@ -65,12 +65,15 @@ artifact, see RELEASE.md § 1b).
 > mode for anyone sensitive to flashing light.
 >
 > YOUR OWN SCENES AND PLAYLISTS
-> Pick two to five colours and a motion to make a scene of your own.
-> Line effects up in a playlist for a whole evening, in order or
-> shuffled, with the lights fading from one to the next. Effects keep
-> playing while you browse, with a mini-player on every screen. Save
-> what the lights show as a Hue scene, and start effects from Siri
-> Shortcuts or Android automations with lumifx:// links.
+> Pick two to five colours and a motion to make a scene of your own. Line
+> effects up in a playlist for a whole evening, the lights fading from one
+> to the next. Effects keep playing while you browse, with a mini-player
+> on every screen. Save what the lights show as a Hue scene.
+>
+> LIGHT SHOWS
+> Sixteen pieces, from the Mountain King and Vivaldi's Spring to Carol of
+> the Bells, Happy Birthday and a club night: your phone plays the music
+> and the lamps dance in time.
 >
 > MUSIC SYNC
 > Beat Pulse, Party Chase, Spectrum and Mood Glow listen to the music in
@@ -86,14 +89,13 @@ artifact, see RELEASE.md § 1b).
 > children choose the way, picture routines with stars for each child to
 > spend in a star shop, an ok-to-wake light, light timers for brushing
 > teeth, calm breathing, a birthday party where the candles glow on your
-> lamps until you blow them out, games led by the lights (red light,
-> green light; statues; colour hunt; light memory; hot and cold), a light
-> piano that teaches songs, secret messages in Morse, a Halloween party
-> set off by a Hue motion sensor, learning games (count the lights,
-> colours in another language), a Christmas light show with carols, an
-> advent calendar and countdowns to big days, a locked kids mode with big
-> buttons, the weather outside in light, and scenes made from your own
-> photos.
+> lamps until you blow them out, games led by the lights (red light, green
+> light; statues; colour hunt; light memory; hot and cold), a light piano
+> that teaches songs, secret messages in Morse, a Halloween party set off
+> by a Hue motion sensor, learning games (count the lights, colours in
+> another language), an advent calendar and countdowns to big days, a
+> locked kids mode with big buttons, the weather outside in light, and
+> scenes made from your own photos.
 >
 > AROUND THE HOUSE
 > An away mode that makes the house look lived-in, a night path on a Hue
@@ -132,9 +134,9 @@ artifact, see RELEASE.md § 1b).
 **What's new (1.0.0)**
 
 > First release: 12 scenes with colour variants, 40 stories including
-> Halloween, Christmas and holidays, 4 Music Sync effects, Entertainment
-> streaming with an area editor, your own scenes, playlists, Hue scenes,
-> links, NFC stickers and quick settings tiles, family time (a bedtime
+> Halloween, Christmas and holidays, 16 light shows to music, 4 Music Sync
+> effects, Entertainment streaming with an area editor, your own scenes,
+> playlists, Hue scenes, links and NFC stickers, family time (a bedtime
 > ritual, a story maker, lullabies, a profile and stars for each child, a
 > star shop, games, a light piano, kids mode), cinema mode, notification
 > lights on Android, Siri on iPhone, and eight languages.
@@ -175,11 +177,14 @@ artifact, see RELEASE.md § 1b).
 >
 > LE TUE SCENE E LE PLAYLIST
 > Scegli da due a cinque colori e un movimento per creare una scena tua.
-> Metti in fila gli effetti in una playlist per tutta la serata, in ordine
-> o a caso, con le luci che sfumano da uno all'altro. Gli effetti
-> continuano mentre navighi. Salva ciò che mostrano le luci come scena Hue
-> e avvia gli effetti dai Comandi rapidi di Siri o dalle automazioni
-> Android con i link lumifx://.
+> Metti in fila gli effetti in una playlist per tutta la serata, con le
+> luci che sfumano da uno all'altro. Gli effetti continuano mentre
+> navighi. Salva ciò che mostrano le luci come scena Hue.
+>
+> SPETTACOLI DI LUCI
+> Sedici brani, dal re della montagna alla Primavera di Vivaldi, da Tanti
+> auguri a una notte in discoteca: il telefono suona la musica e le
+> lampade ballano a tempo.
 >
 > MUSIC SYNC
 > Beat Pulse, Party Chase, Spectrum e Mood Glow ascoltano la musica nella
@@ -192,17 +197,17 @@ artifact, see RELEASE.md § 1b).
 > una luce guardiana), storie lette ad alta voce (anche con la tua voce
 > registrata), una storia nuova inventata ogni sera, ninne nanne su un
 > carillon che accendono le lampade nota per nota, storie in cui i bambini
-> scelgono la strada, routine illustrate con le stelline di ogni bambino da
-> spendere nel negozio delle stelle, un semaforo della sveglia, timer di
-> luce per lavarsi i denti, respiro calmo, una festa di compleanno con le
-> candeline sulle lampade da spegnere con un soffio, giochi guidati dalle
-> luci (semaforo, statue, caccia al colore, memoria di luce, acqua o
+> scelgono la strada, routine illustrate con le stelline di ogni bambino
+> da spendere nel negozio delle stelle, un semaforo della sveglia, timer
+> di luce per lavarsi i denti, respiro calmo, una festa di compleanno con
+> le candeline sulle lampade da spegnere con un soffio, giochi guidati
+> dalle luci (semaforo, statue, caccia al colore, memoria di luce, acqua o
 > fuoco), un pianoforte luminoso che insegna le canzoni, messaggi segreti
 > in Morse, una festa di Halloween col sensore di movimento Hue, giochi
-> per imparare (contare le luci, i colori in un'altra lingua), uno
-> spettacolo di luci di Natale con i canti, il calendario dell'Avvento e i
-> conti alla rovescia, una modalità bambini bloccata con pulsanti grandi,
-> il meteo di fuori in luce e scene create dalle tue foto.
+> per imparare (contare le luci, i colori in un'altra lingua), il
+> calendario dell'Avvento e i conti alla rovescia, una modalità bambini
+> bloccata con pulsanti grandi, il meteo di fuori in luce e scene create
+> dalle tue foto.
 >
 > PER LA CASA
 > Una modalità vacanza che fa sembrare la casa abitata, un percorso
@@ -241,12 +246,12 @@ artifact, see RELEASE.md § 1b).
 **Novità (1.0.0)**
 
 > Prima versione: 12 scene con varianti di colore, 40 storie (Halloween,
-> Natale, feste), 4 effetti Music Sync, streaming Entertainment ed editor
-> delle aree, scene tue, playlist, link, adesivi NFC e riquadri delle
-> impostazioni rapide, in famiglia (rituale della nanna, storie inventate,
+> Natale, feste), 16 spettacoli di luci con la musica, 4 effetti Music
+> Sync, streaming Entertainment ed editor delle aree, scene tue, playlist,
+> link e adesivi NFC, in famiglia (rituale della nanna, storie inventate,
 > ninne nanne, profili dei bambini con le stelline, negozio delle stelle,
-> giochi, pianoforte luminoso, modalità bambini), modalità cinema, luci per
-> le notifiche su Android, Siri su iPhone, otto lingue.
+> giochi, pianoforte luminoso, modalità bambini), modalità cinema, luci
+> per le notifiche su Android, Siri su iPhone, otto lingue.
 
 ## Google Play: Data safety form
 
@@ -511,14 +516,14 @@ Paste this in "Notes for review":
 > hardware is not required.
 >
 > iOS background audio: LumiFX plays audible sounds with its effects
-> (crackling fire, waves, rain and thunder, and lullabies and carols on
-> a synthesised music box). The audio background mode lets those sounds,
-> and the lights that go with them, continue when the iPhone is locked,
-> for instance a lullaby at bedtime; effects without sound stop when the
-> app leaves the screen. It can be turned off in Settings › Keep playing
-> with the screen off. To try it without a bridge: home › For the family
-> › Lullabies › Brahms's Lullaby, then lock the phone; the music box goes
-> on.
+> (crackling fire, waves, rain and thunder, lullabies and carols on a
+> synthesised music box, and the music of the light shows). The audio
+> background mode lets those sounds, and the lights that go with them,
+> continue when the iPhone is locked, for instance a lullaby at bedtime;
+> effects without sound stop when the app leaves the screen. It can be
+> turned off in Settings › Keep playing with the screen off. To try it
+> without a bridge: home › For the family › Lullabies › Brahms's Lullaby,
+> then lock the phone; the music box goes on.
 >
 > Live Activities (iOS 16.1+): while an effect plays on Hue lights, the
 > lock screen and the Dynamic Island show its name, room and colours with
@@ -592,11 +597,15 @@ preview mode works for the player shots):
 >
 > EIGENE SZENEN UND PLAYLISTS
 > Wähle zwei bis fünf Farben und eine Bewegung für deine eigene Szene.
-> Reihe Effekte in einer Playlist für den ganzen Abend auf, der Reihe nach
-> oder zufällig, mit sanften Übergängen. Effekte laufen weiter, während du
-> dich in der App bewegst, mit einem Mini-Player auf jedem Bildschirm.
-> Speichere das aktuelle Licht als Hue-Szene und starte Effekte über
-> Siri-Kurzbefehle oder Android-Automationen mit lumifx://-Links.
+> Reihe Effekte in einer Playlist für den ganzen Abend auf, mit sanften
+> Übergängen. Effekte laufen weiter, während du dich in der App bewegst,
+> mit einem Mini-Player auf jedem Bildschirm. Speichere das aktuelle Licht
+> als Hue-Szene.
+>
+> LICHTSHOWS
+> Sechzehn Stücke, vom Bergkönig und Vivaldis Frühling bis zum
+> Geburtstagslied und einer Clubnacht: Dein Telefon spielt die Musik, und
+> die Lampen tanzen im Takt.
 >
 > MUSIC SYNC
 > Beat Pulse, Party Chase, Spectrum und Mood Glow hören auf die Musik im Raum
@@ -606,19 +615,18 @@ preview mode works for the player shots):
 > FÜR DIE FAMILIE
 > Schlafenszeit mit einem Tipp oder das ganze Gute-Nacht-Ritual
 > (Abendroutine, Monsterspray, eine Geschichte, in der dein Kind die
-> Hauptrolle spielt, ein Schlaflied und ein Wächterlicht), Geschichten, die
-> vorgelesen werden, während das Licht sie erzählt, ein Geschichtenerfinder
-> mit einer neuen Gutenachtgeschichte für jeden Abend, Schlaflieder auf
-> einer Spieluhr, die die Lampen Ton für Ton aufleuchten lassen,
-> Bilder-Checklisten für morgens und abends mit Sternen für jedes Kind, die
-> es im Sternenladen gegen Belohnungen eintauscht, ein Aufwachlicht, das
-> morgens grün wird, Licht-Timer fürs Zähneputzen, eine Geburtstagsparty
-> mit Kerzen auf den Lampen, Spiele mit Licht (auch Heiß oder kalt), ein
-> Lichtklavier, das Lieder beibringt, Geheimbotschaften im Morsecode, eine
-> Halloween-Party, bei der ein Hue-Bewegungsmelder die Schreckmomente
-> auslöst, Lernspiele (Lichter zählen, Farben in einer anderen Sprache),
-> eine weihnachtliche Lichtshow mit Liedern und ein gesperrter Kindermodus
-> mit großen Tasten.
+> Hauptrolle spielt, ein Schlaflied und ein Wächterlicht), Geschichten,
+> die vorgelesen werden, während das Licht sie erzählt, ein
+> Geschichtenerfinder mit einer neuen Gutenachtgeschichte für jeden Abend,
+> Schlaflieder auf einer Spieluhr, die die Lampen Ton für Ton aufleuchten
+> lassen, Bilder-Checklisten für morgens und abends mit Sternen für jedes
+> Kind, die es im Sternenladen gegen Belohnungen eintauscht, ein
+> Aufwachlicht, das morgens grün wird, Licht-Timer fürs Zähneputzen, eine
+> Geburtstagsparty mit Kerzen auf den Lampen, Spiele mit Licht (auch Heiß
+> oder kalt), ein Lichtklavier, das Lieder beibringt, Geheimbotschaften im
+> Morsecode, eine Halloween-Party, bei der ein Hue-Bewegungsmelder die
+> Schreckmomente auslöst, Lernspiele (Lichter zählen, Farben in einer
+> anderen Sprache) und ein gesperrter Kindermodus mit großen Tasten.
 >
 > JEDEN TAG
 > Ein Kinomodus, der das Licht für den Film dimmt und am Ende zurückbringt;
@@ -691,11 +699,14 @@ preview mode works for the player shots):
 > VOS SCÈNES ET VOS PLAYLISTS
 > Choisissez de deux à cinq couleurs et un mouvement pour créer votre
 > propre scène. Enchaînez des effets dans une playlist pour toute la
-> soirée, dans l'ordre ou au hasard, avec des fondus de l'un à l'autre.
-> Les effets continuent pendant que vous naviguez, avec un mini-lecteur sur
-> chaque écran. Enregistrez l'éclairage du moment comme scène Hue et lancez
-> des effets depuis les Raccourcis Siri ou les automatisations Android avec
-> des liens lumifx://.
+> soirée, avec des fondus de l'un à l'autre. Les effets continuent pendant
+> que vous naviguez, avec un mini-lecteur sur chaque écran. Enregistrez
+> l'éclairage du moment comme scène Hue.
+>
+> SPECTACLES DE LUMIÈRE
+> Seize morceaux, du roi de la montagne et du Printemps de Vivaldi à
+> Joyeux anniversaire et à une nuit en boîte : le téléphone joue la
+> musique et les lampes dansent en rythme.
 >
 > MUSIC SYNC
 > Beat Pulse, Party Chase, Spectrum et Mood Glow écoutent la musique dans la
@@ -708,16 +719,16 @@ preview mode works for the player shots):
 > rôle, une berceuse, une lumière gardienne), des histoires lues à voix
 > haute pendant que les lumières les racontent, une nouvelle histoire
 > inventée chaque soir avec l'app, des berceuses sur une boîte à musique
-> qui allument les lampes note après note, des listes en images du matin et
-> du soir avec des étoiles pour chaque enfant, à dépenser dans la boutique
-> des étoiles, une lumière qui passe au vert quand on peut se lever, des
-> minuteurs lumineux pour se brosser les dents, une fête d'anniversaire
-> avec les bougies sur les lampes, des jeux de lumière (dont chaud ou
-> froid), un piano lumineux qui apprend des chansons, des messages secrets
-> en morse, une fête d'Halloween où un détecteur de mouvement Hue déclenche
-> les frayeurs, des jeux pour apprendre (compter les lumières, les couleurs
-> dans une autre langue), un spectacle de lumières de Noël avec des chants
-> et un mode enfants verrouillé aux gros boutons.
+> qui allument les lampes note après note, des listes en images du matin
+> et du soir avec des étoiles pour chaque enfant, à dépenser dans la
+> boutique des étoiles, une lumière qui passe au vert quand on peut se
+> lever, des minuteurs lumineux pour se brosser les dents, une fête
+> d'anniversaire avec les bougies sur les lampes, des jeux de lumière
+> (dont chaud ou froid), un piano lumineux qui apprend des chansons, des
+> messages secrets en morse, une fête d'Halloween où un détecteur de
+> mouvement Hue déclenche les frayeurs, des jeux pour apprendre (compter
+> les lumières, les couleurs dans une autre langue) et un mode enfants
+> verrouillé aux gros boutons.
 >
 > AU QUOTIDIEN
 > Un mode cinéma qui baisse les lumières pour le film et les rallume à la
@@ -790,12 +801,16 @@ preview mode works for the player shots):
 > historia es un poco distinta.
 >
 > TUS ESCENAS Y LISTAS
-> Elige de dos a cinco colores y un movimiento para crear tu propia escena.
-> Encadena efectos en una lista para toda la noche, en orden o al azar, con
-> fundidos de uno a otro. Los efectos siguen sonando mientras navegas, con
-> un minirreproductor en cada pantalla. Guarda lo que muestran las luces
-> como escena Hue e inicia efectos desde los Atajos de Siri o las
-> automatizaciones de Android con enlaces lumifx://.
+> Elige de dos a cinco colores y un movimiento para crear tu propia
+> escena. Encadena efectos en una lista para toda la noche, con fundidos
+> de uno a otro. Los efectos siguen sonando mientras navegas, con un
+> minirreproductor en cada pantalla. Guarda lo que muestran las luces como
+> escena Hue.
+>
+> ESPECTÁCULOS DE LUCES
+> Dieciséis piezas, del rey de la montaña y la primavera de Vivaldi al
+> Cumpleaños feliz y una noche de discoteca: el teléfono pone la música y
+> las lámparas bailan a ritmo.
 >
 > MUSIC SYNC
 > Beat Pulse, Party Chase, Spectrum y Mood Glow escuchan la música de la
@@ -803,21 +818,20 @@ preview mode works for the player shots):
 > y nunca se graba.
 >
 > PARA LA FAMILIA
-> La hora de dormir con un toque, o todo el ritual de buenas noches (rutina
-> de la noche, espray antimonstruos, un cuento protagonizado por tu peque,
-> una canción de cuna, una luz guardiana), historias leídas en voz alta
-> mientras las luces las cuentan, un cuento nuevo cada noche inventado con
-> la app, canciones de cuna en una caja de música que encienden las
-> lámparas nota a nota, listas con dibujos de mañana y noche con estrellas
-> para cada niño, que se canjean en la tienda de estrellas, una luz que se
-> pone verde cuando ya es hora de levantarse, temporizadores de luz para
-> lavarse los dientes, una fiesta de cumpleaños con las velas en las
-> lámparas, juegos de luz (como frío o caliente), un piano de luz que
-> enseña canciones, mensajes secretos en morse, una fiesta de Halloween en
-> la que un sensor de movimiento Hue dispara los sustos, juegos para
-> aprender (contar las luces, los colores en otro idioma), un espectáculo
-> de luces navideño con villancicos y un modo niños bloqueado con botones
-> grandes.
+> La hora de dormir con un toque, o todo el ritual de buenas noches
+> (rutina de la noche, espray antimonstruos, un cuento protagonizado por
+> tu peque, una canción de cuna, una luz guardiana), historias leídas en
+> voz alta mientras las luces las cuentan, un cuento nuevo cada noche
+> inventado con la app, canciones de cuna en una caja de música que
+> encienden las lámparas nota a nota, listas con dibujos de mañana y noche
+> con estrellas para cada niño, que se canjean en la tienda de estrellas,
+> una luz que se pone verde cuando ya es hora de levantarse,
+> temporizadores de luz para lavarse los dientes, una fiesta de cumpleaños
+> con las velas en las lámparas, juegos de luz (como frío o caliente), un
+> piano de luz que enseña canciones, mensajes secretos en morse, una
+> fiesta de Halloween en la que un sensor de movimiento Hue dispara los
+> sustos, juegos para aprender (contar las luces, los colores en otro
+> idioma) y un modo niños bloqueado con botones grandes.
 >
 > CADA DÍA
 > Un modo cine que baja las luces para la película y las devuelve al final;
@@ -892,8 +906,12 @@ preview mode works for the player shots):
 > effecten in een afspeellijst voor de hele avond, op volgorde of
 > willekeurig, met zachte overgangen. Effecten blijven spelen terwijl je
 > door de app bladert, met een minispeler op elk scherm. Sla het licht van
-> dat moment op als Hue-scène en start effecten vanuit Siri-opdrachten of
-> Android-automatiseringen met lumifx://-links.
+> dat moment op als Hue-scène.
+>
+> LICHTSHOWS
+> Zestien stukken, van de bergkoning en de Lente van Vivaldi tot het
+> verjaardagslied en een clubnacht: je telefoon speelt de muziek en de
+> lampen dansen in de maat.
 >
 > MUSIC SYNC
 > Beat Pulse, Party Chase, Spectrum en Mood Glow luisteren naar de muziek in
@@ -913,8 +931,7 @@ preview mode works for the player shots):
 > of koud), een lichtpiano die liedjes aanleert, geheime berichten in
 > morse, een halloweenfeest waarbij een Hue-bewegingssensor voor de
 > schrikmomenten zorgt, leerspelletjes (tel de lichtjes, kleuren in een
-> andere taal), een kerstlichtshow met kerstliedjes en een vergrendelde
-> kindermodus met grote knoppen.
+> andere taal) en een vergrendelde kindermodus met grote knoppen.
 >
 > ELKE DAG
 > Een bioscoopmodus die het licht dimt voor de film en aan het eind
@@ -992,6 +1009,11 @@ preview mode works for the player shots):
 > Hue, use um timer para dormir e comece efeitos pelos Atalhos da Siri ou
 > automações do Android com links lumifx://.
 >
+> SHOWS DE LUZES
+> Dezesseis músicas, do rei da montanha e da Primavera de Vivaldi ao
+> Parabéns pra você e a uma noite na balada: o celular toca a música e as
+> lâmpadas dançam no ritmo.
+>
 > MUSIC SYNC
 > Pulso da Batida, Corrida da Festa, Espectro e Brilho Ambiente ouvem a
 > música do ambiente (ou, no Android, o próprio áudio do celular) e movem
@@ -1002,15 +1024,15 @@ preview mode works for the player shots):
 > da noite, spray antimonstros, uma história com a criança como
 > protagonista, uma canção de ninar, uma luz guardiã), histórias lidas em
 > voz alta enquanto as luzes as contam, uma história nova toda noite
-> inventada com o app, canções de ninar numa caixinha de música que acendem
-> as lâmpadas nota por nota, listas com figuras de manhã e de noite com
-> estrelinhas para cada criança trocar na loja de estrelas, timers de luz
-> para escovar os dentes, uma festa de aniversário com as velinhas nas
-> lâmpadas, jogos de luz (como quente ou frio), um piano de luz que ensina
-> músicas, mensagens secretas em código Morse, uma festa de Halloween em
-> que um sensor de movimento Hue dispara os sustos, jogos para aprender
-> (contar as luzes, as cores em outra língua), um show de luzes de Natal
-> com canções e um modo infantil bloqueado com botões grandes.
+> inventada com o app, canções de ninar numa caixinha de música que
+> acendem as lâmpadas nota por nota, listas com figuras de manhã e de
+> noite com estrelinhas para cada criança trocar na loja de estrelas,
+> timers de luz para escovar os dentes, uma festa de aniversário com as
+> velinhas nas lâmpadas, jogos de luz (como quente ou frio), um piano de
+> luz que ensina músicas, mensagens secretas em código Morse, uma festa de
+> Halloween em que um sensor de movimento Hue dispara os sustos, jogos
+> para aprender (contar as luzes, as cores em outra língua) e um modo
+> infantil bloqueado com botões grandes.
 >
 > NO DIA A DIA
 > Um modo cinema que diminui as luzes para o filme e as traz de volta no
@@ -1039,9 +1061,9 @@ preview mode works for the player shots):
 
 **Novidades (1.0.0)**
 
-> Primeira versão: 12 cenas com variações de cor, 40 histórias, 4 efeitos
-> Music Sync, streaming Entertainment, cenas suas, playlists, links para
-> automações, adesivos NFC e blocos de configurações rápidas, momentos em
+> Primeira versão: 12 cenas com variações de cor, 40 histórias, 16 shows
+> de luzes com música, 4 efeitos Music Sync, streaming Entertainment,
+> cenas suas, playlists, links para automações e adesivos NFC, momentos em
 > família (ritual da hora de dormir, histórias inventadas, canções de
 > ninar, perfis e estrelinhas para cada criança, loja de estrelas, jogos,
 > piano de luz, modo infantil), modo cinema, luzes de notificação no
@@ -1080,21 +1102,25 @@ preview mode works for the player shots):
 > 保存したり、スリープタイマーを使ったり、lumifx:// リンクで Siri のショートカット
 > や Android のオートメーションから演出を始めたりできます。
 >
+> ライトショー
+> 山の魔王やヴィヴァルディの「春」から、ハッピーバースデー、クラブの夜まで16曲。
+> スマートフォンが音楽を奏で、ランプがリズムに合わせて踊ります。
+>
 > MUSIC SYNC
 > ビートパルス、パーティーチェイス、スペクトラム、ムードグローが部屋の音楽
 > （Android ではスマートフォン自体の音声も）を聴き取り、照明を動かします。音声は
 > スマートフォン上で解析され、録音されることはありません。
 >
 > 家族で
-> ワンタップのおやすみモードと、夜のしたく、モンスターよけスプレー、お子さんが主人
-> 公の今夜のお話、子守歌、見守りライトを順に進めるおやすみの儀式、光に合わせて読み
-> 上げるストーリー、毎晩新しいお話ができるおはなしづくり、音符ごとにランプが灯るオ
-> ルゴールの子守歌、子どもごとに星がもらえる朝と夜のしたくの絵チェックリストと、星
-> をごほうびと交換できる星のおみせ、歯みがき用のライトタイマー、ランプにろうそくが
-> ともる誕生日パーティー、光のゲーム（あったか・つめたい など）、曲をおぼえられる
-> ひかりのピアノ、モールス信号のひみつのメッセージ、人感センサーでおどかすハロウィ
-> ンパーティー、学べるゲーム（光をかぞえよう、ほかの言葉で色をおぼえよう）、歌に合
-> わせたクリスマスのライトショー、大きなボタンのロック付きキッズモード。
+> ワンタップのおやすみモードと、夜のしたく、モンスターよけスプレー、お子さんが
+> 主人公の今夜のお話、子守歌、見守りライトを順に進めるおやすみの儀式、光に合わ
+> せて読み上げるストーリー、毎晩新しいお話ができるおはなしづくり、音符ごとにラ
+> ンプが灯るオルゴールの子守歌、子どもごとに星がもらえる朝と夜のしたくの絵チェ
+> ックリストと、星をごほうびと交換できる星のおみせ、歯みがき用のライトタイマー、
+> ランプにろうそくがともる誕生日パーティー、光のゲーム（あったか・つめたい な
+> ど）、曲をおぼえられるひかりのピアノ、モールス信号のひみつのメッセージ、人感
+> センサーでおどかすハロウィンパーティー、学べるゲーム（光をかぞえよう、ほかの
+> 言葉で色をおぼえよう）、大きなボタンのロック付きキッズモード。
 >
 > 毎日
 > 映画に合わせて照明を落とし、終わると元に戻すシアターモード。スマートフォンを
@@ -1122,9 +1148,10 @@ preview mode works for the player shots):
 
 **新機能（1.0.0）**
 
-> 最初のリリース：色のバリエーション付きシーン 12 種、ストーリー 40 種、Music Sync
-> 演出 4 種、エンターテインメント ストリーミング、オリジナルシーン、プレイリスト、
-> オートメーション用リンクと NFC シール、Android のクイック設定タイル、家族で楽しむ
-> 機能（おやすみモードとおやすみの儀式、おはなしづくり、子守歌、子どもごとの星がも
-> らえるしたくリストと星のおみせ、ゲームと学べるゲーム、ひかりのピアノ、キッズモー
-> ド）、シアターモード、Android の通知ライト、iPhone の Siri、8 言語に対応。
+> 最初のリリース：色のバリエーション付きシーン 12 種、ストーリー 40 種、音楽に
+> 合わせたライトショー 16 種、Music Sync 演出 4 種、エンターテインメント ストリー
+> ミング、オリジナルシーン、プレイリスト、オートメーション用リンクと NFC シー
+> ル、Android のクイック設定タイル、家族で楽しむ機能（おやすみモードとおやすみ
+> の儀式、おはなしづくり、子守歌、子どもごとの星がもらえるしたくリストと星のお
+> みせ、ゲームと学べるゲーム、ひかりのピアノ、キッズモード）、シアターモード、
+> Android の通知ライト、iPhone の Siri、8 言語に対応。

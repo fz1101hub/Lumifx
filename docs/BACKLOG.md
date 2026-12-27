@@ -77,11 +77,17 @@ Gradle, watchOS needs an Xcode step like the iOS widget).
 
 | # | Feature | Status |
 |---|---------|--------|
-| 31 | A home of your own: features kept first or hidden, and a search that finds features too | done |
-| 32 | Full backup to a file: profiles, stars, routines, settings, stories and recordings | done |
-| 33 | Guided timing of light and sound: tap when they come together, the delay sets itself | done |
-| 34 | Report a problem: a technical summary without names or keys, sent only if the user wants | done |
-| 35 | The family's voice in the built-in stories too, with the lights following it | done |
-| 36 | Hue door and window sensors: a welcome light, a window left open, the treasure chest | done |
-| 37 | Control from outside the home (Hue remote API) | done; needs the registration (REMOTE.md) |
-| 38 | A real watch app (Wear OS, Apple Watch) and the iPhone widget | done; the stores need a Wear OS track and two Apple profiles (WATCH.md, IOS_WIDGET.md) |
+| 31 | A home of your own: features kept first or hidden, and a search that finds features too | done (#30) |
+| 32 | Full backup to a file: profiles, stars, routines, settings, stories and recordings | done (#30) |
+| 33 | Guided timing of light and sound: tap when they come together, the delay sets itself | done (#30) |
+| 34 | Report a problem: a technical summary without names or keys, sent only if the user wants | done (#30) |
+| 35 | The family's voice in the built-in stories too, with the lights following it | done (#30) |
+| 36 | Hue door and window sensors: a welcome light, a window left open, the treasure chest | done (#30) |
+| 37 | Control from outside the home (Hue remote API) | done (#30); needs the registration (REMOTE.md) |
+| 38 | A real watch app (Wear OS, Apple Watch) and the iPhone widget | done (#30); the stores need a Wear OS track and two Apple profiles (WATCH.md, IOS_WIDGET.md) |
+
+## Round 16: light shows
+
+| # | Feature | Status |
+|---|---------|--------|
+| 39 | Light shows with music made on the phone: sixteen pieces, each with its own choreography, and a concert of them all | done |

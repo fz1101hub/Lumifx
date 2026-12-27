@@ -50,9 +50,16 @@ Also done ahead of schedule:
   users; lights can be left out of an effect per room; favourites as
   home-screen shortcuts; eight languages (English, Italian, German, French,
   Spanish, Dutch, Brazilian Portuguese, Japanese).
+- **Light shows**: sixteen pieces (Mountain King, Can-can, William Tell,
+  Vivaldi's Spring, Ode to Joy, the Blue Danube, the Bumblebee, a Toccata,
+  Canon in D, a Gymnopédie, Happy Birthday, Radetzky, Carol of the Bells,
+  two dances from the Nutcracker and a club track of our own) played by
+  the phone, with lights made for each of them note by note: one at a
+  time, or all in a concert.
 - **Continuous playback**: effects keep playing while you browse, with a
   mini-player on every screen; changing effect cross-fades the lights.
-- **Playlists** of effects, in order or shuffled, each for 1 to 60 minutes.
+- **Playlists** of effects, in order or shuffled, each for 1 to 60 minutes
+  (a light show plays to its end).
 - **Scenes of your own**: two to five colours and a motion, with a live
   preview.
 - **Save as Hue scene**: what the lights show, stored on the bridge for the
@@ -368,6 +375,7 @@ lib/src/
 │   ├── camera/         TV Sync: colours of a camera frame, zone by zone
 │   ├── color/          LightColor and RGB → CIE xy conversion
 │   ├── effects/        effect model, renderer, player, outputs
+│   ├── sound/          ambient sounds, tunes and scores, made on the phone
 │   └── hue/            discovery, pairing, CLIP v2 client, TLS pinning,
 │       └── entertainment/  DTLS client, HueStream encoding, streaming session
 └── features/
@@ -379,6 +387,7 @@ lib/src/
     ├── music/          Music Sync controller
     ├── rooms/          room and zone controls
     ├── settings/
+    ├── shows/          light shows: choreography, catalog, concert
     └── tv/             TV Sync: camera input and controller
 ```
 
