@@ -1088,7 +1088,11 @@ iOS lists the languages in `CFBundleLocalizations`.
   a password each entry is ChaCha20-Poly1305, its number the nonce, the key
   from PBKDF2-HMAC-SHA256 with the file's own salt (AES-GCM in pure Dart
   manages about 1 MB/s, this 25). Recordings are unpacked beside the
-  others and take their place in one rename. Files go in and out through
+  others and take their place in one rename, undone if the preferences
+  that go with them cannot be written (`VoiceRecordings.replaceAll`,
+  `PreferencesController.restoreAll`): all is back, or nothing changed.
+  An app closed halfway is put right at its next launch. Files go in and
+  out through
   `PhoneFiles` (`com.lumifx/files`: FilesChannel.kt, `FilesBridge` in
   AppDelegate.swift), the system's own picker, so no storage permission.
 

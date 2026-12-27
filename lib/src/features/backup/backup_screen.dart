@@ -145,10 +145,13 @@ class _BackupScreenState extends State<BackupScreen> {
         return;
       }
       final before = _recordingKeys(scope.preferences);
-      await scope.preferences.restoreAll(backup.preferences);
+      Future<void> rest() => scope.preferences.restoreAll(backup.preferences);
       if (backup.recordings > 0 && folder != null) {
-        await voices.replaceAll(folder);
+        // All or nothing.
+        await voices.replaceAll(folder, and: rest);
         folder = null;
+      } else {
+        await rest();
       }
       // A recording goes with its story, or its dream.
       for (final gone in before.difference(_recordingKeys(scope.preferences))) {
@@ -194,64 +197,68 @@ class _BackupScreenState extends State<BackupScreen> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final voices = AppScope.of(context).voices ?? NoVoiceRecordings();
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.backup)),
-      body: ListenableBuilder(
-        listenable: voices,
-        builder: (context, _) {
-          final recordings = voices.files;
-          return ListView(
-            padding: context.pageInsets(),
-            children: [
-              Text(l10n.backupDescription, style: theme.textTheme.bodyLarge),
-              const SizedBox(height: 8),
-              Text(l10n.backupLeavesOut, style: theme.textTheme.bodyMedium),
-              const SizedBox(height: 16),
-              if (recordings.isNotEmpty)
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.backupRecordings),
-                  subtitle: Text(l10n.backupRecordingsSize(
-                      recordings.length, _megabytes(recordings.values))),
-                  value: _recordings,
-                  onChanged:
-                      _busy ? null : (on) => setState(() => _recordings = on),
-                ),
-              TextField(
-                controller: _password,
-                enabled: !_busy,
-                obscureText: _hidden,
-                autocorrect: false,
-                enableSuggestions: false,
-                decoration: InputDecoration(
-                  labelText: l10n.backupPassword,
-                  helperText: l10n.backupPasswordHelp,
-                  helperMaxLines: 5,
-                  errorText:
-                      _tooShort ? l10n.backupPasswordShort(_shortest) : null,
-                  suffixIcon: _RevealButton(
-                    hidden: _hidden,
-                    onPressed: () => setState(() => _hidden = !_hidden),
+    // Left halfway, a restore could cross another one begun meanwhile.
+    return PopScope(
+      canPop: !_busy,
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.backup)),
+        body: ListenableBuilder(
+          listenable: voices,
+          builder: (context, _) {
+            final recordings = voices.files;
+            return ListView(
+              padding: context.pageInsets(),
+              children: [
+                Text(l10n.backupDescription, style: theme.textTheme.bodyLarge),
+                const SizedBox(height: 8),
+                Text(l10n.backupLeavesOut, style: theme.textTheme.bodyMedium),
+                const SizedBox(height: 16),
+                if (recordings.isNotEmpty)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.backupRecordings),
+                    subtitle: Text(l10n.backupRecordingsSize(
+                        recordings.length, _megabytes(recordings.values))),
+                    value: _recordings,
+                    onChanged:
+                        _busy ? null : (on) => setState(() => _recordings = on),
+                  ),
+                TextField(
+                  controller: _password,
+                  enabled: !_busy,
+                  obscureText: _hidden,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: InputDecoration(
+                    labelText: l10n.backupPassword,
+                    helperText: l10n.backupPasswordHelp,
+                    helperMaxLines: 5,
+                    errorText:
+                        _tooShort ? l10n.backupPasswordShort(_shortest) : null,
+                    suffixIcon: _RevealButton(
+                      hidden: _hidden,
+                      onPressed: () => setState(() => _hidden = !_hidden),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 24),
-              FilledButton.icon(
-                icon: const Icon(Icons.save_alt),
-                label: Text(l10n.backupSave),
-                onPressed: _busy ? null : () => _save(recordings),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.settings_backup_restore),
-                label: Text(l10n.backupRestore),
-                onPressed: _busy ? null : _restore,
-              ),
-              const SizedBox(height: 24),
-              if (_busy) const LinearProgressIndicator(),
-            ],
-          );
-        },
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  icon: const Icon(Icons.save_alt),
+                  label: Text(l10n.backupSave),
+                  onPressed: _busy ? null : () => _save(recordings),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.settings_backup_restore),
+                  label: Text(l10n.backupRestore),
+                  onPressed: _busy ? null : _restore,
+                ),
+                const SizedBox(height: 24),
+                if (_busy) const LinearProgressIndicator(),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

@@ -1313,8 +1313,8 @@ class PreferencesController extends ChangeNotifier {
       };
 
   /// Puts back what [exportAll] gave, in place of everything here; throws,
-  /// changing nothing, when it cannot be read.
-  Future<void> restoreAll(Map<String, Object?> backup) {
+  /// changing nothing, when it cannot be read, or kept on this phone.
+  Future<void> restoreAll(Map<String, Object?> backup) async {
     // As it would be read from the disk: lists and maps of plain values.
     Map<String, Object?> plain(Object? value) =>
         (jsonDecode(jsonEncode(value)) as Map).cast<String, Object?>();
@@ -1328,12 +1328,30 @@ class PreferencesController extends ChangeNotifier {
       _apply(before);
       rethrow;
     }
+    final seen = _familySeen;
+    final unread = _unread;
+    final firstRun = _firstRun;
     _nameFirstChild();
     _changedWhileLoading = false;
     // Restored, not changed now: another phone's later version still wins.
     _familySeen = _familyNow();
     _firstRun = false;
-    return _changed();
+    // What could not be read at launch is given up for the backup.
+    _unread = false;
+    notifyListeners();
+    final snapshot = jsonEncode(_snapshot());
+    final written = _writes.then((_) => _store.write(_key, snapshot));
+    _writes = written.catchError((Object _) {});
+    try {
+      await written;
+    } on Object {
+      _apply(before);
+      _familySeen = seen;
+      _unread = unread;
+      _firstRun = firstRun;
+      notifyListeners();
+      rethrow;
+    }
   }
 
   Future<void> toggleFavorite(String effectId) {

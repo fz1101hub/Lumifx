@@ -69,7 +69,18 @@ void main() {
     await tapAndWait('Open', find.text('Backup of June 15, 2026'));
     expect(find.text('Mia'), findsOneWidget);
     expect(find.text('1 star'), findsOneWidget);
-    await tapAndWait('Restore', find.text('Everything is back.'));
+    // No way out halfway.
+    await tester.tap(find.text('Restore'));
+    await tester.binding.handlePopRoute();
+    for (var i = 0;
+        i < 200 && find.text('Everything is back.').evaluate().isEmpty;
+        i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(find.text('Everything is back.'), findsOneWidget);
+    expect(find.byType(BackupScreen), findsOneWidget);
     expect(preferences.children.single.name, 'Mia');
     expect(preferences.favorites, ['aurora']);
     expect(preferences.stars, {'2026-06-14:evening'});

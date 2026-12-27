@@ -16,6 +16,9 @@ abstract interface class PhoneFiles {
   /// A folder for files on their way in or out.
   Future<Directory> workFolder();
 
+  /// At launch: deletes what was on its way when the app was closed.
+  Future<void> tidy();
+
   /// Asks where to keep a copy of [path], under its own name.
   Future<FileOutcome> save(String path);
 
@@ -35,6 +38,9 @@ class NoPhoneFiles implements PhoneFiles {
 
   @override
   Future<Directory> workFolder() async => Directory.systemTemp;
+
+  @override
+  Future<void> tidy() async {}
 
   @override
   Future<FileOutcome> save(String path) async => FileOutcome.failed;
@@ -61,6 +67,18 @@ class ChannelPhoneFiles implements PhoneFiles {
   Future<Directory> workFolder() async =>
       Directory('${(await getTemporaryDirectory()).path}/files')
           .create(recursive: true);
+
+  @override
+  Future<void> tidy() async {
+    try {
+      final folder = Directory('${(await getTemporaryDirectory()).path}/files');
+      if (folder.existsSync()) {
+        await folder.delete(recursive: true);
+      }
+    } on Object catch (error) {
+      noteProblem('Files', error);
+    }
+  }
 
   @override
   Future<FileOutcome> save(String path) async {

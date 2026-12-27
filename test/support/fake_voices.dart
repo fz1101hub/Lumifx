@@ -17,7 +17,9 @@ class MemoryVoices extends VoiceRecordings {
   Future<Directory?> newFolder() async => null;
 
   @override
-  Future<void> replaceAll(Directory folder) async {}
+  Future<void> replaceAll(Directory folder,
+          {required Future<void> Function() and}) =>
+      and();
 
   @override
   String? pathOf(String storyId, int at) =>

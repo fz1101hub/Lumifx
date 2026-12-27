@@ -43,8 +43,11 @@ abstract class VoiceRecordings extends ChangeNotifier {
   /// there are none.
   Future<Directory?> newFolder();
 
-  /// Puts the recordings in [folder] in place of all those here.
-  Future<void> replaceAll(Directory folder);
+  /// Puts the recordings in [folder] in place of all those here, if [and]
+  /// (what goes with them) works too: when it throws, those from before
+  /// are back.
+  Future<void> replaceAll(Directory folder,
+      {required Future<void> Function() and});
 }
 
 /// For tests and platforms without files.
@@ -81,7 +84,9 @@ class NoVoiceRecordings extends VoiceRecordings {
   Future<Directory?> newFolder() async => null;
 
   @override
-  Future<void> replaceAll(Directory folder) async {}
+  Future<void> replaceAll(Directory folder,
+          {required Future<void> Function() and}) =>
+      and();
 }
 
 /// Recordings as files under [root]: `<story>/<second>.m4a`.
@@ -102,7 +107,16 @@ class FileVoiceRecordings extends VoiceRecordings {
   static String folderOf(String storyId) =>
       storyId.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
 
-  Future<Directory> _ready() async => _dir ??= await _root();
+  Future<Directory> _ready() => _opening ??= () async {
+        final dir = await _root();
+        await _tidy(dir);
+        return _dir = dir;
+      }()
+          .catchError((Object error) {
+        _opening = null; // asked again next time
+        throw error;
+      });
+  Future<Directory>? _opening;
 
   @override
   Future<void> load() async {
@@ -123,6 +137,27 @@ class FileVoiceRecordings extends VoiceRecordings {
       }
       notifyListeners();
     } on Object catch (error) {
+      noteProblem('Voices', error);
+    }
+  }
+
+  /// Once per launch: finishes, or undoes, what [replaceAll] was at when
+  /// the app was closed.
+  static Future<void> _tidy(Directory dir) async {
+    try {
+      final old = Directory('${dir.path}.old');
+      if (old.existsSync() && !dir.existsSync()) {
+        await old.rename(dir.path);
+      }
+      if (!dir.parent.existsSync()) {
+        return;
+      }
+      for (final left in dir.parent.listSync().whereType<Directory>()) {
+        if (left.path == old.path || left.path.startsWith('${dir.path}.new')) {
+          await left.delete(recursive: true);
+        }
+      }
+    } on FileSystemException catch (error) {
       noteProblem('Voices', error);
     }
   }
@@ -217,15 +252,14 @@ class FileVoiceRecordings extends VoiceRecordings {
 
   @override
   Future<Directory?> newFolder() async {
-    final folder = Directory('${(await _ready()).path}.new');
-    if (folder.existsSync()) {
-      await folder.delete(recursive: true);
-    }
-    return folder.create(recursive: true);
+    final dir = await _ready();
+    await dir.parent.create(recursive: true);
+    return dir.parent.createTemp('${dir.path.split('/').last}.new');
   }
 
   @override
-  Future<void> replaceAll(Directory folder) async {
+  Future<void> replaceAll(Directory folder,
+      {required Future<void> Function() and}) async {
     final dir = await _ready();
     final old = Directory('${dir.path}.old');
     if (old.existsSync()) {
@@ -235,19 +269,28 @@ class FileVoiceRecordings extends VoiceRecordings {
     if (had) {
       await dir.rename(old.path);
     }
+    var there = false;
     try {
       await folder.rename(dir.path);
+      there = true;
+      await and();
     } on Object {
+      if (there) {
+        await dir.rename(folder.path);
+      }
       if (had) {
         await old.rename(dir.path);
       }
       rethrow;
     }
-    if (had) {
-      await old.delete(recursive: true);
-    }
-    _index.clear();
     await load();
+    try {
+      if (had) {
+        await old.delete(recursive: true);
+      }
+    } on FileSystemException {
+      // The next launch deletes them.
+    }
   }
 }
 

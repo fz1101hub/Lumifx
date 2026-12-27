@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -32,6 +34,8 @@ Future<void> main() async {
   // One quick platform call: Android 10+ can also feed Music Sync with
   // what the phone itself plays.
   final phoneAudio = await PhoneAudioInput.ifSupported();
+  final files = ChannelPhoneFiles();
+  unawaited(files.tidy());
   final discovery = CompositeBridgeDiscovery([
     const MdnsBridgeDiscovery(),
     CloudBridgeDiscovery(),
@@ -75,7 +79,7 @@ Future<void> main() async {
       liveActivity: ChannelLiveActivity(),
       calendar: ChannelCalendar(),
       homeAway: ChannelHomeAway(),
-      files: ChannelPhoneFiles(),
+      files: files,
     ),
   );
 }

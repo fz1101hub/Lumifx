@@ -5,11 +5,13 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 import kotlin.concurrent.thread
 
 /**
@@ -112,19 +114,41 @@ class FilesChannel(
     }
 
     private fun copyOut(from: File, to: Uri) {
+        // Made by the picker just now, or a file of the user's to replace.
+        val made = sizeOf(to) == 0L
         try {
-            val out = activity.contentResolver.openOutputStream(to, "w")
-                ?: throw IOException("Cannot write there")
-            out.use { stream -> from.inputStream().use { it.copyTo(stream) } }
+            openToReplace(to).use { stream -> from.inputStream().use { it.copyTo(stream) } }
         } catch (e: Exception) {
             // No half backup left where the user looks for a whole one.
-            try {
-                DocumentsContract.deleteDocument(activity.contentResolver, to)
-            } catch (ignored: Exception) {
-                // It cannot be deleted there.
+            if (made) {
+                try {
+                    DocumentsContract.deleteDocument(activity.contentResolver, to)
+                } catch (ignored: Exception) {
+                    // It cannot be deleted there.
+                }
             }
             throw e
         }
+    }
+
+    /** Empties what is there: "w" alone may leave the end of a longer file. */
+    private fun openToReplace(to: Uri): OutputStream {
+        val resolver = activity.contentResolver
+        val out = try {
+            resolver.openOutputStream(to, "wt")
+        } catch (e: Exception) {
+            // Not every cloud drive knows that way.
+            resolver.openOutputStream(to, "w")
+        }
+        return out ?: throw IOException("Cannot write there")
+    }
+
+    private fun sizeOf(document: Uri): Long? = try {
+        activity.contentResolver.query(
+            document, arrayOf(OpenableColumns.SIZE), null, null, null
+        )?.use { if (it.moveToFirst() && !it.isNull(0)) it.getLong(0) else null }
+    } catch (e: Exception) {
+        null
     }
 
     private fun copyIn(from: Uri, to: File) {
