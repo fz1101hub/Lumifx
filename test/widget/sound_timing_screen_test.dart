@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lumifx/src/app_scope.dart';
+import 'package:lumifx/src/features/effects/playback_controller.dart';
 import 'package:lumifx/src/features/home/home_screen.dart';
 import 'package:lumifx/src/features/settings/sound_timing.dart';
 import 'package:lumifx/src/features/settings/sound_timing_screen.dart';
@@ -64,6 +66,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SoundTimingScreen), findsNothing);
     expect(preferences.soundDelay.inMilliseconds, set);
+  });
+
+  testWidgets('left between two beats, no beat starts after', (tester) async {
+    var takes = Duration.zero;
+    final bridge = await connectedBridge(tester, takes: () => takes);
+    final sound = FakeSoundPlayer();
+    final preferences = await pumpLumiFx(tester, bridge: bridge, sound: sound);
+    await preferences.setLastTarget('group:r1');
+    await open(tester);
+    await tester.tap(find.text('Start'));
+    await tester.pump(const Duration(seconds: 1));
+    tapAt = const Duration(milliseconds: 250);
+    takes = const Duration(seconds: 2);
+    for (var i = 0; i < 10; i++) {
+      await tester.tap(find.text('Tap here'));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    Navigator.of(tester.element(find.byType(SoundTimingScreen))).pop();
+    await tester.pump();
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    expect(find.byType(SoundTimingScreen), findsNothing);
+    final scope = AppScope.of(tester.element(find.byType(HomeScreen)));
+    expect(scope.playback.status, PlaybackStatus.idle);
+    expect(sound.playing, isNull);
+    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('left before the end, the delay is as it was', (tester) async {

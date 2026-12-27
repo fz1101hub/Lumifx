@@ -6,7 +6,8 @@ import WatchKit
 struct WatchEffect: Decodable, Identifiable {
   let id: String
   let name: String
-  let colors: [Int]
+  /// 0xAARRGGBB, more than an Int holds on most watches (32 bits).
+  let colors: [Int64]
   let link: String
 }
 

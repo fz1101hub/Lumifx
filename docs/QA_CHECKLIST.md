@@ -1002,7 +1002,13 @@ build before every store release.
       back connected. With Wi-Fi off the home says "Out of home", rooms and
       scenes answer, an effect says it needs home. Leave home while an
       effect plays: it stops and the lamps go back. Wi-Fi on: the app is on
-      the local network again after coming back to it.
+      the local network again after coming back to it. Android, "Don't keep
+      activities" and no background processes in the developer options:
+      signing in still ends connected.
+- [ ] Backup over an older backup of the same name, on the phone and in a
+      cloud drive: it opens; in flight mode, saving over one in the cloud
+      fails and the older one is still good. While a restore is under way
+      Back does nothing.
 
 - [ ] Wear OS watch with both apps (same signature): the favourites show in
       the phone's language and follow a change within seconds. With LumiFX
