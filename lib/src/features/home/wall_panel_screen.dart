@@ -8,7 +8,7 @@ import '../../core/effects/effect.dart';
 import '../../core/hue/hue_contact.dart';
 import '../../core/screen_wake.dart';
 import '../common/app_text.dart';
-import '../effects/effect_palette.dart';
+import '../common/cover.dart';
 import '../effects/effect_player_screen.dart';
 import '../effects/playback_controller.dart';
 import '../house/door_watch.dart';
@@ -284,46 +284,9 @@ class _EffectButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = effectPalette(effect);
-    final theme = Theme.of(context);
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: onTap,
-      child: Ink(
-        width: 160,
-        height: 96,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(
-            colors: colors.length > 1 ? colors : [...colors, ...colors],
-          ),
-        ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0x00000000), Color(0xCC000000)],
-              stops: [0.25, 1],
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Align(
-              alignment: Alignment.bottomLeft,
-              child: Text(
-                context.l10n.effectName(effect),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style:
-                    theme.textTheme.titleSmall?.copyWith(color: Colors.white),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SizedBox(
+        width: 176,
+        height: 150,
+        child: EffectCover(effect: effect, onTap: onTap),
+      );
 }

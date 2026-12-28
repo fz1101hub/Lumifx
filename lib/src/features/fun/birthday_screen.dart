@@ -7,6 +7,8 @@ import '../../app_scope.dart';
 import '../../core/audio/audio_input.dart';
 import '../../core/effects/effect.dart';
 import '../../core/problems.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/playback_controller.dart';
@@ -218,6 +220,12 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
+        const PageBanner(LightMotif.confetti, [
+          Color(0xFFFF6FA8),
+          Color(0xFFFFC94D),
+          Color(0xFF5CC8FF),
+          Color(0xFF9B7BFF)
+        ]),
         Text(l10n.birthdayDescription, style: theme.textTheme.bodyMedium),
         const SizedBox(height: 20),
         TextField(
@@ -226,7 +234,6 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
           maxLength: Birthday.maxName,
           decoration: InputDecoration(
             labelText: l10n.name,
-            border: const OutlineInputBorder(),
           ),
         ),
         const SizedBox(height: 8),
@@ -239,7 +246,6 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
           ],
           decoration: InputDecoration(
             labelText: l10n.birthdayAge,
-            border: const OutlineInputBorder(),
           ),
         ),
         const SizedBox(height: 24),

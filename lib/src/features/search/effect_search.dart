@@ -4,8 +4,8 @@ import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
 import '../../core/text_fold.dart';
 import '../common/app_text.dart';
+import '../common/cover.dart';
 import '../common/layout.dart';
-import '../effects/effect_palette.dart';
 import '../effects/player_route.dart';
 import '../home/app_features.dart';
 import '../library/effect_library.dart';
@@ -137,7 +137,12 @@ class _EffectSearchScreenState extends State<EffectSearchScreen> {
                 hintText: widget.features
                     ? l10n.searchEverything
                     : l10n.searchEffects,
-                border: InputBorder.none,
+                isDense: true,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                // The keyboard is already open on it.
+                focusedBorder:
+                    Theme.of(context).inputDecorationTheme.enabledBorder,
               ),
             ),
             actions: [
@@ -209,7 +214,7 @@ class _EffectSearchScreenState extends State<EffectSearchScreen> {
                 ListTile(
                   key: ValueKey(effect.id),
                   contentPadding: EdgeInsets.zero,
-                  leading: _Swatch(effect),
+                  leading: EffectThumb(effect),
                   title: Text(l10n.effectName(effect)),
                   subtitle: Text(
                     [
@@ -223,27 +228,6 @@ class _EffectSearchScreenState extends State<EffectSearchScreen> {
           ),
         );
       },
-    );
-  }
-}
-
-class _Swatch extends StatelessWidget {
-  const _Swatch(this.effect);
-
-  final LightingEffect effect;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = effectPalette(effect);
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        gradient: LinearGradient(
-          colors: colors.length > 1 ? colors : [...colors, ...colors],
-        ),
-      ),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
 import '../common/app_text.dart';
+import '../common/cover.dart';
 import '../common/layout.dart';
 import '../home/app_features.dart';
 
@@ -26,7 +27,8 @@ class FunScreen extends StatelessWidget {
                 Card(
                   child: ListTile(
                     minVerticalPadding: 16,
-                    leading: Icon(game.icon),
+                    leading:
+                        LampIcon(game.icon, color: const Color(0xFFFF9AC0)),
                     title: Text(game.title(l10n)),
                     subtitle: Text(game.subtitle(l10n)),
                     trailing: const Icon(Icons.chevron_right),

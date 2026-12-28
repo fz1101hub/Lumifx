@@ -376,6 +376,7 @@ class _LightPianoScreenState extends State<LightPianoScreen> {
                       (_Mode.echo, Icons.hearing_outlined, l10n.pianoEcho),
                     ])
                       ChoiceChip(
+                        showCheckmark: false,
                         avatar: Icon(icon),
                         label: Text(label),
                         selected: _mode == mode,

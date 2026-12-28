@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/player_route.dart';
@@ -74,9 +76,8 @@ class _BedtimeScreenState extends State<BedtimeScreen> {
           return ListView(
             padding: context.pageInsets(),
             children: [
-              Icon(Icons.bedtime_outlined,
-                  size: 48, color: theme.colorScheme.primary),
-              const SizedBox(height: 12),
+              const PageBanner(LightMotif.sheep,
+                  [Color(0xFF8FA8FF), Color(0xFFC4AEFF), Color(0xFFFFD9A0)]),
               Text(l10n.bedtimeDescription, style: theme.textTheme.bodyLarge),
               const SizedBox(height: 24),
               DropdownButtonFormField<String>(
@@ -85,7 +86,6 @@ class _BedtimeScreenState extends State<BedtimeScreen> {
                 isExpanded: true,
                 decoration: InputDecoration(
                   labelText: l10n.bedtimeStory,
-                  border: const OutlineInputBorder(),
                 ),
                 items: [
                   for (final effect in stories)

@@ -7,6 +7,8 @@ import '../../app_scope.dart';
 import '../../core/hue/hue_automations.dart';
 import '../../core/hue/hue_bridge_client.dart';
 import '../../core/hue/hue_schedules.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import 'automation_editor.dart';
@@ -201,6 +203,11 @@ class _AutomationsScreenState extends State<AutomationsScreen> {
               child: ListView(
                 padding: context.pageInsets(bottom: 96),
                 children: [
+                  const PageBanner(LightMotif.sunset, [
+                    Color(0xFFFF8A5C),
+                    Color(0xFFFFC46B),
+                    Color(0xFF8A6BFF)
+                  ]),
                   Text(l10n.routinesDescription,
                       style: theme.textTheme.bodyMedium),
                   const SizedBox(height: 16),

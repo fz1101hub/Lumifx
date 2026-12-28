@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
 import '../common/app_text.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
+import '../common/look.dart';
 import '../effects/player_route.dart';
 import '../music_box/music_box_screen.dart';
 import '../playlists/playlist.dart';
@@ -32,6 +35,7 @@ class ShowsHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
+    final words = Theme.of(context).textTheme;
     final preferences = AppScope.of(context).preferences;
     final concert = concertShows(AppScope.of(context).clock());
     final minutes =
@@ -53,24 +57,63 @@ class ShowsHeader extends StatelessWidget {
                   ),
                 ),
         ),
-        Card(
-          color: colors.primaryContainer,
-          child: ListTile(
-            minVerticalPadding: 16,
-            leading: Icon(Icons.queue_music, color: colors.onPrimaryContainer),
-            title: Text(l10n.concert),
-            subtitle:
-                Text(l10n.concertSubtitle(concert.length, minutes.inMinutes)),
-            textColor: colors.onPrimaryContainer,
-            trailing: Icon(Icons.play_arrow, color: colors.onPrimaryContainer),
-            onTap: () =>
-                unawaited(_playAll(context, [for (final s in concert) s.id])),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 200),
+            child: PictureTile(
+              radius: Look.cardRadius,
+              picture: CustomPaint(
+                isComplex: true,
+                painter: LightArtPainter(
+                  motif: LightMotif.stage,
+                  lights: const [
+                    Color(0xFFFF4FA3),
+                    Color(0xFF35C9FF),
+                    Color(0xFFFFD23F),
+                    Color(0xFF9B6BFF),
+                  ],
+                  seed: 3,
+                ),
+              ),
+              onTap: () =>
+                  unawaited(_playAll(context, [for (final s in concert) s.id])),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(l10n.concert,
+                            style:
+                                words.titleLarge?.copyWith(color: Look.paper)),
+                        const SizedBox(height: 3),
+                        Text(
+                          l10n.concertSubtitle(
+                              concert.length, minutes.inMinutes),
+                          style: words.bodyMedium?.copyWith(color: Look.paper),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const CircleAvatar(
+                    radius: 24,
+                    backgroundColor: Look.lamp,
+                    foregroundColor: Look.onLamp,
+                    child: Icon(Icons.play_arrow_rounded, size: 30),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
         Card(
           child: ListTile(
             minVerticalPadding: 16,
-            leading: const Icon(Icons.celebration_outlined),
+            leading: const LampIcon(Icons.celebration_outlined),
             title: Text(l10n.christmasShow),
             subtitle: Text(l10n.christmasShowSubtitle),
             trailing: const Icon(Icons.chevron_right),

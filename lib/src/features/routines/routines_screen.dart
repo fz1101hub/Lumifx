@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/effects/effect.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -56,6 +58,8 @@ class RoutinesScreen extends StatelessWidget {
           return ListView(
             padding: context.pageInsets(),
             children: [
+              const PageBanner(LightMotif.village,
+                  [Color(0xFFFFB08A), Color(0xFF7FA8E8), Color(0xFFFFE0A8)]),
               Text(l10n.kidRoutinesDescription,
                   style: theme.textTheme.bodyMedium),
               const SizedBox(height: 12),

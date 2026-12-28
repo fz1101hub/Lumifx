@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../app_scope.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/playback_controller.dart';
@@ -87,6 +89,8 @@ class CountdownsScreen extends StatelessWidget {
           return ListView(
             padding: context.pageInsets(bottom: 96),
             children: [
+              const PageBanner(LightMotif.fireworks,
+                  [Color(0xFFFF6FA8), Color(0xFFFFD36B), Color(0xFF6FA8FF)]),
               Text(l10n.countdownsDescription,
                   style: theme.textTheme.bodyMedium),
               const SizedBox(height: 16),

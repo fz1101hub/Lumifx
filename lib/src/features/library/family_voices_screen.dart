@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
 import '../../core/speech/voice_recordings.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import 'voice_recording_screen.dart';
@@ -40,8 +42,15 @@ class FamilyVoicesScreen extends StatelessWidget {
               if (index == 0) {
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  child: Text(l10n.familyVoicesDescription,
-                      style: theme.textTheme.bodyMedium),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const PageBanner(LightMotif.hearth,
+                          [Color(0xFFFF8A3D), Color(0xFFFFC46B)]),
+                      Text(l10n.familyVoicesDescription,
+                          style: theme.textTheme.bodyMedium),
+                    ],
+                  ),
                 );
               }
               final (effect, lines, recorded) = inOrder[index - 1];

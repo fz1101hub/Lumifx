@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/effect_player_screen.dart';
@@ -35,6 +37,12 @@ class PlaylistsScreen extends StatelessWidget {
           return ListView(
             padding: context.pageInsets(bottom: 96),
             children: [
+              const PageBanner(LightMotif.bars, [
+                Color(0xFFFF5C7A),
+                Color(0xFFFFB03D),
+                Color(0xFF3DE0C0),
+                Color(0xFF4D8BFF)
+              ]),
               Text(l10n.playlistsDescription,
                   style: Theme.of(context).textTheme.bodyMedium),
               const SizedBox(height: 16),

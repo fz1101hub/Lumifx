@@ -86,7 +86,8 @@ Future<void> _capture(WidgetTester tester, String device, Locale locale) async {
       locale: locale,
       fontFallback: const ['JapaneseFallback'],
       // Out of season: store screenshots should not show Halloween in May.
-      clock: () => DateTime(2026, 6, 15),
+      // In the evening, when the windows light up.
+      clock: () => DateTime(2026, 6, 15, 21, 45),
     ),
   ));
   await tester.pumpAndSettle();
@@ -208,6 +209,17 @@ Future<void> _loadFonts() async {
     await loader.load();
   }
 
+  Future<void> bundled(String family, List<String> weights) async {
+    final loader = FontLoader(family);
+    for (final weight in weights) {
+      final bytes = File('assets/fonts/$family-$weight.ttf').readAsBytesSync();
+      loader.addFont(Future.value(ByteData.sublistView(bytes)));
+    }
+    await loader.load();
+  }
+
+  await bundled('Gabarito', ['SemiBold', 'Bold']);
+  await bundled('Figtree', ['Regular', 'Medium', 'SemiBold']);
   await load('Roboto', [
     'Roboto-Regular.ttf',
     'Roboto-Medium.ttf',

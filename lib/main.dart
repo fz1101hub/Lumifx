@@ -27,6 +27,7 @@ import 'src/core/hue/hue_discovery.dart';
 import 'src/features/bridge/bridge_controller.dart';
 import 'src/features/bridge/credential_store.dart';
 import 'src/features/bridge/remote_access.dart';
+import 'src/features/common/font_licences.dart';
 import 'src/features/library/preferences_controller.dart';
 import 'src/features/shortcuts/app_shortcuts.dart';
 import 'src/features/shortcuts/home_widgets.dart';
@@ -34,6 +35,7 @@ import 'src/features/shortcuts/home_widgets.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   watchForProblems();
+  registerFontLicences();
   // One quick platform call: Android 10+ can also feed Music Sync with
   // what the phone itself plays.
   final phoneAudio = await PhoneAudioInput.ifSupported();

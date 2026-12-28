@@ -202,7 +202,6 @@ class _MorseScreenState extends State<MorseScreen> {
                     labelText: l10n.morseMessage,
                     helperText: l10n.morseOnlyLetters,
                     helperMaxLines: 2,
-                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),

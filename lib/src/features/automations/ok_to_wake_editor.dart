@@ -123,7 +123,6 @@ class _OkToWakeEditorState extends State<OkToWakeEditor> {
             maxLength: HueBridgeClient.maxSceneNameLength,
             decoration: InputDecoration(
               labelText: l10n.name,
-              border: const OutlineInputBorder(),
             ),
           ),
           DropdownButtonFormField<String>(
@@ -131,7 +130,6 @@ class _OkToWakeEditorState extends State<OkToWakeEditor> {
             isExpanded: true,
             decoration: InputDecoration(
               labelText: l10n.okToWakeRoom,
-              border: const OutlineInputBorder(),
             ),
             items: [
               for (final group in groups)

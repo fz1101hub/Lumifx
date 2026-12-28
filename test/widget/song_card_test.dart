@@ -15,6 +15,7 @@ void main() {
       ..physicalSize = const Size(500, 2400)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Interactive').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Follow the Song'));

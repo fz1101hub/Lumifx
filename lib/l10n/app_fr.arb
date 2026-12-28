@@ -1891,5 +1891,9 @@
   "songLater": "Plus tard",
   "useMicrophone": "Utiliser le micro",
   "noticePhoneAudioBlocked": "L'app qui joue ne laisse pas les autres entendre son son. Utilisez le micro pour suivre la musique.",
-  "songFeels": "{feeling, select, joy{Ambiance joyeuse} sorrow{Ambiance triste} love{Ambiance romantique} other{Ambiance énergique}}"
+  "songFeels": "{feeling, select, joy{Ambiance joyeuse} sorrow{Ambiance triste} love{Ambiance romantique} other{Ambiance énergique}}",
+  "homeMorning": "Bonjour",
+  "homeAfternoon": "Bon après-midi",
+  "homeEvening": "Bonsoir",
+  "homeNight": "Bonne nuit"
 }

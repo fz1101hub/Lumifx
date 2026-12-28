@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/speech/speaker.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -218,6 +220,12 @@ class _FamilyQuizScreenState extends State<FamilyQuizScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
+        const PageBanner(LightMotif.stage, [
+          Color(0xFFFF5C7A),
+          Color(0xFF3FA8FF),
+          Color(0xFFFFD23F),
+          Color(0xFF5CE08A)
+        ]),
         Text(l10n.familyQuizDescription, style: theme.textTheme.bodyMedium),
         const SizedBox(height: 16),
         Text(l10n.quizPack, style: theme.textTheme.titleSmall),

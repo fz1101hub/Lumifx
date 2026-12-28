@@ -247,7 +247,6 @@ class _SceneEditorState extends State<SceneEditor> {
             decoration: InputDecoration(
               labelText: l10n.name,
               hintText: l10n.sceneNameHint,
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 20),

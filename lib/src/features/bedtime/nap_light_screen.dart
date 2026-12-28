@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
 import '../../core/effects/engine/light_frame.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -65,6 +67,8 @@ class _NapLightScreenState extends State<NapLightScreen> {
           return ListView(
             padding: context.pageInsets(),
             children: [
+              const PageBanner(LightMotif.readingLamp,
+                  [Color(0xFFFFB35C), Color(0xFFFF8A3D)]),
               Text(l10n.napDescription, style: theme.textTheme.bodyMedium),
               const SizedBox(height: 16),
               Text(l10n.napHowLong, style: theme.textTheme.titleSmall),

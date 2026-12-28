@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../app_scope.dart';
 import '../../core/problems.dart';
 import '../../core/weather/weather.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/playback_controller.dart';
@@ -121,6 +123,8 @@ class _WeatherScreenState extends State<WeatherScreen> {
     final theme = Theme.of(context);
     final results = _results;
     return [
+      const PageBanner(
+          LightMotif.hills, [Color(0xFFFFD36B), Color(0xFF7FC8FF)]),
       Text(l10n.weatherDescription, style: theme.textTheme.bodyMedium),
       const SizedBox(height: 16),
       TextField(
@@ -130,7 +134,6 @@ class _WeatherScreenState extends State<WeatherScreen> {
         onSubmitted: (_) => _search(),
         decoration: InputDecoration(
           labelText: l10n.weatherCity,
-          border: const OutlineInputBorder(),
           suffixIcon: IconButton(
             tooltip: l10n.weatherSearch,
             icon: const Icon(Icons.search),

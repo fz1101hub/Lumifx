@@ -10,6 +10,8 @@ import '../../core/hue/hue_house.dart';
 import '../../core/hue/hue_models.dart';
 import '../../core/problems.dart';
 import '../../core/speech/speaker.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/playback_controller.dart';
@@ -241,6 +243,8 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
+        const PageBanner(LightMotif.island,
+            [Color(0xFFFFC46B), Color(0xFF3FD0C9), Color(0xFFFF8A5C)]),
         Text(l10n.treasureHuntDescription, style: theme.textTheme.bodyMedium),
         const SizedBox(height: 16),
         Text(l10n.treasureRooms, style: theme.textTheme.titleSmall),
@@ -278,7 +282,6 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
               labelText: l10n.treasureChest,
               helperText: l10n.treasureChestHint,
               helperMaxLines: 3,
-              border: const OutlineInputBorder(),
             ),
             items: [
               DropdownMenuItem(child: Text(l10n.treasureChestNone)),

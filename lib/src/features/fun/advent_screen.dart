@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../app_scope.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../common/app_text.dart';
+import '../common/look.dart';
 import '../common/layout.dart';
 import '../effects/playback_controller.dart';
 import '../effects/read_along.dart';
@@ -123,6 +124,14 @@ class _Door extends StatelessWidget {
     required this.onTap,
   });
 
+  /// Of the doors still shut.
+  static const _wood = [
+    Color(0xFF7A2E36),
+    Color(0xFF2C5A48),
+    Color(0xFF8A6330),
+    Color(0xFF3B4A86),
+  ];
+
   final int day;
   final bool opened;
   final bool openable;
@@ -136,21 +145,21 @@ class _Door extends StatelessWidget {
         ? scheme.tertiaryContainer
         : openable
             ? scheme.primaryContainer
-            : scheme.surfaceContainerHighest;
+            : _wood[(day * 7) % _wood.length];
     final foreground = opened
         ? scheme.onTertiaryContainer
         : openable
             ? scheme.onPrimaryContainer
-            : scheme.onSurfaceVariant;
+            : Look.paper;
     return Semantics(
       button: true,
       label: context.l10n.adventDay(day),
       excludeSemantics: true,
       child: Material(
         color: background,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           child: Center(
             child: opened

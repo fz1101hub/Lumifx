@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
@@ -7,9 +9,11 @@ import '../bridge/bridge_controller.dart';
 import '../bridge/bridge_setup_screen.dart';
 import '../bridge/forget_bridge_dialog.dart';
 import '../common/app_text.dart';
+import '../common/cover.dart';
 import '../common/layout.dart';
+import '../common/light_art.dart';
+import '../common/look.dart';
 import '../effects/effect_list_screen.dart';
-import '../effects/effect_palette.dart';
 import '../effects/player_route.dart';
 import '../routines/kid_routine.dart';
 import '../routines/routines_screen.dart';
@@ -17,6 +21,7 @@ import '../search/effect_search.dart';
 import '../settings/settings_screen.dart';
 import 'app_features.dart';
 import 'home_customize_screen.dart';
+import 'home_sky.dart';
 import 'seasons.dart';
 import 'wall_panel_screen.dart';
 
@@ -29,141 +34,242 @@ class HomeScreen extends StatelessWidget {
     final bridge = scope.bridge;
     final preferences = scope.preferences;
     final l10n = context.l10n;
+    final now = scope.clock();
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
-        actions: [
-          if (context.isWide)
-            IconButton(
-              tooltip: l10n.wallPanel,
-              icon: const Icon(Icons.tablet_outlined),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  fullscreenDialog: true,
-                  builder: (_) => const WallPanelScreen(),
-                ),
-              ),
-            ),
-          IconButton(
-            tooltip: l10n.searchEverything,
-            icon: const Icon(Icons.search),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                  builder: (_) => const EffectSearchScreen(features: true)),
-            ),
-          ),
-          IconButton(
-            tooltip: l10n.settings,
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
-            ),
-          ),
-        ],
-      ),
+      // As the ground of the sky above.
+      backgroundColor: Look.night,
       body: ListenableBuilder(
         listenable: Listenable.merge([bridge, preferences]),
-        builder: (context, _) => ListView(
-          padding: context.pageInsets(maxWidth: 1000),
-          children: [
-            _BridgeBanner(controller: bridge),
-            if (_nowEntry(l10n, AppScope.of(context).clock()) case final now?)
-              _NowCard(entry: now),
-            if (festivalOf(AppScope.of(context).clock()) case final festival?)
-              _EffectShelf(
-                title: switch (festival) {
-                  Festival.diwali => l10n.festivalDiwali,
-                  Festival.hanukkah => l10n.festivalHanukkah,
-                  Festival.lunarNewYear => l10n.festivalLunarNewYear,
-                },
-                effectIds: [for (final e in effectsOfFestival(festival)) e.id],
+        builder: (context, _) => CustomScrollView(
+          slivers: [
+            SliverAppBar(
+              pinned: true,
+              backgroundColor: Look.night,
+              expandedHeight: _skyHeight(context),
+              title: Text(l10n.appTitle),
+              flexibleSpace: FlexibleSpaceBar(
+                background: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    HomeSky(now: now),
+                    _Greeting(hour: now.hour),
+                  ],
+                ),
               ),
-            if (seasonOf(AppScope.of(context).clock()) case final season?)
-              _EffectShelf(
-                title: switch (season) {
-                  Season.newYear => l10n.seasonNewYear,
-                  Season.valentine => l10n.seasonValentine,
-                  Season.carnival => l10n.seasonCarnival,
-                  Season.easter => l10n.seasonEaster,
-                  Season.halloween => l10n.seasonHalloween,
-                  Season.christmas => l10n.seasonChristmas,
-                },
-                effectIds: [for (final e in effectsOfSeason(season)) e.id],
-              ),
-            _EffectShelf(
-              title: l10n.favorites,
-              effectIds: preferences.favorites,
-            ),
-            _EffectShelf(
-              title: l10n.recentlyPlayed,
-              effectIds: preferences.recents,
-            ),
-            const SizedBox(height: 12),
-            _Sections(
-              wide: context.isWide,
-              children: [
-                _SectionCard(
-                  title: l10n.scenes,
-                  subtitle: l10n.scenesSubtitle,
-                  icon: Icons.gradient,
-                  kind: EffectKind.scene,
+              actions: [
+                if (context.isWide)
+                  IconButton(
+                    tooltip: l10n.wallPanel,
+                    icon: const Icon(Icons.tablet_outlined),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        fullscreenDialog: true,
+                        builder: (_) => const WallPanelScreen(),
+                      ),
+                    ),
+                  ),
+                IconButton(
+                  tooltip: l10n.searchEverything,
+                  icon: const Icon(Icons.search),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                        builder: (_) =>
+                            const EffectSearchScreen(features: true)),
+                  ),
                 ),
-                _SectionCard(
-                  title: l10n.stories,
-                  subtitle: l10n.storiesSubtitle,
-                  icon: Icons.auto_awesome,
-                  kind: EffectKind.story,
-                ),
-                _SectionCard(
-                  title: l10n.lightShows,
-                  subtitle: l10n.lightShowsSubtitle,
-                  icon: Icons.library_music_outlined,
-                  kind: EffectKind.show,
-                ),
-                _SectionCard(
-                  title: l10n.interactive,
-                  subtitle: l10n.interactiveSubtitle,
-                  icon: Icons.graphic_eq,
-                  kind: EffectKind.interactive,
+                IconButton(
+                  tooltip: l10n.settings,
+                  icon: const Icon(Icons.settings_outlined),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                        builder: (_) => const SettingsScreen()),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 24),
-            _HomeGroup(
-              title: l10n.homePinned,
-              features: [
-                for (final id in preferences.homePinned)
-                  if (AppFeature.byId(id) case final feature?)
-                    if (feature.isAvailable(scope)) feature,
-              ],
-            ),
-            for (final (group, title) in [
-              (FeatureGroup.family, l10n.homeFamily),
-              (FeatureGroup.more, l10n.homeMore),
-              (FeatureGroup.house, l10n.homeYourHome),
-            ])
-              _HomeGroup(
-                title: title,
-                features: [
-                  for (final feature in appFeatures)
-                    if (feature.group == group &&
-                        feature.isAvailable(scope) &&
-                        !preferences.homePinned.contains(feature.id) &&
-                        !preferences.homeHidden.contains(feature.id))
-                      feature,
+            SliverPadding(
+              padding: context.pageInsets(maxWidth: 1000, top: 8),
+              sliver: SliverList.list(
+                children: [
+                  _BridgeBanner(controller: bridge),
+                  if (_nowEntry(l10n, now) case final entry?)
+                    _NowCard(entry: entry),
+                  if (festivalOf(now) case final festival?)
+                    _EffectShelf(
+                      title: switch (festival) {
+                        Festival.diwali => l10n.festivalDiwali,
+                        Festival.hanukkah => l10n.festivalHanukkah,
+                        Festival.lunarNewYear => l10n.festivalLunarNewYear,
+                      },
+                      effectIds: [
+                        for (final e in effectsOfFestival(festival)) e.id
+                      ],
+                    ),
+                  if (seasonOf(now) case final season?)
+                    _EffectShelf(
+                      title: switch (season) {
+                        Season.newYear => l10n.seasonNewYear,
+                        Season.valentine => l10n.seasonValentine,
+                        Season.carnival => l10n.seasonCarnival,
+                        Season.easter => l10n.seasonEaster,
+                        Season.halloween => l10n.seasonHalloween,
+                        Season.christmas => l10n.seasonChristmas,
+                      },
+                      effectIds: [
+                        for (final e in effectsOfSeason(season)) e.id
+                      ],
+                    ),
+                  _EffectShelf(
+                    title: l10n.favorites,
+                    effectIds: preferences.favorites,
+                  ),
+                  _EffectShelf(
+                    title: l10n.recentlyPlayed,
+                    effectIds: preferences.recents,
+                  ),
+                  const SizedBox(height: 12),
+                  _Sections(
+                    children: [
+                      _SectionCard(
+                        title: l10n.scenes,
+                        subtitle: l10n.scenesSubtitle,
+                        kind: EffectKind.scene,
+                        motif: LightMotif.aurora,
+                        lights: const [
+                          Color(0xFF2BF0A0),
+                          Color(0xFF3FC8FF),
+                          Color(0xFF9B6BFF)
+                        ],
+                      ),
+                      _SectionCard(
+                        title: l10n.stories,
+                        subtitle: l10n.storiesSubtitle,
+                        kind: EffectKind.story,
+                        motif: LightMotif.castle,
+                        lights: const [
+                          Color(0xFFFF9A5C),
+                          Color(0xFFB36BFF),
+                          Color(0xFFFFD27A)
+                        ],
+                      ),
+                      _SectionCard(
+                        title: l10n.lightShows,
+                        subtitle: l10n.lightShowsSubtitle,
+                        kind: EffectKind.show,
+                        motif: LightMotif.stage,
+                        lights: const [
+                          Color(0xFFFF4FA3),
+                          Color(0xFF35C9FF),
+                          Color(0xFFFFD23F),
+                          Color(0xFF9B6BFF)
+                        ],
+                      ),
+                      _SectionCard(
+                        title: l10n.interactive,
+                        subtitle: l10n.interactiveSubtitle,
+                        kind: EffectKind.interactive,
+                        motif: LightMotif.bars,
+                        lights: const [
+                          Color(0xFFFF5C7A),
+                          Color(0xFFFFB03D),
+                          Color(0xFF3DE0C0),
+                          Color(0xFF4D8BFF)
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  _HomeGroup(
+                    title: l10n.homePinned,
+                    features: [
+                      for (final id in preferences.homePinned)
+                        if (AppFeature.byId(id) case final feature?)
+                          if (feature.isAvailable(scope)) feature,
+                    ],
+                  ),
+                  for (final (group, title, color) in [
+                    (
+                      FeatureGroup.family,
+                      l10n.homeFamily,
+                      const Color(0xFFFFA48F)
+                    ),
+                    (FeatureGroup.more, l10n.homeMore, const Color(0xFFC4AEFF)),
+                    (
+                      FeatureGroup.house,
+                      l10n.homeYourHome,
+                      const Color(0xFF7FDCC8)
+                    ),
+                  ])
+                    _HomeGroup(
+                      title: title,
+                      color: color,
+                      features: [
+                        for (final feature in appFeatures)
+                          if (feature.group == group &&
+                              feature.isAvailable(scope) &&
+                              !preferences.homePinned.contains(feature.id) &&
+                              !preferences.homeHidden.contains(feature.id))
+                            feature,
+                      ],
+                    ),
+                  Center(
+                    child: TextButton.icon(
+                      icon: const Icon(Icons.tune),
+                      label: Text(l10n.homeCustomize),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                            builder: (_) => const HomeCustomizeScreen()),
+                      ),
+                    ),
+                  ),
                 ],
-              ),
-            Center(
-              child: TextButton.icon(
-                icon: const Icon(Icons.tune),
-                label: Text(l10n.homeCustomize),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const HomeCustomizeScreen()),
-                ),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// Less of it on a phone held sideways.
+  static double _skyHeight(BuildContext context) =>
+      math.min(236, MediaQuery.sizeOf(context).height * 0.42);
+}
+
+/// "Good evening", on the sky.
+class _Greeting extends StatelessWidget {
+  const _Greeting({required this.hour});
+
+  final int hour;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final insets = context.pageInsets(maxWidth: 1000);
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+            insets.left, kToolbarHeight + 2, insets.right, 84),
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              switch (hour) {
+                >= 5 && < 12 => l10n.homeMorning,
+                >= 12 && < 18 => l10n.homeAfternoon,
+                >= 18 && < 22 => l10n.homeEvening,
+                _ => l10n.homeNight,
+              },
+              style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                color: Look.paper,
+                shadows: const [
+                  Shadow(blurRadius: 14, color: Color(0x66000000)),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -201,23 +307,21 @@ class _NowCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Card(
         margin: EdgeInsets.zero,
-        color: theme.colorScheme.primaryContainer,
-        child: ListTile(
-          minVerticalPadding: 14,
-          leading:
-              Icon(entry.icon, color: theme.colorScheme.onPrimaryContainer),
-          title: Text(entry.title),
-          subtitle: Text(entry.subtitle),
-          textColor: theme.colorScheme.onPrimaryContainer,
-          trailing: Icon(Icons.arrow_forward,
-              color: theme.colorScheme.onPrimaryContainer),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => entry.screen()),
+        child: Ink(
+          decoration: const BoxDecoration(gradient: Look.glow),
+          child: ListTile(
+            minVerticalPadding: 14,
+            leading: LampIcon(entry.icon),
+            title: Text(entry.title),
+            subtitle: Text(entry.subtitle),
+            trailing: const Icon(Icons.arrow_forward, color: Look.lamp),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => entry.screen()),
+            ),
           ),
         ),
       ),
@@ -237,9 +341,16 @@ class _HomeEntry {
 /// A titled group of [features] in one card, so the home stays short;
 /// nothing without any.
 class _HomeGroup extends StatelessWidget {
-  const _HomeGroup({required this.title, required this.features});
+  const _HomeGroup({
+    required this.title,
+    required this.features,
+    this.color = Look.lamp,
+  });
 
   final String title;
+
+  /// Of the light behind each icon.
+  final Color color;
   final List<AppFeature> features;
 
   @override
@@ -255,10 +366,10 @@ class _HomeGroup extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            padding: const EdgeInsets.fromLTRB(0, 8, 0, 10),
             child: Semantics(
               header: true,
-              child: Text(title, style: theme.textTheme.titleMedium),
+              child: Text(title, style: theme.textTheme.titleLarge),
             ),
           ),
           Card(
@@ -266,10 +377,10 @@ class _HomeGroup extends StatelessWidget {
             child: Column(
               children: [
                 for (final (i, feature) in features.indexed) ...[
-                  if (i > 0) const Divider(height: 1, indent: 72),
+                  if (i > 0) const Divider(height: 1, indent: 76),
                   ListTile(
                     minVerticalPadding: 14,
-                    leading: Icon(feature.icon),
+                    leading: LampIcon(feature.icon, color: color),
                     title: Text(feature.title(l10n)),
                     subtitle: Text(feature.subtitle(l10n)),
                     trailing: const Icon(Icons.chevron_right),
@@ -285,30 +396,23 @@ class _HomeGroup extends StatelessWidget {
   }
 }
 
-/// The experience cards: stacked on a phone, side by side on a tablet,
-/// where each card is as tall as the tallest of its row.
+/// The four kinds of effects, two by two, or in one row on a large tablet;
+/// each as tall as the tallest of its row.
 class _Sections extends StatelessWidget {
-  const _Sections({required this.wide, required this.children});
+  const _Sections({required this.children});
 
-  final bool wide;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    if (!wide) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, child) in children.indexed) ...[
-            if (i > 0) const SizedBox(height: 12),
-            child,
-          ],
-        ],
-      );
-    }
-    // Four in a row on a large tablet, two and two on a small one.
-    final columns =
-        MediaQuery.sizeOf(context).width >= 1000 ? children.length : 2;
+    final width = MediaQuery.sizeOf(context).width;
+    // One above the other when the words are very large.
+    final large = MediaQuery.textScalerOf(context).scale(10) > 16;
+    final columns = width >= 1000
+        ? children.length
+        : large && width < 500
+            ? 1
+            : 2;
     return Column(
       children: [
         for (var row = 0; row < children.length; row += columns) ...[
@@ -320,7 +424,13 @@ class _Sections extends StatelessWidget {
                 for (final (i, child)
                     in children.skip(row).take(columns).indexed) ...[
                   if (i > 0) const SizedBox(width: 12),
-                  Expanded(child: child),
+                  Expanded(
+                    child: ConstrainedBox(
+                      constraints:
+                          BoxConstraints(minHeight: context.isWide ? 240 : 196),
+                      child: child,
+                    ),
+                  ),
                 ],
               ],
             ),
@@ -348,74 +458,33 @@ class _EffectShelf extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final theme = Theme.of(context);
-    final l10n = context.l10n;
     // Larger tiles on a tablet, where there is room for them.
-    final tileWidth = context.isWide ? 180.0 : 140.0;
-    final tileHeight = context.isWide ? 120.0 : 96.0;
+    // They grow with the user's font size, so that names still fit.
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5);
+    final tileWidth = scaler.scale(context.isWide ? 188 : 146);
+    final tileHeight = scaler.scale(context.isWide ? 204 : 168);
     return Padding(
       padding: const EdgeInsets.only(top: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
+          Text(title, style: theme.textTheme.titleLarge),
+          const SizedBox(height: 10),
           SizedBox(
-            // Grows with the user's font size so names still fit.
-            height: MediaQuery.textScalerOf(context).scale(tileHeight),
+            height: tileHeight,
             child: ListView.separated(
+              // Out to the edges of the page.
+              clipBehavior: Clip.none,
               scrollDirection: Axis.horizontal,
               itemCount: effects.length,
               separatorBuilder: (_, __) => const SizedBox(width: 12),
-              itemBuilder: (context, index) {
-                final effect = effects[index];
-                final colors = effectPalette(effect);
-                return InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => openPlayer(context, effect),
-                  child: Ink(
-                    width: tileWidth,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors:
-                            colors.length > 1 ? colors : [...colors, ...colors],
-                      ),
-                    ),
-                    // A dark fade under the name keeps it readable on pale
-                    // colours (yellow, white) too.
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        gradient: const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Color(0x00000000), Color(0xCC000000)],
-                          stops: [0.25, 1],
-                        ),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Align(
-                          alignment: Alignment.bottomLeft,
-                          child: Text(
-                            l10n.effectName(effect),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: Colors.white,
-                              shadows: const [
-                                Shadow(blurRadius: 6, color: Colors.black),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
+              itemBuilder: (context, index) => SizedBox(
+                width: tileWidth,
+                child: EffectCover(
+                  effect: effects[index],
+                  onTap: () => openPlayer(context, effects[index]),
+                ),
+              ),
             ),
           ),
         ],
@@ -445,7 +514,7 @@ class _BridgeBanner extends StatelessWidget {
         return Card(
           color: colors.primaryContainer,
           child: ListTile(
-            leading: const Icon(Icons.lightbulb_outline),
+            leading: const LampIcon(Icons.lightbulb_outline),
             title: Text(l10n.connectYourBridge),
             subtitle: Text(l10n.connectYourBridgeSubtitle),
             trailing: const Icon(Icons.chevron_right),
@@ -475,8 +544,10 @@ class _BridgeBanner extends StatelessWidget {
         final home = controller.home;
         return Card(
           child: ListTile(
-            leading: Icon(
-                controller.isAway ? Icons.public : Icons.check_circle_outline),
+            leading: LampIcon(
+              controller.isAway ? Icons.public : Icons.lightbulb_outline,
+              color: const Color(0xFF7FDCC8),
+            ),
             title: Text(
                 controller.credentials?.bridge.displayName ?? l10n.hueBridge),
             subtitle: Text([
@@ -512,57 +583,49 @@ class _BridgeBanner extends StatelessWidget {
   }
 }
 
+/// One of the four kinds of effects: the picture of one of them.
 class _SectionCard extends StatelessWidget {
   const _SectionCard({
     required this.title,
     required this.subtitle,
-    required this.icon,
     required this.kind,
+    required this.motif,
+    required this.lights,
   });
 
   final String title;
   final String subtitle;
-  final IconData icon;
   final EffectKind kind;
+  final LightMotif motif;
+  final List<Color> lights;
 
   @override
   Widget build(BuildContext context) {
-    void open() => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => EffectListScreen(kind: kind, title: title),
-          ),
-        );
-    if (context.isWide) {
-      // A tile: icon on top, text below, filling the card's height.
-      final theme = Theme.of(context);
-      return Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: open,
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(icon, size: 32, color: theme.colorScheme.primary),
-                const SizedBox(height: 16),
-                Text(title, style: theme.textTheme.titleMedium),
-                const SizedBox(height: 4),
-                Text(subtitle, style: theme.textTheme.bodyMedium),
-              ],
-            ),
-          ),
+    final theme = Theme.of(context);
+    return PictureTile(
+      radius: Look.cardRadius,
+      picture: CustomPaint(
+        isComplex: true,
+        painter: LightArtPainter(motif: motif, lights: lights, seed: 3),
+      ),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => EffectListScreen(kind: kind, title: title),
         ),
-      );
-    }
-    return Card(
-      child: ListTile(
-        minVerticalPadding: 20,
-        leading: Icon(icon),
-        title: Text(title),
-        subtitle: Text(subtitle),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: open,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(title,
+              style: theme.textTheme.titleLarge?.copyWith(color: Look.paper)),
+          const SizedBox(height: 3),
+          Text(
+            subtitle,
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: Look.paper.withValues(alpha: 0.86)),
+          ),
+        ],
       ),
     );
   }

@@ -4,6 +4,8 @@ import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/effects/effect.dart';
 import '../../core/effects/engine/light_frame.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -100,6 +102,8 @@ class _BreathingScreenState extends State<BreathingScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
+        const PageBanner(
+            LightMotif.sea, [Color(0xFF5FD4E8), Color(0xFF3C7BFF)]),
         Text(l10n.breatheDescription, style: theme.textTheme.bodyMedium),
         const SizedBox(height: 16),
         RadioGroup<BreathingPattern>(

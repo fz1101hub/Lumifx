@@ -1891,5 +1891,9 @@
   "songLater": "Später",
   "useMicrophone": "Mikrofon verwenden",
   "noticePhoneAudioBlocked": "Die App, die gerade spielt, lässt andere ihren Ton nicht hören. Verwende das Mikrofon, um der Musik zu folgen.",
-  "songFeels": "{feeling, select, joy{Stimmung: fröhlich} sorrow{Stimmung: traurig} love{Stimmung: romantisch} other{Stimmung: energiegeladen}}"
+  "songFeels": "{feeling, select, joy{Stimmung: fröhlich} sorrow{Stimmung: traurig} love{Stimmung: romantisch} other{Stimmung: energiegeladen}}",
+  "homeMorning": "Guten Morgen",
+  "homeAfternoon": "Guten Tag",
+  "homeEvening": "Guten Abend",
+  "homeNight": "Gute Nacht"
 }

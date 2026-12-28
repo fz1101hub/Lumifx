@@ -8064,5 +8064,21 @@
         "type": "String"
       }
     }
+  },
+  "homeMorning": "Good morning",
+  "@homeMorning": {
+    "description": "Greeting on the home, from 5 to 12"
+  },
+  "homeAfternoon": "Good afternoon",
+  "@homeAfternoon": {
+    "description": "Greeting on the home, from 12 to 18"
+  },
+  "homeEvening": "Good evening",
+  "@homeEvening": {
+    "description": "Greeting on the home, from 18 to 22"
+  },
+  "homeNight": "Good night",
+  "@homeNight": {
+    "description": "Greeting on the home, from 22 to 5: a quiet room at night, not a goodbye"
   }
 }

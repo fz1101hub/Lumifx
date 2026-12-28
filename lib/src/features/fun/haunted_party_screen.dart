@@ -8,6 +8,8 @@ import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/hue/hue_buttons.dart';
 import '../../core/hue/hue_house.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/playback_controller.dart';
@@ -163,6 +165,8 @@ class _HauntedPartyScreenState extends State<HauntedPartyScreen> {
       body: ListView(
         padding: context.pageInsets(),
         children: [
+          const PageBanner(LightMotif.manor,
+              [Color(0xFF9B5CFF), Color(0xFF57D98A), Color(0xFFFF9A3D)]),
           Text(l10n.hauntedDescription, style: theme.textTheme.bodyMedium),
           const SizedBox(height: 16),
           if (sensors == null)
@@ -180,7 +184,6 @@ class _HauntedPartyScreenState extends State<HauntedPartyScreen> {
               initialValue: _sensor,
               decoration: InputDecoration(
                 labelText: l10n.hauntedSensor,
-                border: const OutlineInputBorder(),
               ),
               items: [
                 for (final sensor in sensors)

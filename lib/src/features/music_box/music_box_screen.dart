@@ -5,6 +5,8 @@ import '../../core/effects/effect.dart';
 import '../../core/sound/melodies.dart';
 import '../../core/sound/melody.dart';
 import '../../core/sound/soundscape.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/playback_controller.dart';
@@ -80,6 +82,16 @@ class _MusicBoxScreenState extends State<MusicBoxScreen> {
           return ListView(
             padding: context.pageInsets(),
             children: [
+              PageBanner(
+                widget.festive ? LightMotif.tree : LightMotif.candles,
+                widget.festive
+                    ? const [
+                        Color(0xFFFF4D4D),
+                        Color(0xFF4DD97A),
+                        Color(0xFFFFD36B)
+                      ]
+                    : const [Color(0xFFFFB86B), Color(0xFFB98CFF)],
+              ),
               Text(
                 widget.festive
                     ? l10n.christmasShowDescription

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -12,7 +13,10 @@ import '../../core/hue/hue_bridge_client.dart';
 import '../../core/sound/soundscape.dart';
 import '../../core/hue/hue_models.dart';
 import '../common/app_text.dart';
+import '../common/lamp_row.dart';
 import '../common/layout.dart';
+import '../common/light_art.dart';
+import '../common/look.dart';
 import '../entertainment/entertainment_area_editor.dart';
 import '../library/scene_editor.dart';
 import '../library/sharing.dart';
@@ -43,6 +47,25 @@ class EffectPlayerScreen extends StatefulWidget {
 /// when another effect plays, Play here cross-fades to this one.
 class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
   PlaybackController get controller => AppScope.of(context).playback;
+
+  final _scroll = ScrollController();
+
+  /// Whether the picture has scrolled away, and the name with it: then the
+  /// bar says it.
+  final _pictureGone = ValueNotifier(false);
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() => _pictureGone.value = _scroll.offset > 330);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _pictureGone.dispose();
+    super.dispose();
+  }
 
   /// Whether the app's playback is on this screen's effect (or on the
   /// playlist this effect belongs to, which this screen then follows).
@@ -279,60 +302,61 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final description = l10n.effectDescription(effect);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.effectName(effect)),
-        actions: [
-          if (AppScope.of(context).library.userScene(effect.id)
-              case final scene?) ...[
-            IconButton(
-              tooltip: l10n.share,
-              icon: const Icon(Icons.share_outlined),
-              onPressed: () =>
-                  showShareDialog(context, SharedBundle(scenes: [scene])),
-            ),
-            IconButton(
-              tooltip: l10n.editScene,
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => SceneEditor(scene: scene),
-                ),
-              ),
-            ),
-          ],
-          if (AppScope.of(context).library.userStory(effect.id)
-              case final story?) ...[
-            IconButton(
-              tooltip: l10n.share,
-              icon: const Icon(Icons.share_outlined),
-              onPressed: () =>
-                  showShareDialog(context, SharedBundle(stories: [story])),
-            ),
-            IconButton(
-              tooltip: l10n.editStory,
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => StoryEditor(story: story),
-                ),
-              ),
-            ),
-          ],
-          IconButton(
-            tooltip: l10n.nightLight,
-            icon: const Icon(Icons.nightlight_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                fullscreenDialog: true,
-                builder: (_) => NightLightScreen(effect: effect),
-              ),
+    final name = l10n.effectName(effect);
+    final actions = <Widget>[
+      if (AppScope.of(context).library.userScene(effect.id)
+          case final scene?) ...[
+        IconButton(
+          tooltip: l10n.share,
+          icon: const Icon(Icons.share_outlined),
+          onPressed: () =>
+              showShareDialog(context, SharedBundle(scenes: [scene])),
+        ),
+        IconButton(
+          tooltip: l10n.editScene,
+          icon: const Icon(Icons.edit_outlined),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => SceneEditor(scene: scene),
             ),
           ),
-          // Made for one use: nothing to find again among the favourites.
-          if (!effect.isGenerated) _FavoriteButton(effectId: effect.id),
-        ],
+        ),
+      ],
+      if (AppScope.of(context).library.userStory(effect.id)
+          case final story?) ...[
+        IconButton(
+          tooltip: l10n.share,
+          icon: const Icon(Icons.share_outlined),
+          onPressed: () =>
+              showShareDialog(context, SharedBundle(stories: [story])),
+        ),
+        IconButton(
+          tooltip: l10n.editStory,
+          icon: const Icon(Icons.edit_outlined),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => StoryEditor(story: story),
+            ),
+          ),
+        ),
+      ],
+      IconButton(
+        tooltip: l10n.nightLight,
+        icon: const Icon(Icons.nightlight_outlined),
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            fullscreenDialog: true,
+            builder: (_) => NightLightScreen(effect: effect),
+          ),
+        ),
       ),
+      // Made for one use: nothing to find again among the favourites.
+      if (!effect.isGenerated) _FavoriteButton(effectId: effect.id),
+    ];
+    return Scaffold(
+      backgroundColor: context.isWide ? null : Look.night,
+      appBar:
+          context.isWide ? AppBar(title: Text(name), actions: actions) : null,
       body: Builder(
         builder: (context) {
           final c = controller;
@@ -361,11 +385,39 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
           // What to play and where (setup) and the lamps with the
           // transport and sliders (stage): one column on a phone, two
           // panes side by side on a tablet.
-          final setup = <Widget>[
-            if (description.isNotEmpty)
-              Text(description, style: theme.textTheme.bodyLarge),
+          final variant = effect.variants
+              .where((variant) => variant.id == variantId)
+              .firstOrNull;
+          final picture = _LitPicture(
+            effect: effect,
+            colors: variant == null
+                ? null
+                : [
+                    for (final hex in variant.palette)
+                      LightColor.fromHex(hex).toColor(),
+                  ],
+            lit: active,
+            player: current ? c.player : null,
+            names: [
+              for (final slot in c.lightNames) describeSlot(l10n, slot),
+            ],
+          );
+          final head = <Widget>[
+            if (!context.isWide)
+              Semantics(
+                header: true,
+                child: Text(name, style: theme.textTheme.headlineMedium),
+              ),
+            if (description.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                description,
+                style: theme.textTheme.bodyLarge
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ],
             if (effect.variants.isNotEmpty) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               Wrap(
                 spacing: 8,
                 runSpacing: 4,
@@ -389,7 +441,8 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
                 ],
               ),
             ],
-            const SizedBox(height: 20),
+          ];
+          final where = <Widget>[
             DropdownButtonFormField<String?>(
               // Rebuilt when the available targets change, so the field
               // never holds a value that is no longer in the list.
@@ -398,7 +451,6 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
               isExpanded: true,
               decoration: InputDecoration(
                 labelText: l10n.playOn,
-                border: const OutlineInputBorder(),
               ),
               items: [
                 DropdownMenuItem(value: null, child: Text(l10n.previewOnly)),
@@ -501,12 +553,7 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
                 ],
               ),
           ];
-          final stage = <Widget>[
-            if (other)
-              _InfoCard(
-                icon: Icons.graphic_eq,
-                text: l10n.nowPlayingOther(l10n.effectName(c.effect)),
-              ),
+          final live = <Widget>[
             if (playlist != null)
               _InfoCard(
                 icon: Icons.queue_music,
@@ -526,14 +573,6 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
                 icon: Icons.bedtime_outlined,
                 text: _bedtimeLabel(context, c),
               ),
-            if (other || playlist != null || (current && c.inBedtime))
-              const SizedBox(height: 16),
-            _LampPreview(
-              player: current ? c.player : null,
-              names: [
-                for (final slot in c.lightNames) describeSlot(l10n, slot),
-              ],
-            ),
             if (narration.isNotEmpty && preferences.readAlong) ...[
               const SizedBox(height: 16),
               ReadAlongCaption(
@@ -569,13 +608,17 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
                 source: c.musicSource,
               ),
             ],
-            const SizedBox(height: 24),
-            Center(
-              child: Wrap(
-                spacing: 12,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  FilledButton.icon(
+          ];
+          final transport = <Widget>[
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(58),
+                        textStyle: theme.textTheme.titleMedium),
                     onPressed: busy ? null : _toggle,
                     icon: busy
                         ? const SizedBox.square(
@@ -589,35 +632,60 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
                             ? l10n.pause
                             : l10n.play),
                   ),
-                  if (active)
-                    OutlinedButton.icon(
+                ),
+                if (active) ...[
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(58),
+                        textStyle: theme.textTheme.titleMedium,
+                      ),
                       onPressed: c.stop,
                       icon: const Icon(Icons.stop),
                       label: Text(l10n.stop),
                     ),
-                  if (active && c.canSaveAsHueScene)
-                    OutlinedButton.icon(
-                      onPressed: busy ? null : () => _saveAsHueScene(effect),
-                      icon: const Icon(Icons.bookmark_add_outlined),
-                      label: Text(l10n.saveAsHueScene),
-                    ),
-                  if (active && c.canScheduleOnBridge)
-                    OutlinedButton.icon(
-                      onPressed: busy ? null : () => _schedule(effect),
-                      icon: const Icon(Icons.schedule),
-                      label: Text(l10n.scheduleOnBridge),
-                    ),
-                  OutlinedButton.icon(
-                    onPressed: busy || c.isFadingOut ? null : _chooseSleepTimer,
-                    icon: Icon(c.sleepTimer == null
-                        ? Icons.bedtime_outlined
-                        : Icons.bedtime),
-                    label: Text(_sleepLabel(l10n, c)),
                   ),
                 ],
-              ),
+              ],
             ),
-            const SizedBox(height: 24),
+            // Below the button it speaks of, which stays in sight.
+            if (other)
+              _InfoCard(
+                icon: Icons.graphic_eq,
+                text: l10n.nowPlayingOther(l10n.effectName(c.effect)),
+              ),
+          ];
+          final more = <Widget>[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (active && c.canSaveAsHueScene)
+                  OutlinedButton.icon(
+                    onPressed: busy ? null : () => _saveAsHueScene(effect),
+                    icon: const Icon(Icons.bookmark_add_outlined),
+                    label: Text(l10n.saveAsHueScene),
+                  ),
+                if (active && c.canScheduleOnBridge)
+                  OutlinedButton.icon(
+                    onPressed: busy ? null : () => _schedule(effect),
+                    icon: const Icon(Icons.schedule),
+                    label: Text(l10n.scheduleOnBridge),
+                  ),
+                OutlinedButton.icon(
+                  onPressed: busy || c.isFadingOut ? null : _chooseSleepTimer,
+                  icon: Icon(c.sleepTimer == null
+                      ? Icons.bedtime_outlined
+                      : Icons.bedtime),
+                  label: Text(_sleepLabel(l10n, c)),
+                ),
+              ],
+            ),
+          ];
+          final adjust = <Widget>[
             if (effect.followsSong) ...[
               SongOptions(song: c.song),
               const SizedBox(height: 16),
@@ -711,6 +779,16 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
                   ),
                 ),
           ];
+          final panel = Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 10, 12, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: adjust,
+              ),
+            ),
+          );
           if (context.isWide) {
             return ListView(
               padding: context.pageInsets(maxWidth: 1100),
@@ -721,14 +799,29 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: setup,
+                        children: [
+                          ClipRRect(
+                            borderRadius:
+                                BorderRadius.circular(Look.cardRadius),
+                            child: SizedBox(height: 340, child: picture),
+                          ),
+                          const SizedBox(height: 16),
+                          ...head,
+                          ...live,
+                        ],
                       ),
                     ),
                     const SizedBox(width: 32),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [const SizedBox(height: 8), ...stage],
+                        children: [
+                          ...where,
+                          ...transport,
+                          ...more,
+                          const SizedBox(height: 20),
+                          panel,
+                        ],
                       ),
                     ),
                   ],
@@ -736,9 +829,43 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
               ],
             );
           }
-          return ListView(
-            padding: const EdgeInsets.all(20),
-            children: [...setup, const SizedBox(height: 24), ...stage],
+          // Lower with very large text, to leave Play in sight.
+          final large = MediaQuery.textScalerOf(context).scale(10) > 15;
+          final pictureHeight = math.min(
+              330.0, MediaQuery.sizeOf(context).height * (large ? 0.3 : 0.44));
+          return CustomScrollView(
+            controller: _scroll,
+            slivers: [
+              SliverAppBar(
+                pinned: true,
+                backgroundColor: Look.night,
+                expandedHeight: pictureHeight,
+                // The name is below the picture until it scrolls away.
+                title: ValueListenableBuilder(
+                  valueListenable: _pictureGone,
+                  builder: (context, gone, _) =>
+                      gone ? Text(name) : const SizedBox.shrink(),
+                ),
+                actions: actions,
+                flexibleSpace: FlexibleSpaceBar(background: picture),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                sliver: SliverList.list(
+                  children: [
+                    ...head,
+                    ...live,
+                    ...transport,
+                    const SizedBox(height: 18),
+                    // Right below: where it plays, or that it only shows here.
+                    ...where,
+                    ...more,
+                    const SizedBox(height: 20),
+                    panel,
+                  ],
+                ),
+              ),
+            ],
           );
         },
       ),
@@ -808,7 +935,6 @@ class _ScheduleDialogState extends State<_ScheduleDialog> {
             maxLength: HueEffectSchedule.maxName,
             decoration: InputDecoration(
               labelText: l10n.name,
-              border: const OutlineInputBorder(),
             ),
           ),
           ListTile(
@@ -1091,7 +1217,6 @@ class _SceneNameDialogState extends State<_SceneNameDialog> {
             maxLength: HueBridgeClient.maxSceneNameLength,
             decoration: InputDecoration(
               labelText: l10n.name,
-              border: const OutlineInputBorder(),
             ),
             onSubmitted: (value) => Navigator.of(context).pop((value, _moving)),
           ),
@@ -1131,7 +1256,7 @@ class _InfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
-      margin: EdgeInsets.zero,
+      margin: const EdgeInsets.only(top: 12),
       color: theme.colorScheme.secondaryContainer,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
@@ -1372,6 +1497,58 @@ class _TargetLabel extends StatelessWidget {
   }
 }
 
+/// The picture of the effect in the room: while it plays, the lamps stand in
+/// front of it and light it with what they really show.
+class _LitPicture extends StatelessWidget {
+  const _LitPicture({
+    required this.effect,
+    required this.colors,
+    required this.lit,
+    required this.player,
+    required this.names,
+  });
+
+  final LightingEffect effect;
+
+  /// Of the variant chosen.
+  final List<Color>? colors;
+  final bool lit;
+  final EffectPlayer? player;
+  final List<String> names;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        fit: StackFit.expand,
+        children: [
+          ExcludeSemantics(child: LightArt(effect, colors: colors)),
+          // Down to the page, and up to the buttons.
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 600),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Look.night.withValues(alpha: lit ? 0.72 : 0.5),
+                  Look.night.withValues(alpha: lit ? 0.55 : 0),
+                  Look.night.withValues(alpha: lit ? 0.6 : 0.1),
+                  Look.night,
+                ],
+                stops: const [0, 0.34, 0.68, 1],
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            top: 0,
+            child: _LampPreview(player: player, names: names),
+          ),
+        ],
+      );
+}
+
 class _LampPreview extends StatelessWidget {
   const _LampPreview({required this.player, required this.names});
 
@@ -1381,79 +1558,74 @@ class _LampPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final player = this.player;
-    if (player == null) {
-      return _lamps(context, List.filled(names.length, LightFrame.off));
-    }
-    return StreamBuilder<List<LightFrame>>(
-      stream: player.frames,
-      initialData: player.currentFrames,
-      builder: (context, snapshot) {
-        final frames = snapshot.data ?? const <LightFrame>[];
-        return _lamps(
-          context,
-          frames.length == names.length
-              ? frames
-              : List.filled(names.length, LightFrame.off),
-        );
-      },
-    );
-  }
-
-  Widget _lamps(BuildContext context, List<LightFrame> frames) {
-    // One description for screen readers instead of a circle per lamp,
+    // One description for screen readers instead of a light per lamp,
     // which would change many times a second.
     return Semantics(
       container: true,
-      label: context.l10n.lampPreview(frames.length, names.join(', ')),
+      label: context.l10n.lampPreview(names.length, names.join(', ')),
       excludeSemantics: true,
-      child: _lampWrap(context, frames),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: player == null
+                  ? _lamps(const [])
+                  : StreamBuilder<List<LightFrame>>(
+                      stream: player.frames,
+                      initialData: player.currentFrames,
+                      builder: (context, snapshot) =>
+                          _lamps(snapshot.data ?? const []),
+                    ),
+            ),
+          ),
+          Positioned(left: 0, right: 0, bottom: 0, child: _names(context)),
+        ],
+      ),
     );
   }
 
-  Widget _lampWrap(BuildContext context, List<LightFrame> frames) {
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 16,
-      runSpacing: 16,
-      children: [
-        for (var i = 0; i < frames.length; i++)
-          SizedBox(
-            width: 64,
-            child: Column(
+  Widget _lamps(List<LightFrame> frames) => CustomPaint(
+        size: Size.infinite,
+        painter: LampRowPainter(
+          frames.length == names.length
+              ? frames
+              : List.filled(names.length, LightFrame.off),
+          floor: 34,
+        ),
+      );
+
+  /// Under each lamp its name, when there is room for it.
+  Widget _names(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          final room = constraints.maxWidth / math.max(1, names.length);
+          if (room < 54) {
+            return const SizedBox.shrink();
+          }
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 7),
+            child: Row(
               children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 100),
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: frames[i].toDisplayColor(),
-                    border: Border.all(color: Colors.white24),
-                    boxShadow: [
-                      BoxShadow(
-                        color: frames[i]
-                            .color
-                            .toColor()
-                            .withValues(alpha: frames[i].brightness * 0.8),
-                        blurRadius: 24 * frames[i].brightness,
-                        spreadRadius: 2,
+                for (final name in names)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context)
+                            .textTheme
+                            .labelSmall
+                            ?.copyWith(color: Look.paper),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  names[i],
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
               ],
             ),
-          ),
-      ],
-    );
-  }
+          );
+        },
+      );
 }
 
 class _ControlSlider extends StatelessWidget {

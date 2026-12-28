@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../app_scope.dart';
 import '../../core/hue/hue_bridge_client.dart';
 import '../../core/hue/hue_models.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import 'home_away.dart';
@@ -99,6 +101,11 @@ class _HomeAwayScreenState extends State<HomeAwayScreen> {
                 return ListView(
                   padding: context.pageInsets(),
                   children: [
+                    const PageBanner(LightMotif.city, [
+                      Color(0xFFFFC46B),
+                      Color(0xFF5C8DFF),
+                      Color(0xFFC46BFF)
+                    ]),
                     Text(l10n.homeAwayDescription,
                         style: theme.textTheme.bodyMedium),
                     const SizedBox(height: 16),

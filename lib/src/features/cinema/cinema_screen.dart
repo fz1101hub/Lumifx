@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/playback_controller.dart';
@@ -74,6 +76,8 @@ class _CinemaScreenState extends State<CinemaScreen> {
           return ListView(
             padding: context.pageInsets(),
             children: [
+              const PageBanner(
+                  LightMotif.screen, [Color(0xFF5C8DFF), Color(0xFFFF8A5C)]),
               Text(l10n.cinemaDescription, style: theme.textTheme.bodyMedium),
               const SizedBox(height: 8),
               SwitchListTile(

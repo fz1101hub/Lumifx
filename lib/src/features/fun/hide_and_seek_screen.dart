@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../app_scope.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../../core/speech/speaker.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -115,6 +117,8 @@ class _HideAndSeekScreenState extends State<HideAndSeekScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
+        const PageBanner(LightMotif.jungle,
+            [Color(0xFF6FE08A), Color(0xFFFFD36B), Color(0xFF3FA8FF)]),
         Text(l10n.hideSeekDescription, style: theme.textTheme.bodyMedium),
         const SizedBox(height: 16),
         Text(l10n.hideSeekCount, style: theme.textTheme.titleSmall),

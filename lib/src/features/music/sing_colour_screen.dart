@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import '../../app_scope.dart';
 import '../../core/audio/audio_input.dart';
 import '../../core/problems.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -148,6 +150,13 @@ class _SingColourScreenState extends State<SingColourScreen>
       body: ListView(
         padding: context.pageInsets(),
         children: [
+          const PageBanner(LightMotif.bars, [
+            Color(0xFFFF5C5C),
+            Color(0xFFFFC94D),
+            Color(0xFF5CE08A),
+            Color(0xFF5C8DFF),
+            Color(0xFFB36BFF)
+          ]),
           Text(l10n.singDescription, style: theme.textTheme.bodyMedium),
           const SizedBox(height: 24),
           if (_listening != null) ...[

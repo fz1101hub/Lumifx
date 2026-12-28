@@ -1891,5 +1891,9 @@
   "songLater": "Dopo",
   "useMicrophone": "Usa il microfono",
   "noticePhoneAudioBlocked": "L'app che sta suonando non lascia sentire il suo audio alle altre. Usa il microfono per seguire la musica.",
-  "songFeels": "{feeling, select, joy{Umore allegro} sorrow{Umore triste} love{Umore romantico} other{Umore energico}}"
+  "songFeels": "{feeling, select, joy{Umore allegro} sorrow{Umore triste} love{Umore romantico} other{Umore energico}}",
+  "homeMorning": "Buongiorno",
+  "homeAfternoon": "Buon pomeriggio",
+  "homeEvening": "Buonasera",
+  "homeNight": "Buonanotte"
 }

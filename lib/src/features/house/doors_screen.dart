@@ -167,7 +167,6 @@ class _DoorCard extends StatelessWidget {
               isExpanded: true,
               decoration: InputDecoration(
                 labelText: l10n.doorWelcome,
-                border: const OutlineInputBorder(),
               ),
               items: [
                 DropdownMenuItem(child: Text(l10n.doorWelcomeNone)),
@@ -204,7 +203,6 @@ class _DoorCard extends StatelessWidget {
               isExpanded: true,
               decoration: InputDecoration(
                 labelText: l10n.doorWarn,
-                border: const OutlineInputBorder(),
               ),
               items: [
                 DropdownMenuItem(child: Text(l10n.doorWarnNever)),

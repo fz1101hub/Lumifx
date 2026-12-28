@@ -9,6 +9,8 @@ import '../../core/effects/engine/light_frame.dart';
 import '../../core/sound/melodies.dart';
 import '../calm/breathing.dart';
 import '../../core/speech/speaker.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/playback_controller.dart';
@@ -197,6 +199,8 @@ class _BedtimeRitualScreenState extends State<BedtimeRitualScreen> {
         return ListView(
           padding: context.pageInsets(),
           children: [
+            const PageBanner(
+                LightMotif.window, [Color(0xFF7C8CFF), Color(0xFFFFC078)]),
             Text(l10n.ritualDescription, style: theme.textTheme.bodyMedium),
             const SizedBox(height: 12),
             const ChildPicker(),

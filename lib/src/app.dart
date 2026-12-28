@@ -28,6 +28,7 @@ import 'core/speech/voice_recordings.dart';
 import 'core/weather/weather.dart';
 import 'features/bridge/bridge_controller.dart';
 import 'features/common/app_text.dart';
+import 'features/common/look.dart';
 import 'features/effects/catalog/effect_catalog.dart';
 import 'features/effects/effect_palette.dart';
 import 'features/effects/mini_player.dart';
@@ -598,12 +599,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
         locale: widget.locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        theme: ThemeData(
-          brightness: Brightness.dark,
-          colorSchemeSeed: const Color(0xFF7CFF6B),
-          useMaterial3: true,
-          fontFamilyFallback: widget.fontFallback,
-        ),
+        theme: Look.theme(fontFallback: widget.fontFallback),
         builder: (context, child) => ShortcutsBridge(
           shortcuts: widget.shortcuts,
           widgets: widget.widgets,

@@ -208,7 +208,6 @@ class _FamilySyncScreenState extends State<FamilySyncScreen> {
             decoration: InputDecoration(
               labelText: l10n.familySyncAddress,
               hintText: '192.168.1.20:40123',
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 8),
@@ -219,7 +218,6 @@ class _FamilySyncScreenState extends State<FamilySyncScreen> {
             maxLength: 12,
             decoration: InputDecoration(
               labelText: l10n.familySyncCodeField,
-              border: const OutlineInputBorder(),
             ),
           ),
           FilledButton.icon(

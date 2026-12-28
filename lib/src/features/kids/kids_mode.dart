@@ -10,8 +10,8 @@ import '../calm/breathing_screen.dart';
 import '../calm/feelings_screen.dart';
 import '../learn/farm_screen.dart';
 import '../common/app_text.dart';
+import '../common/cover.dart';
 import '../common/layout.dart';
-import '../effects/effect_palette.dart';
 import '../effects/playback_controller.dart';
 import '../fun/simon_screen.dart';
 import '../library/effect_library.dart';
@@ -366,51 +366,17 @@ class _KidsTile extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = effectPalette(effect);
-    return Semantics(
-      button: true,
-      selected: playing,
-      child: Material(
-        borderRadius: BorderRadius.circular(28),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: playing,
+        child: EffectCover(
+          effect: effect,
+          selected: playing,
+          radius: 30,
+          style: Theme.of(context).textTheme.titleLarge,
           onTap: onTap,
-          child: Ink(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: colors.length >= 2
-                    ? colors
-                    : [colors.firstOrNull ?? Colors.indigo, Colors.black],
-              ),
-              border:
-                  playing ? Border.all(color: Colors.white, width: 6) : null,
-              borderRadius: BorderRadius.circular(28),
-            ),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Text(
-                  context.l10n.effectName(effect),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    shadows: const [
-                      Shadow(blurRadius: 8, color: Colors.black87),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
         ),
-      ),
-    );
-  }
+      );
 }
 
 /// A sum too hard for small children, to let a grown-up out (or confirm

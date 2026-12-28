@@ -9,8 +9,9 @@ import '../library/story_editor.dart';
 import '../search/effect_search.dart';
 import '../shows/shows_header.dart';
 import '../tales/tale_maker_screen.dart';
+import '../common/cover.dart';
 import '../common/layout.dart';
-import 'effect_palette.dart';
+import '../common/light_art.dart';
 import 'player_route.dart';
 
 class EffectListScreen extends StatelessWidget {
@@ -82,7 +83,7 @@ class EffectListScreen extends StatelessWidget {
                   padding: EdgeInsets.fromLTRB(
                       20, 20, 20, _canCreate(kind) ? 96 : 20),
                   itemCount: effects.length + (_header(kind) == null ? 0 : 1),
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
                     final header = _header(kind);
                     if (header != null) {
@@ -169,11 +170,9 @@ class _PathStoriesCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return Card(
-      color: theme.colorScheme.tertiaryContainer,
       child: ListTile(
         minVerticalPadding: 16,
-        leading:
-            Icon(Icons.alt_route, color: theme.colorScheme.onTertiaryContainer),
+        leading: LampIcon(Icons.alt_route, color: theme.colorScheme.tertiary),
         title: Text(l10n.pathStories),
         subtitle: Text(l10n.pathStoriesSubtitle),
         trailing: const Icon(Icons.chevron_right),
@@ -193,11 +192,10 @@ class _StoryMakerCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return Card(
-      color: theme.colorScheme.tertiaryContainer,
       child: ListTile(
         minVerticalPadding: 16,
-        leading: Icon(Icons.auto_stories_outlined,
-            color: theme.colorScheme.onTertiaryContainer),
+        leading: LampIcon(Icons.auto_stories_outlined,
+            color: theme.colorScheme.tertiary),
         title: Text(l10n.storyMaker),
         subtitle: Text(l10n.storyMakerSubtitle),
         trailing: const Icon(Icons.chevron_right),
@@ -222,7 +220,6 @@ class _EffectCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final colors = effectPalette(effect);
     final scope = AppScope.of(context);
     final library = scope.library;
     final collection = library.isUserScene(effect.id)
@@ -239,16 +236,12 @@ class _EffectCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              height: 96,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: colors.length > 1 ? colors : [...colors, ...colors],
-                ),
-              ),
+            SizedBox(
+              height: compact ? 180 : 188,
+              child: ExcludeSemantics(child: LightArt(effect)),
             ),
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -256,7 +249,7 @@ class _EffectCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(l10n.effectName(effect),
-                            style: theme.textTheme.titleMedium),
+                            style: theme.textTheme.titleLarge),
                       ),
                       if (scope.voices case final voices?)
                         ListenableBuilder(
@@ -281,7 +274,8 @@ class _EffectCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       description,
-                      style: theme.textTheme.bodyMedium,
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       maxLines: compact ? 3 : null,
                       overflow: compact ? TextOverflow.ellipsis : null,
                     ),

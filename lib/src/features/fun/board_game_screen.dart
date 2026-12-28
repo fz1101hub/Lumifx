@@ -8,6 +8,8 @@ import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../../core/speech/speaker.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -130,6 +132,8 @@ class _BoardGameScreenState extends State<BoardGameScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
+        const PageBanner(LightMotif.dragon,
+            [Color(0xFFFF7A3D), Color(0xFFFFC94D), Color(0xFF6F8CFF)]),
         Text(l10n.boardGameDescription, style: theme.textTheme.bodyMedium),
         const SizedBox(height: 16),
         Text(l10n.boardPlayers, style: theme.textTheme.titleSmall),

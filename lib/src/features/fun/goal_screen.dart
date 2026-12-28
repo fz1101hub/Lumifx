@@ -61,6 +61,7 @@ class _GoalScreenState extends State<GoalScreen> {
           child: SizedBox.square(
             dimension: 18,
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final c in colors)
                   Expanded(

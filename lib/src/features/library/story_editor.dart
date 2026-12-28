@@ -253,7 +253,6 @@ class _StoryEditorState extends State<StoryEditor> {
             decoration: InputDecoration(
               labelText: l10n.name,
               hintText: l10n.storyNameHint,
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
@@ -563,7 +562,6 @@ class _MomentDialogState extends State<_MomentDialog> {
             decoration: InputDecoration(
               labelText: l10n.momentWords,
               hintText: l10n.momentWordsHint,
-              border: const OutlineInputBorder(),
             ),
           ),
         ],

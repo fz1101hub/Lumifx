@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
+import '../../core/color/light_color.dart';
 import '../../core/hue/hue_bridge_client.dart';
 import '../../core/hue/hue_models.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../common/look.dart';
+import '../effects/light_color_ui.dart';
 
 /// Basic control of rooms and zones: on/off, brightness and the scenes
 /// saved in the Hue app.
@@ -108,6 +111,24 @@ class _GroupTileState extends State<GroupTile> {
     }
   }
 
+  /// What the room is lit with: the colour of its first coloured light on,
+  /// or the white of one.
+  Color get _light {
+    final lights = [
+      for (final id in widget.group.lightIds)
+        if (widget.home.lights[id] case final light? when light.isOn) light,
+    ];
+    for (final light in lights) {
+      if (light.mirek case final mirek?) {
+        return LightColor.fromMirek(mirek).toColor();
+      }
+      if (light.color case final color?) {
+        return LightColor.fromXy(color.x, color.y).toColor();
+      }
+    }
+    return Look.lamp;
+  }
+
   void _syncFromHome() {
     final lights = [
       for (final id in widget.group.lightIds)
@@ -160,14 +181,29 @@ class _GroupTileState extends State<GroupTile> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scenes = widget.home.scenesOf(widget.group.id);
+    final light = _light;
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 400),
+        // Lit as the room is.
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment.topRight,
+            radius: 1.7,
+            colors: [
+              light.withValues(
+                  alpha: _on ? 0.10 + 0.32 * _brightness / 100 : 0),
+              light.withValues(alpha: 0),
+            ],
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SwitchListTile(
-              title: Text(widget.group.name),
+              title:
+                  Text(widget.group.name, style: theme.textTheme.titleMedium),
               subtitle: Text(l10n.lightCount(widget.group.lightIds.length)),
               value: _on,
               onChanged: widget.group.groupedLightId == null
