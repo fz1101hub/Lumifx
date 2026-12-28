@@ -10,6 +10,8 @@ LumiFX is designed around three kinds of lighting experiences:
 - **Stories** — narrative lighting sequences with surprises, movement and timed events.
 - **Interactive** — experiences that can react to user input, audio or other triggers.
 
+The app itself looks like a lit room: every effect has a picture painted by the app with the very colours it plays, and while it plays the lamps on the screen light that picture as the real ones light the wall.
+
 The project is intentionally built around an original effects engine and original content rather than reproducing proprietary assets or effects from other apps.
 
 ## Target platforms
@@ -389,6 +391,7 @@ lib/src/
 │   └── hue/            discovery, pairing, CLIP v2 client, TLS pinning,
 │       └── entertainment/  DTLS client, HueStream encoding, streaming session
 └── features/
+    ├── common/         the look: theme, lit pictures of the effects, tiles
     ├── bridge/         onboarding, credentials, connection state
     ├── effects/        catalog, effect list, player screen
     ├── entertainment/  entertainment area list and editor

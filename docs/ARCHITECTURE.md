@@ -42,6 +42,38 @@ The engine should eventually support:
 
 ## Implementation notes
 
+### Look (`lib/src/features/common/look.dart`, `light_art.dart`, `cover.dart`)
+
+The app looks like a room lit by its lamps: night blue all around, one
+warm accent (the light of a lamp) for what can be tapped or is on, and,
+for the rest of the colour, the effects themselves.
+
+- `Look` holds the colours, the radii and the whole `ThemeData`. Screens
+  take colours and text styles from the theme; only what stands for a
+  real light (a game's colours, a lamp's frame) has its own. `LitPages`
+  puts the same background, with a glow from above, under every page:
+  scaffolds are transparent. A page with a pinned `SliverAppBar` gives it
+  (and the scaffold) `Look.night`, or its content would show through.
+- Gabarito for titles, Figtree for text, both under the SIL Open Font
+  License: the files and their licences are in `assets/fonts`, and
+  `registerFontLicences` adds them to the licence page. They cover the
+  seven European languages; Japanese falls back to the phone's font.
+- `LightArt` is the picture of an effect: a `LightMotif` (a forest, a
+  castle, a wall, a stage…) painted by code and lit with the effect's
+  own colours (`lightsOf` picks them from its palette: no dark ones, no
+  two alike). A built-in effect gets its motif in `LightMotif._ofEffect`;
+  one without an entry, or made by the user, gets one for its kind. A
+  picture is always the same for the same effect (its seed is the id) and
+  is decoration for screen readers. `EffectCover`, `EffectThumb`,
+  `PictureTile` and `PageBanner` put it on tiles, rows and pages.
+- In the player the lamps stand before the picture: `LampRowPainter`
+  lights the wall and the floor with the very frames sent to the lamps.
+- `HomeSky` paints the sky over the home for the hour, a quarter at a
+  time; the greeting follows the same clock.
+- `test/features/look_test.dart` checks that every text of the theme has
+  a contrast of at least 4.5 on its background, and that every effect's
+  picture is lit at every size.
+
 ### Hue integration (`lib/src/core/hue`)
 
 - **Discovery** combines native Bonjour/NSD (`_hue._tcp`, via the `nsd`

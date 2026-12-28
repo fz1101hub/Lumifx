@@ -1109,6 +1109,21 @@ build before every store release.
 - [ ] Largest accessibility font size: the home tiles and the effect
       grid grow with the text and nothing is cut off.
 
+## The look
+
+- [ ] The home greets by the hour (morning, afternoon, evening, night) and
+      its sky changes with it; scrolling it is smooth, also on an old phone.
+- [ ] Long lists of scenes and stories scroll without stutter while their
+      pictures are painted.
+- [ ] The player: the lamps on the screen light the picture with the
+      colours of the real ones, in time with them; playing for ten minutes
+      does not warm the phone.
+- [ ] Chosen chips, switches and sliders are easy to tell apart in full
+      daylight and at the lowest brightness.
+- [ ] Android's back gesture (swipe and hold) shows the page behind; on
+      iPhone the swipe from the edge does too.
+- [ ] Settings › licences lists Gabarito and Figtree.
+
 ## Store builds
 
 - [ ] App icon and splash look right on both platforms (adaptive icon on
