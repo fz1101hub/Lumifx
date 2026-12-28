@@ -51,7 +51,12 @@ class NowPlayingChannel(
 
     private val callback = object : MediaController.Callback() {
         override fun onPlaybackStateChanged(state: PlaybackState?) = tell()
-        override fun onMetadataChanged(metadata: MediaMetadata?) = tell()
+        override fun onMetadataChanged(metadata: MediaMetadata?) {
+            // Some apps change the title first and the cover after it.
+            coverOf = null
+            tell()
+        }
+
         override fun onSessionDestroyed() = refresh()
     }
 

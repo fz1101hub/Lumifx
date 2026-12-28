@@ -102,7 +102,8 @@ class ChannelNowPlaying implements NowPlayingSource {
       if (song == null) {
         return null;
       }
-      if (song != of) {
+      // Its length may come a moment later: it is the same song.
+      if (song.title != of?.title || song.artist != of?.artist) {
         cover = null;
       }
       of = song;

@@ -99,7 +99,8 @@ void main() {
           ..success({
             'title': 'Fire',
             'artist': 'Someone',
-            'durationMs': 180000,
+            // Some apps get to know the length a moment later.
+            'durationMs': 181000,
             'positionMs': 9000,
             'playing': false,
           })
