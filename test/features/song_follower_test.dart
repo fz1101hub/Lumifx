@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lumifx/src/core/color/light_color.dart';
+import 'package:lumifx/src/core/color/photo_palette.dart';
 import 'package:lumifx/src/core/effects/effect_event.dart';
 import 'package:lumifx/src/core/effects/engine/effect_player.dart';
 import 'package:lumifx/src/core/effects/engine/light_output.dart';
@@ -26,6 +28,10 @@ const fire =
 const rain =
     Song(title: 'Rain', artist: 'Someone', duration: Duration(minutes: 3));
 
+/// What a cover of one colour and one in black and white give.
+const blue = ['#1040FF', '#4DA0FF'];
+const whites = ['#FFD7A8', '#FFF4E5'];
+
 class _Stage {
   _Stage(this.time, {bool access = true, this.lead = Duration.zero})
       : phone = FakeNowPlaying(access: access),
@@ -47,7 +53,11 @@ class _Stage {
       lyrics: lyrics,
       recogniser: recogniser,
       clock: now,
-      paletteOf: (cover) async => ['#0000FF', '#00FF00'],
+      paletteOf: (cover) async => switch (cover.length) {
+        1 => blue,
+        2 => whites,
+        _ => ['#0000FF', '#00FF00'],
+      },
     )..allow(words: true, listening: false);
   }
 
@@ -259,6 +269,94 @@ void main() {
     expect(it.follower.palette, paletteOfSong(rain));
   });
 
+  stage('a cover of one colour opens to all of them as the song goes on', (it) {
+    List<Object?> shown() =>
+        it.player.effect.events.first.parameters['palette']! as List;
+    // A song with no words to tell its chorus.
+    it.play(rain, cover: Uint8List(1));
+    it.wait(19);
+    expect(it.follower.palette, blue);
+    it.wait(2); // 21
+    final beside = it.follower.palette;
+    expect(beside, containsAll(blue));
+    expect(beside.length, greaterThan(blue.length));
+    expect(isOneColour(beside), isFalse);
+    expect(shown(), beside);
+    it.wait(25); // 46
+    final opposite = it.follower.palette;
+    expect(opposite, containsAll(beside));
+    expect(opposite.length, greaterThan(beside.length));
+    it.wait(30); // 76
+    final all = it.follower.palette;
+    expect(all, containsAll(opposite));
+    expect(all.length, greaterThanOrEqualTo(6));
+    expect(shown(), all);
+    // The phone tells the time a little late: nothing closes again.
+    it.play(rain, at: 74.2, cover: Uint8List(1));
+    it.wait(0.1);
+    expect(it.follower.palette, all);
+    // From the start again, as it began.
+    it.play(rain, at: 0, cover: Uint8List(1));
+    it.wait(0.2);
+    expect(it.follower.palette, blue);
+    it.wait(80);
+    it.play(fire, cover: Uint8List(1));
+    it.wait(0.2);
+    expect(it.follower.palette, blue, reason: 'each song starts as its cover');
+  });
+
+  stage('the first chorus brings all the colours at once', (it) {
+    it.play(fire, cover: Uint8List(1));
+    it.wait(14.5);
+    expect(it.look, 'gen:song:verse');
+    expect(it.follower.palette, blue);
+    it.wait(1); // 15.5
+    expect(it.look, 'gen:song:chorus');
+    expect(it.follower.palette.length, greaterThanOrEqualTo(6));
+  });
+
+  stage('a song found halfway starts from its cover too', (it) {
+    it.play(fire, at: 100, cover: Uint8List(1));
+    it.wait(11);
+    expect(it.look, 'gen:song:chorus:sorrow');
+    expect(it.follower.palette, blue);
+    it.wait(1.5);
+    expect(it.follower.palette.length, greaterThanOrEqualTo(6));
+  });
+
+  stage('a cover in black and white finds its colours too', (it) {
+    it.play(rain, cover: Uint8List(2));
+    it.wait(5);
+    expect(it.follower.palette, whites);
+    it.wait(75);
+    expect(it.follower.palette, containsAll(whites));
+    expect(it.follower.palette.length, greaterThanOrEqualTo(7));
+  });
+
+  stage('a cover of many colours stays as it is', (it) {
+    it.play(rain, cover: Uint8List(3));
+    it.wait(100);
+    expect(it.follower.palette, ['#0000FF', '#00FF00']);
+    // So does a song without a cover, which has colours of its own.
+    it.play(fire);
+    it.wait(100);
+    expect(it.follower.palette, paletteOfSong(fire));
+  });
+
+  stage('new colours slide in, slower than a chorus', (it) {
+    it.play(rain, cover: Uint8List(1));
+    it.wait(20);
+    final before = [for (final f in it.player.currentFrames) f.color.toHex()];
+    it.wait(0.1);
+    final after = it.player.currentFrames;
+    for (final (i, frame) in after.indexed) {
+      final was = LightColor.fromHex(before[i]);
+      expect((frame.color.r - was.r).abs(), lessThan(0.15));
+      expect((frame.color.g - was.g).abs(), lessThan(0.15));
+      expect((frame.color.b - was.b).abs(), lessThan(0.15));
+    }
+  });
+
   stage('without the rhythm the colours fill the room', (it) {
     bool rhythm() => it.player.effect.events
         .any((event) => event.type == EffectEventTypes.music);
@@ -320,6 +418,21 @@ void main() {
     it.wait(20);
     expect(it.look, look);
     expect(it.over, isNull);
+  });
+
+  test('with more colours each lasts as long', () {
+    double coloursASecond(List<String> palette) {
+      final look = songLook(SongMood.chorus, palette, heard: false);
+      final speed = look.events.first.parameters['speed']! as double;
+      return speed * palette.length;
+    }
+
+    final all = openPalette(blue, openPaletteSteps, plainHue: 0);
+    expect(all.length, greaterThan(5));
+    expect(
+        coloursASecond(all),
+        closeTo(coloursASecond(['#FF0000', '#00FF00', '#0000FF', '#FFFF00']),
+            0.001));
   });
 
   test('sad is darker and slower than cheerful, on the rhythm too', () {

@@ -66,6 +66,17 @@ class SongFollower extends ChangeNotifier {
   /// in the settings, away from the app.
   static const _askAgain = Duration(seconds: 2);
 
+  /// How long a song keeps to a cover of one colour before each step of
+  /// [openPalette].
+  static const _opens = [
+    Duration(seconds: 20),
+    Duration(seconds: 45),
+    Duration(seconds: 75),
+  ];
+
+  /// A chorus brings all the colours at once, but not before this.
+  static const _coverFirst = Duration(seconds: 12);
+
   /// The light starts this much before its word, to be there on it.
   static const _early = Duration(milliseconds: 100);
 
@@ -95,10 +106,16 @@ class SongFollower extends ChangeNotifier {
   final _known = <Song, SongMap?>{};
   final _nudges = <Song, Duration>{};
 
+  /// Where the song was when the lights began to follow it, and how far
+  /// its colours have opened since.
+  Duration? _from;
+  int _opened = 0;
+
   Duration? _at;
   SongMood? _mood;
   bool? _moodHeard;
   List<String>? _moodPalette;
+  int _moodOpened = 0;
   SongFeeling? _feeling;
   SongThing? _thing;
 
@@ -122,9 +139,15 @@ class SongFollower extends ChangeNotifier {
   Song? get song => _song;
 
   /// The colours the lights take: the cover's, or some of the song's own.
-  List<String> get palette =>
-      _coverPalette ??
-      (_song == null ? const ['#FF6A2B', '#9B5CFF'] : paletteOfSong(_song!));
+  /// A cover of one colour is how the song starts: more come as it goes.
+  List<String> get palette {
+    final song = _song;
+    if (song == null) {
+      return const ['#FF6A2B', '#9B5CFF'];
+    }
+    return openPalette(_coverPalette ?? paletteOfSong(song), _opened,
+        plainHue: _hueOfSong(song).toDouble());
+  }
 
   bool get hasCover => _coverPalette != null;
   SongWords get words => _words;
@@ -198,6 +221,8 @@ class SongFollower extends ChangeNotifier {
     _song = null;
     _coverPalette = null;
     _coverRead = null;
+    _from = null;
+    _opened = 0;
     _map = null;
     _words = _wantsWords ? SongWords.looking : SongWords.off;
     _at = null;
@@ -283,6 +308,8 @@ class SongFollower extends ChangeNotifier {
       if (before?.title != _song?.title || before?.artist != _song?.artist) {
         _coverPalette = null;
         _coverRead = null;
+        _from = null;
+        _opened = 0;
         _thing = null;
         _player?.clearOver();
       }
@@ -395,6 +422,9 @@ class SongFollower extends ChangeNotifier {
         : map == null || map.parts.isEmpty
             ? SongMood.plain
             : SongMood.of(map.partAt(at!));
+    if (playing) {
+      _open(at!, map);
+    }
     _dress(player, mood, playing ? map?.feelingAt(at!) : null);
 
     if (!playing || map == null || at == null) {
@@ -404,6 +434,31 @@ class SongFollower extends ChangeNotifier {
     _play(player, map, at + _early);
   }
 
+  /// Brings more colours to a cover of one, as the song goes on.
+  void _open(Duration at, SongMap? map) {
+    var from = _from ?? at;
+    if (at < from) {
+      from = at; // From the start again, or from before where it was found.
+    }
+    _from = from;
+    // What the phone says may be a moment behind what it said before: the
+    // colours close again only where the song has really gone back.
+    final opened = math.max(_stepAt(at, from, map),
+        math.min(_opened, _stepAt(at + const Duration(seconds: 2), from, map)));
+    if (opened != _opened) {
+      _opened = opened;
+      _notify();
+    }
+  }
+
+  static int _stepAt(Duration at, Duration from, SongMap? map) {
+    final followed = at - from;
+    if (followed >= _coverFirst && (map?.hasChorusBetween(from, at) ?? false)) {
+      return openPaletteSteps;
+    }
+    return _opens.where((after) => followed >= after).length;
+  }
+
   void _dress(EffectPlayer player, SongMood mood, SongFeeling? feeling) {
     final heard = _hears();
     final palette = this.palette;
@@ -411,10 +466,14 @@ class SongFollower extends ChangeNotifier {
         feeling == _feeling &&
         heard == _moodHeard &&
         listEquals(palette, _moodPalette)) {
+      _moodOpened = _opened;
       return;
     }
     final first = _mood == null;
+    final arrives = mood == SongMood.chorus && mood != _mood;
+    final opens = _opened > _moodOpened && mood == _mood;
     _mood = mood;
+    _moodOpened = _opened;
     _moodHeard = heard;
     _moodPalette = palette;
     if (feeling != _feeling) {
@@ -423,13 +482,15 @@ class SongFollower extends ChangeNotifier {
     }
     player.crossfadeTo(
       songLook(mood, palette, heard: heard, feeling: feeling),
-      // A chorus arrives; the rest slides in.
+      // A chorus arrives; the rest slides in, new colours most of all.
       over: Duration(
           milliseconds: first
               ? 1500
-              : mood == SongMood.chorus
+              : arrives
                   ? 500
-                  : 1200),
+                  : opens
+                      ? 4000
+                      : 1200),
     );
   }
 
@@ -488,12 +549,7 @@ class SongFollower extends ChangeNotifier {
 /// Colours for a [song] without a cover: always the same for the same one,
 /// and seldom those of another.
 List<String> paletteOfSong(Song song) {
-  // Not hashCode, which changes from one run of the app to the next.
-  var hash = 7;
-  for (final unit in '${song.artist}\n${song.title}'.toLowerCase().codeUnits) {
-    hash = (hash * 31 + unit) & 0x3FFFFFFF;
-  }
-  final hue = hash % 360;
+  final hue = _hueOfSong(song);
   return [
     for (final (turn, saturation) in [
       (0, 0.95),
@@ -503,6 +559,15 @@ List<String> paletteOfSong(Song song) {
     ])
       _hex((hue + turn) % 360, saturation),
   ];
+}
+
+int _hueOfSong(Song song) {
+  // Not hashCode, which changes from one run of the app to the next.
+  var hash = 7;
+  for (final unit in '${song.artist}\n${song.title}'.toLowerCase().codeUnits) {
+    hash = (hash * 31 + unit) & 0x3FFFFFFF;
+  }
+  return hash % 360;
 }
 
 String _hex(int hue, double saturation) {

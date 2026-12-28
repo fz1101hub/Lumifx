@@ -77,6 +77,20 @@ class SongMap {
   /// The part being sung at [position].
   SongPart partAt(Duration position) => _at(parts, position) ?? SongPart.verse;
 
+  /// Whether any of a chorus is sung from [from] to [to].
+  bool hasChorusBetween(Duration from, Duration to) {
+    for (final (i, (at, part)) in parts.indexed) {
+      if (at > to) {
+        break;
+      }
+      if (part == SongPart.chorus &&
+          (i + 1 == parts.length || parts[i + 1].$1 > from)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /// How the song feels at [position].
   SongFeeling? feelingAt(Duration position) =>
       _at<SongFeeling?>(feelings, position);

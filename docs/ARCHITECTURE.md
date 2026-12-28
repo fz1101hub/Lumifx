@@ -271,6 +271,15 @@ stream (`max_streams`), spread around the chosen point.
   latency; sudden things (`isSudden`) come in at once, the others softly. A jump of the position never makes up for
   the moments skipped. The lead does not count the speaker's delay for a
   song heard in the room, which is late already.
+- **A cover of one colour** (`isOneColour`: its hues within a fifth of the
+  wheel, or none at all) is only how the song starts. `openPalette` adds
+  the colours beside its own after 20 s, the opposite one after 45 s and
+  the rest of the wheel after 75 s, each step sliding in over 4 s; a
+  chorus brings them all at once, 12 s after the start at the soonest. The
+  time counts from where the song was found, so one joined halfway starts
+  from its cover too, and its own colours are always among the others. A
+  cover of several colours stays as it is. `songLook` slows down as the
+  colours grow, so that each lasts as long.
 - `LightingEffect.followsSong` makes the microphone optional: refused, the
   effect goes on with colours and words.
 - Tests: `test/core/song`, `test/features/song_follower_test.dart`,

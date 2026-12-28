@@ -83,6 +83,9 @@ LightingEffect songLook(
   final tone = feeling == null ? null : _toneOf(feeling);
   final colours = tone == null ? palette : _among(palette, tone.colours);
   final bright = tone?.brightness ?? 1;
+  // Speed is so many times through the palette: with more colours each one
+  // would last less, and a chorus would flicker through them.
+  final pace = math.min(1.0, 4 / math.max(1, colours.length));
   // Without the rhythm the colours alone have to fill the room.
   final (low, high, speed) = switch (mood) {
     SongMood.calm => (0.08, 0.25, 0.02),
@@ -114,7 +117,7 @@ LightingEffect songLook(
           'palette': colours,
           'brightnessMin': low * bright,
           'brightnessMax': math.min(1.0, high * bright),
-          'speed': speed * (tone?.speed ?? 1),
+          'speed': speed * pace * (tone?.speed ?? 1),
         },
       ),
       if (heard && mood != SongMood.calm)

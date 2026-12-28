@@ -104,6 +104,10 @@ build before every store release.
       cover's colours among them. A sad verse before a lively chorus
       changes within a second or so, without a jump. It is an estimate:
       note the songs where it is plainly wrong.
+- [ ] A song whose cover is all of one colour, or black and white: the
+      lights start with it, then take on more colours little by little, all
+      of them at the first chorus (or after 1:15 without words), and the
+      dots on the card grow with them. A colourful cover keeps its own.
 - [ ] Refuse the microphone: the lights follow the colours and the words,
       the card says the rhythm cannot be heard.
 - [ ] Aeroplane mode: "cannot be looked for right now"; back online, the

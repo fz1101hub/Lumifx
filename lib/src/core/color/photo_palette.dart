@@ -107,6 +107,74 @@ List<String> paletteFromRgba(Uint8List rgba, {int count = 5}) {
   return colors.isEmpty ? _plainWhites : colors;
 }
 
+/// Whether [palette] is all of one colour, or of none: its hues lie within a
+/// fifth of the wheel, whites aside.
+bool isOneColour(List<String> palette) {
+  final hues = [for (final (hue, _) in _huesOf(palette)) hue]..sort();
+  if (hues.length < 2) {
+    return true;
+  }
+  var gap = hues.first + 360 - hues.last;
+  for (var i = 1; i < hues.length; i++) {
+    gap = math.max(gap, hues[i] - hues[i - 1]);
+  }
+  return 360 - gap <= 72;
+}
+
+/// The last step of [openPalette].
+const openPaletteSteps = 3;
+
+/// A [palette] of one colour that opens up, a [step] at a time, to the whole
+/// wheel: first the colours beside its own, then the opposite one, then
+/// those in between. Its own are always among them. One of whites starts
+/// from [plainHue]; one that has several colours already stays as it is.
+///
+/// In the order of the wheel, so that a light going from one to the next
+/// never fades to grey on its way.
+List<String> openPalette(
+  List<String> palette,
+  int step, {
+  required double plainHue,
+}) {
+  if (step <= 0 || !isOneColour(palette)) {
+    return palette;
+  }
+  final own = _huesOf(palette);
+  final main = own.isEmpty ? plainHue : own.first.$1;
+  final all = [...own];
+  for (final turn in [
+    ...const [0, 45, 315],
+    if (step > 1) 180,
+    if (step > 2) ...const [110, 250],
+  ]) {
+    final hue = (main + turn) % 360;
+    if (own.every((colour) => _hueDistance(colour.$1, hue) >= 22)) {
+      all.add((hue, _fromHsv(hue, 0.9, 1).toHex()));
+    }
+  }
+  double turnOf((double, String) colour) => (colour.$1 - main + 360) % 360;
+  all.sort((a, b) => turnOf(a).compareTo(turnOf(b)));
+  final coloured = {for (final (_, hex) in own) hex};
+  return [
+    for (final (_, hex) in all) hex,
+    for (final hex in palette)
+      if (!coloured.contains(hex)) hex,
+  ];
+}
+
+/// The colours of [palette] that have a hue to speak of, with it.
+List<(double, String)> _huesOf(List<String> palette) {
+  final result = <(double, String)>[];
+  for (final hex in palette) {
+    final color = LightColor.fromHex(hex);
+    final (hue, saturation, _) = _hsv(color.r, color.g, color.b);
+    if (saturation >= 0.4) {
+      result.add((hue, hex));
+    }
+  }
+  return result;
+}
+
 (double, double, double) _hsv(double r, double g, double b) {
   final high = math.max(r, math.max(g, b));
   final low = math.min(r, math.min(g, b));

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/core/color/light_color.dart';
 import 'package:lumifx/src/core/color/photo_palette.dart';
@@ -83,6 +84,56 @@ void main() {
     expect(paletteFromRgba(_pixels([(10, (0, 0, 0, 255))])),
         ['#FFD7A8', '#FFF4E5']);
     expect(paletteFromRgba(Uint8List(0)), hasLength(2));
+  });
+
+  test('tells a palette of one colour from one of several', () {
+    for (final one in [
+      ['#FF0000'],
+      ['#FF0000', '#FF8000'],
+      ['#FF0020', '#FFFFFF'],
+      ['#FFD7A8', '#FFF4E5'],
+      ['#FF0000', '#FF0080'], // Either side of where the wheel begins.
+      <String>[],
+    ]) {
+      expect(isOneColour(one), isTrue, reason: '$one');
+    }
+    for (final several in [
+      ['#FF0000', '#0000FF'],
+      ['#FF0000', '#A0FF00'],
+      ['#FF0000', '#00FF00', '#0000FF'],
+    ]) {
+      expect(isOneColour(several), isFalse, reason: '$several');
+    }
+  });
+
+  test('a palette of one colour opens up and keeps its own', () {
+    for (var hue = 0; hue < 360; hue += 15) {
+      final own = LightColor.fromHex(
+          HSVColor.fromAHSV(1, hue.toDouble(), 0.8, 1)
+              .toColor()
+              .toARGB32()
+              .toRadixString(16)
+              .substring(2));
+      for (final palette in [
+        [own.toHex()],
+        [own.toHex(), '#FFFFFF'],
+      ]) {
+        expect(openPalette(palette, 0, plainHue: 0), palette);
+        var before = palette;
+        for (var step = 1; step <= openPaletteSteps; step++) {
+          final now = openPalette(palette, step, plainHue: 0);
+          expect(now, containsAll(before), reason: '$palette, $step');
+          expect(now.length, greaterThan(before.length));
+          expect(now.toSet(), hasLength(now.length));
+          expect(now.first, palette.first, reason: 'it still leads');
+          before = now;
+        }
+        expect(before.length, palette.length + 5);
+      }
+    }
+    expect(openPalette(['#FFFFFF'], 3, plainHue: 120).length, 7);
+    const several = ['#FF0000', '#0000FF'];
+    expect(openPalette(several, 3, plainHue: 0), several);
   });
 
   test('never more colours than asked', () {

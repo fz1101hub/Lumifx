@@ -52,8 +52,9 @@ Also done ahead of schedule:
   allows looking for them, lights up the words as they are sung: 80
   things in eight languages, from fire and storms to footsteps and
   colours, but not what is denied ("ain't no sunshine"). Each verse's
-  feeling, estimated on the phone, sets colours and speed. Not yet tried
-  on a real phone.
+  feeling, estimated on the phone, sets colours and speed. A cover of one
+  colour is only the start: more colours come as the song goes on. Not yet
+  tried on a real phone.
 - **Everyday use**: the scenes saved in the Hue app can be recalled from
   Rooms & zones; a sleep timer fades an effect out and switches the lights
   off; a one-time warning and a "soften flashes" mode for photosensitive

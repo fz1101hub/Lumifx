@@ -214,13 +214,14 @@ class _Known extends StatelessWidget {
               if (song.song!.artist.isNotEmpty) Text(song.song!.artist),
               const SizedBox(height: 6),
               ExcludeSemantics(
-                child: Row(
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [
                     for (final hex in song.palette)
                       Container(
                         width: 16,
                         height: 16,
-                        margin: const EdgeInsets.only(right: 6),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: _color(hex),
