@@ -214,19 +214,7 @@ class NotificationLightsChannel(
                     .contains(context.packageName),
             )
             "openAccessSettings" -> {
-                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
-                        Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
-                        ComponentName(context, NotificationLightsService::class.java).flattenToString(),
-                    )
-                } else {
-                    Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                }
-                try {
-                    activity.startActivity(intent)
-                } catch (e: Exception) {
-                    activity.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                }
+                openAccessSettings(activity)
                 result.success(null)
             }
             "apps" -> worker.execute {
@@ -268,5 +256,24 @@ class NotificationLightsChannel(
     fun dispose() {
         channel.setMethodCallHandler(null)
         worker.shutdown()
+    }
+
+    companion object {
+        /** Where Android gives an app notification access: ours at once, if it can. */
+        fun openAccessSettings(activity: Activity) {
+            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
+                    Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+                    ComponentName(activity, NotificationLightsService::class.java).flattenToString(),
+                )
+            } else {
+                Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+            }
+            try {
+                activity.startActivity(intent)
+            } catch (e: Exception) {
+                activity.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            }
+        }
     }
 }

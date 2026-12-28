@@ -23,6 +23,7 @@ class MusicSyncController extends ChangeNotifier {
     this._input, {
     DateTime Function()? clock,
     this.stallTimeout = const Duration(milliseconds: 1500),
+    this.muteAfter = const Duration(seconds: 5),
   }) : _clock = clock ?? DateTime.now;
 
   final AudioInput _input;
@@ -45,6 +46,33 @@ class MusicSyncController extends ChangeNotifier {
   /// cancelled; pending operations are chained so callers never overlap.
   int _generation = 0;
   Future<void>? _pending;
+
+  /// Given the sound itself as it comes, for whoever recognises songs.
+  void Function(Uint8List pcm, int sampleRate)? onSound;
+
+  /// Absolute silence, not a quiet room, for this long: an app that keeps
+  /// its sound from being captured gives nothing but zeros.
+  final Duration muteAfter;
+  DateTime? _muteSince;
+
+  /// Whether nothing at all comes from what is listened to.
+  bool get isMute {
+    final since = _muteSince;
+    return isListening &&
+        since != null &&
+        _clock().difference(since) >= muteAfter;
+  }
+
+  void _hear(Uint8List chunk) {
+    onSound?.call(chunk, _input.sampleRate);
+    for (final byte in chunk) {
+      if (byte != 0) {
+        _muteSince = null;
+        return;
+      }
+    }
+    _muteSince ??= _clock();
+  }
 
   /// Multiplies levels; 1 is neutral.
   double sensitivity = 1.0;
@@ -146,6 +174,7 @@ class MusicSyncController extends ChangeNotifier {
           if (generation != _generation) {
             return;
           }
+          _hear(chunk);
           if (analyzer.addPcm16(chunk)) {
             _features = analyzer.features;
             _featuresAt = _clock();
@@ -174,6 +203,7 @@ class MusicSyncController extends ChangeNotifier {
         }
       });
       _armStallTimer();
+      _muteSince = _clock();
       _setStatus(MusicSyncStatus.listening);
     } on Object {
       if (!cancelled()) {
@@ -225,6 +255,7 @@ class MusicSyncController extends ChangeNotifier {
     _stallTimer?.cancel();
     _stallTimer = Timer(stallTimeout, () {
       if (_status == MusicSyncStatus.listening) {
+        _muteSince ??= _clock();
         _features = AudioFeatures.silent;
         _featuresAt = _clock();
         _remember();

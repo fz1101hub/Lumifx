@@ -1,0 +1,322 @@
+import 'dart:typed_data';
+
+import 'package:fake_async/fake_async.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lumifx/src/core/effects/effect_event.dart';
+import 'package:lumifx/src/core/effects/engine/effect_player.dart';
+import 'package:lumifx/src/core/effects/engine/light_output.dart';
+import 'package:lumifx/src/core/song/lyrics_source.dart';
+import 'package:lumifx/src/core/song/song.dart';
+import 'package:lumifx/src/core/song/song_map.dart';
+import 'package:lumifx/src/core/song/song_words.dart';
+import 'package:lumifx/src/features/effects/catalog/builtin_interactive.dart';
+import 'package:lumifx/src/features/song/song_follower.dart';
+import 'package:lumifx/src/features/song/song_looks.dart';
+
+import '../support/fake_songs.dart';
+
+Duration s(num seconds) => Duration(microseconds: (seconds * 1e6).round());
+
+SongMoment moment(num at, SongThing thing, [num length = 3]) =>
+    SongMoment(s(at), s(length), thing);
+
+const fire =
+    Song(title: 'Fire', artist: 'Someone', duration: Duration(minutes: 3));
+const rain =
+    Song(title: 'Rain', artist: 'Someone', duration: Duration(minutes: 3));
+
+class _Stage {
+  _Stage(this.time, {bool access = true, this.lead = Duration.zero})
+      : phone = FakeNowPlaying(access: access),
+        lyrics = FakeLyrics({
+          'Fire': SongMap(moments: [
+            moment(10, SongThing.fire),
+            moment(20, SongThing.rain),
+            moment(21, SongThing.storm),
+          ], parts: [
+            (Duration.zero, SongPart.verse),
+            (s(15), SongPart.chorus),
+          ]),
+        }) {
+    follower = SongFollower(
+      source: phone,
+      lyrics: lyrics,
+      recogniser: recogniser,
+      clock: now,
+      paletteOf: (cover) async => ['#0000FF', '#00FF00'],
+    )..allow(words: true, listening: false);
+  }
+
+  final FakeAsync time;
+  final FakeNowPlaying phone;
+  final FakeLyrics lyrics;
+  final recogniser = FakeSongRecogniser();
+  final Duration lead;
+  late final SongFollower follower;
+  bool hears = true;
+  final player = EffectPlayer(
+    effect: followSong,
+    lightIds: const ['a', 'b', 'c'],
+    output: const NullLightOutput(),
+  );
+
+  DateTime now() => DateTime(2026).add(time.elapsed);
+
+  void start() {
+    follower.start(player, lead: (_) => lead, hears: () => hears);
+    time.flushMicrotasks();
+  }
+
+  void play(Song song, {num at = 0, bool playing = true, Uint8List? cover}) {
+    phone.play(NowPlaying(
+      song: song,
+      position: s(at),
+      at: now(),
+      playing: playing,
+      cover: cover,
+    ));
+    time.flushMicrotasks();
+  }
+
+  /// The player goes by a stopwatch, which no test can hurry: moved by
+  /// hand.
+  void wait(num seconds) {
+    const step = Duration(milliseconds: 50);
+    for (var left = s(seconds); left > Duration.zero; left -= step) {
+      time.elapse(step);
+      player.advance(step);
+    }
+  }
+
+  String get look => player.effect.id;
+  String? get over => player.over?.id;
+}
+
+void main() {
+  void stage(String name, void Function(_Stage stage) body,
+          {bool access = true, Duration lead = Duration.zero}) =>
+      test(
+          name,
+          () => fakeAsync((time) {
+                final stage = _Stage(time, access: access, lead: lead)..start();
+                body(stage);
+                stage.follower.stop();
+                time.flushMicrotasks();
+              }));
+
+  stage('a word lights up as it is sung', (it) {
+    it.play(fire, at: 5);
+    expect(it.follower.words, SongWords.looking);
+    it.wait(1.5);
+    expect(it.lyrics.asked, [fire]);
+    expect(it.follower.words, SongWords.found);
+    expect(it.look, 'gen:song:verse');
+    it.wait(3.2); // 9.7
+    expect(it.over, isNull);
+    it.wait(0.4); // 10.1
+    expect(it.over, 'gen:word:fire');
+    expect(it.follower.thing, SongThing.fire);
+    it.wait(4); // 14.1
+    expect(it.over, isNull);
+    expect(it.follower.thing, isNull);
+    it.wait(1.2);
+    expect(it.look, 'gen:song:chorus');
+  });
+
+  stage('ahead of the word by what the lamps take', (it) {
+    it.play(fire, at: 5);
+    it.wait(4); // 9
+    expect(it.over, isNull);
+    it.wait(0.5); // 9.5, seen half a second later
+    expect(it.over, 'gen:word:fire');
+  }, lead: const Duration(milliseconds: 500));
+
+  stage('moved to another point, nothing sung before it lights up', (it) {
+    it.play(fire, at: 1);
+    it.wait(1.5);
+    it.play(fire, at: 30);
+    it.wait(1);
+    expect(it.over, isNull);
+    // And back: the fire again.
+    it.play(fire, at: 9.5);
+    it.wait(1);
+    expect(it.over, 'gen:word:fire');
+    it.play(fire, at: 5);
+    it.wait(2);
+    expect(it.over, isNull);
+  });
+
+  stage('paused, the lights rest where they are', (it) {
+    it.play(fire, at: 5);
+    it.wait(2);
+    it.play(fire, at: 9.9, playing: false);
+    it.wait(10);
+    expect(it.over, isNull);
+    expect(it.look, 'gen:song:calm');
+    it.play(fire, at: 9.7);
+    it.wait(1);
+    expect(it.over, 'gen:word:fire');
+    expect(it.look, 'gen:song:verse');
+  });
+
+  stage('one light at a time, the last word sung', (it) {
+    it.play(fire, at: 15);
+    it.wait(5.5);
+    expect(it.over, 'gen:word:rain');
+    it.wait(1);
+    expect(it.over, 'gen:word:storm');
+  });
+
+  stage('the next song starts afresh', (it) {
+    it.play(fire, at: 5);
+    it.wait(5.5);
+    expect(it.over, 'gen:word:fire');
+    it.play(rain);
+    it.wait(1.7);
+    expect(it.over, isNull);
+    expect(it.follower.words, SongWords.none);
+    expect(it.look, 'gen:song:plain');
+    // Known by now: not asked again.
+    it.play(fire);
+    expect(it.follower.words, SongWords.found);
+    it.wait(2);
+    expect(it.lyrics.asked, [fire, rain]);
+  });
+
+  stage('songs skipped past are not looked for', (it) {
+    for (var i = 0; i < 5; i++) {
+      it.play(Song(title: 'Song $i', artist: 'Someone'));
+      it.wait(0.3);
+    }
+    it.wait(2);
+    expect(it.lyrics.asked, [const Song(title: 'Song 4', artist: 'Someone')]);
+  });
+
+  stage('not allowed, nothing is asked', (it) {
+    it.follower.allow(words: false, listening: false);
+    it.play(fire, at: 5);
+    it.wait(6);
+    expect(it.lyrics.asked, isEmpty);
+    expect(it.follower.words, SongWords.off);
+    expect(it.over, isNull);
+    expect(it.look, 'gen:song:plain');
+    it.follower.allow(words: true, listening: false);
+    it.wait(2);
+    expect(it.lyrics.asked, [fire]);
+  });
+
+  stage('a busy service is asked again later, not for ever', (it) {
+    it.lyrics.fails =
+        const LyricsUnavailable('busy', wait: Duration(seconds: 30));
+    it.play(fire, at: 5);
+    it.wait(2);
+    expect(it.follower.words, SongWords.unavailable);
+    it.wait(20);
+    expect(it.lyrics.asked, hasLength(1));
+    it.wait(200);
+    expect(it.lyrics.asked, hasLength(3));
+  });
+
+  stage('takes the colours of the cover, or some of its own', (it) {
+    it.play(fire);
+    final own = it.follower.palette;
+    expect(own, paletteOfSong(fire));
+    expect(own, isNot(paletteOfSong(rain)));
+    it.play(fire, cover: Uint8List(3));
+    it.wait(0.2);
+    expect(it.follower.palette, ['#0000FF', '#00FF00']);
+    expect(it.player.effect.events.first.parameters['palette'],
+        ['#0000FF', '#00FF00']);
+    it.play(rain);
+    expect(it.follower.palette, paletteOfSong(rain));
+  });
+
+  stage('without the rhythm the colours fill the room', (it) {
+    bool rhythm() => it.player.effect.events
+        .any((event) => event.type == EffectEventTypes.music);
+    it.play(rain);
+    it.wait(0.2);
+    expect(rhythm(), isTrue);
+    it.hears = false;
+    it.wait(0.2);
+    expect(rhythm(), isFalse);
+  });
+
+  stage('words timed on another version can be moved', (it) {
+    it.play(fire, at: 5);
+    it.wait(1.5);
+    it.follower.setNudge(const Duration(seconds: 2));
+    it.wait(4); // 10.5
+    expect(it.over, isNull);
+    it.wait(1.6); // 12.1
+    expect(it.over, 'gen:word:fire');
+    it.play(rain);
+    expect(it.follower.nudge, Duration.zero);
+    it.play(fire);
+    expect(it.follower.nudge, const Duration(seconds: 2));
+  });
+
+  stage('waits for access, then goes by itself', (it) {
+    expect(it.follower.hasAccess, isFalse);
+    expect(it.phone.watched, isFalse);
+    it.follower.askAccess();
+    it.wait(2.5);
+    expect(it.follower.hasAccess, isTrue);
+    it.play(fire);
+    expect(it.follower.song, fire);
+  }, access: false);
+
+  stage('hears the songs the phone does not know of', (it) {
+    it.follower.allow(words: true, listening: true);
+    it.time.flushMicrotasks();
+    expect(it.recogniser.listening, isTrue);
+    it.recogniser.recognise('Fire', at: s(8));
+    it.time.flushMicrotasks();
+    expect(it.follower.song!.title, 'Fire');
+    it.wait(2.4);
+    expect(it.over, 'gen:word:fire');
+    // The phone itself plays: that is the one.
+    it.play(rain);
+    expect(it.follower.song, rain);
+    it.play(rain, playing: false);
+    expect(it.follower.song!.title, 'Fire');
+  });
+
+  stage('stopped, it lets go of everything', (it) {
+    it.play(fire, at: 5);
+    it.wait(1.5);
+    it.follower.stop();
+    expect(it.phone.watched, isFalse);
+    expect(it.follower.song, isNull);
+    final look = it.look;
+    it.wait(20);
+    expect(it.look, look);
+    expect(it.over, isNull);
+  });
+
+  test('every word has a light that is seen at once', () {
+    for (final thing in SongThing.values) {
+      final player = EffectPlayer(
+        effect: songLook(SongMood.plain, const ['#808080'], heard: false),
+        lightIds: const ['a', 'b', 'c', 'd', 'e'],
+        output: const NullLightOutput(),
+      )..advance(s(1));
+      final before = player.currentFrames;
+      player.showOver(thingLook(thing), length: s(6));
+      var change = 0.0;
+      for (var i = 0; i < 20; i++) {
+        player.advance(s(0.04));
+        for (final (k, frame) in player.currentFrames.indexed) {
+          final now = frame.color, then = before[k].color;
+          final moved = (now.r * frame.brightness -
+                      then.r * before[k].brightness)
+                  .abs() +
+              (now.g * frame.brightness - then.g * before[k].brightness).abs() +
+              (now.b * frame.brightness - then.b * before[k].brightness).abs();
+          change = moved > change ? moved : change;
+        }
+      }
+      expect(change, greaterThan(0.15), reason: thing.name);
+    }
+  });
+}

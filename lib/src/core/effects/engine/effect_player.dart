@@ -150,6 +150,83 @@ class EffectPlayer {
     }
   }
 
+  EffectRenderer? _over;
+  Duration _overLength = Duration.zero;
+  Duration _overElapsed = Duration.zero;
+  Duration _overAttack = Duration.zero;
+  Duration _overRelease = Duration.zero;
+
+  /// What the lights showed when another effect was laid over: a red that
+  /// becomes yellow does not pass through what is underneath.
+  List<LightFrame>? _overFrom;
+
+  /// Lays [effect] over the one playing for [length] of wall time, coming
+  /// in over [attack] and leaving over [release]; the one underneath goes
+  /// on. Another one takes its place.
+  void showOver(
+    LightingEffect effect, {
+    required Duration length,
+    Duration attack = const Duration(milliseconds: 200),
+    Duration release = const Duration(milliseconds: 1200),
+  }) {
+    _overFrom = _over == null || _rendered.isEmpty ? null : _rendered;
+    _over = EffectRenderer(
+      effect,
+      slotCount: lightIds.length,
+      seed: _seed + effect.id.hashCode,
+      controls: _renderer.controls,
+    );
+    _overLength = length;
+    _overElapsed = Duration.zero;
+    _overAttack = attack;
+    _overRelease = release;
+  }
+
+  /// Takes away what [showOver] shows.
+  void clearOver() {
+    final left = _overLength - _overElapsed;
+    if (_over != null && left > _overRelease) {
+      _overLength = _overElapsed + _overRelease;
+    }
+  }
+
+  /// The effect [showOver] shows now, if any.
+  LightingEffect? get over => _over?.effect;
+
+  /// The last frames of the effects alone, before any flash or softening.
+  List<LightFrame> _rendered = const [];
+
+  List<LightFrame> _withOver(List<LightFrame> under, Duration wallTime) {
+    final over = _over;
+    if (over == null) {
+      return under;
+    }
+    _overElapsed += wallTime;
+    if (_overElapsed >= _overLength) {
+      _over = null;
+      _overFrom = null;
+      return under;
+    }
+    double part(Duration of, Duration whole) => whole <= Duration.zero
+        ? 1
+        : (of.inMicroseconds / whole.inMicroseconds).clamp(0.0, 1.0);
+    final top = over.render(_overElapsed, audio: audio?.call());
+    final arrived = part(_overElapsed, _overAttack);
+    final stays = part(_overLength - _overElapsed, _overRelease);
+    final from = _overFrom;
+    if (arrived >= 1) {
+      _overFrom = null;
+    }
+    return [
+      for (var i = 0; i < under.length; i++)
+        blendFrames(
+          under[i],
+          blendFrames(from?[i] ?? under[i], top[i], arrived),
+          stays,
+        ),
+    ];
+  }
+
   PlaybackState get state => _state;
   Duration get position => _effectTime;
   List<LightFrame> get currentFrames => _current;
@@ -184,7 +261,10 @@ class EffectPlayer {
   }
 
   EffectControls get controls => _renderer.controls;
-  set controls(EffectControls value) => _renderer.controls = value;
+  set controls(EffectControls value) {
+    _renderer.controls = value;
+    _over?.controls = value;
+  }
 
   void play() {
     if (_state == PlaybackState.playing || _disposed) {
@@ -266,6 +346,7 @@ class EffectPlayer {
         _fadeFrom = null;
       }
     }
+    rendered = _rendered = _withOver(rendered, wallTime);
     final flash = _flash;
     if (flash != null) {
       _flashElapsed += wallTime;

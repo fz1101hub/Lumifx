@@ -43,6 +43,12 @@ import WidgetKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LumiFXFiles") {
       FilesBridge.register(with: registrar)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LumiFXNowPlaying") {
+      NowPlayingBridge.register(with: registrar)
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LumiFXSongEar") {
+      SongEarBridge.register(with: registrar)
+    }
   }
 }
 

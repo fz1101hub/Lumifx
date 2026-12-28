@@ -17,6 +17,9 @@ import '../../core/hue/hue_models.dart';
 import '../../core/hue/hue_exceptions.dart';
 import '../../core/hue/hue_schedules.dart';
 import '../../core/screen_wake.dart';
+import '../../core/song/lyrics_source.dart';
+import '../../core/song/now_playing_source.dart';
+import '../../core/song/song_ear.dart';
 import '../../core/sound/melody.dart';
 import '../../core/sound/sound_player.dart';
 import '../../core/problems.dart';
@@ -24,6 +27,7 @@ import '../../core/sound/soundscape.dart';
 import '../bridge/bridge_controller.dart';
 import '../library/preferences_controller.dart';
 import '../music/music_sync_controller.dart';
+import '../song/song_follower.dart';
 import '../tv/camera_input.dart';
 import '../tv/tv_sync_controller.dart';
 import '../playlists/playlist.dart';
@@ -64,6 +68,9 @@ enum PlaybackNoticeKind {
   phoneAudioDenied,
   phoneAudioFailed,
   phoneAudioStopped,
+
+  /// Something plays, but its app keeps the sound from being captured.
+  phoneAudioBlocked,
 
   /// The stream ended on its own; [PlaybackNotice.error] says why, when
   /// known.
@@ -125,11 +132,20 @@ class PlaybackController extends ChangeNotifier {
     AudioInput? phoneAudioInput,
     ScreenWake screenWake = const NoScreenWake(),
     this.sleepFade = const Duration(seconds: 20),
+    this.muteAfter = const Duration(seconds: 5),
     LightingEffect? Function(String id)? resolveEffect,
     math.Random? random,
     SoundPlayer sound = const NoSoundPlayer(),
     CameraInput camera = const NoCameraInput(),
+    NowPlayingSource nowPlaying = const NoNowPlaying(),
+    LyricsSource lyrics = const NoLyrics(),
+    SongRecogniser songRecogniser = const NoSongRecogniser(),
   })  : _effect = effect,
+        song = SongFollower(
+          source: nowPlaying,
+          lyrics: lyrics,
+          recogniser: songRecogniser,
+        ),
         _camera = camera,
         _sound = sound,
         _resolveEffect = resolveEffect ?? ((_) => null),
@@ -144,7 +160,11 @@ class PlaybackController extends ChangeNotifier {
         _defaults = preferences.defaultControls {
     _bridge.addListener(_onBridgeChanged);
     _preferences.addListener(_onPreferencesChanged);
+    _allowSong();
   }
+
+  /// What is known of the song that plays, and the lights that follow it.
+  final SongFollower song;
 
   LightingEffect _effect;
   final BridgeController _bridge;
@@ -155,6 +175,9 @@ class PlaybackController extends ChangeNotifier {
 
   /// How long the sleep timer takes to fade the lights to black.
   final Duration sleepFade;
+
+  /// How long the phone's audio may give nothing before it is looked into.
+  final Duration muteAfter;
 
   /// Finds a playlist's effects by id (built-in and the user's own).
   final LightingEffect? Function(String id) _resolveEffect;
@@ -1011,6 +1034,9 @@ class PlaybackController extends ChangeNotifier {
       return;
     }
     _effect = next;
+    if (!next.followsSong) {
+      song.stop();
+    }
     _offAtEnd = false;
     _player?.controls = _playerControls(_controls);
     final player = _player;
@@ -1034,6 +1060,7 @@ class PlaybackController extends ChangeNotifier {
       return;
     }
     player.crossfadeTo(effectToPlay, over: _fadeInto(next, crossfade));
+    _matchSong();
     _watchEnd();
     _startSound(player);
     if (_status == PlaybackStatus.paused && _soundPlaying) {
@@ -1607,25 +1634,103 @@ class PlaybackController extends ChangeNotifier {
       final input = source == MusicSource.phoneAudio
           ? _phoneAudioInput ?? _audioInput
           : _audioInput;
-      music = _music = MusicSyncController(input)..sensitivity = _sensitivity;
+      music = _music = MusicSyncController(input, muteAfter: muteAfter)
+        ..sensitivity = _sensitivity;
       _musicSourceInUse = source;
       music.addListener(_onMusicChanged);
     }
+    // Only the microphone hears what the phone does not know of.
+    music.onSound = effect.followsSong && source == MusicSource.microphone
+        ? song.ear.hear
+        : null;
     await music.start();
-    switch (music.status) {
-      case MusicSyncStatus.listening:
-        return true;
-      case MusicSyncStatus.denied:
-        _notice(PlaybackNotice(source == MusicSource.phoneAudio
-            ? PlaybackNoticeKind.phoneAudioDenied
-            : PlaybackNoticeKind.microphoneDenied));
-      default:
-        _notice(PlaybackNotice(source == MusicSource.phoneAudio
-            ? PlaybackNoticeKind.phoneAudioFailed
-            : PlaybackNoticeKind.microphoneFailed));
+    // A song has its colours and its words without the rhythm too.
+    final needed = !effect.followsSong;
+    if (music.status == MusicSyncStatus.listening) {
+      _watchForMute(music, source);
+      return true;
     }
-    return false;
+    final denied = music.status == MusicSyncStatus.denied;
+    if (needed || !_toldNoRhythm) {
+      _toldNoRhythm = _toldNoRhythm || !needed;
+      _notice(PlaybackNotice(switch (source) {
+        MusicSource.phoneAudio => denied
+            ? PlaybackNoticeKind.phoneAudioDenied
+            : PlaybackNoticeKind.phoneAudioFailed,
+        MusicSource.microphone => denied
+            ? PlaybackNoticeKind.microphoneDenied
+            : PlaybackNoticeKind.microphoneFailed,
+      }));
+    }
+    return !needed;
   }
+
+  /// Said once: whoever would rather not be listened to is not asked why
+  /// at every song.
+  bool _toldNoRhythm = false;
+
+  Timer? _muteWatch;
+
+  /// Whether the music that plays cannot be captured: its app does not let
+  /// others hear it.
+  bool get isAudioBlocked => _audioBlocked;
+  bool _audioBlocked = false;
+
+  /// Looks whether nothing comes from the phone's audio while something
+  /// plays: the lights would stay still, and no one would know why.
+  void _watchForMute(MusicSyncController music, MusicSource source) {
+    _muteWatch?.cancel();
+    _muteWatch = null;
+    final input = _phoneAudioInput;
+    if (source != MusicSource.phoneAudio || input is! SoundCheck) {
+      _audioBlocked = false;
+      return;
+    }
+    final check = input as SoundCheck;
+    _muteWatch = Timer.periodic(muteAfter * 0.4, (timer) async {
+      if (!identical(music, _music) || !music.isListening) {
+        timer.cancel();
+        return;
+      }
+      if (!music.isMute) {
+        if (_audioBlocked) {
+          _audioBlocked = false;
+          _notify();
+        }
+        return;
+      }
+      if (_audioBlocked || !await check.isSoundPlaying()) {
+        return;
+      }
+      if (!_audioBlocked && identical(music, _music) && music.isMute) {
+        _audioBlocked = true;
+        _notice(const PlaybackNotice(PlaybackNoticeKind.phoneAudioBlocked));
+        _notify();
+      }
+    });
+  }
+
+  /// Follows the song, or no longer.
+  void _matchSong() {
+    final player = _player;
+    if (player == null ||
+        !_effect.followsSong ||
+        _status != PlaybackStatus.playing) {
+      song.stop();
+      return;
+    }
+    song.start(
+      player,
+      // What the room hears is late already, with a slow speaker.
+      lead: (heard) => heard ? player.output.latency : player.lead,
+      hears: () => (_music?.isListening ?? false) && !_music!.isMute,
+    );
+  }
+
+  void _allowSong() => song.allow(
+        words: _preferences.songWords,
+        listening: _preferences.songListen,
+      );
 
   /// Opens the camera for TV Sync.
   Future<bool> _startWatching() async {
@@ -1658,6 +1763,9 @@ class PlaybackController extends ChangeNotifier {
 
   /// Closes the microphone and the camera.
   Future<void> _stopInputs() async {
+    _muteWatch?.cancel();
+    _muteWatch = null;
+    _audioBlocked = false;
     await Future.wait([
       if (_music case final music?) music.stop(),
       if (_tv case final tv?) tv.stop(),
@@ -1668,6 +1776,7 @@ class PlaybackController extends ChangeNotifier {
     if (identical(_music, music)) {
       _music = null;
       _musicSourceInUse = null;
+      _audioBlocked = false;
     }
     music.removeListener(_onMusicChanged);
     await music.stop();
@@ -1769,6 +1878,7 @@ class PlaybackController extends ChangeNotifier {
     _player?.softFlashes = softFlashes;
     _player?.soundDelay = _preferences.soundDelay;
     _applySoundPreferences();
+    _allowSong();
     final defaults = _preferences.defaultControls;
     if (defaults != _defaults) {
       // New defaults from Settings apply from now on.
@@ -1812,6 +1922,7 @@ class PlaybackController extends ChangeNotifier {
 
   void _setStatus(PlaybackStatus status) {
     _status = status;
+    _matchSong();
     _bridge.patient = status != PlaybackStatus.idle && selectedTarget != null;
     _notify();
   }
@@ -1851,6 +1962,7 @@ class PlaybackController extends ChangeNotifier {
       tv?.dispose();
     }));
     unawaited(_notices.close());
+    song.dispose();
     super.dispose();
   }
 

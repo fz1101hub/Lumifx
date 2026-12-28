@@ -46,6 +46,7 @@ void main() {
       expect(things('Ich weiß nicht', 'de'), isEmpty);
       expect(things('Me llama', 'es'), isEmpty);
       expect(things('Tonight we ride', 'en'), isEmpty);
+      expect(things('And then you rose', 'en'), isEmpty);
       expect(things('Fireplaces and starters', 'en'), isEmpty);
       expect(things('月曜日の空気', 'ja'), isEmpty);
       // A mare is no sea in English, nor is "or" gold.

@@ -14,6 +14,7 @@ class MainActivity : FlutterActivity() {
     private var calendar: CalendarChannel? = null
     private var homeAway: HomeAwayChannel? = null
     private var files: FilesChannel? = null
+    private var nowPlaying: NowPlayingChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -26,6 +27,7 @@ class MainActivity : FlutterActivity() {
         calendar = CalendarChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         homeAway = HomeAwayChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         files = FilesChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+        nowPlaying = NowPlayingChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         // The home-screen widget's content: stored, then every widget redrawn.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.lumifx/widgets")
             .setMethodCallHandler { call, result ->
@@ -89,6 +91,8 @@ class MainActivity : FlutterActivity() {
         homeAway = null
         files?.dispose()
         files = null
+        nowPlaying?.dispose()
+        nowPlaying = null
         super.onDestroy()
     }
 }

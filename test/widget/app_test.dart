@@ -3822,7 +3822,7 @@ void main() {
 
     await tester.tap(find.text('Interactive'));
     await tester.pumpAndSettle();
-    expect(find.text('Spectrum'), findsOneWidget);
+    expect(find.text('Follow the Song'), findsOneWidget);
     await tester.tap(find.text('Beat Pulse'));
     await tester.pumpAndSettle();
     expect(find.text('Sensitivity'), findsOneWidget);

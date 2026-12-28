@@ -78,6 +78,8 @@ class PreferencesController extends ChangeNotifier {
   Map<String, String> _variants = const {};
   Map<String, List<String>> _excludedLights = const {};
   MusicSource _musicSource = MusicSource.microphone;
+  bool _songWords = false;
+  bool _songListen = false;
   List<Playlist> _playlists = const [];
   List<UserScene> _userScenes = const [];
   List<UserStory> _userStories = const [];
@@ -109,6 +111,14 @@ class PreferencesController extends ChangeNotifier {
   /// the platform can capture it (the player falls back to the
   /// microphone elsewhere).
   MusicSource get musicSource => _musicSource;
+
+  /// Whether the title and artist of the song that plays may be sent to
+  /// look for when its words are sung. Off until someone says yes.
+  bool get songWords => _songWords;
+
+  /// Whether songs may be recognised by their sound in the room: a
+  /// fingerprint of it is sent. Off until someone says yes.
+  bool get songListen => _songListen;
 
   /// The user's playlists, in the order they were created.
   List<Playlist> get playlists => _playlists;
@@ -1247,6 +1257,8 @@ class PreferencesController extends ChangeNotifier {
       }
       _bedtimeBrightness = _unit(bedtime['brightness'], 0.6).clamp(0.1, 1.0);
     }
+    _songWords = json['songWords'] == true;
+    _songListen = json['songListen'] == true;
     _musicSource = MusicSource.values.asNameMap()[json['musicSource']] ??
         MusicSource.microphone;
     final scenes = json['userScenes'];
@@ -1575,6 +1587,16 @@ class PreferencesController extends ChangeNotifier {
     return _changed();
   }
 
+  Future<void> setSongWords(bool value) {
+    _songWords = value;
+    return _changed();
+  }
+
+  Future<void> setSongListen(bool value) {
+    _songListen = value;
+    return _changed();
+  }
+
   Future<void> setLightExcluded(
     String groupId,
     String lightId,
@@ -1693,6 +1715,8 @@ class PreferencesController extends ChangeNotifier {
           'brightness': _bedtimeBrightness,
         },
         'musicSource': _musicSource.name,
+        'songWords': _songWords,
+        'songListen': _songListen,
         'playlists': [for (final p in _playlists) p.toJson()],
         'userScenes': [for (final s in _userScenes) s.toJson()],
         'userStories': [for (final s in _userStories) s.toJson()],

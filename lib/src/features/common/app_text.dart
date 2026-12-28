@@ -80,6 +80,7 @@ String describePlaybackNotice(AppLocalizations l10n, PlaybackNotice notice) =>
       PlaybackNoticeKind.phoneAudioDenied => l10n.noticePhoneAudioDenied,
       PlaybackNoticeKind.phoneAudioFailed => l10n.noticePhoneAudioFailed,
       PlaybackNoticeKind.phoneAudioStopped => l10n.noticePhoneAudioStopped,
+      PlaybackNoticeKind.phoneAudioBlocked => l10n.noticePhoneAudioBlocked,
       PlaybackNoticeKind.streamEnded => switch (notice.error) {
           HueException() ||
           DtlsException() =>
@@ -138,6 +139,7 @@ extension EffectText on AppLocalizations {
         'meteor_shower' => effectNameMeteorShower,
         'dinosaur_valley' => effectNameDinosaurValley,
         'deep_sea_glow' => effectNameDeepSeaGlow,
+        LightingEffect.songEffectId => effectNameFollowSong,
         'beat_pulse' => effectNameBeatPulse,
         'party_chase' => effectNamePartyChase,
         'spectrum' => effectNameSpectrum,
@@ -215,6 +217,7 @@ extension EffectText on AppLocalizations {
         'meteor_shower' => effectDescriptionMeteorShower,
         'dinosaur_valley' => effectDescriptionDinosaurValley,
         'deep_sea_glow' => effectDescriptionDeepSeaGlow,
+        LightingEffect.songEffectId => effectDescriptionFollowSong,
         'beat_pulse' => effectDescriptionBeatPulse,
         'party_chase' => effectDescriptionPartyChase,
         'spectrum' => effectDescriptionSpectrum,

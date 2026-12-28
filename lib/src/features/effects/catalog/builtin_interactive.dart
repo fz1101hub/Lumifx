@@ -88,6 +88,22 @@ final moodGlow = _musicEffect(
   },
 );
 
+/// Follows the song the phone plays: what shows until one is known. See
+/// `song_looks.dart` for what comes after.
+final followSong = _musicEffect(
+  id: LightingEffect.songEffectId,
+  name: 'Follow the Song',
+  description: 'Knows which song plays: takes the colours of its cover and '
+      'its rhythm, and lights up the words it sings.',
+  background: const ['#2A1636', '#14243A', '#3A2018'],
+  parameters: {
+    'mode': 'energy',
+    'palette': <String>['#FF6A2B', '#FF3D7F', '#9B5CFF', '#3DA8FF'],
+    'decay': 0.5,
+    'brightnessMin': 0.1,
+  },
+);
+
 /// TV Sync: the phone's camera watches the TV and the lights take its
 /// colours, left to right. A dim warm glow shows until the first frame.
 final tvSync = LightingEffect(
@@ -120,6 +136,7 @@ final tvSync = LightingEffect(
 );
 
 final builtinInteractive = <LightingEffect>[
+  followSong,
   beatPulse,
   partyChase,
   spectrum,

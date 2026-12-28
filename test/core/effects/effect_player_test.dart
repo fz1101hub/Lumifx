@@ -39,6 +39,68 @@ const _sweep = LightingEffect(
 
 void main() {
   group('EffectPlayer', () {
+    test('another effect laid over comes, stays and goes', () {
+      LightingEffect still(String color) => LightingEffect(
+            id: color,
+            name: color,
+            kind: EffectKind.scene,
+            events: [
+              EffectEvent(
+                at: Duration.zero,
+                duration: const Duration(minutes: 1),
+                type: EffectEventTypes.ambientPalette,
+                parameters: {
+                  'palette': [color],
+                  'brightnessMin': 1.0,
+                  'brightnessMax': 1.0,
+                },
+              ),
+            ],
+          );
+      final player = EffectPlayer(
+        effect: still('#0000FF'),
+        lightIds: const ['a', 'b'],
+        output: _RecordingOutput(),
+      );
+      LightColor after(int ms) {
+        player.advance(Duration(milliseconds: ms));
+        return player.currentFrames.first.color;
+      }
+
+      expect(after(100).b, 1);
+      player.showOver(still('#FF0000'),
+          length: const Duration(seconds: 3),
+          attack: const Duration(milliseconds: 200),
+          release: const Duration(seconds: 1));
+      expect(after(100).r, closeTo(0.5, 0.01));
+      expect(after(200).r, 1);
+      expect(after(1000).b, 0);
+
+      // Red to green, without the blue underneath showing between them.
+      player.showOver(still('#00FF00'),
+          length: const Duration(seconds: 3),
+          attack: const Duration(milliseconds: 200),
+          release: const Duration(seconds: 1));
+      final between = after(100);
+      expect(between.r, closeTo(0.5, 0.01));
+      expect(between.g, closeTo(0.5, 0.01));
+      expect(between.b, 0);
+      expect(after(1000).g, 1);
+      expect(player.over, isNotNull);
+      expect(after(1400).b, closeTo(0.5, 0.01), reason: 'going');
+      expect(after(600).b, 1);
+      expect(player.over, isNull);
+
+      player
+        ..showOver(still('#FF0000'),
+            length: const Duration(seconds: 30),
+            release: const Duration(seconds: 1))
+        ..advance(const Duration(seconds: 2))
+        ..clearOver();
+      expect(after(500).b, closeTo(0.5, 0.01));
+      expect(after(600).b, 1);
+    });
+
     test('a flash shows at once over the effect, then fades away', () {
       final output = _RecordingOutput();
       final player = EffectPlayer(

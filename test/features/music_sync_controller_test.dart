@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/features/music/music_sync_controller.dart';
 
@@ -19,6 +21,33 @@ void main() {
     expect(input.stopped, isTrue);
     expect(music.status, MusicSyncStatus.idle);
     expect(music.features.beatCount, 0);
+  });
+
+  test('tells an app that keeps its sound to itself from a quiet song',
+      () async {
+    var now = DateTime(2026);
+    final input = FakeAudioInput(pcm: Uint8List(8192));
+    final music = MusicSyncController(input, clock: () => now);
+    var given = 0;
+    music.onSound = (pcm, rate) => given += pcm.length;
+    await music.start();
+    await Future<void>.delayed(Duration.zero);
+    expect(given, 8192);
+    expect(music.isMute, isFalse, reason: 'too soon to say');
+    now = now.add(const Duration(seconds: 6));
+    expect(music.isMute, isTrue);
+    await music.stop();
+    expect(music.isMute, isFalse);
+
+    // Barely a whisper is a sound.
+    final quiet = MusicSyncController(
+        FakeAudioInput(pcm: Uint8List(8192)..[8000] = 1),
+        clock: () => now);
+    await quiet.start();
+    await Future<void>.delayed(Duration.zero);
+    now = now.add(const Duration(seconds: 6));
+    expect(quiet.isMute, isFalse);
+    await quiet.stop();
   });
 
   test('reports a refused microphone permission', () async {

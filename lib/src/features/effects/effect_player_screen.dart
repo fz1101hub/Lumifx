@@ -21,6 +21,7 @@ import '../library/voice_recording_screen.dart';
 import '../automations/automations_screen.dart';
 import '../../core/hue/hue_schedules.dart';
 import '../music/music_sync_controller.dart';
+import '../song/song_card.dart';
 import '../tv/tv_sync_controller.dart';
 import 'effect_palette.dart';
 import 'light_color_ui.dart';
@@ -548,7 +549,19 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
                 player: current ? c.player : null,
               ),
             ],
-            if (effect.usesMicrophone) ...[
+            if (effect.followsSong) ...[
+              const SizedBox(height: 16),
+              SongCard(
+                song: c.song,
+                playing: current && active,
+                hearsRhythm:
+                    (c.music?.isListening ?? false) && !c.music!.isMute,
+                canUseMicrophone: c.musicSource == MusicSource.phoneAudio,
+              ),
+            ],
+            if (effect.usesMicrophone &&
+                (!effect.followsSong ||
+                    current && (c.music?.isListening ?? false))) ...[
               const SizedBox(height: 16),
               _MusicMeter(
                 player: current ? c.player : null,

@@ -1,9 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/app.dart';
+import 'package:lumifx/src/core/audio/audio_input.dart';
 import 'package:lumifx/src/core/hue/hue_discovery.dart';
 import 'package:lumifx/src/core/hue/hue_models.dart';
 import 'package:lumifx/src/core/phone_files.dart';
+import 'package:lumifx/src/core/song/lyrics_source.dart';
+import 'package:lumifx/src/core/song/now_playing_source.dart';
+import 'package:lumifx/src/core/song/song_ear.dart';
 import 'package:lumifx/src/core/sound/sound_player.dart';
 import 'package:lumifx/src/features/bridge/bridge_controller.dart';
 import 'package:lumifx/src/features/bridge/credential_store.dart';
@@ -18,6 +22,10 @@ Future<PreferencesController> pumpLumiFx(
   BridgeController? bridge,
   PhoneFiles files = const NoPhoneFiles(),
   SoundPlayer sound = const NoSoundPlayer(),
+  AudioInput? phoneAudio,
+  NowPlayingSource nowPlaying = const NoNowPlaying(),
+  LyricsSource lyrics = const NoLyrics(),
+  SongRecogniser songRecogniser = const NoSongRecogniser(),
 }) async {
   final controller =
       bridge ?? BridgeController(store: InMemoryCredentialStore());
@@ -34,8 +42,12 @@ Future<PreferencesController> pumpLumiFx(
     discovery: const NoDiscovery(),
     preferences: preferences,
     audioInput: FakeAudioInput(),
+    phoneAudioInput: phoneAudio,
     files: files,
     sound: sound,
+    nowPlaying: nowPlaying,
+    lyrics: lyrics,
+    songRecogniser: songRecogniser,
     clock: () => DateTime(2026, 6, 15, 12),
   ));
   await tester.pumpAndSettle();

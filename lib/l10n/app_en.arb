@@ -473,7 +473,7 @@
   "@musicSourcePhoneAudio": {
     "description": "Source option: the audio the phone itself plays (Android 10+)"
   },
-  "musicSourcePhoneAudioDescription": "Follows what the phone plays (Spotify, YouTube, games). Android asks to allow screen capture: only the sound is used, nothing is recorded or saved. Apps that protect their audio stay silent to LumiFX.",
+  "musicSourcePhoneAudioDescription": "Follows what the phone plays (YouTube, games, music files). Android asks to allow screen capture: only the sound is used, nothing is recorded or saved. Several music services, Spotify among them, may keep their sound to themselves: with those, use the microphone.",
   "@musicSourcePhoneAudioDescription": {
     "description": "Subtitle of the phone audio option, including Android's capture consent"
   },
@@ -7958,5 +7958,102 @@
   "remoteNotErased": "This phone could not erase the permission. Try again.",
   "@remoteNotErased": {
     "description": "Reaching the bridge from anywhere: the phone could not erase the permission given (its secure storage did not answer)"
+  },
+  "effectNameFollowSong": "Follow the Song",
+  "@effectNameFollowSong": {
+    "description": "Name of the effect that follows the song playing"
+  },
+  "effectDescriptionFollowSong": "Knows which song plays: takes the colours of its cover and its rhythm, and lights up the words it sings.",
+  "@effectDescriptionFollowSong": {
+    "description": "Description of the effect that follows the song playing"
+  },
+  "songHint": "Play music in any app, then press Play here: the lights follow the song.",
+  "@songHint": {
+    "description": "Player hint before Follow the Song starts, on Android"
+  },
+  "songHintApple": "Play a song in the Music app, then press Play here. Songs from other apps can be recognised by their sound.",
+  "@songHintApple": {
+    "description": "Player hint before Follow the Song starts, on an iPhone"
+  },
+  "songWaiting": "Waiting for a song…",
+  "@songWaiting": {
+    "description": "Player card while no song is known yet"
+  },
+  "songAccess": "To know which song plays, Android asks you to give LumiFX access to notifications. Only the title, artist, cover and position of the music are read, never your notifications.",
+  "@songAccess": {
+    "description": "Why Follow the Song needs notification access, on Android"
+  },
+  "songAccessApple": "Allow LumiFX to read the song the Music app plays: title, artist, cover and position.",
+  "@songAccessApple": {
+    "description": "Why Follow the Song needs access to Apple Music, on an iPhone"
+  },
+  "songAllow": "Allow",
+  "@songAllow": {
+    "description": "Button that asks for access to the song playing"
+  },
+  "songWordsTitle": "Light up the words",
+  "@songWordsTitle": {
+    "description": "Switch: look for the words of the song"
+  },
+  "songWordsSubtitle": "The title, artist and length of each song are sent to lrclib.net, a free archive, to learn when its words are sung. The words are neither shown nor kept.",
+  "@songWordsSubtitle": {
+    "description": "Explains the switch to look for the words of the song"
+  },
+  "songWordsLooking": "Looking for the words…",
+  "@songWordsLooking": {
+    "description": "Player card: the words are being looked for"
+  },
+  "songWordsFound": "{count, plural, =0{Verses and chorus followed; no word to light up} =1{1 word to light up} other{{count} words to light up}}",
+  "@songWordsFound": {
+    "description": "Player card: how many words become lights",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "songWordsNone": "No timed words for this song: rhythm and colours only.",
+  "@songWordsNone": {
+    "description": "Player card: no timed words exist for this song"
+  },
+  "songWordsUnavailable": "The words cannot be looked for right now.",
+  "@songWordsUnavailable": {
+    "description": "Player card: the words cannot be looked for now"
+  },
+  "songListenTitle": "Recognise songs by ear",
+  "@songListenTitle": {
+    "description": "Switch: recognise songs by their sound (iPhone)"
+  },
+  "songListenSubtitle": "For music from other apps or a speaker. Apple's Shazam receives a fingerprint of the music, never the sound itself.",
+  "@songListenSubtitle": {
+    "description": "Explains the switch to recognise songs by their sound (iPhone)"
+  },
+  "songListenUnavailable": "Song recognition is not answering right now.",
+  "@songListenUnavailable": {
+    "description": "Song recognition does not work here (iPhone)"
+  },
+  "songNoRhythm": "The rhythm cannot be heard: the lights follow the colours and the words.",
+  "@songNoRhythm": {
+    "description": "Player card: the rhythm cannot be heard"
+  },
+  "songTiming": "If the words come early or late",
+  "@songTiming": {
+    "description": "Label of the two buttons that bring the words forward or back"
+  },
+  "songSooner": "Sooner",
+  "@songSooner": {
+    "description": "Button: show the words of the song sooner"
+  },
+  "songLater": "Later",
+  "@songLater": {
+    "description": "Button: show the words of the song later"
+  },
+  "useMicrophone": "Use the microphone",
+  "@useMicrophone": {
+    "description": "Button: have Music Sync listen with the microphone"
+  },
+  "noticePhoneAudioBlocked": "The app that plays does not let others hear its sound. Use the microphone to follow the music.",
+  "@noticePhoneAudioBlocked": {
+    "description": "Shown when the app that plays keeps its sound from being captured"
   }
 }

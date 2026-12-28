@@ -60,7 +60,7 @@ const _words = <String, Map<SongThing, String>>{
     SongThing.sea: 'sea seas ocean oceans wave waves tide tides shore beach',
     SongThing.sky: 'sky skies heaven heavens',
     SongThing.wind: 'wind winds breeze',
-    SongThing.flowers: 'flower flowers rose roses daisy daisies blossom*',
+    SongThing.flowers: 'flower flowers roses daisy daisies blossom*',
     SongThing.night: 'night nights midnight dark darkness shadow shadows '
         'black',
     SongThing.light: 'light lights shine shines shining bright brighter glow '

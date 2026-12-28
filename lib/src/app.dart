@@ -20,6 +20,9 @@ import 'core/photos/photo_picker.dart';
 import 'core/live_activity.dart';
 import 'core/nfc/nfc_writer.dart';
 import 'core/notification_lights_platform.dart';
+import 'core/song/lyrics_source.dart';
+import 'core/song/now_playing_source.dart';
+import 'core/song/song_ear.dart';
 import 'core/speech/speaker.dart';
 import 'core/speech/voice_recordings.dart';
 import 'core/weather/weather.dart';
@@ -71,6 +74,9 @@ class LumiFxApp extends StatefulWidget {
     this.liveActivity = const NoLiveActivity(),
     this.calendar = const NoCalendar(),
     this.homeAway = const NoHomeAway(),
+    this.nowPlaying = const NoNowPlaying(),
+    this.lyrics = const NoLyrics(),
+    this.songRecogniser = const NoSongRecogniser(),
     this.files = const NoPhoneFiles(),
     this.locale,
     @visibleForTesting this.fontFallback,
@@ -133,6 +139,11 @@ class LumiFxApp extends StatefulWidget {
   /// The phone's own geofencing, for leaving and coming home.
   final HomeAwayPlatform homeAway;
 
+  /// For the effect that follows the song playing.
+  final NowPlayingSource nowPlaying;
+  final LyricsSource lyrics;
+  final SongRecogniser songRecogniser;
+
   /// The system's file picker, for backups.
   final PhoneFiles files;
   final VoiceRecorder voiceRecorder;
@@ -180,6 +191,9 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       resolveEffect: _library.byId,
       sound: widget.sound,
       camera: widget.camera,
+      nowPlaying: widget.nowPlaying,
+      lyrics: widget.lyrics,
+      songRecogniser: widget.songRecogniser,
     );
     _notices = _playback.notices.listen(_showNotice);
     unawaited(_voices.load());
@@ -440,10 +454,19 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     if (context == null || messenger == null) {
       return;
     }
+    final blocked = notice.kind == PlaybackNoticeKind.phoneAudioBlocked;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(describePlaybackNotice(context.l10n, notice)),
+        duration: Duration(seconds: blocked ? 12 : 4),
+        action: blocked
+            ? SnackBarAction(
+                label: context.l10n.useMicrophone,
+                onPressed: () => unawaited(
+                    widget.preferences.setMusicSource(MusicSource.microphone)),
+              )
+            : null,
       ));
   }
 

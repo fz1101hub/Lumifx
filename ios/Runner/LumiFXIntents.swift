@@ -79,6 +79,7 @@ enum LumiFXEffect: String, AppEnum {
   case showSugarPlumFairy = "show_sugar_plum_fairy"
   case showRussianDance = "show_russian_dance"
   case showToccata = "show_toccata"
+  case followSong = "follow_song"
 
   static var typeDisplayRepresentation: TypeDisplayRepresentation = "Effect"
 
@@ -156,6 +157,7 @@ enum LumiFXEffect: String, AppEnum {
     .showSugarPlumFairy: "Dance of the Sugar Plum Fairy",
     .showRussianDance: "Nutcracker: Russian Dance",
     .showToccata: "Toccata at midnight",
+    .followSong: "Follow the Song",
   ]
 }
 

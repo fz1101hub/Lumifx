@@ -7,15 +7,16 @@ import 'package:record/record.dart';
 
 import 'audio_input.dart';
 
-/// The audio this phone itself is playing (Spotify, YouTube, games...),
+/// The audio this phone itself is playing (videos, games, music files...),
 /// on Android 10 and later, through Android's playback capture.
 ///
 /// Android asks the user to allow "screen capture" the first time (and,
 /// from Android 14, on every start); only the sound is taken, nothing is
 /// recorded. The capture runs in a foreground service with a
 /// notification (see `PhoneAudioCaptureService.kt`). Apps that opt out
-/// of capture stay silent here, which is Android's rule, not ours.
-class PhoneAudioInput implements AudioInput {
+/// of capture, as several music services do, stay silent here, which is
+/// Android's rule, not ours: [isSoundPlaying] tells it from a pause.
+class PhoneAudioInput implements AudioInput, SoundCheck {
   PhoneAudioInput({
     @visibleForTesting MethodChannel? methods,
     @visibleForTesting EventChannel? pcm,
@@ -68,6 +69,17 @@ class PhoneAudioInput implements AudioInput {
 
   @override
   int get sampleRate => 44100;
+
+  @override
+  Future<bool> isSoundPlaying() async {
+    try {
+      return await _methods.invokeMethod<bool>('isMusicActive') ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
 
   @override
   Stream<bool> get capturing => _capturing.stream;

@@ -17,6 +17,9 @@ import 'src/core/notification_lights_platform.dart';
 import 'src/core/phone_files.dart';
 import 'src/core/photos/photo_picker.dart';
 import 'src/core/problems.dart';
+import 'src/core/song/lyrics_source.dart';
+import 'src/core/song/now_playing_source.dart';
+import 'src/core/song/song_ear.dart';
 import 'src/core/speech/speaker.dart';
 import 'src/core/speech/voice_recordings.dart';
 import 'src/core/weather/weather.dart';
@@ -79,6 +82,9 @@ Future<void> main() async {
       liveActivity: ChannelLiveActivity(),
       calendar: ChannelCalendar(),
       homeAway: ChannelHomeAway(),
+      nowPlaying: ChannelNowPlaying(),
+      lyrics: LrclibLyrics(),
+      songRecogniser: ChannelSongRecogniser(),
       files: files,
     ),
   );

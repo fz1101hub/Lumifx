@@ -30,6 +30,13 @@ abstract interface class AudioInput {
   Future<void> stop();
 }
 
+/// An input that knows whether there is something to hear: the phone's own
+/// audio, which some apps keep from being captured.
+abstract interface class SoundCheck {
+  /// Whether some app is playing sound now, captured or not.
+  Future<bool> isSoundPlaying();
+}
+
 /// The phone's microphone. Automatic gain and noise suppression are off:
 /// they flatten exactly the dynamics the lights react to.
 ///
@@ -75,8 +82,15 @@ class MicrophoneAudioInput implements AudioInput {
           manageBluetooth: false,
           audioSource: AndroidAudioSource.unprocessed,
         ),
+        // Without the others iOS would take the music away from the
+        // speaker, Bluetooth or AirPlay it plays on, for the earpiece.
         iosConfig: const IosRecordConfig(
-          categoryOptions: [IosAudioCategoryOption.mixWithOthers],
+          categoryOptions: [
+            IosAudioCategoryOption.mixWithOthers,
+            IosAudioCategoryOption.defaultToSpeaker,
+            IosAudioCategoryOption.allowBluetoothA2DP,
+            IosAudioCategoryOption.allowAirPlay,
+          ],
           allowHapticsAndSystemSoundsDuringRecording: true,
         ),
       ),
