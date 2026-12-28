@@ -10,7 +10,7 @@ import '../common/app_text.dart';
 import 'song_follower.dart';
 
 /// The song the lights follow, in the player: what is known of it, what is
-/// missing to know more, and what may be looked for.
+/// missing to know more.
 class SongCard extends StatelessWidget {
   const SongCard({
     super.key,
@@ -56,91 +56,107 @@ class SongCard extends StatelessWidget {
         return Card(
           margin: EdgeInsets.zero,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                if (known != null)
+                  _Known(song: song)
+                else if (!needsAccess)
+                  Text(following
+                      ? l10n.songWaiting
+                      : apple
+                          ? l10n.songHintApple
+                          : l10n.songHint),
+                if (needsAccess) ...[
+                  if (known != null) const SizedBox(height: 12),
+                  Text(apple ? l10n.songAccessApple : l10n.songAccess),
+                  const SizedBox(height: 8),
+                  FilledButton.tonal(
+                    onPressed: () => unawaited(song.askAccess()),
+                    child: Text(l10n.songAllow),
+                  ),
+                ],
+                if (known != null && !hearsRhythm) ...[
+                  const SizedBox(height: 8),
+                  Text(l10n.songNoRhythm, style: small),
+                  if (canUseMicrophone)
+                    TextButton.icon(
+                      onPressed: () => unawaited(
+                          preferences.setMusicSource(MusicSource.microphone)),
+                      icon: const Icon(Icons.mic_none),
+                      label: Text(l10n.useMicrophone),
+                    ),
+                ],
+                if (known != null && song.words == SongWords.found) ...[
+                  const SizedBox(height: 8),
+                  Text(l10n.songTiming, style: small),
+                  Wrap(
+                    spacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      if (known != null)
-                        _Known(song: song)
-                      else if (!needsAccess)
-                        Text(following
-                            ? l10n.songWaiting
-                            : apple
-                                ? l10n.songHintApple
-                                : l10n.songHint),
-                      if (needsAccess) ...[
-                        if (known != null) const SizedBox(height: 12),
-                        Text(apple ? l10n.songAccessApple : l10n.songAccess),
-                        const SizedBox(height: 8),
-                        FilledButton.tonal(
-                          onPressed: () => unawaited(song.askAccess()),
-                          child: Text(l10n.songAllow),
-                        ),
-                      ],
-                      if (known != null && !hearsRhythm) ...[
-                        const SizedBox(height: 8),
-                        Text(l10n.songNoRhythm, style: small),
-                        if (canUseMicrophone)
-                          TextButton.icon(
-                            onPressed: () => unawaited(preferences
-                                .setMusicSource(MusicSource.microphone)),
-                            icon: const Icon(Icons.mic_none),
-                            label: Text(l10n.useMicrophone),
-                          ),
-                      ],
-                      if (known != null && song.words == SongWords.found) ...[
-                        const SizedBox(height: 8),
-                        Text(l10n.songTiming, style: small),
-                        Wrap(
-                          spacing: 8,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            TextButton.icon(
-                              onPressed: () =>
-                                  song.setNudge(song.nudge - _nudge),
-                              icon: const Icon(Icons.fast_rewind_outlined),
-                              label: Text(l10n.songSooner),
-                            ),
-                            if (song.nudge != Duration.zero)
-                              Text(_offset(l10n, song.nudge), style: small),
-                            TextButton.icon(
-                              onPressed: () =>
-                                  song.setNudge(song.nudge + _nudge),
-                              icon: const Icon(Icons.fast_forward_outlined),
-                              label: Text(l10n.songLater),
-                            ),
-                          ],
-                        ),
-                      ],
+                      TextButton.icon(
+                        onPressed: () => song.setNudge(song.nudge - _nudge),
+                        icon: const Icon(Icons.fast_rewind_outlined),
+                        label: Text(l10n.songSooner),
+                      ),
+                      if (song.nudge != Duration.zero)
+                        Text(_offset(l10n, song.nudge), style: small),
+                      TextButton.icon(
+                        onPressed: () => song.setNudge(song.nudge + _nudge),
+                        icon: const Icon(Icons.fast_forward_outlined),
+                        label: Text(l10n.songLater),
+                      ),
                     ],
                   ),
-                ),
-                SwitchListTile(
-                  title: Text(l10n.songWordsTitle),
-                  subtitle: Text(l10n.songWordsSubtitle),
-                  value: preferences.songWords,
-                  onChanged: (value) =>
-                      unawaited(preferences.setSongWords(value)),
-                ),
-                if (apple)
-                  SwitchListTile(
-                    title: Text(l10n.songListenTitle),
-                    subtitle: Text(
-                        preferences.songListen && song.ear.isUnavailable
-                            ? l10n.songListenUnavailable
-                            : l10n.songListenSubtitle),
-                    value: preferences.songListen,
-                    onChanged: (value) =>
-                        unawaited(preferences.setSongListen(value)),
-                  ),
+                ],
               ],
             ),
           ),
+        );
+      },
+    );
+  }
+}
+
+/// What Follow the Song may look for, outside the phone: nothing until
+/// someone says yes.
+class SongOptions extends StatelessWidget {
+  const SongOptions({super.key, required this.song});
+
+  final SongFollower song;
+
+  @override
+  Widget build(BuildContext context) {
+    final preferences = AppScope.of(context).preferences;
+    return ListenableBuilder(
+      listenable: Listenable.merge([song, preferences]),
+      builder: (context, _) {
+        final l10n = context.l10n;
+        return Column(
+          children: [
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.lyrics_outlined),
+              title: Text(l10n.songWordsTitle),
+              subtitle: Text(l10n.songWordsSubtitle),
+              value: preferences.songWords,
+              onChanged: (value) => unawaited(preferences.setSongWords(value)),
+            ),
+            // The only phone that recognises songs by ear.
+            if (song.ear.isSupported)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                secondary: const Icon(Icons.hearing_outlined),
+                title: Text(l10n.songListenTitle),
+                subtitle: Text(preferences.songListen && song.ear.isUnavailable
+                    ? l10n.songListenUnavailable
+                    : l10n.songListenSubtitle),
+                value: preferences.songListen,
+                onChanged: (value) =>
+                    unawaited(preferences.setSongListen(value)),
+              ),
+          ],
         );
       },
     );

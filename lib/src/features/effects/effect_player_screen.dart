@@ -618,6 +618,10 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
               ),
             ),
             const SizedBox(height: 24),
+            if (effect.followsSong) ...[
+              SongOptions(song: c.song),
+              const SizedBox(height: 16),
+            ],
             _ControlSlider(
               label: l10n.brightness,
               value: controls.brightness,
