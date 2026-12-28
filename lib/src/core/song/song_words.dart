@@ -1,360 +1,229 @@
 import '../text_fold.dart';
+import 'words/dutch.dart';
+import 'words/english.dart';
+import 'words/french.dart';
+import 'words/german.dart';
+import 'words/italian.dart';
+import 'words/japanese.dart';
+import 'words/portuguese.dart';
+import 'words/spanish.dart';
 
 /// What a song can speak of that lights can show.
 enum SongThing {
   fire(3),
+  candle(3),
   storm(3),
   rain(3),
   snow(3),
+  sunrise(2),
   sun(3),
+  sunset(2),
   moon(3),
   stars(3),
-  rainbow(4),
-  fireworks(4),
-  diamond(3),
-  sea(3),
-  sky(2),
+  space(3),
+  rainbow(3),
+  cloud(2),
+  smoke(2),
   wind(2),
+  sky(2),
+  heaven(2),
+  hell(2),
+  sea(3),
+  water(2),
+  forest(2),
   flowers(2),
+  autumn(3),
+  desert(3),
+  summer(2),
   night(2),
   light(2),
+  city(1),
+  road(1),
+  home(1),
+  world(1),
+  eyes(1),
+  fireworks(4),
+  explosion(3),
+  electric(3),
+  siren(3),
+  photo(3),
+  diamond(3),
+  crown(2),
+  money(2),
+  magic(3),
+  ghost(3),
+  poison(3),
+  christmas(4),
+  bell(3),
+  clock(2),
+  music(1),
   dance(2),
+  jump(2),
+  clap(4),
+  walk(1),
+  run(1),
+  fly(2),
+  fall(1),
+  rise(1),
+  spin(2),
+  shiver(2),
+  breath(1),
+  phone(2),
+  beast(2),
+  fight(2),
   heart(1),
+  heartbeat(2),
+  kiss(2),
+  tears(2),
+  smile(2),
+  dream(1),
+  silence(2),
+  sweet(2),
+  wine(2),
   red(3),
   yellow(3),
+  orange(3),
   green(3),
   blue(3),
   pink(3),
   purple(3),
   white(3),
+  silver(3),
   gold(3);
 
   const SongThing(this.weight);
 
-  /// How much it says: love is in every song, a rainbow in few.
+  /// How much it says: love is in every song, fireworks in few.
   final int weight;
 
   bool get isColour => index >= red.index;
 }
 
-/// The words for them in the app's languages, without accents, as they are
-/// sung. A star stands for any ending. `a+b` is said in that order.
+/// How a part of a song feels, as far as its words tell.
+enum SongFeeling { joy, sorrow, love, energy }
+
+/// What one language calls things. Words are in lower case and without
+/// accents (as [foldForSearch] leaves them), parted by spaces. A star
+/// stands for any ending; `a+b` is said in that order.
+///
 /// Words that mean something else as often as not (the German "weiß", the
 /// Spanish "llama") are left out: better no light than a wrong one.
-const _words = <String, Map<SongThing, String>>{
-  'en': {
-    SongThing.fire: 'fire fires flame flames burn burns burning burnin burned '
-        'burnt blaze blazing wildfire ember embers inferno bonfire',
-    SongThing.storm: 'lightning thunder thunders thunderstorm thunderstruck '
-        'storm storms stormy hurricane',
-    SongThing.rain: 'rain rains raining rainy rained raindrop raindrops',
-    SongThing.snow: 'snow snows snowing snowy snowflake* snowman ice icy '
-        'frozen frost frosty',
-    SongThing.sun: 'sun sunshine sunlight sunrise sunset sunny sunlit dawn '
-        'daylight',
-    SongThing.moon: 'moon moonlight moonlit',
-    SongThing.stars: 'star stars starlight starry twinkle twinkling',
-    SongThing.rainbow: 'rainbow rainbows',
-    SongThing.fireworks: 'firework fireworks',
-    SongThing.diamond: 'diamond diamonds',
-    SongThing.sea: 'sea seas ocean oceans wave waves tide tides shore beach',
-    SongThing.sky: 'sky skies heaven heavens',
-    SongThing.wind: 'wind winds breeze',
-    SongThing.flowers: 'flower flowers roses daisy daisies blossom*',
-    SongThing.night: 'night nights midnight dark darkness shadow shadows '
-        'black',
-    SongThing.light: 'light lights shine shines shining bright brighter glow '
-        'glowing sparkle sparkling spotlight neon',
-    SongThing.dance: 'dance dances dancing dancin danced dancefloor party '
-        'disco',
-    SongThing.heart: 'heart hearts heartbeat love loves loving lover lovers',
-    SongThing.red: 'red',
-    SongThing.yellow: 'yellow',
-    SongThing.green: 'green',
-    SongThing.blue: 'blue',
-    SongThing.pink: 'pink',
-    SongThing.purple: 'purple violet',
-    SongThing.white: 'white',
-    SongThing.gold: 'gold golden',
-  },
-  'it': {
-    SongThing.fire: 'fuoco fuochi fiamma fiamme brucia bruci brucio bruciamo '
-        'bruciano bruciare bruciando bruciato bruciata brucera incendio '
-        'incendi arde ardere falo',
-    SongThing.storm: 'fulmine fulmini lampo lampi tuono tuoni tempesta '
-        'tempeste temporale temporali saetta saette',
-    SongThing.rain: 'pioggia piogge piove pioveva piovera piovere piovesse '
-        'diluvio',
-    SongThing.snow: 'neve nevica nevicava nevicare nevichera ghiaccio '
-        'ghiacci gelo',
-    SongThing.sun: 'sole alba albe tramonto tramonti',
-    SongThing.moon: 'luna lune',
-    SongThing.stars: 'stella stelle stellato stellata',
-    SongThing.rainbow: 'arcobaleno arcobaleni',
-    SongThing.fireworks: "fuochi+d+artificio fuochi+artificiali",
-    SongThing.diamond: 'diamante diamanti',
-    SongThing.sea: 'mare mari onda onde oceano oceani spiaggia spiagge',
-    SongThing.sky: 'cielo cieli',
-    SongThing.wind: 'vento',
-    SongThing.flowers: 'fiore fiori rose margherite',
-    SongThing.night: 'notte notti buio oscurita mezzanotte ombra ombre nero '
-        'nera neri nere',
-    SongThing.light: 'luce luci brilla brilli brillano brillare brillava '
-        'splende splendi splendono splendere illumina illumini',
-    SongThing.dance: 'balla balli ballo ballare ballando balliamo ballano '
-        'ballero danza danzare danzando festa feste discoteca',
-    SongThing.heart: 'cuore cuori batticuore amore amori innamorato '
-        'innamorata innamorati',
-    SongThing.red: 'rosso rossa rossi rosse',
-    SongThing.yellow: 'giallo gialla gialli gialle',
-    SongThing.green: 'verde verdi',
-    SongThing.blue: 'blu azzurro azzurra azzurri azzurre celeste',
-    SongThing.pink: 'rosa',
-    SongThing.purple: 'viola',
-    SongThing.white: 'bianco bianca bianchi bianche',
-    SongThing.gold: 'oro dorato dorata dorati dorate',
-  },
-  'de': {
-    SongThing.fire: 'feuer flamme flammen brennt brennen brenne brennend* '
-        'verbrennt glut lichterloh',
-    SongThing.storm: 'blitz blitze donner donnert gewitter sturm sturme',
-    SongThing.rain: 'regen regnet regentropfen',
-    SongThing.snow: 'schnee schneit schneeflocke* schneemann eis',
-    SongThing.sun: 'sonne sonnen* morgenrot',
-    SongThing.moon: 'mond mondlicht mondschein',
-    SongThing.stars: 'stern sterne sternen sternenhimmel sternlein',
-    SongThing.rainbow: 'regenbogen',
-    SongThing.fireworks: 'feuerwerk',
-    SongThing.diamond: 'diamant diamanten',
-    SongThing.sea: 'meer meere welle wellen ozean ozeane strand',
-    SongThing.sky: 'himmel',
-    SongThing.wind: 'wind winde',
-    SongThing.flowers: 'blume blumen rosen bluten blumelein',
-    SongThing.night: 'nacht nachte dunkel dunkelheit dunkeln mitternacht '
-        'schatten schwarz schwarze schwarzen',
-    SongThing.light: 'licht lichter leuchte leuchten leuchtet strahlt '
-        'strahlen scheint funkeln funkelt glitzer*',
-    SongThing.dance: 'tanz tanze tanzen tanzt party feiern disco',
-    SongThing.heart: 'herz herzen herzschlag liebe verliebt',
-    SongThing.red: 'rot rote roten roter rotes',
-    SongThing.yellow: 'gelb gelbe gelben gelber gelbes',
-    SongThing.green: 'grun grune grunen gruner grunes',
-    SongThing.blue: 'blau blaue blauen blauer blaues',
-    SongThing.pink: 'rosa pink',
-    SongThing.purple: 'lila violett',
-    SongThing.white: 'weise weisen weiser weises schneeweis*',
-    SongThing.gold: 'gold golden goldene goldenen goldener',
-  },
-  'fr': {
-    SongThing.fire: 'feu flamme flammes brule bruler brulent brulant '
-        'brulante incendie braise braises',
-    SongThing.storm: 'foudre tonnerre eclair eclairs orage orages tempete '
-        'tempetes',
-    SongThing.rain: 'pluie pluies pleut pleuvait pleuvoir pleuvra',
-    SongThing.snow: 'neige neiges glace flocon flocons',
-    SongThing.sun: 'soleil soleils aube crepuscule',
-    SongThing.moon: 'lune',
-    SongThing.stars: 'etoile etoiles etoilee',
-    SongThing.rainbow: 'arc+en+ciel',
-    SongThing.fireworks: "feu+d+artifice feux+d+artifice",
-    SongThing.diamond: 'diamant diamants',
-    SongThing.sea: 'mer mers vague vagues ocean oceans plage plages',
-    SongThing.sky: 'ciel cieux',
-    SongThing.wind: 'vent vents',
-    SongThing.flowers: 'fleur fleurs roses',
-    SongThing.night: 'nuit nuits noir noire noirs obscurite sombre minuit '
-        'ombre ombres',
-    SongThing.light: 'lumiere lumieres brille brilles brillent briller '
-        'brillant lueur lueurs',
-    SongThing.dance: 'danse danser danses dansent dansons dansant fete fetes',
-    SongThing.heart: 'cœur cœurs coeur coeurs amour amours amoureux '
-        'amoureuse',
-    SongThing.red: 'rouge rouges',
-    SongThing.yellow: 'jaune jaunes',
-    SongThing.green: 'vert verte verts vertes',
-    SongThing.blue: 'bleu bleue bleus bleues azur',
-    SongThing.pink: 'rose',
-    SongThing.purple: 'violet violette violets mauve',
-    SongThing.white: 'blanc blanche blancs blanches',
-    SongThing.gold: 'd+or dore doree dores',
-  },
-  'es': {
-    SongThing.fire: 'fuego fuegos arde arden arder ardiendo quema queman '
-        'quemar quemando incendio hoguera candela',
-    SongThing.storm: 'rayo rayos trueno truenos tormenta tormentas '
-        'relampago relampagos tempestad huracan',
-    SongThing.rain: 'lluvia lluvias llueve llover lloviendo aguacero',
-    SongThing.snow: 'nieve nieves nieva hielo',
-    SongThing.sun: 'sol soles amanecer atardecer',
-    SongThing.moon: 'luna lunas',
-    SongThing.stars: 'estrella estrellas',
-    SongThing.rainbow: 'arcoiris arco+iris',
-    SongThing.fireworks: 'fuegos+artificiales',
-    SongThing.diamond: 'diamante diamantes',
-    SongThing.sea: 'mar mares ola olas oceano oceanos playa playas',
-    SongThing.sky: 'cielo cielos',
-    SongThing.wind: 'viento vientos brisa',
-    SongThing.flowers: 'flor flores rosas',
-    SongThing.night: 'noche noches oscuro oscura oscuridad medianoche '
-        'sombra sombras negro negra negros negras',
-    SongThing.light: 'luz luces brilla brillas brillan brillar brillando',
-    SongThing.dance: 'baila bailas bailar bailando baile bailes bailamos '
-        'bailan bailemos fiesta fiestas danza',
-    SongThing.heart: 'corazon corazones amor amores enamorado enamorada '
-        'enamorao',
-    SongThing.red: 'rojo roja rojos rojas',
-    SongThing.yellow: 'amarillo amarilla amarillos amarillas',
-    SongThing.green: 'verde verdes',
-    SongThing.blue: 'azul azules',
-    SongThing.pink: 'rosa rosado rosada',
-    SongThing.purple: 'morado morada morados moradas violeta purpura',
-    SongThing.white: 'blanco blanca blancos blancas',
-    SongThing.gold: 'oro dorado dorada dorados doradas',
-  },
-  'nl': {
-    SongThing.fire: 'vuur vlam vlammen brand branden brandt brandend',
-    SongThing.storm: 'bliksem donder dondert onweer storm stormen',
-    SongThing.rain: 'regen regent regenen regendruppels',
-    SongThing.snow: 'sneeuw sneeuwt sneeuwvlok* ijs',
-    SongThing.sun: 'zon zonneschijn zonlicht zonsopgang zonsondergang '
-        'zonnestralen',
-    SongThing.moon: 'maan maanlicht',
-    SongThing.stars: 'ster sterren sterrenhemel sterretje',
-    SongThing.rainbow: 'regenboog',
-    SongThing.fireworks: 'vuurwerk',
-    SongThing.diamond: 'diamant diamanten',
-    SongThing.sea: 'zee zeeen golf golven oceaan strand',
-    SongThing.sky: 'hemel lucht',
-    SongThing.wind: 'wind',
-    SongThing.flowers: 'bloem bloemen rozen',
-    SongThing.night: 'nacht nachten donker duisternis middernacht schaduw '
-        'zwart zwarte',
-    SongThing.light: 'licht lichten lichtjes schijnt schijnen straalt '
-        'stralen stralend',
-    SongThing.dance: 'dans dansen danst danste dansvloer feest feestje',
-    SongThing.heart: 'hart harten liefde verliefd',
-    SongThing.red: 'rood rode',
-    SongThing.yellow: 'geel gele',
-    SongThing.green: 'groen groene',
-    SongThing.blue: 'blauw blauwe',
-    SongThing.pink: 'roze',
-    SongThing.purple: 'paars paarse',
-    SongThing.white: 'wit witte',
-    SongThing.gold: 'goud gouden',
-  },
-  'pt': {
-    SongThing.fire: 'fogo fogueira queima queimar queimando arde incendio '
-        'brasa',
-    SongThing.storm: 'raio raios trovao trovoes tempestade tempestades '
-        'relampago relampagos temporal furacao',
-    SongThing.rain: 'chuva chuvas chove chover chovendo choveu',
-    SongThing.snow: 'neve gelo',
-    SongThing.sun: 'sol amanhecer alvorada entardecer',
-    SongThing.moon: 'lua luas luar',
-    SongThing.stars: 'estrela estrelas',
-    SongThing.rainbow: 'arco+iris',
-    SongThing.fireworks: 'fogos+de+artificio',
-    SongThing.diamond: 'diamante diamantes',
-    SongThing.sea: 'mar mares onda ondas oceano oceanos praia praias',
-    SongThing.sky: 'ceu ceus',
-    SongThing.wind: 'vento ventos brisa',
-    SongThing.flowers: 'flor flores rosas',
-    SongThing.night: 'noite noites escuro escura escuridao sombra sombras '
-        'preto preta',
-    SongThing.light: 'luz luzes brilha brilham brilhar brilho brilhando',
-    SongThing.dance: 'danca dancar dancando dance festa festas baile bailes',
-    SongThing.heart: 'coracao coracoes amor amores apaixonado apaixonada',
-    SongThing.red: 'vermelho vermelha vermelhos vermelhas',
-    SongThing.yellow: 'amarelo amarela amarelos amarelas',
-    SongThing.green: 'verde verdes',
-    SongThing.blue: 'azul azuis',
-    SongThing.pink: 'rosa',
-    SongThing.purple: 'roxo roxa roxos roxas',
-    SongThing.white: 'branco branca brancos brancas',
-    SongThing.gold: 'ouro dourado dourada dourados douradas',
-  },
+class SongLanguage {
+  const SongLanguage({
+    required this.telling,
+    required this.things,
+    required this.feelings,
+    this.other = '',
+    required this.not,
+    this.notAfter = '',
+    this.undo = '',
+    this.undoNext = '',
+    required this.turn,
+  });
+
+  /// Small words it has and the others do not, to tell a song is in it.
+  final String telling;
+
+  final Map<SongThing, String> things;
+
+  /// Words of a feeling that are not already one of the [things].
+  final Map<SongFeeling, String> feelings;
+
+  /// Ways to say something else altogether: "what the hell".
+  final String other;
+
+  /// Words that deny what follows: "no fire".
+  final String not;
+
+  /// And what comes before: "es regnet nicht".
+  final String notAfter;
+
+  /// Words that deny the denial: "don't *stop* dancing".
+  final String undo;
+
+  /// The same, only right after the denial: "no *para* de llover".
+  final String undoNext;
+
+  /// Words that start another thought, where a denial ends: "but".
+  final String turn;
+}
+
+/// By the code of the language. Japanese, whose words are not parted by
+/// spaces, is read apart.
+const songLanguages = <String, SongLanguage>{
+  'en': english,
+  'it': italian,
+  'de': german,
+  'fr': french,
+  'es': spanish,
+  'nl': dutch,
+  'pt': portuguese,
 };
 
-/// In Japanese, where no space parts the words: found anywhere, the longer
-/// first (花火 are fireworks, not a flower and a fire).
-const _japanese = <(String, SongThing)>[
-  ('花火', SongThing.fireworks),
-  ('夕焼け', SongThing.sun),
-  ('パーティ', SongThing.dance),
-  ('ピンク', SongThing.pink),
-  ('ダイヤ', SongThing.diamond),
-  ('ダンス', SongThing.dance),
-  ('ハート', SongThing.heart),
-  ('スター', SongThing.stars),
-  ('稲妻', SongThing.storm),
-  ('太陽', SongThing.sun),
-  ('朝日', SongThing.sun),
-  ('夕日', SongThing.sun),
-  ('桃色', SongThing.pink),
-  ('金色', SongThing.gold),
-  ('黄金', SongThing.gold),
-  ('黄色', SongThing.yellow),
-  ('燃え', SongThing.fire),
-  ('炎', SongThing.fire),
-  ('火', SongThing.fire),
-  ('雷', SongThing.storm),
-  ('嵐', SongThing.storm),
-  ('雨', SongThing.rain),
-  ('雪', SongThing.snow),
-  ('氷', SongThing.snow),
-  ('星', SongThing.stars),
-  ('月', SongThing.moon),
-  ('虹', SongThing.rainbow),
-  ('海', SongThing.sea),
-  ('波', SongThing.sea),
-  ('渚', SongThing.sea),
-  ('空', SongThing.sky),
-  ('風', SongThing.wind),
-  ('花', SongThing.flowers),
-  ('桜', SongThing.flowers),
-  ('夜', SongThing.night),
-  ('闇', SongThing.night),
-  ('光', SongThing.light),
-  ('輝', SongThing.light),
-  ('踊', SongThing.dance),
-  ('愛', SongThing.heart),
-  ('恋', SongThing.heart),
-  ('赤', SongThing.red),
-  ('緑', SongThing.green),
-  ('青', SongThing.blue),
-  ('紫', SongThing.purple),
-  ('白', SongThing.white),
-];
+/// What a thing makes one feel, when it is named: how much of each.
+const feelingsOfThings = <SongThing, Map<SongFeeling, double>>{
+  SongThing.fire: {SongFeeling.energy: 0.5},
+  SongThing.storm: {SongFeeling.energy: 0.7},
+  SongThing.rain: {SongFeeling.sorrow: 0.5},
+  SongThing.snow: {SongFeeling.sorrow: 0.3},
+  SongThing.sun: {SongFeeling.joy: 0.6},
+  SongThing.moon: {SongFeeling.love: 0.3},
+  SongThing.stars: {SongFeeling.love: 0.2},
+  SongThing.rainbow: {SongFeeling.joy: 0.8},
+  SongThing.cloud: {SongFeeling.sorrow: 0.4},
+  SongThing.heaven: {SongFeeling.love: 0.4},
+  SongThing.hell: {SongFeeling.energy: 0.7},
+  SongThing.flowers: {SongFeeling.love: 0.5},
+  SongThing.autumn: {SongFeeling.sorrow: 0.6},
+  SongThing.summer: {SongFeeling.joy: 0.6},
+  SongThing.night: {SongFeeling.sorrow: 0.2},
+  SongThing.eyes: {SongFeeling.love: 0.4},
+  SongThing.fireworks: {SongFeeling.joy: 1},
+  SongThing.explosion: {SongFeeling.energy: 1},
+  SongThing.electric: {SongFeeling.energy: 1},
+  SongThing.siren: {SongFeeling.energy: 0.8},
+  SongThing.ghost: {SongFeeling.sorrow: 0.3},
+  SongThing.christmas: {SongFeeling.joy: 1},
+  SongThing.music: {SongFeeling.joy: 0.4},
+  SongThing.dance: {SongFeeling.joy: 1},
+  SongThing.jump: {SongFeeling.joy: 0.5, SongFeeling.energy: 0.5},
+  SongThing.clap: {SongFeeling.joy: 1, SongFeeling.energy: 0.5},
+  SongThing.run: {SongFeeling.energy: 0.5},
+  SongThing.fly: {SongFeeling.joy: 0.3},
+  SongThing.fall: {SongFeeling.sorrow: 0.3},
+  SongThing.rise: {SongFeeling.joy: 0.3, SongFeeling.energy: 0.3},
+  SongThing.spin: {SongFeeling.joy: 0.4},
+  SongThing.shiver: {SongFeeling.love: 0.3},
+  SongThing.breath: {SongFeeling.love: 0.2},
+  SongThing.beast: {SongFeeling.energy: 0.8},
+  SongThing.fight: {SongFeeling.energy: 1.2},
+  SongThing.heart: {SongFeeling.love: 1},
+  SongThing.heartbeat: {SongFeeling.love: 0.8},
+  SongThing.kiss: {SongFeeling.love: 1.5},
+  SongThing.tears: {SongFeeling.sorrow: 1.5},
+  SongThing.smile: {SongFeeling.joy: 1.2},
+  SongThing.dream: {SongFeeling.love: 0.3},
+  SongThing.silence: {SongFeeling.sorrow: 0.5},
+  SongThing.sweet: {SongFeeling.love: 0.5},
+};
 
-/// Days and months, where 火 and 月 are no fire and no moon; 空 alone is
-/// the sky, but not in 空気 (air) or 空っぽ (empty).
-final _notJapanese = RegExp('[月火]曜|[0-9０-９一二三四五六七八九十何今先来毎]月|空[気っ港]|花嫁|面白');
+/// What a line says.
+class LineReading {
+  LineReading._(this.things, this.feelings);
 
-final _kana = RegExp('[぀-ヿ]');
+  /// Each thing it speaks of, with the place of its word in the line.
+  final List<(int, SongThing)> things;
+
+  /// How much of each feeling is in it.
+  final Map<SongFeeling, double> feelings;
+}
+
 final _token = RegExp(r'[\p{L}\p{M}\p{N}]+', unicode: true);
+final _kana = RegExp('[぀-ヿ]');
 
-/// Small words each language has and the others do not, to tell which one
-/// a song is in.
-const _telling = <String, String>{
-  'en': 'the and you your my to of that this what with for have don just are '
-      'they when it im its was she he we',
-  'it': 'che non gli sono piu perche questo questa nel nella della anche ho '
-      'hai ci quello tutto mio mia tuo tua di io cosi',
-  'de': 'und ich nicht du der ist ein eine mit auf dich mich wir sie dir mir '
-      'wie auch noch wenn fur',
-  'fr': 'je les des est pas et dans pour sur moi toi mon avec vous nous qui '
-      'elle suis tout ne ca cest',
-  'es': 'el los las una y yo pero muy estoy eres quiero cuando porque es soy '
-      'hay conmigo contigo esta',
-  'nl': 'ik het een niet dat van jij mij voor maar zijn ook nog wat als met '
-      'op wij naar heb ben',
-  'pt': 'nao voce eu uma um com pra meu minha seu muito tao isso essa ela '
-      'dos das foi vou em',
-};
-
-final _tellingSets = {
-  for (final MapEntry(:key, :value) in _telling.entries)
-    key: value.split(' ').toSet(),
+final _telling = {
+  for (final MapEntry(:key, :value) in songLanguages.entries)
+    key: value.telling.split(' ').toSet(),
 };
 
 /// Which of the app's languages [text] is in, the first one most: a song
@@ -363,7 +232,7 @@ List<String> languagesOf(String text) {
   final counts = <String, int>{};
   for (final m in _token.allMatches(foldForSearch(text))) {
     final word = m[0]!;
-    for (final MapEntry(:key, :value) in _tellingSets.entries) {
+    for (final MapEntry(:key, :value) in _telling.entries) {
       if (value.contains(word)) {
         counts[key] = (counts[key] ?? 0) + 1;
       }
@@ -380,93 +249,257 @@ List<String> languagesOf(String text) {
   ];
 }
 
+/// What a word can be: a [SongThing], a [SongFeeling], or this.
+enum _Else { other }
+
+/// A [SongLanguage] ready to be looked into.
 class _Lexicon {
-  _Lexicon(Map<SongThing, String> words) {
-    words.forEach((thing, list) {
-      for (final word in list.split(' ')) {
-        if (word.contains('+')) {
-          phrases.add((word.split('+'), thing));
-        } else if (word.endsWith('*')) {
-          starts.add((word.substring(0, word.length - 1), thing));
-        } else {
-          whole[word] = thing;
-        }
-      }
-    });
+  _Lexicon(SongLanguage language)
+      : not = _set(language.not),
+        notAfter = _set(language.notAfter),
+        undo = _set(language.undo),
+        undoNext = _set(language.undoNext),
+        turn = _set(language.turn) {
+    language.things.forEach(_add);
+    language.feelings.forEach(_add);
+    _add(_Else.other, language.other);
+    for (final list in _phrases.values) {
+      list.sort((a, b) => b.$1.length.compareTo(a.$1.length));
+    }
   }
 
-  final whole = <String, SongThing>{};
-  final starts = <(String, SongThing)>[];
-  final phrases = <(List<String>, SongThing)>[];
+  static Set<String> _set(String words) =>
+      {...words.split(' ')}..removeWhere((word) => word.isEmpty);
+
+  final Set<String> not, notAfter, undo, undoNext, turn;
+  final _whole = <String, Enum>{};
+  final _starts = <String, Enum>{};
+
+  /// By their first word, the longer ones first.
+  final _phrases = <String, List<(List<String>, Enum)>>{};
+
+  /// What is listed twice, which one would silently win.
+  final twice = <String>[];
+
+  void _add(Enum meaning, String words) {
+    for (final word in _set(words)) {
+      if (word.contains('+')) {
+        final parts = word.split('+');
+        (_phrases[parts.first] ??= []).add((parts, meaning));
+      } else {
+        final star = word.endsWith('*');
+        final bare = star ? word.substring(0, word.length - 1) : word;
+        final into = star ? _starts : _whole;
+        if (into.containsKey(bare)) {
+          twice.add(word);
+        }
+        into[bare] = meaning;
+      }
+    }
+  }
+
+  /// What the words from [i] mean, and how many of them say it.
+  (Enum, int)? at(List<String> words, int i) {
+    for (final (phrase, meaning)
+        in _phrases[words[i]] ?? const <(List<String>, Enum)>[]) {
+      if (i + phrase.length > words.length) {
+        continue;
+      }
+      var same = true;
+      for (var k = 1; k < phrase.length && same; k++) {
+        final part = phrase[k];
+        same = part.endsWith('*')
+            ? words[i + k].startsWith(part.substring(0, part.length - 1))
+            : words[i + k] == part;
+      }
+      if (same) {
+        return (meaning, phrase.length);
+      }
+    }
+    final word = words[i];
+    if (_whole[word] case final meaning?) {
+      return (meaning, 1);
+    }
+    for (var length = word.length; length >= 2; length--) {
+      if (_starts[word.substring(0, length)] case final meaning?) {
+        return (meaning, 1);
+      }
+    }
+    return null;
+  }
 }
 
 final _lexicons = <String, _Lexicon>{};
 
-/// What [line] speaks of and the place of each word in it, in [languages].
-List<(int, SongThing)> thingsIn(String line, Iterable<String> languages) {
-  final found = <(int, SongThing)>[];
-  final taken = <int>{};
-  final folded = foldForSearch(line);
-  final tokens = _token.allMatches(folded).toList();
-  for (final language in languages) {
-    if (language == 'ja') {
-      found.addAll(_japaneseIn(line));
-      continue;
-    }
-    final words = _words[language];
-    if (words == null) {
-      continue;
-    }
-    final lexicon = _lexicons[language] ??= _Lexicon(words);
-    for (final (phrase, thing) in lexicon.phrases) {
-      for (var i = 0; i + phrase.length <= tokens.length; i++) {
-        final here = [for (var k = 0; k < phrase.length; k++) i + k];
-        if (here.every((k) => tokens[k][0] == phrase[k - i]) &&
-            !here.any(taken.contains)) {
-          found.add((tokens[i].start, thing));
-          taken.addAll(here);
-        }
-      }
-    }
-    for (var i = 0; i < tokens.length; i++) {
-      if (taken.contains(i)) {
-        continue;
-      }
-      final word = tokens[i][0]!;
-      var thing = lexicon.whole[word];
-      if (thing == null) {
-        for (final (start, meant) in lexicon.starts) {
-          if (word.startsWith(start)) {
-            thing = meant;
-            break;
-          }
-        }
-      }
-      if (thing != null) {
-        found.add((tokens[i].start, thing));
-        taken.add(i);
-      }
-    }
-  }
-  return found..sort((a, b) => a.$1.compareTo(b.$1));
+_Lexicon? _lexiconOf(String language) {
+  final words = songLanguages[language];
+  return words == null ? null : _lexicons[language] ??= _Lexicon(words);
 }
 
-List<(int, SongThing)> _japaneseIn(String line) {
-  final found = <(int, SongThing)>[];
-  final taken = {
-    for (final m in _notJapanese.allMatches(line))
-      for (var i = m.start; i < m.end; i++) i,
+/// The words of [language] listed under two meanings: none, or one of the
+/// two would be lost.
+List<String> listedTwice(String language) =>
+    _lexiconOf(language)?.twice ?? const [];
+
+/// Where a sentence ends: a "no" before it denies nothing after it.
+final _stop = RegExp(r'[.,;:!?()"“”«»¡¿…–—/\n]| - ');
+
+/// The English "don't", "won't"… in two pieces, as the apostrophe leaves
+/// them.
+const _beforeT = {
+  'don',
+  'isn',
+  'ain',
+  'can',
+  'won',
+  'doesn',
+  'didn',
+  'wasn',
+  'aren',
+  'weren',
+  'couldn',
+  'wouldn',
+  'shouldn',
+  'haven',
+  'hasn',
+  'hadn',
+};
+
+/// "And" in the languages that deny after the word.
+const _and = {'und', 'en', 'et'};
+
+/// Whether the "t" at [i] is of a question that wants a yes: "won't you
+/// stay", "don't you wanna dance". "Don't you cry" is none.
+bool _isAsked(List<String> words, int i) {
+  if (i + 1 >= words.length || words[i + 1] != 'you') {
+    return false;
+  }
+  final verb = i + 2 < words.length ? words[i + 2] : '';
+  return switch (words[i - 1]) {
+    'don' || 'didn' => _wanted.contains(verb),
+    _ => true,
   };
-  for (final (word, thing) in _japanese) {
-    for (var at = line.indexOf(word);
-        at >= 0;
-        at = line.indexOf(word, at + word.length)) {
-      final here = [for (var i = 0; i < word.length; i++) at + i];
-      if (!here.any(taken.contains)) {
-        found.add((at, thing));
-        taken.addAll(here);
+}
+
+const _wanted = {
+  'wanna',
+  'want',
+  'know',
+  'see',
+  'feel',
+  'think',
+  'wish',
+  'hear',
+  'just',
+  'remember',
+  'love',
+};
+
+/// Reads [line] in [languages].
+LineReading readLine(String line, Iterable<String> languages) {
+  final things = <(int, SongThing)>[];
+  final feelings = <SongFeeling, double>{};
+  void feel(SongFeeling feeling, double much) =>
+      feelings[feeling] = (feelings[feeling] ?? 0) + much;
+
+  void found(int place, Enum meaning, {required bool denied}) {
+    switch (meaning) {
+      case final SongThing thing when !denied:
+        things.add((place, thing));
+        feelingsOfThings[thing]?.forEach(feel);
+      case final SongThing thing:
+        // No love, no smile, no dancing: sad. No tears: neither.
+        final lost = (feelingsOfThings[thing]?[SongFeeling.joy] ?? 0) +
+            (feelingsOfThings[thing]?[SongFeeling.love] ?? 0);
+        if (lost > 0) {
+          feel(SongFeeling.sorrow, lost * 0.7);
+        }
+      case final SongFeeling feeling when !denied:
+        feel(feeling, 1);
+      case SongFeeling.joy || SongFeeling.love:
+        feel(SongFeeling.sorrow, 0.7);
+      default:
+        break;
+    }
+  }
+
+  final folded = foldForSearch(line);
+  final tokens = _token.allMatches(folded).toList();
+  final words = [for (final token in tokens) token[0]!];
+  final taken = List.filled(words.length, false);
+
+  /// Whether a sentence ends between two words that follow each other.
+  bool parted(int i) =>
+      folded.substring(tokens[i].end, tokens[i + 1].start).contains(_stop);
+
+  for (final language in languages) {
+    if (language == 'ja') {
+      readJapanese(line, found);
+      continue;
+    }
+    final lexicon = _lexiconOf(language);
+    if (lexicon == null) {
+      continue;
+    }
+
+    bool isNot(int i) => language == 'en' && words[i] == 't'
+        ? i > 0 && _beforeT.contains(words[i - 1]) && !_isAsked(words, i)
+        : lexicon.not.contains(words[i]);
+
+    /// Up to two words of some length may stand in between: "I don't
+    /// wanna see the rain", "non c'è più il sole".
+    bool denied(int from, int to) {
+      if (to - from > 1 && isNot(from)) {
+        // "Without you" says it all, whatever comes before.
+        return false;
+      }
+      var between = 0;
+      var undone = false;
+      for (var i = from - 1; i >= 0 && between <= 2; i--) {
+        final word = words[i];
+        if (parted(i) || lexicon.turn.contains(word)) {
+          break;
+        }
+        if (isNot(i)) {
+          return !undone && !lexicon.undoNext.contains(words[i + 1]);
+        }
+        undone = undone || lexicon.undo.contains(word);
+        if (word.length > 3) {
+          between++;
+        }
+      }
+      between = 0;
+      for (var i = to; i < words.length && between <= 1; i++) {
+        final word = words[i];
+        if (parted(i - 1) ||
+            lexicon.turn.contains(word) ||
+            _and.contains(word)) {
+          break;
+        }
+        if (lexicon.notAfter.contains(word)) {
+          return true;
+        }
+        between++;
+      }
+      return false;
+    }
+
+    for (var i = 0; i < words.length; i++) {
+      if (taken[i]) {
+        continue;
+      }
+      if (lexicon.at(words, i) case (final meaning, final length)?) {
+        if (taken.getRange(i, i + length).contains(true)) {
+          continue;
+        }
+        taken.fillRange(i, i + length, true);
+        if (meaning != _Else.other) {
+          found(tokens[i].start, meaning, denied: denied(i, i + length));
+        }
+        i += length - 1;
       }
     }
   }
-  return found;
+  things.sort((a, b) => a.$1.compareTo(b.$1));
+  return LineReading._(things, feelings);
 }

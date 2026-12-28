@@ -28,10 +28,14 @@ enum SongPart {
   instrumental,
 }
 
-/// What the lights of a song need of its words: moments and parts, none of
-/// the words themselves.
+/// What the lights of a song need of its words: moments, parts and
+/// feelings, none of the words themselves.
 class SongMap {
-  const SongMap({this.moments = const [], this.parts = const []});
+  const SongMap({
+    this.moments = const [],
+    this.parts = const [],
+    this.feelings = const [],
+  });
 
   /// Reads the [lyrics] of a song that lasts [duration].
   factory SongMap.of(TimedLyrics lyrics, {Duration? duration}) {
@@ -44,13 +48,17 @@ class SongMap {
       if (lyrics.language case final said?) said,
       ...languagesOf(all),
     };
+    final readings = [for (final line in lines) readLine(line.text, languages)];
+    final parts = _partsOf(lines, duration);
     return SongMap(
       moments: _momentsOf([
-        for (final line in lines)
-          for (final (place, thing) in thingsIn(line.text, languages))
+        for (final (i, line) in lines.indexed)
+          for (final (place, thing) in readings[i].things)
             (line.timeAt(place), thing),
       ]),
-      parts: _partsOf(lines, duration),
+      parts: parts,
+      feelings:
+          _feelingsOf(lines, [for (final r in readings) r.feelings], parts),
     );
   }
 
@@ -62,16 +70,26 @@ class SongMap {
   /// Where each part starts, in order; the first at zero.
   final List<(Duration, SongPart)> parts;
 
+  /// Where the song starts to feel some way, in order; the first at zero.
+  /// Null where its words do not tell.
+  final List<(Duration, SongFeeling?)> feelings;
+
   /// The part being sung at [position].
-  SongPart partAt(Duration position) {
-    var part = SongPart.verse;
-    for (final (at, next) in parts) {
+  SongPart partAt(Duration position) => _at(parts, position) ?? SongPart.verse;
+
+  /// How the song feels at [position].
+  SongFeeling? feelingAt(Duration position) =>
+      _at<SongFeeling?>(feelings, position);
+
+  static T? _at<T>(List<(Duration, T)> starts, Duration position) {
+    T? value;
+    for (final (at, next) in starts) {
       if (at > position) {
         break;
       }
-      part = next;
+      value = next;
     }
-    return part;
+    return value;
   }
 
   /// Without words for this long, a part is played and not sung.
@@ -131,12 +149,15 @@ class SongMap {
         if (word.$2.isColour && other.$2.isColour && word.$2 != other.$2) {
           // "Red and yellow and pink and green": one after the other.
           least = const Duration(milliseconds: 500);
-        } else if (word.$2 == other.$2) {
-          least = word.$2 == SongThing.heart
-              ? const Duration(seconds: 30)
-              : const Duration(seconds: 8);
         } else {
-          least = const Duration(seconds: 5);
+          // Love, a street, a song: what is in every verse waits longer.
+          final same = word.$2 == other.$2;
+          least = Duration(
+              seconds: switch (word.$2.weight) {
+            1 => same ? 30 : 12,
+            2 => same ? 12 : 7,
+            _ => same ? 8 : 5,
+          });
         }
         return apart >= least;
       });
@@ -158,6 +179,91 @@ class SongMap {
   }
 
   static const _stay = Duration(seconds: 6);
+
+  /// Verse by verse, for a word alone tells little. What is around it
+  /// counts too, and the whole song: a cheerful word in a sad song does not
+  /// turn the lights around.
+  static List<(Duration, SongFeeling?)> _feelingsOf(
+    List<_Line> lines,
+    List<Map<SongFeeling, double>> read,
+    List<(Duration, SongPart)> parts,
+  ) {
+    final verses = <_Verse>[];
+    final song = _Feelings();
+    final chorus = _Feelings();
+    var choruses = 0;
+    for (final (i, line) in lines.indexed) {
+      final isChorus = _at(parts, line.at) == SongPart.chorus;
+      if (verses.isEmpty ||
+          isChorus != verses.last.isChorus ||
+          line.at - verses.last.at >= _longest ||
+          (line.at - lines[i - 1].end >= _breath &&
+              line.at - verses.last.at >= _shortest)) {
+        verses.add(_Verse(line.at, isChorus: isChorus));
+        choruses += isChorus ? 1 : 0;
+      }
+      verses.last.feelings.addAll(read[i]);
+      song.addAll(read[i]);
+      if (isChorus) {
+        chorus.addAll(read[i]);
+      }
+    }
+
+    // How a verse of this song feels, more or less.
+    final usual = _Feelings()..add(song, 1 / verses.length);
+    final result = <(Duration, SongFeeling?)>[];
+    for (final (i, verse) in verses.indexed) {
+      final sum = _Feelings()..add(usual, 0.5);
+      if (verse.isChorus) {
+        // Sung again, it feels as it did.
+        sum.add(chorus, 1 / choruses);
+      } else {
+        sum.add(verse.feelings);
+        for (final near in [i - 1, i + 1]) {
+          if (near >= 0 && near < verses.length) {
+            sum.add(verses[near].feelings, 0.25);
+          }
+        }
+      }
+      // Songs speak of love whatever they are about.
+      sum.of[SongFeeling.love.index] *= 0.7;
+
+      final most = sum.most;
+      final before = result.isEmpty ? null : result.last.$2;
+      final SongFeeling? feeling;
+      if (most < _enough) {
+        // It says little: as before, if this is how the song goes.
+        final goesOn = before != null && usual.of[before.index] >= _enough / 2;
+        feeling = goesOn ? before : null;
+      } else if (before != null && sum.of[before.index] >= most * 0.8) {
+        feeling = before;
+      } else {
+        feeling = SongFeeling.values[sum.of.indexOf(most)];
+      }
+      if (result.isEmpty) {
+        result.add((Duration.zero, feeling));
+      } else if (feeling != before) {
+        if (verse.at - result.last.$1 < _shortest) {
+          // Over before it was seen.
+          result.removeLast();
+        }
+        if (result.isEmpty || result.last.$2 != feeling) {
+          result.add((result.isEmpty ? Duration.zero : verse.at, feeling));
+        }
+      }
+    }
+    return result;
+  }
+
+  /// A pause this long parts two verses.
+  static const _breath = Duration(seconds: 3);
+
+  /// And no verse is longer, or worth new lights if it is shorter.
+  static const _longest = Duration(seconds: 35);
+  static const _shortest = Duration(seconds: 10);
+
+  /// Less than this does not tell how a verse feels.
+  static const _enough = 1.0;
 
   static List<(Duration, SongPart)> _partsOf(
       List<_Line> lines, Duration? duration) {
@@ -203,6 +309,31 @@ class SongMap {
         if (i + 1 == parts.length || parts[i + 1].$1 > part.$1) part,
     ];
   }
+}
+
+/// Lines sung in one go, which feel the same.
+class _Verse {
+  _Verse(this.at, {required this.isChorus});
+
+  final Duration at;
+  final bool isChorus;
+  final feelings = _Feelings();
+}
+
+/// How much of each feeling, by its place in [SongFeeling.values].
+extension type _Feelings._(List<double> of) {
+  _Feelings() : of = List.filled(SongFeeling.values.length, 0);
+
+  void add(_Feelings other, [double times = 1]) {
+    for (var i = 0; i < of.length; i++) {
+      of[i] += other.of[i] * times;
+    }
+  }
+
+  void addAll(Map<SongFeeling, double> other) =>
+      other.forEach((feeling, much) => of[feeling.index] += much);
+
+  double get most => of.reduce(math.max);
 }
 
 /// A sung line, with an end.

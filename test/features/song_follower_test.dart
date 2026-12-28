@@ -12,6 +12,7 @@ import 'package:lumifx/src/core/song/song_words.dart';
 import 'package:lumifx/src/features/effects/catalog/builtin_interactive.dart';
 import 'package:lumifx/src/features/song/song_follower.dart';
 import 'package:lumifx/src/features/song/song_looks.dart';
+import 'package:lumifx/src/features/song/word_lights.dart';
 
 import '../support/fake_songs.dart';
 

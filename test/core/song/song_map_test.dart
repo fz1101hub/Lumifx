@@ -4,20 +4,22 @@ import 'package:lumifx/src/core/song/song_map.dart';
 import 'package:lumifx/src/core/song/song_title.dart';
 import 'package:lumifx/src/core/song/song_words.dart';
 import 'package:lumifx/src/core/song/timed_lyrics.dart';
+import 'package:lumifx/src/core/song/words/japanese.dart';
+import 'package:lumifx/src/core/text_fold.dart';
 
 Duration s(num seconds) => Duration(microseconds: (seconds * 1e6).round());
 
 List<SongThing> things(String line, String language) => [
-      for (final (_, thing) in thingsIn(line, [language])) thing
+      for (final (_, thing) in readLine(line, [language]).things) thing
     ];
 
 void main() {
   group('the words', () {
     test('are known in the eight languages', () {
       expect(things('The rain falls on a burning fire', 'en'),
-          [SongThing.rain, SongThing.fire, SongThing.fire]);
+          [SongThing.rain, SongThing.fall, SongThing.fire, SongThing.fire]);
       expect(things("Sotto la pioggia, all'alba e il mare", 'it'),
-          [SongThing.rain, SongThing.sun, SongThing.sea]);
+          [SongThing.rain, SongThing.sunrise, SongThing.sea]);
       expect(things('Der Himmel ist blau, die Blätter grün', 'de'),
           [SongThing.sky, SongThing.blue, SongThing.green]);
       expect(things("L'étoile brûle dans la nuit", 'fr'),
@@ -51,6 +53,86 @@ void main() {
       expect(things('月曜日の空気', 'ja'), isEmpty);
       // A mare is no sea in English, nor is "or" gold.
       expect(things('The mare or the horse', 'en'), isEmpty);
+    });
+
+    test('are there for every thing in every language, each once', () {
+      for (final MapEntry(key: code, value: language)
+          in songLanguages.entries) {
+        expect(language.things.keys.toSet(), SongThing.values.toSet(),
+            reason: code);
+        expect(language.feelings.keys.toSet(), SongFeeling.values.toSet(),
+            reason: code);
+        expect(listedTwice(code), isEmpty, reason: code);
+        for (final words in [
+          language.telling,
+          ...language.things.values,
+          ...language.feelings.values,
+          language.other,
+          language.not,
+          language.notAfter,
+          language.undo,
+          language.undoNext,
+          language.turn,
+        ]) {
+          for (final word in words.split(' ')) {
+            // As the song's own words are read, or it is never found.
+            expect(word, foldForSearch(word), reason: code);
+            expect(word, matches(RegExp(r'^([\p{L}\d+]*\*?)$', unicode: true)),
+                reason: code);
+          }
+        }
+      }
+      expect(japaneseThings.toSet(), SongThing.values.toSet());
+      expect(japaneseTwice, isEmpty);
+    });
+
+    test('are light when they are sung, not when they are denied', () {
+      for (final (language, line, expected)
+          in <(String, String, List<SongThing>)>[
+        ('it', 'Non piove più', []),
+        ('it', 'Non c’è più il sole', []),
+        ('it', 'Senza una stella', []),
+        ('it', 'Non piove, ma c’è il sole', [SongThing.sun]),
+        ('it', 'Non smettere di ballare', [SongThing.dance]),
+        ('it', 'Non so dove brilla la luna', [SongThing.light, SongThing.moon]),
+        ('en', "It isn't raining anymore", []),
+        ('en', "Ain't no sunshine when she's gone", []),
+        ('en', "Don't stop dancing", [SongThing.dance]),
+        ('en', "Don't you wanna dance?", [SongThing.dance]),
+        ('en', "Won't you kiss me", [SongThing.kiss]),
+        ('en', "Don't you cry", []),
+        ('en', 'Never mind, the fire burns', [SongThing.fire, SongThing.fire]),
+        ('de', 'Es regnet nicht mehr', []),
+        ('de', 'Kein Regen, nur Sonne', [SongThing.sun]),
+        ('fr', 'Il ne pleut plus', []),
+        ('fr', "J'ai pas de feu", []),
+        ('fr', "C'est la pluie, pas le feu", [SongThing.rain]),
+        ('es', 'Ya no hay luna', []),
+        ('es', 'No para de llover', [SongThing.rain]),
+        ('nl', 'Het regent niet', []),
+        ('nl', 'Geen maan en geen zon', []),
+        ('pt', 'Não chove mais', []),
+        ('pt', 'Sem fogo, com estrelas', [SongThing.stars]),
+        ('ja', '雨は降らない', []),
+        ('ja', '笑えない', []),
+        ('ja', '涙しか出ない', [SongThing.tears]),
+        ('ja', '涙が止まらない', [SongThing.tears]),
+        ('ja', '泣かないで', []),
+      ]) {
+        expect(things(line, language), expected, reason: line);
+      }
+    });
+
+    test('in a way of saying mean the whole of it', () {
+      expect(things('What the hell', 'en'), isEmpty);
+      expect(things('Tutto il mondo in giro', 'it'), [SongThing.world]);
+      expect(things('Tout le monde', 'fr'), isEmpty);
+      expect(things('Vale la pena', 'es'), isEmpty);
+      expect(readLine('Vale la pena', ['es']).feelings, isEmpty);
+      expect(things('Spegni la luce', 'it'), [SongThing.night]);
+      expect(things('I fall in love', 'en'), [SongThing.heart]);
+      expect(things('Shooting star', 'en'), [SongThing.stars]);
+      expect(things('今月の空港', 'ja'), isEmpty);
     });
 
     test('are looked for in the language of the song', () {
@@ -212,6 +294,59 @@ plain: |-
       final song = map('[00:01.00] a word sung at once', duration: 9);
       expect(song.parts, [(Duration.zero, SongPart.verse)]);
       expect(SongMap.empty.partAt(s(3)), SongPart.verse);
+    });
+
+    test('tells how each verse feels', () {
+      final song = map('''
+[00:02.00] You dance and smile and laugh with your friends
+[00:06.00] the party is the best, happy and free
+[00:20.00] and now I cry, my tears are all that is left
+[00:24.00] so sad and lonely when it rains
+[00:40.00] the war, the thunder and the power of the bombs
+[00:44.00] let's go, they scream and fight
+''', duration: 60);
+      expect(song.feelings, [
+        (Duration.zero, SongFeeling.joy),
+        (s(20), SongFeeling.sorrow),
+        (s(40), SongFeeling.energy),
+      ]);
+      expect(song.feelingAt(s(1)), SongFeeling.joy);
+      expect(song.feelingAt(s(30)), SongFeeling.sorrow);
+      expect(song.feelingAt(s(59)), SongFeeling.energy);
+      expect(SongMap.empty.feelingAt(s(3)), isNull);
+    });
+
+    test('a chorus feels the same each time it comes', () {
+      final song = map('''
+[00:02.00] kiss me and hold me, my love and my heart
+[00:06.00] the sweet lips that you have
+[00:20.00] we were here and that is it
+[00:24.00] when you have the time
+[00:40.00] kiss me and hold me, my love and my heart
+[00:44.00] the sweet lips that you have
+''', duration: 60);
+      expect(song.partAt(s(3)), SongPart.chorus);
+      expect(song.feelingAt(s(3)), SongFeeling.love);
+      expect(song.feelingAt(s(41)), SongFeeling.love);
+    });
+
+    test('and says nothing where the words do not', () {
+      final song = map('''
+[00:02.00] this is what they said to me
+[00:06.00] and that was just the way it was
+''', duration: 60);
+      expect(song.feelings, [(Duration.zero, null)]);
+    });
+
+    test('what is denied feels the other way', () {
+      Map<SongFeeling, double> feels(String line, String language) =>
+          readLine(line, [language]).feelings;
+      expect(feels('Non sono felice', 'it').keys, [SongFeeling.sorrow]);
+      expect(feels('No more tears, no pain', 'en'), isEmpty);
+      expect(feels('Vivere senza te', 'it').keys, [SongFeeling.sorrow]);
+      expect(feels('Non so stare senza te', 'it').keys, [SongFeeling.sorrow]);
+      expect(feels('Ohne dich', 'de').keys, [SongFeeling.sorrow]);
+      expect(feels('Forte, più forte!', 'it')[SongFeeling.energy], 2);
     });
 
     test('nothing sung is nothing to follow', () {

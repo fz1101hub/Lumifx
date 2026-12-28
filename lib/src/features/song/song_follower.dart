@@ -14,6 +14,7 @@ import '../../core/song/song_ear.dart';
 import '../../core/song/song_map.dart';
 import '../../core/song/song_words.dart';
 import 'song_looks.dart';
+import 'word_lights.dart';
 
 /// What came of looking for the words of the song.
 enum SongWords {
@@ -447,7 +448,7 @@ class SongFollower extends ChangeNotifier {
       player.showOver(
         thingLook(due.thing),
         length: due.length,
-        attack: Duration(milliseconds: due.thing == SongThing.storm ? 40 : 200),
+        attack: Duration(milliseconds: isSudden(due.thing) ? 40 : 200),
         release: due.length < const Duration(seconds: 2)
             ? due.length * 0.3
             : const Duration(milliseconds: 1500),
