@@ -91,3 +91,10 @@ Gradle, watchOS needs an Xcode step like the iOS widget).
 | # | Feature | Status |
 |---|---------|--------|
 | 39 | Light shows with music made on the phone: sixteen pieces, each with its own choreography, and a concert of them all | done |
+
+## Round 17: the song that plays
+
+| # | Feature | Status |
+|---|---------|--------|
+| 40 | Follow the Song: cover colours, rhythm, verses and chorus, and the words it sings turned into lights, on Android and iPhone | done; to try on real phones (QA_CHECKLIST.md); recognising by ear needs the ShazamKit service on the Apple App ID (RELEASE.md) |
+| 41 | A notice, with a switch to the microphone, when an app keeps its audio from being captured | done |

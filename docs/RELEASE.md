@@ -209,13 +209,15 @@ then promote to Production.
 2. In [App Store Connect](https://appstoreconnect.apple.com) › Apps › **+**:
    platform iOS, name **LumiFX**, primary language English, bundle ID
    `com.lumifx.lumifx` (create it in Certificates, Identifiers & Profiles
-   first with the App ID, no special capabilities needed: background
+   first with the App ID; tick ShazamKit under App Services, see § 7; no
+   special capabilities needed: background
    audio is a key in `Info.plist`, Live Activities need none and NFC is
    not used on iOS; the widget needs an App Group, IOS_WIDGET.md), SKU `lumifx`.
 3. Fill in from `docs/STORE_LISTING.md`: description, keywords, support URL
    (<https://fz1101hub.github.io/Lumifx/>), privacy policy URL
    (<https://fz1101hub.github.io/Lumifx/privacy.html>), App Privacy
-   (only Coarse Location for Weather lights, not linked, no tracking: see
+   (Coarse Location for Weather lights and Other Usage Data for Follow the
+   Song, not linked, no tracking: see
    `docs/STORE_LISTING.md` › App Store Connect: App Privacy), age rating, category, review notes.
 4. Upload the screenshots from § 1b for each language: `iphone-6.5/<lang>/`
    (the 6.5" set covers every iPhone size) and `ipad-12.9/<lang>/` (the
@@ -270,7 +272,8 @@ last upload. For a build made by hand, pass `--build-number` to
   LumiFX could not reach the bridge. Flutter 3.47 targets 36, so nothing
   is asked today; when an upgrade of Flutter moves to 37, add the
   permission to the manifest and ask for it before looking for the bridge.
-- **Microphone.** Only requested when a Music Sync effect starts, when
+- **Microphone.** Only requested when a Music Sync effect (or Follow the
+  Song, which works without it too) starts, when
   "Blow on the phone" is tapped at a birthday party, or when the noise
   light starts listening. Both
   stores accept this as long as the purpose string explains it (it does).
@@ -297,10 +300,26 @@ last upload. For a build made by hand, pass `--build-number` to
   key. The data is CC BY 4.0: the attribution line under the weather must
   stay. Declare coarse location in both privacy forms (see
   STORE_LISTING.md).
+- **Song words (LRCLIB).** "Light up the words" in Follow the Song, off
+  until switched on, asks lrclib.net (free, no key, no account) when the
+  words of a song are sung. Its documentation asks apps to send their name
+  and version (LumiFX does) and invites them to register for higher limits
+  and a document for app reviews: worth doing before the first release.
+  Its site states no licence for the lyrics: LumiFX never shows or keeps
+  them, but have this checked before publishing. If the service goes away,
+  the effect goes on with colours and rhythm.
+- **Song recognition (ShazamKit).** "Recognise songs by ear" works only
+  once the service is on for the app: Apple Developer › Identifiers ›
+  `com.lumifx.lumifx` › App Services › tick **ShazamKit** › Save. No
+  entitlement or code change is needed. Without it the switch says that
+  recognition is not answering, and the rest works. Check Apple's ShazamKit
+  terms on crediting Shazam before the first release.
 - **Text to speech.** "Read aloud" uses the system voice (no permission;
   Android 11+ needs the `TTS_SERVICE` query, already in the manifest).
   The story maker and the learning games speak through it too.
-- **Notification access (Android).** Notification lights use a
+- **Notification access (Android).** Follow the Song needs it too, to read
+  what plays (Android ties the two together): its card says so before
+  asking, and no notification is read. Notification lights use a
   `NotificationListenerService`; the user turns it on in Android's
   settings from the in-app "Allow" button, after the disclosure that
   only the posting app is seen, never the content. Play has no form for

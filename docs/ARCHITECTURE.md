@@ -175,6 +175,55 @@ stream (`max_streams`), spread around the chosen point.
   mid-effect when the preference changes. The Dart side is tested against
   a mocked channel (`test/core/audio/phone_audio_input_test.dart`); the
   native capture needs a real device (`docs/QA_CHECKLIST.md`).
+- An app that keeps its audio from being captured gives nothing but zeros.
+  `MusicSyncController.isMute` is true after five seconds of them;
+  `PlaybackController` then asks Android whether something plays at all
+  (`SoundCheck`, `AudioManager.isMusicActive`) and, if so, sends the
+  `phoneAudioBlocked` notice, whose button switches to the microphone.
+
+### Follow the Song (`lib/src/core/song`, `lib/src/features/song`)
+
+- **What plays** (`NowPlayingSource`): on Android `NowPlayingChannel.kt`
+  reads the active media sessions, the same title, artist, length, cover
+  and position every music app gives the lock screen; Android requires
+  notification access for it, through the listener that Notification
+  lights already have. On iOS `NowPlayingBridge` (Songs.swift) reads the
+  system music player, that is Apple's Music app alone. Nothing is read
+  while no one listens to the stream. `NowPlaying.positionAt` goes on by
+  itself between two messages.
+- **By ear** (`SongEar`, iOS, off by default): the microphone's PCM, which
+  Music Sync captures anyway, also goes to ShazamKit (`SongEarBridge`) for
+  up to 12 s at a time: until a song is known, then every 20 s, and more
+  and more seldom when nothing is recognised. Two failures in a row mean
+  "not here": it is tried again every two minutes.
+- **The words** (`LrclibLyrics`, off by default): title, artist and length
+  go to lrclib.net, exactly first, then as a search. `tidySong` drops what
+  video sites and labels add ("Official Video", "Remastered", "feat."); a
+  record counts only with the same title and artist and a length within
+  3 s, so a live version never drives the studio one. Records timed word
+  by word win. The body is parsed in an isolate straight into a `SongMap`:
+  the words themselves go no further. Results are remembered until the
+  app closes, a song is looked for only after 0.9 s (not while skipping),
+  and a busy service is asked again after its `Retry-After`, three times.
+- **`SongMap`**: moments (a `SongThing` at a time) and parts. `thingsIn`
+  looks for some 25 things in word lists of the eight languages, chosen by
+  `languagesOf` (small words tell the language) and by what the record
+  says; words that mean something else as often are left out. Without a
+  time for each word, it is where its letters fall in the line, at the
+  pace of that song. Moments are at least 5 s apart (8 s for the same
+  thing, 30 s for love, half a second between colours), the most telling
+  first. A chorus is two lines or more that come back after 20 s; 8 s
+  without words are instrumental.
+- **`SongFollower`** ticks every 50 ms: it dresses the player in
+  `songLook` (calm, plain, verse, chorus, instrumental; with or without
+  the rhythm) and lays `thingLook` over it with `EffectPlayer.showOver`,
+  ahead by the lamps' latency. A jump of the position never makes up for
+  the moments skipped. The lead does not count the speaker's delay for a
+  song heard in the room, which is late already.
+- `LightingEffect.followsSong` makes the microphone optional: refused, the
+  effect goes on with colours and words.
+- Tests: `test/core/song`, `test/features/song_follower_test.dart`,
+  `test/widget/song_card_test.dart`. The native sides need real phones.
 
 ### TV Sync (`lib/src/core/camera`, `lib/src/features/tv`)
 

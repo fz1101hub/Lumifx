@@ -76,9 +76,9 @@ artifact, see RELEASE.md § 1b).
 > and the lamps dance in time.
 >
 > MUSIC SYNC
-> Beat Pulse, Party Chase, Spectrum and Mood Glow listen to the music in
-> the room and move the lights with it. Audio is analysed on your phone
-> and never recorded.
+> Follow the Song takes the cover's colours and lights up the words sung;
+> Beat Pulse, Party Chase, Spectrum and Mood Glow move to the music. Sound
+> is never recorded.
 >
 > FAMILY TIME
 > Bedtime in one tap, or the whole bedtime ritual (evening routine,
@@ -134,7 +134,7 @@ artifact, see RELEASE.md § 1b).
 **What's new (1.0.0)**
 
 > First release: 12 scenes with colour variants, 40 stories including
-> Halloween, Christmas and holidays, 16 light shows to music, 4 Music Sync
+> Halloween, Christmas and holidays, 16 light shows to music, 5 Music Sync
 > effects, Entertainment streaming with an area editor, your own scenes,
 > playlists, Hue scenes, links and NFC stickers, family time (a bedtime
 > ritual, a story maker, lullabies, a profile and stars for each child, a
@@ -187,9 +187,9 @@ artifact, see RELEASE.md § 1b).
 > lampade ballano a tempo.
 >
 > MUSIC SYNC
-> Beat Pulse, Party Chase, Spectrum e Mood Glow ascoltano la musica nella
-> stanza e muovono le luci a tempo. L'audio è analizzato sul telefono e non
-> viene mai registrato.
+> Segui la canzone prende i colori della copertina e accende le parole
+> cantate; Beat Pulse, Party Chase, Spectrum e Mood Glow vanno a ritmo.
+> L'audio non viene mai registrato.
 >
 > IN FAMIGLIA
 > La nanna con un tocco, o il rituale della nanna (routine della sera,
@@ -246,7 +246,7 @@ artifact, see RELEASE.md § 1b).
 **Novità (1.0.0)**
 
 > Prima versione: 12 scene con varianti di colore, 40 storie (Halloween,
-> Natale, feste), 16 spettacoli di luci con la musica, 4 effetti Music
+> Natale, feste), 16 spettacoli di luci con la musica, 5 effetti Music
 > Sync, streaming Entertainment ed editor delle aree, scene tue, playlist,
 > link e adesivi NFC, in famiglia (rituale della nanna, storie inventate,
 > ninne nanne, profili dei bambini con le stelline, negozio delle stelle,
@@ -256,8 +256,8 @@ artifact, see RELEASE.md § 1b).
 ## Google Play: Data safety form
 
 - Does your app collect or share any of the required user data types?
-  **Yes**, one, because of Weather lights (everything else stays on the
-  device):
+  **Yes**, two, because of Weather lights and Follow the Song (everything
+  else stays on the device):
   - **Location › Approximate location: collected, not shared.** The city
     the user types, and the coordinates of the place they pick, are sent
     to Open-Meteo to get the weather. Collection is **optional** (only if
@@ -267,6 +267,13 @@ artifact, see RELEASE.md § 1b).
     cannot promise how long it keeps it. It is not "shared" in Play's
     sense: the
     transfer is initiated by the user to get exactly that weather.
+  - **App activity › Other actions: collected, not shared.** With "Light
+    up the words" on (off by default, Interactive › Follow the Song), the
+    title, artist and length of the song that plays are sent to LRCLIB to
+    learn when its words are sung. **Optional**, purpose **App
+    functionality**, not "processed ephemerally" for the same reason as
+    above, not "shared" because the user switches it on for exactly that.
+    The songs are not stored by LumiFX.
   - **Precise location for "Leaving and coming home" is not collected:**
     the app reads the phone's location once, on the device, to set home,
     and the system's own geofencing (a proximity alert on Android, region
@@ -290,7 +297,7 @@ artifact, see RELEASE.md § 1b).
   - If Play insists on a "shared" answer, declare it shared with purpose
     App functionality; nothing else changes.
 - Is all of the user data collected by your app encrypted in transit?
-  **Yes** (HTTPS to Open-Meteo).
+  **Yes** (HTTPS to Open-Meteo and LRCLIB).
 - Do you provide a way for users to request that their data is deleted?
   **No**: LumiFX keeps nothing on any server; the chosen place lives on
   the phone and goes with "Change" or uninstalling. (Bridge credentials
@@ -320,10 +327,12 @@ artifact, see RELEASE.md § 1b).
   (every camera feature is marked not required, like the microphone and
   the GPS) and the storage permissions the camera plugin brings are
   removed from the manifest.
-- Notification listener (Notification lights): a
+- Notification listener (Notification lights, Follow the Song): a
   `NotificationListenerService`, active only after the user allows
   notification access in Android's settings. **No data collected or
-  shared.** It looks only at the package name of the app that posted a
+  shared** through it. For Follow the Song it does nothing: Android asks
+  for it before letting LumiFX read the media session of the player
+  (title, artist, cover, position). For Notification lights it looks only at the package name of the app that posted a
   notification, on the device, to decide whether to flash the lights; it
   never reads the title, text or any other content, keeps nothing and
   sends nothing except a light command to the user's own Hue Bridge on
@@ -402,17 +411,21 @@ answer that it is designed for adults who play with their families.
 
 ## App Store Connect: App Privacy
 
-- Data collection: **Coarse Location** only, because of Weather lights:
-  not linked to the user's identity, not used for tracking, purpose **App
-  Functionality**. (The place the user types is sent to Open-Meteo.
+- Data collection: **Coarse Location**, because of Weather lights, and
+  **Other Usage Data**, because of Follow the Song: not linked to the
+  user's identity, not used for tracking, purpose **App Functionality**.
+  (The place the user types is sent to Open-Meteo; with "Light up the
+  words" on, the title, artist and length of the song that plays to
+  LRCLIB; with "Recognise songs by ear" on, ShazamKit sends Apple a
+  fingerprint of the music, from which the sound cannot be rebuilt.
   Microphone audio, photos, camera frames and calendar times are processed
   on device and not stored on any server; the key of the home network's
   bridge never leaves the device.) This matches
   `NSPrivacyCollectedDataTypes` in `ios/Runner/PrivacyInfo.xcprivacy`.
 - Tracking: **No.**
 - Privacy manifest: `ios/Runner/PrivacyInfo.xcprivacy` (no tracking, no
-  collected data except coarse location for Weather lights, UserDefaults
-  reason CA92.1).
+  collected data except coarse location for Weather lights and other usage
+  data for Follow the Song, UserDefaults reason CA92.1).
 - Nothing new to declare for the lock screen Live Activity, background
   audio, the story maker or the learning games: they run on the device
   and send nothing (the Live Activity uses no push token). Notification
@@ -459,7 +472,9 @@ in the review notes if a reviewer asks about flashing content.
 > Local network: to find and talk to the Hue Bridge.
 >
 > Microphone, only after the user starts one of these; the sound is
-> analysed on the device, never recorded or sent: Music Sync; Light alerts
+> analysed on the device, never recorded or sent: Music Sync and Follow
+> the Song (Interactive; with "Recognise songs by ear", off by default,
+> ShazamKit gets a fingerprint of the music); Light alerts
 > for sounds (Home › More: smoke alarm, doorbell, baby crying); in Parties
 > and games, Birthday party (blowing out the candles), Noise light, Sing
 > and colour. Only the recordings the user makes on purpose (their voice
@@ -481,6 +496,11 @@ in the review notes if a reviewer asks about flashing content.
 > go off when the last person leaves and the hall lights up on coming home
 > after dark, also with the app closed. The location never leaves the
 > phone; the Hue Bridge is told only "home" or "away".
+>
+> Apple Music access: only in Follow the Song, to read the title, cover
+> and position of what the Music app plays; the library is not read. With
+> "Light up the words", off by default, the title and artist go to
+> lrclib.net to time the lights; lyrics are never shown or stored.
 >
 > Weather lights send the city the user types to Open-Meteo.
 >
@@ -536,6 +556,11 @@ Android's geofencing). Add, where Play asks about these permissions:
 > content, stores nothing, and sends nothing except the flash command to
 > the user's own Hue Bridge on the local network. Access can be revoked at
 > any time in Android's settings.
+>
+> Follow the Song (Interactive) needs the same access, because Android
+> gives the title, artist, cover and position of the music playing only to
+> apps that have it. Its card says before asking: "Only the title, artist,
+> cover and position of the music are read, never your notifications."
 >
 > NFC is used only when the user taps "Write on a sticker" (home › More ›
 > NFC stickers) to write a lumifx:// link on an NFC sticker; touching the
@@ -613,9 +638,9 @@ preview mode works for the player shots):
 > die Lampen tanzen im Takt.
 >
 > MUSIC SYNC
-> Beat Pulse, Party Chase, Spectrum und Mood Glow hören auf die Musik im Raum
-> und bewegen die Lampen dazu. Der Ton wird auf deinem Telefon analysiert und
-> nie aufgenommen.
+> „Folge dem Lied“ nimmt die Farben des Covers und lässt gesungene Worte
+> leuchten; Beat Pulse, Party Chase, Spectrum und Mood Glow gehen im Takt.
+> Ton wird nie aufgenommen.
 >
 > FÜR DIE FAMILIE
 > Schlafenszeit mit einem Tipp oder das ganze Gute-Nacht-Ritual
@@ -714,9 +739,9 @@ preview mode works for the player shots):
 > musique et les lampes dansent en rythme.
 >
 > MUSIC SYNC
-> Beat Pulse, Party Chase, Spectrum et Mood Glow écoutent la musique dans la
-> pièce et font bouger les lampes avec elle. Le son est analysé sur votre
-> téléphone et jamais enregistré.
+> « Suivre la chanson » prend les couleurs de la pochette et illumine les
+> mots chantés ; Beat Pulse, Party Chase, Spectrum et Mood Glow vont en
+> rythme. Le son n'est jamais enregistré.
 >
 > POUR LA FAMILLE
 > L'heure du dodo en un geste, ou tout le rituel du coucher (routine du
@@ -818,9 +843,9 @@ preview mode works for the player shots):
 > las lámparas bailan a ritmo.
 >
 > MUSIC SYNC
-> Beat Pulse, Party Chase, Spectrum y Mood Glow escuchan la música de la
-> habitación y mueven las luces con ella. El audio se analiza en tu teléfono
-> y nunca se graba.
+> «Sigue la canción» toma los colores de la portada e ilumina lo que canta;
+> Beat Pulse, Party Chase, Spectrum y Mood Glow van a ritmo. El audio nunca
+> se graba.
 >
 > PARA LA FAMILIA
 > La hora de dormir con un toque, o todo el ritual de buenas noches
@@ -919,9 +944,9 @@ preview mode works for the player shots):
 > lampen dansen in de maat.
 >
 > MUSIC SYNC
-> Beat Pulse, Party Chase, Spectrum en Mood Glow luisteren naar de muziek in
-> de kamer en laten de lampen meebewegen. Het geluid wordt op je telefoon
-> geanalyseerd en nooit opgenomen.
+> Volg het liedje neemt de kleuren van de hoes over en laat gezongen woorden
+> oplichten; Beat Pulse, Party Chase, Spectrum en Mood Glow gaan mee in de
+> maat. Geluid wordt nooit opgenomen.
 >
 > VOOR HET GEZIN
 > Bedtijd met één tik, of het hele slaapritueel (avondroutine,
@@ -1020,9 +1045,10 @@ preview mode works for the player shots):
 > lâmpadas dançam no ritmo.
 >
 > MUSIC SYNC
-> Pulso da Batida, Corrida da Festa, Espectro e Brilho Ambiente ouvem a
-> música do ambiente (ou, no Android, o próprio áudio do celular) e movem
-> as luzes junto. O som é analisado no celular e nunca é gravado.
+> Siga a música pega as cores da capa e ilumina as palavras cantadas; Pulso
+> da Batida, Corrida da Festa, Espectro e Brilho Ambiente ouvem a música do
+> ambiente e movem as luzes junto. O som é analisado no celular e nunca é
+> gravado.
 >
 > PARA A FAMÍLIA
 > Hora de dormir com um toque, ou todo o ritual da hora de dormir (rotina
@@ -1067,7 +1093,7 @@ preview mode works for the player shots):
 **Novidades (1.0.0)**
 
 > Primeira versão: 12 cenas com variações de cor, 40 histórias, 16 shows
-> de luzes com música, 4 efeitos Music Sync, streaming Entertainment,
+> de luzes com música, 5 efeitos Music Sync, streaming Entertainment,
 > cenas suas, playlists, links para automações e adesivos NFC, momentos em
 > família (ritual da hora de dormir, histórias inventadas, canções de
 > ninar, perfis e estrelinhas para cada criança, loja de estrelas, jogos,
@@ -1112,9 +1138,9 @@ preview mode works for the player shots):
 > スマートフォンが音楽を奏で、ランプがリズムに合わせて踊ります。
 >
 > MUSIC SYNC
-> ビートパルス、パーティーチェイス、スペクトラム、ムードグローが部屋の音楽
-> （Android ではスマートフォン自体の音声も）を聴き取り、照明を動かします。音声は
-> スマートフォン上で解析され、録音されることはありません。
+> 「曲にあわせて」はジャケットの色を取り込み、歌詞に出てくるものを光で表します
+> 。ビートパルス、パーティーチェイス、スペクトラム、ムードグローは部屋の音楽に
+> 合わせて照明を動かします。音声が録音されることはありません。
 >
 > 家族で
 > ワンタップのおやすみモードと、夜のしたく、モンスターよけスプレー、お子さんが
@@ -1154,7 +1180,7 @@ preview mode works for the player shots):
 **新機能（1.0.0）**
 
 > 最初のリリース：色のバリエーション付きシーン 12 種、ストーリー 40 種、音楽に
-> 合わせたライトショー 16 種、Music Sync 演出 4 種、エンターテインメント ストリー
+> 合わせたライトショー 16 種、Music Sync 演出 5 種、エンターテインメント ストリー
 > ミング、オリジナルシーン、プレイリスト、オートメーション用リンクと NFC シー
 > ル、Android のクイック設定タイル、家族で楽しむ機能（おやすみモードとおやすみ
 > の儀式、おはなしづくり、子守歌、子どもごとの星がもらえるしたくリストと星のお

@@ -44,6 +44,11 @@ Also done ahead of schedule:
 - **Music Sync**: on-device beat and spectrum analysis of the microphone,
   driving four Interactive effects (Beat Pulse, Party Chase, Spectrum,
   Mood Glow).
+- **Follow the Song**: knows which song plays (any app on Android, the
+  Music app on an iPhone, or its sound with ShazamKit), takes the colours
+  of the cover and the rhythm, tells verses from chorus and, when the user
+  allows looking for them, lights up the words as they are sung: fire, a
+  storm, the sea, a colour. Not yet tried on a real phone.
 - **Everyday use**: the scenes saved in the Hue app can be recalled from
   Rooms & zones; a sleep timer fades an effect out and switches the lights
   off; a one-time warning and a "soften flashes" mode for photosensitive
@@ -88,8 +93,9 @@ Also done ahead of schedule:
 - **Music Sync from the phone's own audio** (Android 10+): Settings ›
   Music Sync source › This phone's audio follows what the phone plays
   through Android's playback capture, with the system consent dialog and
-  a foreground-service notification; apps that protect their audio stay
-  silent to it. Not yet verified on a real device.
+  a foreground-service notification. Several music apps keep their audio
+  to themselves: LumiFX notices and offers the microphone. Not yet
+  verified on a real device.
 - **Gentle start**: effects fade in from what the lights show.
 - **Sounds** for stories and scenes (crackling fire, waves, rain and
   thunder that answers the lightning), generated on the phone.
@@ -375,6 +381,7 @@ lib/src/
 │   ├── camera/         TV Sync: colours of a camera frame, zone by zone
 │   ├── color/          LightColor and RGB → CIE xy conversion
 │   ├── effects/        effect model, renderer, player, outputs
+│   ├── song/           the song playing, its timed words, what they speak of
 │   ├── sound/          ambient sounds, tunes and scores, made on the phone
 │   └── hue/            discovery, pairing, CLIP v2 client, TLS pinning,
 │       └── entertainment/  DTLS client, HueStream encoding, streaming session
@@ -388,6 +395,7 @@ lib/src/
     ├── rooms/          room and zone controls
     ├── settings/
     ├── shows/          light shows: choreography, catalog, concert
+    ├── song/           Follow the Song: looks, follower, player card
     └── tv/             TV Sync: camera input and controller
 ```
 

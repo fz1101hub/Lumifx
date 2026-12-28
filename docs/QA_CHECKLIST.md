@@ -78,6 +78,40 @@ build before every store release.
 - [ ] Pause while streaming: lights hold the last frame and the stream
       stays open; Play resumes.
 
+## Follow the Song (not yet tried on a real phone)
+
+- [ ] Android: Interactive › Follow the Song › Play with Spotify playing:
+      the card asks for access; Allow opens Android's page; back in LumiFX
+      the title, artist and cover appear within 2 s and the lights take the
+      cover's colours. The same with Apple Music, YouTube Music, Deezer,
+      Amazon Music and a podcast app.
+- [ ] Switch "Light up the words" on: "N words to light up" appears. With
+      "Have You Ever Seen the Rain", "Thunder" or "Nel blu dipinto di blu"
+      the light comes on the word, not before or after; Sooner and Later
+      move it. With a Bluetooth speaker, after setting its delay in
+      Settings, too.
+- [ ] Pause the song: the lights calm down; resume: they go on from there.
+      Drag the song forward and back: nothing sung in between lights up,
+      and what comes after does. Skip three songs quickly: only the last is
+      looked for.
+- [ ] An Italian, a German and a Japanese song: words are found. An
+      instrumental piece: "No timed words", rhythm and colours only.
+- [ ] Refuse the microphone: the lights follow the colours and the words,
+      the card says the rhythm cannot be heard.
+- [ ] Aeroplane mode: "cannot be looked for right now"; back online, the
+      next song is found.
+- [ ] Turning notification access on for this does not make any lamp flash
+      for notifications (Notification lights stay off until chosen).
+- [ ] iPhone, Music app: the permission text is in the phone's language;
+      title, cover and position follow, also after moving in the song.
+- [ ] iPhone, Spotify playing on the iPhone or a speaker, "Recognise songs
+      by ear" on: the song appears within about 10 s and the words are in
+      time within a second; the next song is recognised within about 30 s.
+      Without the ShazamKit service on the App ID: "not answering".
+- [ ] iPhone: starting the effect leaves the music where it plays (phone
+      speaker, Bluetooth speaker, AirPlay), at the same volume, never in
+      the earpiece.
+
 ## Music Sync
 
 - [ ] First start asks for microphone permission with the explanatory text.
@@ -109,9 +143,10 @@ build before every store release.
       notification and the lights follow YouTube / a local music file /
       a game played on the phone, with the phone speaker, wired and
       Bluetooth headphones.
-- [ ] Spotify and other apps that block capture: the lights stay at the
-      dim floor (expected: Android does not let LumiFX hear them); the
-      microphone source works for them.
+- [ ] An app that blocks capture (try Spotify, Apple Music, Deezer, Amazon
+      Music, YouTube Music and note which do): within about 10 s a message
+      says so, and "Use the microphone" makes the lights follow at once.
+      With the music paused, no message.
 - [ ] Pause and Stop remove the notification; ending it from the system
       (the cast/record chip in the status bar) shows the "capture stopped"
       message, and Stop then Play asks for consent again.
