@@ -98,3 +98,4 @@ Gradle, watchOS needs an Xcode step like the iOS widget).
 |---|---------|--------|
 | 40 | Follow the Song: cover colours, rhythm, verses and chorus, and the words it sings turned into lights, on Android and iPhone | done; to try on real phones (QA_CHECKLIST.md); recognising by ear needs the ShazamKit service on the Apple App ID (RELEASE.md) |
 | 41 | A notice, with a switch to the microphone, when an app keeps its audio from being captured | done |
+| 42 | Follow the Song understands more: 80 things in eight languages, denied words stay dark, and each verse's feeling (cheerful, sad, romantic, energetic) sets colours and speed, all on the phone | done; to try on real phones (QA_CHECKLIST.md) |

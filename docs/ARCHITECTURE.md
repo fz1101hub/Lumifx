@@ -205,19 +205,38 @@ stream (`max_streams`), spread around the chosen point.
   the words themselves go no further. Results are remembered until the
   app closes, a song is looked for only after 0.9 s (not while skipping),
   and a busy service is asked again after its `Retry-After`, three times.
-- **`SongMap`**: moments (a `SongThing` at a time) and parts. `thingsIn`
-  looks for some 25 things in word lists of the eight languages, chosen by
-  `languagesOf` (small words tell the language) and by what the record
-  says; words that mean something else as often are left out. Without a
-  time for each word, it is where its letters fall in the line, at the
-  pace of that song. Moments are at least 5 s apart (8 s for the same
-  thing, 30 s for love, half a second between colours), the most telling
-  first. A chorus is two lines or more that come back after 20 s; 8 s
-  without words are instrumental.
+- **`SongMap`**: moments (a `SongThing` at a time), parts and feelings.
+  `readLine` looks for 80 things (fire, storm, sea, footsteps, a bell,
+  ten colours…) in the word lists of `song/words/`, one file for each of
+  the eight languages, chosen by `languagesOf` (small words tell the
+  language) and by what the record says. A list holds whole words, word
+  beginnings (`danc*`) and ways of saying, the longest first; words that
+  mean something else as often are left out or listed under `other`.
+  Without a time for each word, it is where its letters fall in the line,
+  at the pace of that song.
+- **What is denied does not light up**: `not` words hold for the words that
+  follow, until a comma or a word that turns the sentence (`turn`: "but");
+  `notAfter` ones look back (German "nicht", French "pas"), `undo` ones
+  take the denial away ("don't stop dancing"), and a question ("don't you
+  wanna dance?") denies nothing. Japanese denies at the end of the verb
+  and has rules of its own (`readJapanese`).
+- **How often**: things weigh from 1 (heart, home) to 4 (fireworks); the
+  more they say, the sooner they may come back (5 s after another moment
+  for the telling ones, up to 12 s for the common ones, 30 s for the same
+  common one, half a second between colours). A chorus is two lines or
+  more that come back after 20 s; 8 s without words are instrumental.
+- **Feelings** (`SongFeeling`: joy, sorrow, love, energy): each verse adds
+  up its words of feeling and part of what its things suggest; the whole
+  song and the verses beside it count a little, every chorus feels the
+  same, and a feeling holds for 10 s at least, so the room never flips
+  back and forth. It is an estimate from words alone: too few of them, and
+  there is none.
 - **`SongFollower`** ticks every 50 ms: it dresses the player in
   `songLook` (calm, plain, verse, chorus, instrumental; with or without
-  the rhythm) and lays `thingLook` over it with `EffectPlayer.showOver`,
-  ahead by the lamps' latency. A jump of the position never makes up for
+  the rhythm; a feeling mixes two colours of its own with the cover's and
+  changes speed, brightness and how long a beat stays) and lays
+  `thingLook` over it with `EffectPlayer.showOver`, ahead by the lamps'
+  latency; sudden things (`isSudden`) come in at once, the others softly. A jump of the position never makes up for
   the moments skipped. The lead does not count the speaker's delay for a
   song heard in the room, which is late already.
 - `LightingEffect.followsSong` makes the microphone optional: refused, the

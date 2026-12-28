@@ -47,8 +47,11 @@ Also done ahead of schedule:
 - **Follow the Song**: knows which song plays (any app on Android, the
   Music app on an iPhone, or its sound with ShazamKit), takes the colours
   of the cover and the rhythm, tells verses from chorus and, when the user
-  allows looking for them, lights up the words as they are sung: fire, a
-  storm, the sea, a colour. Not yet tried on a real phone.
+  allows looking for them, lights up the words as they are sung: 80
+  things in eight languages, from fire and storms to footsteps and
+  colours, but not what is denied ("ain't no sunshine"). Each verse's
+  feeling, estimated on the phone, sets colours and speed. Not yet tried
+  on a real phone.
 - **Everyday use**: the scenes saved in the Hue app can be recalled from
   Rooms & zones; a sleep timer fades an effect out and switches the lights
   off; a one-time warning and a "soften flashes" mode for photosensitive

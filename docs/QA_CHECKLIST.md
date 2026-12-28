@@ -96,6 +96,14 @@ build before every store release.
       looked for.
 - [ ] An Italian, a German and a Japanese song: words are found. An
       instrumental piece: "No timed words", rhythm and colours only.
+- [ ] Denied words stay dark: "Ain't No Sunshine" does not light the sun at
+      "ain't no sunshine"; what is sung for real does.
+- [ ] The card says how the song sounds ("Sounds cheerful", "sad",
+      "romantic", "energetic") and the lights follow: warm and quick, blue
+      and slow, rose and soft, red-violet and fast, always with the
+      cover's colours among them. A sad verse before a lively chorus
+      changes within a second or so, without a jump. It is an estimate:
+      note the songs where it is plainly wrong.
 - [ ] Refuse the microphone: the lights follow the colours and the words,
       the card says the rhythm cannot be heard.
 - [ ] Aeroplane mode: "cannot be looked for right now"; back online, the
