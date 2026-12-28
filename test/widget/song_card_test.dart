@@ -42,6 +42,10 @@ void main() {
       'Volare': SongMap(moments: [
         SongMoment(Duration(minutes: 1), Duration(seconds: 3), SongThing.blue),
         SongMoment(Duration(minutes: 2), Duration(seconds: 3), SongThing.sky),
+      ], parts: [
+        (Duration.zero, SongPart.verse),
+      ], feelings: [
+        (Duration.zero, SongFeeling.joy),
       ]),
     });
     final preferences =
@@ -74,7 +78,8 @@ void main() {
     await tester.pump();
     expect(preferences.songWords, isTrue);
     expect(lyrics.asked, [_song]);
-    expect(find.text('2 words to light up'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('2 words to light up · Sounds cheerful'), findsOneWidget);
 
     await tester.tap(find.text('Later').last);
     await tester.pump();

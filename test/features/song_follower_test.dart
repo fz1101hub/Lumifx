@@ -37,6 +37,9 @@ class _Stage {
           ], parts: [
             (Duration.zero, SongPart.verse),
             (s(15), SongPart.chorus),
+          ], feelings: [
+            (Duration.zero, null),
+            (s(17), SongFeeling.sorrow),
           ]),
         }) {
     follower = SongFollower(
@@ -122,6 +125,30 @@ void main() {
     expect(it.follower.thing, isNull);
     it.wait(1.2);
     expect(it.look, 'gen:song:chorus');
+  });
+
+  stage('the lights feel as the words do', (it) {
+    double speed() =>
+        it.player.effect.events.first.parameters['speed']! as double;
+    it.play(fire, at: 14);
+    it.wait(2.5); // 16.5
+    expect(it.look, 'gen:song:chorus');
+    expect(it.follower.feeling, isNull);
+    final before = speed();
+    var told = 0;
+    it.follower.addListener(() => told++);
+    it.wait(1); // 17.5
+    expect(it.look, 'gen:song:chorus:sorrow');
+    expect(it.follower.feeling, SongFeeling.sorrow);
+    expect(told, greaterThan(0), reason: 'the card shows it');
+    expect(speed(), lessThan(before));
+    // Its cover's colours are still there.
+    expect(it.player.effect.events.first.parameters['palette'],
+        containsAll(it.follower.palette));
+    it.play(fire, at: 18, playing: false);
+    it.wait(0.2);
+    expect(it.follower.feeling, isNull);
+    expect(it.look, 'gen:song:calm');
   });
 
   stage('ahead of the word by what the lamps take', (it) {
@@ -293,6 +320,49 @@ void main() {
     it.wait(20);
     expect(it.look, look);
     expect(it.over, isNull);
+  });
+
+  test('sad is darker and slower than cheerful, on the rhythm too', () {
+    Map<String, Object> of(SongFeeling feeling, String type) =>
+        songLook(SongMood.verse, const ['#808080'],
+                heard: true, feeling: feeling)
+            .events
+            .singleWhere((event) => event.type == type)
+            .parameters;
+    double value(SongFeeling feeling, String type, String name) =>
+        of(feeling, type)[name]! as double;
+    for (final (type, name) in [
+      (EffectEventTypes.ambientPalette, 'speed'),
+      (EffectEventTypes.ambientPalette, 'brightnessMax'),
+      (EffectEventTypes.music, 'brightness'),
+    ]) {
+      expect(value(SongFeeling.sorrow, type, name),
+          lessThan(value(SongFeeling.joy, type, name)));
+    }
+    expect(
+        value(SongFeeling.sorrow, EffectEventTypes.music, 'decay'),
+        greaterThan(
+            value(SongFeeling.energy, EffectEventTypes.music, 'decay')));
+    for (final feeling in SongFeeling.values) {
+      for (final mood in SongMood.values) {
+        for (final heard in [true, false]) {
+          for (final event in songLook(mood, const ['#808080'],
+                  heard: heard, feeling: feeling)
+              .events) {
+            for (final name in [
+              'brightnessMin',
+              'brightnessMax',
+              'brightness'
+            ]) {
+              final value = event.parameters[name];
+              if (value is double) {
+                expect(value, inInclusiveRange(0, 1));
+              }
+            }
+          }
+        }
+      }
+    }
   });
 
   test('every word has a light that is seen at once', () {

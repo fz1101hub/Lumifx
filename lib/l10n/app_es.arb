@@ -1890,5 +1890,6 @@
   "songSooner": "Antes",
   "songLater": "Después",
   "useMicrophone": "Usar el micrófono",
-  "noticePhoneAudioBlocked": "La app que está sonando no deja que otras oigan su audio. Usa el micrófono para seguir la música."
+  "noticePhoneAudioBlocked": "La app que está sonando no deja que otras oigan su audio. Usa el micrófono para seguir la música.",
+  "songFeels": "{feeling, select, joy{Ambiente alegre} sorrow{Ambiente triste} love{Ambiente romántico} other{Ambiente enérgico}}"
 }

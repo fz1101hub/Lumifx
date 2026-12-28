@@ -1890,5 +1890,6 @@
   "songSooner": "Eerder",
   "songLater": "Later",
   "useMicrophone": "Microfoon gebruiken",
-  "noticePhoneAudioBlocked": "De app die speelt laat andere apps haar geluid niet horen. Gebruik de microfoon om de muziek te volgen."
+  "noticePhoneAudioBlocked": "De app die speelt laat andere apps haar geluid niet horen. Gebruik de microfoon om de muziek te volgen.",
+  "songFeels": "{feeling, select, joy{Sfeer: vrolijk} sorrow{Sfeer: verdrietig} love{Sfeer: romantisch} other{Sfeer: energiek}}"
 }

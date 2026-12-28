@@ -99,6 +99,7 @@ class SongFollower extends ChangeNotifier {
   SongMood? _mood;
   bool? _moodHeard;
   List<String>? _moodPalette;
+  SongFeeling? _feeling;
   SongThing? _thing;
 
   bool get isFollowing => _player != null;
@@ -131,6 +132,9 @@ class SongFollower extends ChangeNotifier {
 
   /// What the lights show now because the song says it.
   SongThing? get thing => _thing;
+
+  /// How the song feels at this moment, as far as its words tell.
+  SongFeeling? get feeling => _feeling;
 
   /// How much later than found the words of this song are sung: some are
   /// timed on another version. Forgotten with the song.
@@ -198,6 +202,7 @@ class SongFollower extends ChangeNotifier {
     _words = _wantsWords ? SongWords.looking : SongWords.off;
     _at = null;
     _mood = null;
+    _feeling = null;
     _thing = null;
     _access = null;
     _notify();
@@ -390,7 +395,7 @@ class SongFollower extends ChangeNotifier {
         : map == null || map.parts.isEmpty
             ? SongMood.plain
             : SongMood.of(map.partAt(at!));
-    _dress(player, mood);
+    _dress(player, mood, playing ? map?.feelingAt(at!) : null);
 
     if (!playing || map == null || at == null) {
       _at = null;
@@ -399,10 +404,11 @@ class SongFollower extends ChangeNotifier {
     _play(player, map, at + _early);
   }
 
-  void _dress(EffectPlayer player, SongMood mood) {
+  void _dress(EffectPlayer player, SongMood mood, SongFeeling? feeling) {
     final heard = _hears();
     final palette = this.palette;
     if (mood == _mood &&
+        feeling == _feeling &&
         heard == _moodHeard &&
         listEquals(palette, _moodPalette)) {
       return;
@@ -411,8 +417,12 @@ class SongFollower extends ChangeNotifier {
     _mood = mood;
     _moodHeard = heard;
     _moodPalette = palette;
+    if (feeling != _feeling) {
+      _feeling = feeling;
+      _notify();
+    }
     player.crossfadeTo(
-      songLook(mood, palette, heard: heard),
+      songLook(mood, palette, heard: heard, feeling: feeling),
       // A chorus arrives; the rest slides in.
       over: Duration(
           milliseconds: first

@@ -1890,5 +1890,6 @@
   "songSooner": "Mais cedo",
   "songLater": "Mais tarde",
   "useMicrophone": "Usar o microfone",
-  "noticePhoneAudioBlocked": "O app que está tocando não deixa outros ouvirem o som dele. Use o microfone para seguir a música."
+  "noticePhoneAudioBlocked": "O app que está tocando não deixa outros ouvirem o som dele. Use o microfone para seguir a música.",
+  "songFeels": "{feeling, select, joy{Clima alegre} sorrow{Clima triste} love{Clima romântico} other{Clima enérgico}}"
 }

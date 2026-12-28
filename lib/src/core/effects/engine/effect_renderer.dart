@@ -542,6 +542,7 @@ class EffectRenderer {
     final p = context.event.parameters;
     final palette = _palette(p);
     final floor = _number(p, 'brightnessMin', 0.04);
+    final peak = _number(p, 'brightness', 1);
     final decay = _number(p, 'decay', 0.25).clamp(0.05, 2.0);
     final intensity = controls.intensity.clamp(0.0, 1.0);
     final beat = audio.beatCount;
@@ -567,7 +568,10 @@ class EffectRenderer {
           frame = LightFrame(
             colorAt(beat - distance),
             floor +
-                (1 - floor) * tail * math.max(kick, 0.35) * (0.4 + 0.6 * level),
+                (peak - floor) *
+                    tail *
+                    math.max(kick, 0.35) *
+                    (0.4 + 0.6 * level),
           );
         case 'spectrum':
           final energy = position < 0.5
@@ -577,7 +581,7 @@ class EffectRenderer {
           final index = shade.floor();
           frame = LightFrame(
             LightColor.lerp(colorAt(index), colorAt(index + 1), shade - index),
-            floor + (1 - floor) * (0.75 * energy + 0.25 * kick),
+            floor + (peak - floor) * (0.75 * energy + 0.25 * kick),
           );
         case 'energy':
           // Bright, airy mixes shift towards the end of the palette.
@@ -587,13 +591,13 @@ class EffectRenderer {
           final index = shade.floor();
           frame = LightFrame(
             LightColor.lerp(colorAt(index), colorAt(index + 1), shade - index),
-            floor + (1 - floor) * (0.8 * level + 0.2 * kick),
+            floor + (peak - floor) * (0.8 * level + 0.2 * kick),
           );
         case 'pulse':
         default:
           frame = LightFrame(
             colorAt(beat + (slot.isEven ? 0 : 1) * (slotCount > 2 ? 1 : 0)),
-            floor + (1 - floor) * math.max(kick, 0.3 * bass),
+            floor + (peak - floor) * math.max(kick, 0.3 * bass),
           );
       }
       frames[slot] = frames[slot].blend(frame, intensity);

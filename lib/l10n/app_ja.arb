@@ -1890,5 +1890,6 @@
   "songSooner": "早める",
   "songLater": "遅らせる",
   "useMicrophone": "マイクを使う",
-  "noticePhoneAudioBlocked": "再生中のアプリは、ほかのアプリに音を渡しません。マイクを使うと音楽に合わせられます。"
+  "noticePhoneAudioBlocked": "再生中のアプリは、ほかのアプリに音を渡しません。マイクを使うと音楽に合わせられます。",
+  "songFeels": "{feeling, select, joy{楽しい雰囲気} sorrow{切ない雰囲気} love{ロマンチックな雰囲気} other{エネルギッシュな雰囲気}}"
 }

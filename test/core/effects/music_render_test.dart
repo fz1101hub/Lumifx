@@ -5,7 +5,7 @@ import 'package:lumifx/src/core/effects/effect_event.dart';
 import 'package:lumifx/src/core/effects/engine/effect_renderer.dart';
 import 'package:lumifx/src/features/effects/catalog/builtin_interactive.dart';
 
-LightingEffect _music(String mode) => LightingEffect(
+LightingEffect _music(String mode, {double? brightness}) => LightingEffect(
       id: mode,
       name: mode,
       kind: EffectKind.interactive,
@@ -18,6 +18,7 @@ LightingEffect _music(String mode) => LightingEffect(
             'mode': mode,
             'palette': <String>['#FF0000', '#00FF00', '#0000FF'],
             'brightnessMin': 0.0,
+            if (brightness != null) 'brightness': brightness,
           },
         ),
       ],
@@ -45,6 +46,16 @@ void main() {
     expect(brightness(0), closeTo(1, 1e-9));
     expect(brightness(0.3), lessThan(0.5));
     expect(brightness(2), lessThan(0.01));
+  });
+
+  test('a quiet look keeps its beats below its brightest', () {
+    final quiet =
+        EffectRenderer(_music('pulse', brightness: 0.6), slotCount: 1);
+    final frame = quiet
+        .render(Duration.zero,
+            audio: const AudioFeatures(beatCount: 3, secondsSinceBeat: 0))
+        .single;
+    expect(frame.brightness, closeTo(0.6, 1e-9));
   });
 
   test('pulse changes color on every beat', () {

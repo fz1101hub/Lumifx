@@ -8055,5 +8055,14 @@
   "noticePhoneAudioBlocked": "The app that plays does not let others hear its sound. Use the microphone to follow the music.",
   "@noticePhoneAudioBlocked": {
     "description": "Shown when the app that plays keeps its sound from being captured"
+  },
+  "songFeels": "{feeling, select, joy{Sounds cheerful} sorrow{Sounds sad} love{Sounds romantic} other{Sounds energetic}}",
+  "@songFeels": {
+    "description": "Player card, after the number of words: how the part of the song being sung feels",
+    "placeholders": {
+      "feeling": {
+        "type": "String"
+      }
+    }
   }
 }

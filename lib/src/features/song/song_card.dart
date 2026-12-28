@@ -181,6 +181,11 @@ class _Known extends StatelessWidget {
       SongWords.none => l10n.songWordsNone,
       SongWords.unavailable => l10n.songWordsUnavailable,
     };
+    final feeling = song.feeling;
+    final told = [
+      if (words != null) words,
+      if (feeling != null) l10n.songFeels(feeling.name),
+    ].join(' · ');
     final thing = song.thing;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -224,9 +229,9 @@ class _Known extends StatelessWidget {
                   ],
                 ),
               ),
-              if (words != null) ...[
+              if (told.isNotEmpty) ...[
                 const SizedBox(height: 6),
-                Text(words, style: theme.textTheme.bodySmall),
+                Text(told, style: theme.textTheme.bodySmall),
               ],
             ],
           ),
