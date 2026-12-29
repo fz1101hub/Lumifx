@@ -70,6 +70,9 @@ class LampsController {
   /// the user is asked for what is missing.
   Future<BleState> bluetooth({bool ask = false}) => _hue.state(ask: ask);
 
+  /// Opens the phone's settings where [state] can be changed.
+  Future<void> openSettings(BleState state) => _hue.openSettings(state);
+
   /// The Hue lamps with Bluetooth nearby that are not among the user's yet;
   /// one again when its name comes later.
   Stream<Lamp> findNearby({Duration timeout = const Duration(seconds: 10)}) =>

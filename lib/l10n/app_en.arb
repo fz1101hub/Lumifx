@@ -9008,5 +9008,13 @@
   "noBridge": "No bridge?",
   "@noBridge": {
     "description": "A row for who has no Hue Bridge: leads to the lamps that need none"
+  },
+  "hueBluetoothBlind": "Your phone's location is off, and without it Android finds no lamps. Switch it on, then search again: LumiFX does not read where you are.",
+  "@hueBluetoothBlind": {
+    "description": "The phone's location is off: until Android 11 no Bluetooth lamp is found without it"
+  },
+  "phoneSettings": "Phone settings",
+  "@phoneSettings": {
+    "description": "Button that opens the phone's own settings"
   }
 }

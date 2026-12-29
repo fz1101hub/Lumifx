@@ -2098,5 +2098,7 @@
   "hueBluetoothFailed": "Die Lampe hat dieses Handy nicht zugelassen. Öffne die Hue-App, gehe zu Einstellungen › Sprachassistenten, wähle Google Home oder Amazon Alexa und mache die Lampe sichtbar. Komm dann hierher zurück und versuche es sofort noch einmal.",
   "hueBluetoothForget": "War sie schon mit diesem Handy gekoppelt und wurde danach zurückgesetzt? Entferne sie zuerst aus den Bluetooth-Einstellungen des Handys.",
   "hueBluetoothPlug": "{name} ist eine Steckdose: Effekte brauchen eine Lampe.",
-  "noBridge": "Keine Bridge?"
+  "noBridge": "Keine Bridge?",
+  "hueBluetoothBlind": "Der Standort des Handys ist aus, und ohne ihn findet Android keine Lampen. Schalte ihn ein und suche noch einmal: LumiFX liest nicht, wo du bist.",
+  "phoneSettings": "Handy-Einstellungen"
 }

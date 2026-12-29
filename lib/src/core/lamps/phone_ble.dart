@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:universal_ble/universal_ble.dart';
 
 import 'ble_radio.dart';
@@ -10,6 +11,9 @@ class PhoneBleRadio implements BleRadio {
   const PhoneBleRadio();
 
   static bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
+
+  /// What the plugin does not tell or do (NearbyChannel.kt, AppDelegate.swift).
+  static const _phone = MethodChannel('com.lumifx/nearby');
 
   @override
   Future<BleState> state({bool ask = false}) async {
@@ -45,6 +49,28 @@ class PhoneBleRadio implements BleRadio {
       };
     } on Object {
       return BleState.missing;
+    }
+  }
+
+  @override
+  Future<bool> isBlind() async {
+    if (!_isAndroid) {
+      return false;
+    }
+    try {
+      return await _phone.invokeMethod<bool>('isBlind') ?? false;
+    } on Object {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> openSettings(BleState state) async {
+    try {
+      await _phone.invokeMethod<void>(
+          state == BleState.blind ? 'openLocation' : 'openApp');
+    } on Object {
+      // The user finds the way.
     }
   }
 

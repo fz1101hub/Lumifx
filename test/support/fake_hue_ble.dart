@@ -100,11 +100,26 @@ class FakeBleRadio implements BleRadio {
   Future<BleState> state({bool ask = false}) async =>
       now = ask ? asked ?? now : now;
 
+  /// The phone's location is off, and it matters.
+  bool blind = false;
+
+  /// The pages of the phone's settings that were opened.
+  final opened = <BleState>[];
+
+  @override
+  Future<bool> isBlind() async => blind;
+
+  @override
+  Future<void> openSettings(BleState state) async => opened.add(state);
+
   @override
   Stream<({String id, String name})> scan(String service,
       {required Duration timeout}) async* {
     if (service != HueBle.calling) {
       throw ArgumentError(service);
+    }
+    if (blind) {
+      return;
     }
     scanning = true;
     try {

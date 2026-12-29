@@ -2098,5 +2098,7 @@
   "hueBluetoothFailed": "ライトがこのスマホを受け付けませんでした。Hueアプリの「設定 › 音声アシスタント」でGoogle HomeかAmazon Alexaを選び、ライトを検出可能にしてください。そのあとここに戻って、すぐにもう一度お試しください。",
   "hueBluetoothForget": "以前このスマホとペアリングしていて、その後リセットした場合は、先にスマホのBluetooth設定から削除してください。",
   "hueBluetoothPlug": "{name}はプラグです。エフェクトにはライトが必要です。",
-  "noBridge": "ブリッジがない場合"
+  "noBridge": "ブリッジがない場合",
+  "hueBluetoothBlind": "スマホの位置情報がオフです。オンでないと、Androidはランプを見つけられません。オンにして、もう一度探してください。LumiFXが現在地を読み取ることはありません。",
+  "phoneSettings": "スマホの設定"
 }

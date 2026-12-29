@@ -2098,5 +2098,7 @@
   "hueBluetoothFailed": "De lamp liet deze telefoon niet toe. Open de Hue-app, ga naar Instellingen › Spraakassistenten, kies Google Home of Amazon Alexa en maak de lamp zichtbaar. Kom dan hier terug en probeer het meteen opnieuw.",
   "hueBluetoothForget": "Was hij al aan deze telefoon gekoppeld en daarna gereset? Verwijder hem eerst uit de Bluetooth-instellingen van de telefoon.",
   "hueBluetoothPlug": "{name} is een stekker: effecten hebben een lamp nodig.",
-  "noBridge": "Geen bridge?"
+  "noBridge": "Geen bridge?",
+  "hueBluetoothBlind": "De locatie van de telefoon staat uit, en zonder vindt Android geen lampen. Zet hem aan en zoek opnieuw: LumiFX leest niet waar je bent.",
+  "phoneSettings": "Telefooninstellingen"
 }

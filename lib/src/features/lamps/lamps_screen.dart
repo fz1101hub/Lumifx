@@ -38,7 +38,15 @@ class _LampsScreenState extends State<LampsScreen> {
   var _searchingNearby = false;
   StreamSubscription<Lamp>? _nearbySearch;
 
+  late final AppLifecycleListener _lifecycle;
+
   LampsController get _lamps => AppScope.of(context).lamps!;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _resumed);
+  }
 
   @override
   void didChangeDependencies() {
@@ -49,8 +57,16 @@ class _LampsScreenState extends State<LampsScreen> {
     }
   }
 
+  /// Back from the phone's settings, perhaps.
+  void _resumed() {
+    if (_askedNearby && _bluetooth != BleState.ready) {
+      unawaited(_lookNearby(ask: false));
+    }
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
     unawaited(_search?.cancel());
     unawaited(_nearbySearch?.cancel());
     super.dispose();
@@ -67,7 +83,7 @@ class _LampsScreenState extends State<LampsScreen> {
     }
     setState(() {
       _bluetooth = state;
-      _askedNearby = ask || state == BleState.ready;
+      _askedNearby = _askedNearby || ask || state == BleState.ready;
       _searchingNearby = state == BleState.ready;
       _nearby.clear();
     });
@@ -288,18 +304,28 @@ class _LampsScreenState extends State<LampsScreen> {
             BleState.ready => l10n.hueBluetoothNone,
             BleState.off => l10n.hueBluetoothOff,
             BleState.refused => l10n.hueBluetoothRefused,
+            BleState.blind => l10n.hueBluetoothBlind,
             BleState.missing => l10n.hueBluetoothMissing,
           }),
         if (!ready && state != BleState.missing || !_askedNearby)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: FilledButton.icon(
-                onPressed: _lookNearby,
-                icon: const Icon(Icons.bluetooth_searching),
-                label: Text(l10n.hueBluetoothSearch),
-              ),
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  onPressed: _lookNearby,
+                  icon: const Icon(Icons.bluetooth_searching),
+                  label: Text(l10n.hueBluetoothSearch),
+                ),
+                if (_askedNearby &&
+                    (state == BleState.refused || state == BleState.blind))
+                  OutlinedButton(
+                    onPressed: () => unawaited(_lamps.openSettings(state)),
+                    child: Text(l10n.phoneSettings),
+                  ),
+              ],
             ),
           ),
       ],

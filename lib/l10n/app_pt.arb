@@ -2098,5 +2098,7 @@
   "hueBluetoothFailed": "A lâmpada não aceitou este telefone. Abra o app Hue, vá em Configurações › Assistentes de voz, escolha Google Home ou Amazon Alexa e deixe a lâmpada visível. Depois volte aqui e tente de novo logo em seguida.",
   "hueBluetoothForget": "Já estava pareada com este telefone e foi redefinida? Remova-a antes nas configurações de Bluetooth do telefone.",
   "hueBluetoothPlug": "{name} é uma tomada: os efeitos precisam de uma lâmpada.",
-  "noBridge": "Não tem uma bridge?"
+  "noBridge": "Não tem uma bridge?",
+  "hueBluetoothBlind": "A localização do telefone está desligada e, sem ela, o Android não encontra as lâmpadas. Ligue-a e procure de novo: o LumiFX não lê onde você está.",
+  "phoneSettings": "Configurações do telefone"
 }

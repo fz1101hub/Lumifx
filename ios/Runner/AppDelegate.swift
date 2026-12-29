@@ -49,6 +49,32 @@ import WidgetKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LumiFXSongEar") {
       SongEarBridge.register(with: registrar)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LumiFXNearby") {
+      NearbyBridge.register(with: registrar)
+    }
+  }
+}
+
+/// `com.lumifx/nearby`: opens what the app may do in the phone's settings,
+/// for a user who has not let it use Bluetooth. (On Android it also tells
+/// whether the location is on; an iPhone finds lamps without it.)
+class NearbyBridge: NSObject, FlutterPlugin {
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: "com.lumifx/nearby", binaryMessenger: registrar.messenger())
+    registrar.addMethodCallDelegate(NearbyBridge(), channel: channel)
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    switch call.method {
+    case "openApp":
+      if let settings = URL(string: UIApplication.openSettingsURLString) {
+        UIApplication.shared.open(settings)
+      }
+      result(nil)
+    default:
+      result(FlutterMethodNotImplemented)
+    }
   }
 }
 

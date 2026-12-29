@@ -10,6 +10,10 @@ enum BleState {
   /// The app has not been let to use it.
   refused,
 
+  /// It is on, and finds nothing while the phone's location is off
+  /// (until Android 11).
+  blind,
+
   /// The phone has none.
   missing,
 }
@@ -44,6 +48,13 @@ abstract interface class BleRadio {
   /// Whether it can be used; with [ask], the user is asked to allow it and
   /// to switch it on, where that is all it takes.
   Future<BleState> state({bool ask = false});
+
+  /// Whether a [scan] would find nothing, although [state] is ready.
+  Future<bool> isBlind();
+
+  /// Opens the page of the phone's settings where the user can change
+  /// [state]: the location for [BleState.blind], or what the app may do.
+  Future<void> openSettings(BleState state);
 
   /// What tells of [service] nearby; the same again when its name comes
   /// later. Closes after [timeout].
@@ -87,6 +98,12 @@ class NoBleRadio implements BleRadio {
 
   @override
   Future<BleState> state({bool ask = false}) async => BleState.missing;
+
+  @override
+  Future<bool> isBlind() async => false;
+
+  @override
+  Future<void> openSettings(BleState state) async {}
 
   @override
   Stream<({String id, String name})> scan(String service,

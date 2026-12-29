@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/core/lamps/ble_radio.dart';
 import 'package:lumifx/src/core/lamps/hue_bluetooth.dart';
@@ -153,6 +154,32 @@ void main() {
     expect(await radio.state(), BleState.off);
     phone.power = AvailabilityState.unsupported;
     expect(await radio.state(), BleState.missing);
+  });
+
+  test('an older Android finds nothing with its location off', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final asked = <String>[];
+    var off = true;
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const channel = MethodChannel('com.lumifx/nearby');
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      asked.add(call.method);
+      return call.method == 'isBlind' ? off : null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final hue = HueBluetooth(radio);
+    expect(await hue.state(ask: true), BleState.blind);
+    await hue.openSettings(BleState.blind);
+    off = false;
+    expect(await hue.state(), BleState.ready);
+    phone.allowed = false;
+    expect(await hue.state(), BleState.refused);
+    await hue.openSettings(BleState.refused);
+    expect(asked, ['isBlind', 'openLocation', 'isBlind', 'openApp']);
+    // An iPhone does without.
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    expect(await radio.isBlind(), isFalse);
   });
 
   test('a lamp is heard once, and once more with its name', () async {

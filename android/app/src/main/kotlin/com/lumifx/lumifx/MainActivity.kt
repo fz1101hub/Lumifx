@@ -10,6 +10,7 @@ class MainActivity : FlutterActivity() {
     private var phoneAudio: PhoneAudioCapture? = null
     private var background: BackgroundPlaybackChannel? = null
     private var nfc: NfcChannel? = null
+    private var nearby: NearbyChannel? = null
     private var notificationLights: NotificationLightsChannel? = null
     private var calendar: CalendarChannel? = null
     private var homeAway: HomeAwayChannel? = null
@@ -22,6 +23,7 @@ class MainActivity : FlutterActivity() {
         phoneAudio = PhoneAudioCapture(this, flutterEngine.dartExecutor.binaryMessenger)
         background = BackgroundPlaybackChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         nfc = NfcChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+        nearby = NearbyChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         notificationLights =
             NotificationLightsChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         calendar = CalendarChannel(this, flutterEngine.dartExecutor.binaryMessenger)
@@ -100,6 +102,8 @@ class MainActivity : FlutterActivity() {
         background = null
         nfc?.dispose()
         nfc = null
+        nearby?.dispose()
+        nearby = null
         notificationLights?.dispose()
         notificationLights = null
         calendar?.dispose()

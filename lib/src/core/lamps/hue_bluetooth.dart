@@ -211,7 +211,16 @@ class HueBluetooth {
   /// While the user reads, and answers, what the phone asks.
   static const _userPatience = Duration(seconds: 40);
 
-  Future<BleState> state({bool ask = false}) => _radio.state(ask: ask);
+  /// Whether lamps can be looked for; with [ask], the user is asked for
+  /// what is missing.
+  Future<BleState> state({bool ask = false}) async {
+    final state = await _radio.state(ask: ask);
+    return state == BleState.ready && await _radio.isBlind()
+        ? BleState.blind
+        : state;
+  }
+
+  Future<void> openSettings(BleState state) => _radio.openSettings(state);
 
   /// The lamps nearby, paired or not; one again when its name comes later.
   Stream<Lamp> find({Duration timeout = const Duration(seconds: 10)}) =>

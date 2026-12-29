@@ -67,8 +67,27 @@ void main() {
     await _settle(tester);
     expect(find.textContaining('Bluetooth is off'), findsOneWidget);
 
-    radio.asked = BleState.ready;
+    // An older Android with its location off.
+    radio
+      ..asked = BleState.ready
+      ..blind = true;
     await tester.tap(find.text('Search for Hue lamps'));
+    await _settle(tester);
+    expect(find.textContaining("location is off"), findsOneWidget);
+    await tester.tap(find.text('Phone settings'));
+    expect(radio.opened, [BleState.blind]);
+    // Back from there, it looks by itself.
+    radio.blind = false;
+    for (final state in const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 10));
     expect(find.text('Looking for Hue lamps nearby…'), findsOneWidget);
