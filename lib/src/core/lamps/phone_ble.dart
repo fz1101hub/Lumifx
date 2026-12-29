@@ -120,11 +120,7 @@ class PhoneBleRadio implements BleRadio {
       end = Timer(timeout, finish);
       hearing = UniversalBle.scanStream.listen(add);
       try {
-        if (!_isAndroid) {
-          // Those another app of the iPhone holds do not call out.
-          (await UniversalBle.getSystemDevices(withServices: [service]))
-              .forEach(add);
-        }
+        (await _held(service)).forEach(add);
         if (over) {
           return;
         }
@@ -149,6 +145,24 @@ class PhoneBleRadio implements BleRadio {
 
     found = StreamController(onListen: begin, onCancel: finish);
     return found.stream;
+  }
+
+  /// Those another app of this phone holds (the Hue app), which may not
+  /// call out meanwhile. Android only knows what they are once it has asked
+  /// each, for seconds: there they go by their name.
+  static Future<List<BleDevice>> _held(String service) async {
+    try {
+      final held = await UniversalBle.getSystemDevices(
+          withServices: _isAndroid ? null : [service]);
+      return [
+        for (final device in held)
+          if (!_isAndroid ||
+              (device.name?.toLowerCase().contains('hue') ?? false))
+            device,
+      ];
+    } on Object {
+      return const [];
+    }
   }
 
   @override
@@ -265,12 +279,16 @@ class PhoneBleRadio implements BleRadio {
 
   static BleTrouble _trouble(Object error, [int? native]) {
     final code = _code(error, native);
-    final unpaired =
-        error is UniversalBleException && _unpaired.contains(error.code) ||
-            // What the plugin has no word for: Android's GATT_AUTH_FAIL, and an
-            // iPhone that knows a lamp which no longer knows it.
-            (_isAndroid ? code.endsWith(' 137') : native == 14);
-    return unpaired ? BleRefused(code) : BleAway(code);
+    if (error is UniversalBleException && _unpaired.contains(error.code)) {
+      return BleRefused(code);
+    }
+    // What the plugin has no word for: Android's GATT_AUTH_FAIL, which may
+    // stand for a connection lost at the wrong time too, and an iPhone that
+    // knows a lamp which no longer knows it.
+    if (_isAndroid) {
+      return code.endsWith(' 137') ? BleRefused.perhaps(code) : BleAway(code);
+    }
+    return native == 14 ? BleRefused(code) : BleAway(code);
   }
 
   static Future<T> _asking<T>(Future<T> Function() ask) async {

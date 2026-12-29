@@ -96,6 +96,12 @@ class FakeBleRadio implements BleRadio {
   final hiccups = <String, BleTrouble>{};
   void Function()? onHiccup;
 
+  /// The connection is lost while the phone pairs, so many times.
+  int slips = 0;
+
+  /// Commands nobody answers, still to come.
+  int unanswered = 0;
+
   /// Where the lamps keep their values, by how those begin. Taken from two
   /// of them, each listed whole by its owner.
   static const _services = {
@@ -200,6 +206,10 @@ class FakeBleRadio implements BleRadio {
   @override
   Future<void> pair(String id) async {
     final lamp = _here(id);
+    if (slips-- > 0) {
+      cut(lamp);
+      throw const BleRefused('pairingFailed');
+    }
     if (lamp.knownToPhone) {
       return;
     }
@@ -283,6 +293,10 @@ class FakeBleRadio implements BleRadio {
       {Duration timeout = const Duration(seconds: 3)}) async {
     final lamp = _paired(id);
     _ask(value);
+    if (unanswered-- > 0) {
+      await Future<void>.delayed(timeout);
+      throw const BleAway('timeout');
+    }
     lamp.taken.add('${value.id.substring(9, 13)}:${hex(bytes)}');
     switch (value.id) {
       case final v when v == HueBle.power.id:

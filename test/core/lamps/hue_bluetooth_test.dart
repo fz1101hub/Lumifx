@@ -161,6 +161,24 @@ void main() {
     final joined = await phoneOf(radio).join(found(lamp));
     expect(joined.serial, '0017880102030405');
     expect(lamp.connections, 2);
+
+    // An Android phone tells of the question first, then of the lamp.
+    final other = FakeHueLamp('B')..open = true;
+    final android = FakeBleRadio([other])
+      ..hiccups[HueBle.number.id] = const BleAway('deviceDisconnected');
+    android.onHiccup = () {
+      other.connected = false;
+      Timer(const Duration(milliseconds: 1), () => android.cut(other));
+    };
+    expect(
+        (await phoneOf(android).join(found(other))).serial, '0017880102030405');
+  });
+
+  test('a connection lost while pairing is no refusal', () async {
+    final lamp = FakeHueLamp('A')..open = true;
+    final radio = FakeBleRadio([lamp])..slips = 1;
+    final joined = await phoneOf(radio).join(found(lamp));
+    expect(joined.serial, '0017880102030405');
   });
 
   test('only a lamp that says no costs the phone its pairing', () async {
@@ -171,6 +189,12 @@ void main() {
     final phone = phoneOf(radio);
     expect((await phone.join(found(lamp))).serial, '0017880102030405');
     expect(lamp.knownToPhone, isTrue);
+    // Nor what may be a no, or a connection lost at the wrong time.
+    final other = paired('B');
+    final doubt = FakeBleRadio([other])
+      ..hiccups[HueBle.power.id] = const BleRefused.perhaps('unknown 137');
+    await phoneOf(doubt).join(found(other));
+    expect(other.knownToPhone, isTrue);
   });
 
   test('a lamp shows each frame and is put back', () async {
@@ -421,6 +445,81 @@ void main() {
         expect((lamp.brightness, lamp.mirek), (100, 366));
         expect(lamp.taken, hasLength(before + 1));
         it.phone.close();
+        async.elapse(const Duration(minutes: 1));
+      });
+    });
+
+    test('a lamp is put back when it is stopped soon after being missed', () {
+      fakeAsync((async) {
+        final lamp = paired('A');
+        final it = rig(async, [lamp]);
+        unawaited(it.session.meet());
+        async.elapse(const Duration(seconds: 1));
+        tick(async, it.session, 1, times: 20);
+        // Carried out of reach and back, never without power.
+        it.radio.cut(lamp);
+        lamp.away = true;
+        tick(async, it.session, 0.5, times: 350);
+        lamp.away = false;
+        tick(async, it.session, 0.5, times: 25);
+        expect(lamp.brightness, 254);
+        () async {
+          await it.session.close();
+          await it.session.putBack();
+          it.session.letGo();
+        }();
+        async.elapse(const Duration(seconds: 90));
+        expect((lamp.brightness, lamp.mirek), (100, 366));
+        it.phone.close();
+        async.elapse(const Duration(minutes: 1));
+      });
+    });
+
+    test('a lamp is put back though it does not answer once', () {
+      fakeAsync((async) {
+        final lamp = paired('A');
+        final it = rig(async, [lamp]);
+        it.radio.reach = const Duration(milliseconds: 1500);
+        unawaited(it.session.meet());
+        async.elapse(const Duration(seconds: 3));
+        tick(async, it.session, 1, times: 20);
+        expect(lamp.brightness, 254);
+        it.radio.unanswered = 1;
+        () async {
+          await it.session.close();
+          await it.session.putBack();
+          it.session.letGo();
+        }();
+        async.elapse(const Duration(seconds: 90));
+        expect((lamp.brightness, lamp.mirek), (100, 366));
+        it.phone.close();
+        async.elapse(const Duration(minutes: 1));
+      });
+    });
+
+    test('Bluetooth is blamed, even if a lamp has just been missed', () {
+      fakeAsync((async) {
+        final radio = FakeBleRadio([paired('A')..away = true])..silence = null;
+        final phone = HueBluetooth(radio);
+        BleState? closed;
+        Future<void> start() async {
+          final session =
+              LampSession(lamps: [found(radio.lamps.first)], link: phone.link);
+          if (await session.meet() == 0) {
+            await session.seek();
+          }
+          closed = session.bluetoothClosed;
+          session.letGo();
+        }
+
+        unawaited(start());
+        async.elapse(const Duration(seconds: 20));
+        expect(closed, isNull);
+        radio.now = BleState.off;
+        unawaited(start());
+        async.elapse(const Duration(seconds: 20));
+        expect(closed, BleState.off);
+        phone.close();
         async.elapse(const Duration(minutes: 1));
       });
     });

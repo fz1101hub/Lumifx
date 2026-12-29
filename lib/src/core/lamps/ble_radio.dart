@@ -40,7 +40,13 @@ class BleAway extends BleTrouble {
 
 /// It is there, and does not take this phone: they are not paired.
 class BleRefused extends BleTrouble {
-  const BleRefused([super.code]);
+  const BleRefused([super.code]) : isSure = true;
+
+  /// It may as well have been a hiccup: to be asked once more before
+  /// anything is undone.
+  const BleRefused.perhaps([super.code]) : isSure = false;
+
+  final bool isSure;
 }
 
 /// A value kept by a Bluetooth thing: where it is among its services.

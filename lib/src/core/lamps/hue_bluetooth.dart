@@ -312,6 +312,8 @@ class HueBluetooth {
       // it is paired.
       final number =
           await ask(HueBle.number).onError<BleTrouble>((_, __) async {
+        // The phone may not have noticed yet.
+        await _drop(wire);
         await _meet(wire, joining: true);
         return ask(HueBle.number);
       });
@@ -499,7 +501,8 @@ class HueBluetooth {
           : met;
     }
     if (again && (_missed[wire.id]?.isActive ?? false)) {
-      return Future.error(_silent);
+      return _radio.state().then((state) =>
+          throw state == BleState.ready ? _silent : BluetoothClosed(state));
     }
     late final Future<_Met> met;
     met = () async {
@@ -569,8 +572,11 @@ class HueBluetooth {
       } on _Stumble catch (error) {
         stumble = error;
       }
-      final refuses = stumble.trouble is BleRefused;
-      if (!refuses && stumbles == 0) {
+      final (refuses, isSure) = switch (stumble.trouble) {
+        BleRefused(:final isSure) => (true, isSure),
+        BleAway() => (false, true),
+      };
+      if (stumbles == 0 && !(refuses && isSure)) {
         stumbles++;
         patience = _patience;
       } else if (refuses && resets == 0 && await _radio.unpair(wire.id)) {
@@ -622,7 +628,17 @@ class HueBluetooth {
         _lose(wire);
       });
       step = 'pairing';
-      await _radio.pair(id);
+      try {
+        await _radio.pair(id);
+      } on BleRefused catch (error) {
+        // Unless it is only that the connection was lost, which the phone
+        // may tell a little later.
+        await Future<void>.delayed(pause);
+        if (wire.losing == null) {
+          throw BleAway(error.code);
+        }
+        rethrow;
+      }
       step = 'services';
       final values = await _radio.values(id);
       step = 'first question';
@@ -720,7 +736,7 @@ class HueBluetoothLink implements LampLink {
       }
       final again = _sought;
       _sought = true;
-      final met = await _phone._meet(_wire, again: again);
+      final met = await _phone._meet(_wire, again: again && !ending);
       if (_closed || _ending && !ending) {
         throw HueBluetooth._silent;
       }
@@ -752,8 +768,12 @@ class HueBluetoothLink implements LampLink {
   Future<List<int>> _read(BleValue value) =>
       _phone._radio.read(_wire.id, value);
 
+  /// At the end there is little time, and it must be enough for two tries.
   Future<void> _write(BleValue value, List<int> bytes) =>
-      _phone._radio.write(_wire.id, value, bytes);
+      _phone._radio.write(_wire.id, value, bytes,
+          timeout: _ending
+              ? const Duration(milliseconds: 1500)
+              : const Duration(seconds: 3));
 
   /// [_write], unless it is what the lamp was told last.
   Future<void> _tell(BleValue value, List<int> bytes) async {

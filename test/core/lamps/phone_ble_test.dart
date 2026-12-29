@@ -111,8 +111,14 @@ class _Phone extends UniversalBlePlatform {
       BleConnectionState.connected;
 
   @override
-  Future<List<BleDevice>> getSystemDevices(List<String>? withServices) async =>
-      [];
+  Future<List<BleDevice>> getSystemDevices(List<String>? withServices) async {
+    held = withServices;
+    return holds;
+  }
+
+  /// What other apps are connected with, and what was asked of it.
+  List<BleDevice> holds = [];
+  List<String>? held;
 
   @override
   Future<Uint8List> readValue(
@@ -219,6 +225,24 @@ void main() {
     expect(phone.mode, AndroidScanMode.lowLatency);
   });
 
+  test('a lamp another app holds is found though it may not call', () async {
+    phone.holds = [
+      BleDevice(deviceId: '11:22:33:44:55:66', name: 'Philips hue lamp'),
+      BleDevice(deviceId: '11:22:33:44:55:77', name: 'Headphones'),
+    ];
+    Future<List<String>> names() async => [
+          await for (final heard in radio.scan(HueBle.calling,
+              timeout: const Duration(milliseconds: 30)))
+            heard.name,
+        ];
+    // Android would ask each what it is, for seconds.
+    expect(await names(), ['Philips hue lamp', '', 'Hue color lamp']);
+    expect(phone.held, isNull);
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await names();
+    expect(phone.held, [HueBle.calling]);
+  });
+
   test('a search given up stops the phone searching', () async {
     await radio.scan(HueBle.calling, timeout: const Duration(minutes: 1)).first;
     expect(phone.calls.last, 'stop');
@@ -271,6 +295,8 @@ void main() {
     final forgotten = await trouble(() => radio.read(_id, HueBle.power));
     expect(forgotten, isA<BleRefused>());
     expect(forgotten.code, 'readFailed 137');
+    expect((forgotten as BleRefused).isSure, isFalse);
+    expect((refused as BleRefused).isSure, isTrue);
     phone.native = null;
     phone.failure = UniversalBleErrorCode.deviceDisconnected;
     final away = await trouble(() => radio.read(_id, HueBle.power));

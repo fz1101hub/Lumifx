@@ -17,6 +17,7 @@ import '../../core/hue/hue_bridge_client.dart';
 import '../../core/hue/hue_models.dart';
 import '../../core/hue/hue_exceptions.dart';
 import '../../core/hue/hue_schedules.dart';
+import '../../core/lamps/ble_radio.dart';
 import '../../core/lamps/lamp.dart';
 import '../../core/lamps/lamp_session.dart';
 import '../../core/screen_wake.dart';
@@ -1440,6 +1441,7 @@ class PlaybackController extends ChangeNotifier {
         }
       }
 
+      _tellOfBluetooth(others?.bluetoothClosed);
       _restore = _preferences.restoreLights ? restore : const {};
       // The real lights (an area's slots are channels, not lights), for
       // the sleep timer to switch off.
@@ -1619,6 +1621,19 @@ class PlaybackController extends ChangeNotifier {
     });
     _teardown = current;
     return stopped;
+  }
+
+  /// What was last said of the phone's Bluetooth.
+  BleState? _bluetoothTold;
+
+  /// The others play all the same without the lamps that need it: said
+  /// once, not at every start.
+  void _tellOfBluetooth(BleState? closed) {
+    if (closed != null && closed != _bluetoothTold) {
+      _notice(PlaybackNotice(PlaybackNoticeKind.bluetoothClosed,
+          error: BluetoothClosed(closed)));
+    }
+    _bluetoothTold = closed;
   }
 
   static Future<void> _endOthers(LampSession others, _LampsAfter after) async {

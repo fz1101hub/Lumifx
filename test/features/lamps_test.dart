@@ -209,6 +209,26 @@ void main() {
       }
       expect(desk.connections, 0);
     });
+
+    test('is missed by the others, who say why once', () async {
+      final hall = await _plugged(FakeWizLamp('127.0.0.77'));
+      final rig = await _Rig.of(_noBridge(),
+          bluetooth: FakeBleRadio([FakeHueLamp('AA')], now: BleState.off),
+          hosts: [hall.host],
+          lamps: [known, _wiz(hall)]);
+      addTearDown(rig.playback.dispose);
+      final told = <PlaybackNoticeKind>[];
+      final listening =
+          rig.playback.notices.listen((notice) => told.add(notice.kind));
+      addTearDown(listening.cancel);
+      await rig.playback.changeTarget(PlaybackController.lampsKey);
+      for (var i = 0; i < 2; i++) {
+        await rig.playback.start();
+        expect(rig.playback.status, PlaybackStatus.playing);
+        await rig.playback.stop();
+      }
+      expect(told, [PlaybackNoticeKind.bluetoothClosed]);
+    });
   });
 
   test('Hue lamps are held ready while the app is looked at', () async {
