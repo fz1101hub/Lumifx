@@ -188,7 +188,8 @@ class ReadAloud {
     _spoken = (pass, index);
     final (at, text) = _lines[index];
     final recorded = voices.pathOf(effect.id, at);
-    if (recorded == null && !preferences.readAloud) {
+    // An empty line only waits for the one before it to be over.
+    if (text.isEmpty || (recorded == null && !preferences.readAloud)) {
       _release();
       return;
     }

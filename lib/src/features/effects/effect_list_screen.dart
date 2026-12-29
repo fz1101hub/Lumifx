@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/effects/effect.dart';
 import '../../app_scope.dart';
 import '../common/app_text.dart';
+import '../listening/listening_story_screen.dart';
 import '../paths/path_story_screen.dart';
 import '../library/scene_editor.dart';
 import '../library/story_editor.dart';
@@ -156,11 +157,37 @@ bool _canCreate(EffectKind kind) =>
 /// Above the stories: the ways to the choose-your-path stories and to
 /// the story maker. Above the light shows: the concert.
 Widget? _header(EffectKind kind) => switch (kind) {
-      EffectKind.story =>
-        const Column(children: [_PathStoriesCard(), _StoryMakerCard()]),
+      EffectKind.story => const Column(children: [
+          _ListeningStoriesCard(),
+          _PathStoriesCard(),
+          _StoryMakerCard(),
+        ]),
       EffectKind.show => const ShowsHeader(),
       _ => null,
     };
+
+class _ListeningStoriesCard extends StatelessWidget {
+  const _ListeningStoriesCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Card(
+      child: ListTile(
+        minVerticalPadding: 16,
+        leading: LampIcon(Icons.hearing, color: theme.colorScheme.tertiary),
+        title: Text(l10n.listeningStories),
+        subtitle: Text(l10n.listeningStoriesSubtitle),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+              builder: (_) => const ListeningStoriesScreen()),
+        ),
+      ),
+    );
+  }
+}
 
 class _PathStoriesCard extends StatelessWidget {
   const _PathStoriesCard();

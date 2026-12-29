@@ -990,15 +990,21 @@ class PlaybackController extends ChangeNotifier {
           return;
         }
         unawaited(stop());
-        // The end of a show speaks for itself, and the game's page for it.
+        // The end of a show speaks for itself; some pages for theirs.
         if (_effect.kind != EffectKind.show &&
-            _effect.id != '${LightingEffect.generatedPrefix}bravo' &&
-            !_effect.id.startsWith(rhythmPrefix)) {
+            !_sayTheirOwnEnd.any(_effect.id.startsWith)) {
           _notice(PlaybackNotice(PlaybackNoticeKind.finished, name: name));
         }
       }
     });
   }
+
+  /// The rhythm game and its applause, and the stories that listen.
+  static const _sayTheirOwnEnd = [
+    rhythmPrefix,
+    '${LightingEffect.generatedPrefix}bravo',
+    '${LightingEffect.generatedPrefix}ears:',
+  ];
 
   /// Bedtime is over (stopped, or the user chose something else): the
   /// brightness and sleep timer from before come back.

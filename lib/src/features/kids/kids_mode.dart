@@ -22,6 +22,7 @@ import '../learn/counting_screen.dart';
 import '../learn/farm_screen.dart';
 import '../library/effect_library.dart';
 import '../library/preferences_controller.dart';
+import '../listening/listening_story_screen.dart';
 import '../music_box/light_piano_screen.dart';
 import '../stickers/sticker_album_screen.dart';
 
@@ -37,6 +38,7 @@ enum KidsActivity {
   breathing(Icons.spa_outlined),
   feelings(Icons.mood),
   farm(Icons.pets),
+  listening(Icons.hearing),
   stickers(Icons.auto_awesome_motion_outlined);
 
   const KidsActivity(this.icon);
@@ -53,6 +55,7 @@ enum KidsActivity {
         breathing => l10n.breathe,
         feelings => l10n.feelings,
         farm => l10n.farm,
+        listening => l10n.listeningStories,
         stickers => l10n.stickers,
       };
 
@@ -73,6 +76,7 @@ enum KidsActivity {
             lights: [Color(0xFFFF8FB0), Color(0xFFFFD36B)],
           ),
         farm => featureArt['farm']!,
+        listening => featureArt['listeningStories']!,
         stickers => featureArt['stickers']!,
       };
 
@@ -86,6 +90,7 @@ enum KidsActivity {
         breathing => const BreathingScreen(),
         feelings => const FeelingsScreen(),
         farm => const FarmScreen(),
+        listening => const ListeningStoriesScreen(),
         stickers => const StickerAlbumScreen(),
       };
 

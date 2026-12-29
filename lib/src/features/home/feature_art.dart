@@ -209,6 +209,10 @@ const Map<String, FeatureArt> featureArt = {
     motif: LightMotif.sheep,
     lights: [Color(0xFFB9C8FF), Color(0xFFFFD98A)],
   ),
+  'listeningStories': (
+    motif: LightMotif.dragon,
+    lights: [Color(0xFFFFB347), Color(0xFF7FE0A8), Color(0xFFFF7A5C)],
+  ),
   'storyMaker': (
     motif: LightMotif.castle,
     lights: [Color(0xFFFF9A5C), Color(0xFFB36BFF), Color(0xFFFFD27A)],

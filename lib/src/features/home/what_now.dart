@@ -125,6 +125,7 @@ const ideas = [
   Idea.feature('stickers', _children, _calm, 5),
   Idea.feature('lullabies', _children, _calm, 5),
   Idea.feature('storyMaker', _families, _calm, 5),
+  Idea.feature('listeningStories', _families, {Mood.calm, Mood.play}, 5),
   Idea.feature('dreamDiary', _young, _calm, 5, hours: (5, 12)),
   Idea.feature('ritual', _children, _calm, 15, hours: _evening),
   Idea.feature('monsterSpray', _children, {Mood.calm, Mood.play}, 5,

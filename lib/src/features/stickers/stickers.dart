@@ -10,6 +10,7 @@ import '../effects/effect_palette.dart';
 import '../fun/light_games.dart';
 import '../home/feature_art.dart';
 import '../library/effect_library.dart';
+import '../listening/listening_story.dart';
 import '../paths/path_story.dart';
 import '../routines/kid_routine.dart';
 import '../tales/tale.dart';
@@ -58,6 +59,7 @@ class Sticker {
   static String story(String effectId) => 'story:$effectId';
   static String show(String effectId) => 'show:$effectId';
   static String path(String storyId) => 'path:$storyId';
+  static String ears(String storyId) => 'ears:$storyId';
   static String routine(KidRoutine routine) => 'routine:${routine.name}';
   static const ownStory = 'ownStory';
   static const teeth = 'teeth';
@@ -67,6 +69,9 @@ class Sticker {
   static String? ofEffect(LightingEffect effect) {
     if (PathStory.of(effect) case (final story, final part)) {
       return part.isEnding ? path(story.id) : null;
+    }
+    if (ListeningStory.of(effect) case (final story, final part)) {
+      return part.ask == null ? ears(story.id) : null;
     }
     if (Tale.of(effect) != null) {
       return 'storyMaker';
@@ -148,6 +153,14 @@ class Sticker {
                       lights: [Color(0xFFFFE08A), Color(0xFF7FA8FF)],
                     ),
                 },
+              ),
+            for (final story in listeningStories)
+              Sticker(
+                ears(story.id),
+                page,
+                story.title,
+                (motif: story.cover.motif, lights: story.cover.lights),
+                featureId: 'listeningStories',
               ),
             Sticker('storyMaker', page, (l10n) => l10n.storyMaker,
                 featureArt['storyMaker']!,

@@ -8425,5 +8425,201 @@
   "rhythmSoundOn": "Turn the sound on to play",
   "@rhythmSoundOn": {
     "description": "Button: the rhythm game needs the sounds, which are off"
+  },
+  "listeningStories": "Stories that listen",
+  "@listeningStories": {
+    "description": "Stories that stop and listen to the child"
+  },
+  "listeningStoriesSubtitle": "Blow, clap or whisper: story and lights answer",
+  "@listeningStoriesSubtitle": {
+    "description": "Under the title in lists"
+  },
+  "listeningStoriesDescription": "Now and then the story stops and needs help: a breath, three claps, a roar, a bit of silence. The phone listens, the lamps answer at once and the story goes on.",
+  "@listeningStoriesDescription": {
+    "description": "On the page of the stories that listen"
+  },
+  "listeningMicNote": "The microphone listens only while the story is told. Nothing is recorded or sent.",
+  "@listeningMicNote": {
+    "description": "Next to a microphone icon, before a story that listens starts"
+  },
+  "listeningOrTap": "Or tap the circle",
+  "@listeningOrTap": {
+    "description": "Under what the story asks for: a tap works too"
+  },
+  "listeningTapInstead": "The microphone is off: do it out loud, then tap the circle",
+  "@listeningTapInstead": {
+    "description": "Under what the story asks for, when the microphone may not be used"
+  },
+  "listeningAgain": "Tell it again",
+  "@listeningAgain": {
+    "description": "Button at the end of a story: tell it again"
+  },
+  "askBlow": "Blow!",
+  "@askBlow": {
+    "description": "What the story asks: blow"
+  },
+  "askClap": "Clap three times!",
+  "@askClap": {
+    "description": "What the story asks: clap three times"
+  },
+  "askHush": "Hush, not a sound…",
+  "@askHush": {
+    "description": "What the story asks: keep quiet"
+  },
+  "askRoar": "Roar!",
+  "@askRoar": {
+    "description": "What the story asks: roar"
+  },
+  "askSing": "Sing a long note!",
+  "@askSing": {
+    "description": "What the story asks: sing one long note"
+  },
+  "askWhisper": "Whisper: good night…",
+  "@askWhisper": {
+    "description": "What the story asks: whisper good night"
+  },
+  "earsDragon": "The dragon with a cold",
+  "@earsDragon": {
+    "description": "Title of a story that listens"
+  },
+  "earsDragonDescription": "A little dragon has sneezed out his fire. Will you help him light it again?",
+  "@earsDragonDescription": {
+    "description": "What the story is about"
+  },
+  "earsDragon1": "In a cold, dark cave lives Ember, a little dragon with a cold. He sneezed so much that his fire went out: only one tiny red spark is left.",
+  "@earsDragon1": {
+    "description": "Story, part 1"
+  },
+  "earsDragon1Ask": "You can help him: blow on the spark, slow and long!",
+  "@earsDragon1Ask": {
+    "description": "The story asks to blow"
+  },
+  "earsDragon2": "The spark becomes a flame, and then a lovely fire! But the torches of the cave are still dark.",
+  "@earsDragon2": {
+    "description": "Story, part 2: the fire is lit"
+  },
+  "earsDragon2Ask": "Clap your hands three times: one torch lights up at each clap!",
+  "@earsDragon2Ask": {
+    "description": "The story asks for three claps"
+  },
+  "earsDragon3": "One, two, three torches! So much light! But up there, hanging from the ceiling, the bats are asleep.",
+  "@earsDragon3": {
+    "description": "Story, part 3: the torches are lit"
+  },
+  "earsDragon3Ask": "Shhh… let us be very quiet, so they do not wake up.",
+  "@earsDragon3Ask": {
+    "description": "The story asks for silence"
+  },
+  "earsDragon4": "Not one wing has moved. Ember is well again and wants to try out his roar, but he is too shy to do it alone.",
+  "@earsDragon4": {
+    "description": "Story, part 4: the bats did not wake"
+  },
+  "earsDragon4Ask": "Roar with him, as loud as you can!",
+  "@earsDragon4Ask": {
+    "description": "The story asks to roar"
+  },
+  "earsDragon5": "ROAR! A golden flame fills the whole cave, and all the valley lights up.",
+  "@earsDragon5": {
+    "description": "Story, part 5: a great flame"
+  },
+  "earsDragon5End": "Ember says thank you, curls up by the fire and falls asleep, nice and warm. Good night, little dragon.",
+  "@earsDragon5End": {
+    "description": "Story, the end"
+  },
+  "earsBoat": "The paper boat",
+  "@earsBoat": {
+    "description": "Title of a story that listens"
+  },
+  "earsBoatDescription": "A little boat dreams of the open sea, and you are the wind.",
+  "@earsBoatDescription": {
+    "description": "What the story is about"
+  },
+  "earsBoat1": "In the harbour there is a paper boat that dreams of the open sea. But tonight there is not a breath of wind.",
+  "@earsBoat1": {
+    "description": "Story, part 1"
+  },
+  "earsBoat1Ask": "You be the wind: blow into its sail!",
+  "@earsBoat1Ask": {
+    "description": "The story asks to blow"
+  },
+  "earsBoat2": "The sail fills and off it glides across the water! The sea is big and dark, and the lighthouse is asleep.",
+  "@earsBoat2": {
+    "description": "Story, part 2: the boat sails"
+  },
+  "earsBoat2Ask": "Clap your hands three times to wake it up!",
+  "@earsBoat2Ask": {
+    "description": "The story asks for three claps"
+  },
+  "earsBoat3": "The lighthouse wakes up, and its light goes round and round over the waves. Just below, a whale is rocking her baby to sleep.",
+  "@earsBoat3": {
+    "description": "Story, part 3: the lighthouse is lit"
+  },
+  "earsBoat3Ask": "Let us sail past without a sound…",
+  "@earsBoat3Ask": {
+    "description": "The story asks for silence"
+  },
+  "earsBoat4": "The whales did not notice a thing. But now clouds cover the stars, and the little boat cannot find its way.",
+  "@earsBoat4": {
+    "description": "Story, part 4: nobody woke up"
+  },
+  "earsBoat4Ask": "Sing one long note: the stars will come to listen!",
+  "@earsBoat4Ask": {
+    "description": "The story asks for one long note"
+  },
+  "earsBoat5": "One after another the stars peep out, and draw the way home across the sky.",
+  "@earsBoat5": {
+    "description": "Story, part 5: the stars come out"
+  },
+  "earsBoat5End": "The little boat comes back to the harbour, happy. The water rocks it gently, and it is already dreaming of the next trip.",
+  "@earsBoat5End": {
+    "description": "Story, the end"
+  },
+  "earsWood": "Night in the wood",
+  "@earsWood": {
+    "description": "Title of a story that listens"
+  },
+  "earsWoodDescription": "Call the fireflies, wake the moon and whisper good night to a fawn.",
+  "@earsWoodDescription": {
+    "description": "What the story is about"
+  },
+  "earsWood1": "It is night in the wood, and the meadow is all dark. The fireflies are waiting for a signal to light up.",
+  "@earsWood1": {
+    "description": "Story, part 1"
+  },
+  "earsWood1Ask": "Clap your hands three times to call them!",
+  "@earsWood1Ask": {
+    "description": "The story asks for three claps"
+  },
+  "earsWood2": "Here they are! They dance among the branches, green and gold. But the moon is still behind the hill.",
+  "@earsWood2": {
+    "description": "Story, part 2: the fireflies come"
+  },
+  "earsWood2Ask": "Howl like a wolf, ah-woooo: the moon will hear you!",
+  "@earsWood2Ask": {
+    "description": "The story asks for a howl"
+  },
+  "earsWood3": "Up comes the moon, round and silver. The stream sparkles, but a heap of leaves covers the hedgehog's door.",
+  "@earsWood3": {
+    "description": "Story, part 3: the moon rises"
+  },
+  "earsWood3Ask": "Blow the leaves away!",
+  "@earsWood3Ask": {
+    "description": "The story asks to blow"
+  },
+  "earsWood4": "The leaves fly off, and the hedgehog waves a tiny paw. Beside him, a fawn can hardly keep its eyes open.",
+  "@earsWood4": {
+    "description": "Story, part 4: the leaves fly"
+  },
+  "earsWood4Ask": "Whisper to it softly: good night.",
+  "@earsWood4Ask": {
+    "description": "The story asks for a whisper"
+  },
+  "earsWood5": "The fawn sighs and falls asleep. One by one, the fireflies put out their little lights too.",
+  "@earsWood5": {
+    "description": "Story, part 5: the wood falls asleep"
+  },
+  "earsWood5End": "The whole wood is asleep. And now, good night to you too.",
+  "@earsWood5End": {
+    "description": "Story, the end"
   }
 }

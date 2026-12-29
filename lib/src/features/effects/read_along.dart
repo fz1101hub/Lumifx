@@ -11,6 +11,7 @@ import '../fun/advent.dart';
 import '../fun/birthday.dart';
 import '../fun/countdown.dart';
 import '../fun/light_games.dart';
+import '../listening/listening_story.dart';
 import '../paths/path_story.dart';
 import '../tales/tale.dart';
 import '../timers/pomodoro.dart';
@@ -562,6 +563,7 @@ List<(int, String)> spokenLinesOf(
 ) {
   final beats = storyBeats[effect.id] ??
       PathStory.of(effect)?.$2.beats ??
+      ListeningStory.of(effect)?.$2.beats ??
       Tale.of(effect)?.beats;
   if (beats == null) {
     return lines;
@@ -604,6 +606,9 @@ List<(int, String)> narrationOf(
   }
   if (PathStory.of(effect) case (_, final part)) {
     return PathStory.narrationOf(part, l10n);
+  }
+  if (ListeningStory.of(effect) case (_, final part)) {
+    return ListeningStory.narrationOf(part, l10n);
   }
   if (Tale.of(effect) case final tale?) {
     return tale.narration(l10n);

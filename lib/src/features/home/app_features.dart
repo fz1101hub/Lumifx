@@ -50,6 +50,7 @@ import '../learn/farm_screen.dart';
 import '../learn/morse_screen.dart';
 import '../library/family_voices_screen.dart';
 import '../links/links_screen.dart';
+import '../listening/listening_story_screen.dart';
 import '../links/nfc_stickers_screen.dart';
 import '../music/sing_colour_screen.dart';
 import '../music_box/light_piano_screen.dart';
@@ -160,6 +161,13 @@ final List<AppFeature> appFeatures = [
       (l) => l.lullabies,
       (l) => l.lullabiesSubtitle,
       () => const MusicBoxScreen(festive: false)),
+  AppFeature(
+      'listeningStories',
+      FeatureGroup.family,
+      Icons.hearing,
+      (l) => l.listeningStories,
+      (l) => l.listeningStoriesSubtitle,
+      () => const ListeningStoriesScreen()),
   AppFeature(
       'storyMaker',
       FeatureGroup.family,

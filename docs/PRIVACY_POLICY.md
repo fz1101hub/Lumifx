@@ -52,6 +52,12 @@ voice is, moment by moment, on your phone; nothing is recorded, stored or
 transmitted, and the microphone is switched off when you tap Stop or
 leave the screen.
 
+**Microphone (stories that listen).** These stories stop now and then for
+a breath, a clap, a roar or some silence. The app only measures how loud
+each moment is, on your phone; nothing is recorded, stored or transmitted,
+and the microphone is switched off when the story ends, or you leave it or
+the app. Without the microphone a tap does the same.
+
 **Microphone (light alerts for sounds).** While the light alerts screen
 is open and listening, the app looks at the sound in the room moment by
 moment, on your phone, for the pattern of a smoke alarm, a doorbell or a
@@ -393,6 +399,13 @@ microfono si spegne quando tocchi Stop o lasci la luce del rumore.
 della nota cantata. L'app calcola solo quanto è alta e forte la voce,
 istante per istante, sul telefono; nulla viene registrato, salvato o
 trasmesso, e il microfono si spegne quando tocchi Stop o lasci la schermata.
+
+**Microfono (storie che ascoltano).** Queste storie si fermano ogni tanto
+in attesa di un soffio, un battito di mani, un ruggito o un po' di silenzio.
+L'app misura solo quanto è forte il suono, istante per istante, sul
+telefono; nulla viene registrato, salvato o trasmesso, e il microfono si
+spegne quando la storia finisce o quando lasci la storia o l'app. Senza
+microfono basta un tocco.
 
 **Microfono (avvisi luminosi per i suoni).** Finché la schermata degli
 avvisi luminosi è aperta e in ascolto, l'app esamina il suono della stanza
