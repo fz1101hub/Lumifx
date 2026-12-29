@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -148,7 +147,8 @@ void main() {
 
   test('lamps that do not answer are said to, and nothing starts', () async {
     final wiz = await _plugged(FakeWizLamp('127.0.20.4')..unplugged = true);
-    final rig = await _Rig.of(_noBridge(), lamps: [_wiz(wiz)]);
+    final hosts = <String>[];
+    final rig = await _Rig.of(_noBridge(), hosts: hosts, lamps: [_wiz(wiz)]);
     final playback = rig.playback;
     addTearDown(playback.dispose);
     await playback.changeTarget(PlaybackController.lampsKey);
@@ -156,6 +156,14 @@ void main() {
     await playback.start();
     expect((await notice).kind, PlaybackNoticeKind.lampsSilent);
     expect(playback.status, PlaybackStatus.idle);
+
+    // Back, at another address: it is looked for anew.
+    final back = await _plugged(FakeWizLamp('127.0.20.12'));
+    hosts.add(back.host);
+    await playback.start();
+    expect(playback.status, PlaybackStatus.playing);
+    await _until(() => back.taken.isNotEmpty);
+    await playback.stop();
   });
 
   test('a lamp with another address is followed there', () async {
