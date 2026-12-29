@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/app.dart';
 import 'package:lumifx/src/core/audio/audio_input.dart';
+import 'package:lumifx/src/core/cast/cast.dart';
 import 'package:lumifx/src/core/hue/hue_discovery.dart';
 import 'package:lumifx/src/core/hue/hue_models.dart';
 import 'package:lumifx/src/core/phone_files.dart';
@@ -35,6 +38,8 @@ Future<PreferencesController> pumpLumiFx(
   VoicePlayer voicePlayer = const NoVoicePlayer(),
   PhotoPicker photos = const NoPhotoPicker(),
   HomeWidgets widgets = const NoHomeWidgets(),
+  CastDiscovery castDiscovery = const NoCastDiscovery(),
+  InternetAddress? tvAddress,
   DateTime? now,
 }) async {
   final controller =
@@ -63,6 +68,8 @@ Future<PreferencesController> pumpLumiFx(
     voicePlayer: voicePlayer,
     photos: photos,
     widgets: widgets,
+    castDiscovery: castDiscovery,
+    tvAddress: tvAddress,
     clock: () => now ?? DateTime(2026, 6, 15, 12),
   ));
   await tester.pumpAndSettle();

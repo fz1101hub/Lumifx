@@ -2047,5 +2047,22 @@
   "quizPageOther": "Responde {name}",
   "quizPageOut": "¡A la próxima pregunta!",
   "quizPageFull": "El quiz está completo: 8 jugadores como máximo.",
-  "quizPageLost": "Conexión perdida: reintentando…"
+  "quizPageLost": "Conexión perdida: reintentando…",
+  "storyTv": "Cuentos en la tele",
+  "storyTvSubtitle": "Las imágenes en la tele, con las luces acompañando",
+  "storyTvAbout": "Cada frase del cuento tiene su imagen y sus palabras en la tele. La voz y los sonidos siguen en este teléfono. La tele y el teléfono deben estar en el mismo Wi-Fi.",
+  "storyTvStart": "Mostrar en la tele",
+  "storyTvStop": "Quitar las imágenes de la tele",
+  "storyTvCastSearching": "Buscando teles…",
+  "storyTvCastNone": "No se encontró ningún Chromecast ni Google TV. Debe estar encendido y en el mismo Wi-Fi.",
+  "storyTvCastFailed": "{name} no respondió. Inténtalo de nuevo.",
+  "storyTvBrowser": "Cualquier tele con navegador",
+  "storyTvAddress": "Abre el navegador de la tele y escribe",
+  "storyTvCode": "y luego el código",
+  "storyTvConnected": "La tele está lista",
+  "storyTvChoose": "Elegir un cuento",
+  "storyTvWaiting": "Elige un cuento en el teléfono",
+  "storyTvTypeCode": "Escribe el código que ves en el teléfono",
+  "storyTvWrongCode": "Ese no es el código. Inténtalo de nuevo.",
+  "storyTvNoWifi": "Conecta este teléfono al Wi-Fi de casa: la tele llega a él por ahí."
 }

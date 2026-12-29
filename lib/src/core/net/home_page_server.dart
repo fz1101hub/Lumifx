@@ -50,8 +50,9 @@ abstract class HomePageServer {
   /// taken over (a web socket), so it is not to be closed.
   Future<bool> respond(HttpRequest request);
 
-  /// A page without the code: where to type it. Null to say [wrongCode].
-  String? get codePage => null;
+  /// The page opened without the code, or with a [wrong] one: where to
+  /// type it. Null to only say [wrongCode].
+  String? codePage({required bool wrong}) => null;
 
   /// Wrong codes by guest: after [maxWrongCodes] that phone is not
   /// listened to any more, so the code cannot be guessed.
@@ -80,14 +81,16 @@ abstract class HomePageServer {
         return;
       }
       if (given != code) {
-        final typing = given == null && request.uri.path == '/';
-        if (typing && codePage != null) {
-          writePage(response, codePage!);
+        final typing = request.uri.path == '/'
+            ? codePage(wrong: given != null && given.isNotEmpty)
+            : null;
+        if (given == null && typing != null) {
+          writePage(response, typing);
           return;
         }
         _wrongCodes[guest] = wrong + 1;
         response.statusCode = HttpStatus.forbidden;
-        writePage(response, page(wrongCode));
+        writePage(response, typing ?? page(wrongCode));
         return;
       }
       taken = await respond(request);

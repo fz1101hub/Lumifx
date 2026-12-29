@@ -213,6 +213,10 @@ const Map<String, FeatureArt> featureArt = {
     motif: LightMotif.dragon,
     lights: [Color(0xFFFFB347), Color(0xFF7FE0A8), Color(0xFFFF7A5C)],
   ),
+  'storyTv': (
+    motif: LightMotif.screen,
+    lights: [Color(0xFFFFB45C), Color(0xFF7F8BFF), Color(0xFFFF7FA8)],
+  ),
   'twoLanguages': (
     motif: LightMotif.lanterns,
     lights: [Color(0xFF7FB8FF), Color(0xFFFFC26B), Color(0xFFFF7FA8)],

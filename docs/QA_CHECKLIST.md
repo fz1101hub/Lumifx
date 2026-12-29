@@ -784,6 +784,18 @@ build before every store release.
       the page lists colours and calm effects; a pick plays at once and
       is listed on the host; an old link (screen closed and opened again)
       says it no longer works.
+- [ ] Stories on TV, in a TV's browser (Samsung, LG, Fire TV): type the
+      address, then the code; a wrong code asks again. Choose a story: its
+      pictures change with the lines, the glow at the bottom follows the
+      lamps, nothing stutters. Lock the phone: on Android it goes on; on
+      iPhone the TV says the connection is lost and comes back with the app.
+- [ ] Stories on TV, on a Chromecast or Google TV: it is listed by its
+      name, a Nest speaker is not; the pictures arrive with the words on
+      them; opening Netflix on the TV frees it, "Stop" goes back home.
+- [ ] Family quiz with everyone's phone: three phones scan the code (one
+      iPhone, one Android, one tablet); names and colours
+      match; press together: the first one wins; lock a phone and open it
+      again: it finds its place.
 - [ ] Family in sync: phone A shares, phone B scans the code with its
       camera and confirms: both have each other's scenes, stories,
       playlists, favourites and children's profiles; syncing again says

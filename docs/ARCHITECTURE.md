@@ -1160,6 +1160,18 @@ iOS lists the languages in `CFBundleLocalizations`.
   measured every 2 s: a buzz counts from when it left the phone, and the
   decision waits (80 ms at most) as long as a further phone's could still be
   on its way. A phone that drops comes back by a key of its own.
+- Stories on TV (`lib/src/features/story_tv/`): `StoryTv` belongs to the
+  app, not to its page, so it stays on while a story is chosen, and turns
+  itself off after half an hour with nothing playing. It serves a page
+  written for televisions ten years old (ES5, no modern CSS), which gets
+  over a web socket the line being told, the name of its picture and, eight
+  times a second, what the lamps show. `StoryPictures` picks the picture of
+  each line (`LightMotif`), lit with the colours of the events under it, and
+  draws it as a PNG when a television asks for it. Google Cast
+  (`lib/src/core/cast/`) is spoken without a plugin: TLS to port 8009,
+  length-prefixed protocol buffers, the default media receiver; since that
+  only shows pictures, the words are drawn on them. A device's certificate
+  is its own and cannot be checked: only addresses of pictures go through.
 - Remote for guests (`lib/src/features/guests/`): `GuestRemote` is such a
   page; picks are
   checked against the safe list (scenes without rapid flashes, the colour

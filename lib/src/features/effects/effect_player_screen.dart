@@ -27,6 +27,7 @@ import '../automations/automations_screen.dart';
 import '../../core/hue/hue_schedules.dart';
 import '../music/music_sync_controller.dart';
 import '../song/song_card.dart';
+import '../story_tv/story_tv_screen.dart';
 import '../tv/tv_sync_controller.dart';
 import 'effect_palette.dart';
 import 'light_color_ui.dart';
@@ -341,6 +342,19 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
           ),
         ),
       ],
+      if (effect.kind == EffectKind.story)
+        if (AppScope.of(context).storyTv case final tv?)
+          ListenableBuilder(
+            listenable: tv,
+            builder: (context, _) => IconButton(
+              tooltip: l10n.storyTv,
+              isSelected: tv.isOn,
+              icon: const Icon(Icons.connected_tv),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const StoryTvScreen()),
+              ),
+            ),
+          ),
       IconButton(
         tooltip: l10n.nightLight,
         icon: const Icon(Icons.nightlight_outlined),

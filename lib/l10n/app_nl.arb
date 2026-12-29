@@ -2047,5 +2047,22 @@
   "quizPageOther": "{name} geeft antwoord",
   "quizPageOut": "Volgende keer! Wacht op de volgende vraag",
   "quizPageFull": "De quiz is vol: hoogstens 8 spelers.",
-  "quizPageLost": "Verbinding kwijt: opnieuw proberen…"
+  "quizPageLost": "Verbinding kwijt: opnieuw proberen…",
+  "storyTv": "Verhalen op tv",
+  "storyTvSubtitle": "De plaatjes op de televisie, de lampen gaan mee",
+  "storyTvAbout": "Elke zin van een verhaal krijgt op de televisie een plaatje en zijn woorden. De stem en de geluiden blijven op deze telefoon. De televisie en de telefoon moeten op dezelfde wifi zitten.",
+  "storyTvStart": "Op tv tonen",
+  "storyTvStop": "Plaatjes op tv stoppen",
+  "storyTvCastSearching": "Televisies zoeken…",
+  "storyTvCastNone": "Geen Chromecast of Google TV gevonden. Hij moet aan staan en op dezelfde wifi zitten.",
+  "storyTvCastFailed": "{name} gaf geen antwoord. Probeer het opnieuw.",
+  "storyTvBrowser": "Elke tv met een browser",
+  "storyTvAddress": "Open de browser op de televisie en typ",
+  "storyTvCode": "en dan de code",
+  "storyTvConnected": "De televisie is klaar",
+  "storyTvChoose": "Kies een verhaal",
+  "storyTvWaiting": "Kies een verhaal op de telefoon",
+  "storyTvTypeCode": "Typ de code die op de telefoon staat",
+  "storyTvWrongCode": "Dat is niet de code. Probeer het opnieuw.",
+  "storyTvNoWifi": "Verbind deze telefoon met de wifi thuis: de televisie bereikt hem daarlangs."
 }

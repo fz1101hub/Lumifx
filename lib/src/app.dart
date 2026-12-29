@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'core/home_away_platform.dart';
 import 'core/audio/audio_input.dart';
 import 'core/background_playback.dart';
 import 'core/hue/hue_contact.dart';
+import 'core/cast/cast.dart';
 import 'core/hue/hue_discovery.dart';
 import 'core/screen_wake.dart';
 import 'core/sound/sound_player.dart';
@@ -50,6 +52,7 @@ import 'features/links/link_handler.dart';
 import 'features/library/preferences_controller.dart';
 import 'features/shortcuts/app_shortcuts.dart';
 import 'features/shortcuts/home_widgets.dart';
+import 'features/story_tv/story_tv.dart';
 import 'features/shortcuts/shortcuts_bridge.dart';
 
 class LumiFxApp extends StatefulWidget {
@@ -61,6 +64,8 @@ class LumiFxApp extends StatefulWidget {
     this.phoneAudioInput,
     this.shortcuts = const NoShortcuts(),
     this.widgets = const NoHomeWidgets(),
+    this.castDiscovery = const NoCastDiscovery(),
+    this.tvAddress,
     this.screenWake = const WakelockScreenWake(),
     this.background = const NoBackgroundPlayback(),
     this.clock = DateTime.now,
@@ -100,6 +105,13 @@ class LumiFxApp extends StatefulWidget {
   /// The home-screen widgets of the favourite effects and of the days
   /// waited for.
   final HomeWidgets widgets;
+
+  /// The televisions with Google Cast on the Wi-Fi.
+  final CastDiscovery castDiscovery;
+
+  /// Where to serve the stories' pictures instead of the phone's address
+  /// on the Wi-Fi (tests).
+  final InternetAddress? tvAddress;
 
   /// Keeps the screen on while an effect plays.
   final ScreenWake screenWake;
@@ -177,6 +189,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
   late final DoorWatch _doors;
   late final ReadAloud _readAloud;
   late final StickerWatch _stickers;
+  late final StoryTv _storyTv;
   late final NotificationLightsSync _notificationLights;
   late final CalendarLightsSync _calendarLights;
   late final HomeAwaySync _homeAway;
@@ -246,13 +259,15 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       speaker: widget.speaker,
       voices: _voices,
       voicePlayer: widget.voicePlayer,
-      locale: () {
-        final context = _navigatorKey.currentContext;
-        return context == null
-            ? WidgetsBinding.instance.platformDispatcher.locale
-            : Localizations.localeOf(context);
-      },
+      locale: _shownLocale,
     )..start();
+    _storyTv = StoryTv(
+      playback: _playback,
+      preferences: widget.preferences,
+      library: _library,
+      locale: _shownLocale,
+      address: widget.tvAddress,
+    );
     _notificationLights = NotificationLightsSync(
       platform: widget.notificationLights,
       preferences: widget.preferences,
@@ -591,6 +606,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     _buttons.dispose();
     _doors.dispose();
     _readAloud.dispose();
+    _storyTv.dispose();
     _stickers.dispose();
     widget.preferences.onStickerPacket = null;
     _notificationLights.dispose();
@@ -606,6 +622,14 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     if (navigator != null) {
       unawaited(navigator.push(routeForPlaying(_playback.effect)));
     }
+  }
+
+  /// The language on the screen.
+  Locale _shownLocale() {
+    final context = _navigatorKey.currentContext;
+    return context == null
+        ? WidgetsBinding.instance.platformDispatcher.locale
+        : Localizations.localeOf(context);
   }
 
   static Route<void> _homeRoute() => MaterialPageRoute<void>(
@@ -640,6 +664,8 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       homeAway: widget.homeAway,
       files: widget.files,
       widgets: widget.widgets,
+      castDiscovery: widget.castDiscovery,
+      storyTv: _storyTv,
       child: MaterialApp(
         navigatorKey: _navigatorKey,
         scaffoldMessengerKey: _messengerKey,

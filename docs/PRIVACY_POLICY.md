@@ -323,6 +323,12 @@ share them, save a backup or sync your family's phones.
   behind a code, where each player types a name and buzzes. The names stay
   on your phone until you close the quiz, and on each player's own browser,
   which offers the name again next time.
+- **Your television on your Wi-Fi**, only while "Stories on TV" is on: a
+  page behind a code, or Google Cast to the television you choose, shows
+  the pictures and the words of what plays and the colours of the lamps.
+  They go straight from your phone to the television. To list the
+  televisions the app looks for them on the local network when you turn it
+  on.
 - **Your family's other phone on your Wi-Fi**, only when you sync them:
   the two phones swap your own scenes, stories, playlists, favourites and
   the children's profiles (names, routines and stars) directly over the
@@ -355,7 +361,7 @@ Questions about privacy: fz1101hub@gmail.com
 
 # Informativa sulla privacy di LumiFX
 
-_Ultimo aggiornamento: 28 dicembre 2026_
+_Ultimo aggiornamento: 29 dicembre 2026_
 
 LumiFX è un'app che riproduce effetti luminosi sulle luci Philips Hue.
 Funziona sul telefono e sulla rete di casa. Non abbiamo server, non
@@ -686,6 +692,11 @@ famiglia.
   per gli ospiti, protetta da un codice, dove ogni giocatore scrive un nome
   e si prenota. I nomi restano sul tuo telefono finché chiudi il quiz, e nel
   browser di ciascun giocatore, che lo ripropone la volta dopo.
+- **Il televisore sul tuo Wi-Fi**, solo mentre "Storie in TV" è acceso:
+  una pagina protetta da un codice, oppure Google Cast verso il televisore
+  che scegli, mostra le immagini e le parole di ciò che è in riproduzione e
+  i colori delle lampade. Vanno direttamente dal telefono al televisore. Per
+  elencare i televisori l'app li cerca sulla rete locale quando lo accendi.
 - **L'altro telefono della famiglia sul tuo Wi-Fi**, solo quando li
   sincronizzi: i due telefoni si scambiano direttamente sulla rete locale
   le tue scene, storie, playlist, preferiti e i profili dei bambini (nomi,

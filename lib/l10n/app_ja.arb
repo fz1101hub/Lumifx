@@ -2047,5 +2047,22 @@
   "quizPageOther": "{name}が答えています",
   "quizPageOut": "つぎの問題でがんばろう！",
   "quizPageFull": "満員です（8人まで）。",
-  "quizPageLost": "接続が切れました。つなぎ直しています…"
+  "quizPageLost": "接続が切れました。つなぎ直しています…",
+  "storyTv": "テレビでおはなし",
+  "storyTvSubtitle": "絵はテレビに、あかりもいっしょに",
+  "storyTvAbout": "おはなしの一文ごとに、絵とことばがテレビに出ます。声と音はこのスマホから流れます。テレビとスマホを同じWi-Fiにつないでください。",
+  "storyTvStart": "テレビに映す",
+  "storyTvStop": "テレビの絵を消す",
+  "storyTvCastSearching": "テレビを探しています…",
+  "storyTvCastNone": "ChromecastやGoogle TVが見つかりません。電源を入れて、同じWi-Fiにつないでください。",
+  "storyTvCastFailed": "{name}から返事がありません。もう一度お試しください。",
+  "storyTvBrowser": "ブラウザーのあるテレビ",
+  "storyTvAddress": "テレビのブラウザーを開いて入力",
+  "storyTvCode": "つぎにコード",
+  "storyTvConnected": "テレビの準備ができました",
+  "storyTvChoose": "おはなしを選ぶ",
+  "storyTvWaiting": "スマホでおはなしを選んでね",
+  "storyTvTypeCode": "スマホに出ているコードを入力してね",
+  "storyTvWrongCode": "コードがちがうよ。もう一度入れてね。",
+  "storyTvNoWifi": "このスマホをおうちのWi-Fiにつないでください。テレビはそこからつながります。"
 }

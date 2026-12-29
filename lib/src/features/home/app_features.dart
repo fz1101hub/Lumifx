@@ -50,6 +50,7 @@ import '../learn/farm_screen.dart';
 import '../learn/morse_screen.dart';
 import '../library/family_voices_screen.dart';
 import '../languages/two_languages_screen.dart';
+import '../story_tv/story_tv_screen.dart';
 import '../links/links_screen.dart';
 import '../listening/listening_story_screen.dart';
 import '../links/nfc_stickers_screen.dart';
@@ -176,6 +177,8 @@ final List<AppFeature> appFeatures = [
       (l) => l.twoLanguages,
       (l) => l.twoLanguagesSubtitle,
       () => const TwoLanguagesScreen()),
+  AppFeature('storyTv', FeatureGroup.family, Icons.connected_tv,
+      (l) => l.storyTv, (l) => l.storyTvSubtitle, () => const StoryTvScreen()),
   AppFeature(
       'storyMaker',
       FeatureGroup.family,

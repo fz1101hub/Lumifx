@@ -5,6 +5,7 @@ import '../../app_scope.dart';
 import '../common/app_text.dart';
 import '../home/feature_art.dart';
 import '../languages/two_languages_screen.dart';
+import '../story_tv/story_tv_screen.dart';
 import '../listening/listening_story_screen.dart';
 import '../paths/path_story_screen.dart';
 import '../library/scene_editor.dart';
@@ -200,6 +201,7 @@ class _OtherStories extends StatelessWidget {
         TwoLanguagesScreen.new,
       ),
       (l10n.storyMaker, featureArt['storyMaker']!, TaleMakerScreen.new),
+      (l10n.storyTv, featureArt['storyTv']!, StoryTvScreen.new),
     ];
     return SizedBox(
       height: scaler.scale(124),

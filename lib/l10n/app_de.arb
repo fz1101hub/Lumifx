@@ -2047,5 +2047,22 @@
   "quizPageOther": "{name} antwortet",
   "quizPageOut": "Nächstes Mal! Warte auf die nächste Frage",
   "quizPageFull": "Das Quiz ist voll: höchstens 8 Spieler.",
-  "quizPageLost": "Verbindung verloren: neuer Versuch …"
+  "quizPageLost": "Verbindung verloren: neuer Versuch …",
+  "storyTv": "Geschichten im Fernseher",
+  "storyTvSubtitle": "Die Bilder auf dem Fernseher, die Lichter begleiten sie",
+  "storyTvAbout": "Jeder Satz einer Geschichte bekommt auf dem Fernseher ein Bild und seine Worte. Stimme und Geräusche bleiben auf diesem Handy. Fernseher und Handy müssen im selben WLAN sein.",
+  "storyTvStart": "Im Fernseher zeigen",
+  "storyTvStop": "Bilder im Fernseher beenden",
+  "storyTvCastSearching": "Fernseher werden gesucht …",
+  "storyTvCastNone": "Kein Chromecast oder Google TV gefunden. Das Gerät muss an und im selben WLAN sein.",
+  "storyTvCastFailed": "{name} hat nicht geantwortet. Versuch es noch einmal.",
+  "storyTvBrowser": "Jeder Fernseher mit Browser",
+  "storyTvAddress": "Öffne den Browser am Fernseher und gib ein",
+  "storyTvCode": "dann den Code",
+  "storyTvConnected": "Der Fernseher ist bereit",
+  "storyTvChoose": "Geschichte auswählen",
+  "storyTvWaiting": "Wähle am Handy eine Geschichte",
+  "storyTvTypeCode": "Gib den Code vom Handy ein",
+  "storyTvWrongCode": "Das ist nicht der Code. Versuch es noch einmal.",
+  "storyTvNoWifi": "Verbinde dieses Handy mit dem Heim-WLAN: Der Fernseher erreicht es darüber."
 }

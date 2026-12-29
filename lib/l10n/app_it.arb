@@ -2047,5 +2047,22 @@
   "quizPageOther": "Risponde {name}",
   "quizPageOut": "Sarà per la prossima domanda!",
   "quizPageFull": "Il quiz è al completo: al massimo 8 giocatori.",
-  "quizPageLost": "Collegamento perso: ci riprovo…"
+  "quizPageLost": "Collegamento perso: ci riprovo…",
+  "storyTv": "Storie in TV",
+  "storyTvSubtitle": "Le immagini sul televisore, mentre le luci le accompagnano",
+  "storyTvAbout": "Ogni frase della storia ha la sua immagine e le sue parole sul televisore. La voce e i suoni restano su questo telefono. Televisore e telefono devono essere sullo stesso Wi-Fi.",
+  "storyTvStart": "Mostra in TV",
+  "storyTvStop": "Spegni le immagini in TV",
+  "storyTvCastSearching": "Cerco i televisori…",
+  "storyTvCastNone": "Nessun Chromecast o Google TV trovato. Dev'essere acceso e sullo stesso Wi-Fi.",
+  "storyTvCastFailed": "{name} non ha risposto. Riprova.",
+  "storyTvBrowser": "Qualsiasi TV con un browser",
+  "storyTvAddress": "Apri il browser sul televisore e scrivi",
+  "storyTvCode": "poi il codice",
+  "storyTvConnected": "Il televisore è pronto",
+  "storyTvChoose": "Scegli una storia",
+  "storyTvWaiting": "Scegli una storia sul telefono",
+  "storyTvTypeCode": "Scrivi il codice che vedi sul telefono",
+  "storyTvWrongCode": "Non è questo il codice. Riprova.",
+  "storyTvNoWifi": "Collega questo telefono al Wi-Fi di casa: il televisore lo raggiunge da lì."
 }

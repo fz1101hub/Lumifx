@@ -4,6 +4,7 @@ import 'core/calendar/calendar_source.dart';
 import 'core/home_away_platform.dart';
 import 'core/audio/audio_input.dart';
 import 'core/background_playback.dart';
+import 'core/cast/cast.dart';
 import 'core/hue/hue_discovery.dart';
 import 'core/live_activity.dart';
 import 'core/nfc/nfc_writer.dart';
@@ -20,6 +21,7 @@ import 'features/effects/playback_controller.dart';
 import 'features/library/effect_library.dart';
 import 'features/library/preferences_controller.dart';
 import 'features/shortcuts/home_widgets.dart';
+import 'features/story_tv/story_tv.dart';
 
 /// App-wide services, provided at the root of the widget tree.
 class AppScope extends InheritedWidget {
@@ -48,6 +50,8 @@ class AppScope extends InheritedWidget {
     this.homeAway = const NoHomeAway(),
     this.files = const NoPhoneFiles(),
     this.widgets = const NoHomeWidgets(),
+    this.castDiscovery = const NoCastDiscovery(),
+    this.storyTv,
     required super.child,
     super.key,
   });
@@ -115,6 +119,12 @@ class AppScope extends InheritedWidget {
   /// The widgets on the phone's home screen.
   final HomeWidgets widgets;
 
+  /// The televisions with Google Cast on the Wi-Fi.
+  final CastDiscovery castDiscovery;
+
+  /// The pictures of the stories on the television.
+  final StoryTv? storyTv;
+
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
     assert(scope != null, 'No AppScope found in context');
@@ -145,5 +155,7 @@ class AppScope extends InheritedWidget {
       doors != oldWidget.doors ||
       files != oldWidget.files ||
       widgets != oldWidget.widgets ||
+      castDiscovery != oldWidget.castDiscovery ||
+      storyTv != oldWidget.storyTv ||
       homeAway != oldWidget.homeAway;
 }

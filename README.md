@@ -77,8 +77,8 @@ Also done ahead of schedule:
   Hue app, switches and voice assistants.
 - **lumifx:// links** for Siri Shortcuts, Android routines, Tasker and NFC
   tags (Settings › Shortcuts and automations).
-- **Home-screen widget** of the favourites on Android; on iOS the widget is
-  written and needs one Xcode step with your App Group
+- **Home-screen widgets**: the favourites, and the countdown to a day (a
+  birthday, a trip) with its picture; on iOS they are written and need one Xcode step with your App Group
   ([docs/IOS_WIDGET.md](docs/IOS_WIDGET.md)).
 - **Screen off on Android**: effects keep playing when the phone locks,
   with a notification to stop them (foreground service).
@@ -343,6 +343,9 @@ Also done ahead of schedule:
   home like a room.
 - **Light alerts for sounds**: a smoke alarm, the doorbell or a baby
   crying flashes the lights in its colour, recognised on the phone.
+- **Stories on TV**: every line of a story gets a picture and its words on
+  the television, while the lamps go along: on a Chromecast or Google TV
+  found on the Wi-Fi, or in the browser of any TV, behind a code.
 - **Remote for guests**: a QR code opens a page on the home Wi-Fi where
   guests pick a colour or a calm effect, behind a code.
 - **Family in sync**: two phones swap their scenes, stories, playlists,
