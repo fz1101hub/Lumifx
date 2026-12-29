@@ -487,6 +487,15 @@ build before every store release.
       lights fade out. Fireplace with sounds keeps crackling and moving
       for 10 minutes locked; music from another app keeps playing with
       it.
+- [ ] Bedtime with the phone locked, iPhone: a story with sounds, then the
+      glow: a faint sea is heard, the lights go down and go off by
+      themselves. The same with a playlist that comes to a silent effect.
+      With Settings › Sounds off, the effect stops when the phone is locked.
+- [ ] Android: pause an effect with the sleep timer on and lock the phone:
+      the notification stays, and the lights go off when the time comes.
+- [ ] While an effect plays on a room, end the app from the phone's settings
+      (Force stop) and open it again: it offers to put the lights back, and
+      they go back.
 - [ ] Locked without sound, iPhone: Aurora (no sounds), or Fireplace
       with Settings › Sounds off, then lock the phone: the effect stops,
       the lights go back and the Live Activity goes away.
@@ -1176,6 +1185,25 @@ build before every store release.
       back and remain usable.
 - [ ] Largest accessibility font size: the home tiles and the effect
       grid grow with the text and nothing is cut off.
+
+## After the full audit
+
+- [ ] Unplug the bridge while a Hue button or a door sensor is set to do
+      something, plug it in again and wait five minutes: the button and the
+      door work without opening the app again.
+- [ ] Edit in LumiFX an area made in the Hue app, with a gradient strip:
+      the strip lies as before in the Hue app. While a Hue Sync box streams
+      to an area, playing on it says that it is in use, and the box goes on.
+- [ ] Kids mode: from a story that listens and from the feelings' breathing
+      there is no way to the rest of the app.
+- [ ] Monster hunt: spray the last one and close at once: the soft light
+      comes, and goes off after the time chosen.
+- [ ] Treasure hunt in three rooms, closed halfway: the lamps go back to how
+      they were. With a door sensor on the way, one opening finds one room.
+- [ ] Light alerts: the test button of a real smoke alarm, and of a CO one,
+      are recognised from the next room.
+- [ ] Light board: a stroke from the top to the bottom paints the lamps and
+      the page stays still.
 
 ## The look
 

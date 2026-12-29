@@ -182,8 +182,10 @@ Areas can be created without the Hue app: the editor lists lights whose
 `entertainment` service is a renderer (at most 10 per area), lets the user
 drag them on a top-view map (x left→right, y back→front, height
 low/mid/high) and saves through `POST`/`PUT entertainment_configuration`
-with `locations.service_locations`. Gradient lights get one position per
-stream (`max_streams`), spread around the chosen point.
+with `locations.service_locations`. A gradient light gets two positions, its
+ends (the most the bridge takes; the channels in between are its own). An
+area made elsewhere keeps what the map does not show: both ends of a strip
+and each lamp's `equalization_factor`.
 
 ### Music Sync (`lib/src/core/audio`, `lib/src/features/music`)
 
@@ -410,12 +412,14 @@ around home, the calendar, kids mode's lock). A new value saved in
 ### Kids mode (`lib/src/features/kids`)
 
 `KidsModeScreen` is a route named `/kids` under a `PopScope` that cannot
-pop; `PlaybackShell` hides the mini-player under it and `LinkHandler`
+pop; `PlaybackShell` hides the mini-player while it is locked, whatever page
+is on top (it leads to the whole app), and `LinkHandler`
 neither opens screens nor imports while `preferences.kidsLocked`, nor
 does a home-screen shortcut open the player; a link that means nothing is
 swallowed, or the navigator would open a second home over it. The
 app reopens it at start while locked. Leaving takes a sum (11–19 plus
-6–14) in `GrownUpGate`; `GrownUpGate.ask(context, title:)` puts the same
+6–14) in `GrownUpGate`, another one after a wrong answer and a wait of 3 s;
+`GrownUpGate.ask(context, title:)` puts the same
 sum in front of grown-up actions elsewhere (the star shop), asked there
 in neutral words ("To go on, type the result of a + b.") rather than
 the kids mode ones.
@@ -699,7 +703,13 @@ is the second a line comes at: an update that moves a line of a story must
   and the screen-off setting is on: the sound keeps the app, and with it
   the effect's output to the bridge, running while locked. Silent
   effects still stop when the app leaves the screen, and the Live
-  Activity goes with them.
+  Activity goes with them, except in the middle of a bedtime or of a
+  playlist going on by itself: there they get `Soundscape.hush`, a sea at
+  30 % of the volume, or the lights would stay on all night.
+- On Android the foreground service lasts while an effect plays or is
+  paused (the sleep timer goes on). Where Android refuses to start it
+  (`_backgroundRefused`), the effect stops cleanly as the app leaves the
+  screen, and the service is asked for again when it comes back.
 - `test/core/live_activity_test.dart` covers the channel and the app
   tests when it is shown; the lock screen needs a device.
 
@@ -833,7 +843,8 @@ is the second a line comes at: an update that moves a line of a story must
   (`/eventstream/clip/v2`) over one connection, for all who listen to
   `buttonEvents()`, `contactEvents()` and `passageEvents()` (motion, or a
   door opening); it closes at once as the last one stops, which an
-  `async*` would do only at the next event. `motionEventsOf` picks the `motion` resources, reads
+  `async*` would do only at the next event. A bridge that loses its power
+  does not close the connection: one silent for two minutes is opened again. `motionEventsOf` picks the `motion` resources, reads
   `motion_report.motion` (newer firmware) or `motion.motion`, and names
   the sensor by the last part of its `id_v1` (`/sensors/<id>`): the
   older-API id that `fetchMotionSensors` lists (`HueMotionSensor`, as
@@ -928,8 +939,9 @@ iOS lists the languages in `CFBundleLocalizations`.
 - `NoiseWatch` keeps only the RMS loudness of each microphone buffer,
   as 0..1 between -60 and -10 dBFS, smoothed quick to rise and slow to
   settle. The zone (`NoiseZone`: calm, loud, too loud, by `NoiseLimit`)
-  rises after 0.6 s of louder noise and falls after 2 s of calmer, so a
-  clap or a breath changes nothing. Each zone is a `gen:noise:<zone>`
+  rises after 0.6 s of louder noise and falls after 2 s of calmer (the time
+  counts on the same side of the zone, or voices going up and down would
+  never add up), so a clap or a breath changes nothing. Each zone is a `gen:noise:<zone>`
   ambient; the screen switches effects only when the zone changes
   (clearing any leftover sleep timer), and stops the microphone (and the
   lamps) when it closes, when LumiFX goes to the background, when the
@@ -1115,7 +1127,9 @@ iOS lists the languages in `CFBundleLocalizations`.
   found colour go to the room's `grouped_light`. A motion sensor counts
   when its name contains the room's name; a sticker with
   `lumifx://app/go/treasure-hunt` tapped while the hunt is open reaches it
-  through `TreasureHunt.stickerTaps` (`LinkHandler._screen`).
+  through `TreasureHunt.stickerTaps` (`LinkHandler._screen`). Nothing counts
+  in the first 2 s of a clue. The lamps of the rooms are read at the start
+  and put back when the gold ends or the page closes.
 - Family quiz (`lib/src/features/fun/family_quiz*.dart`): questions are
   made on the phone from the app's own words (farm sounds, colour words,
   paint mixes, numbers), so they are right in every language; a dim
@@ -1145,8 +1159,9 @@ iOS lists the languages in `CFBundleLocalizations`.
   at 2048-sample windows (FFT, Hann window): a loud tonal peak at
   2.7–3.7 kHz is an alarm tone, a pure tone at 0.4–2.2 kHz a chime, a
   voiced sound with a 250–750 Hz fundamental and two harmonics a cry. Runs
-  of the same kind become segments: three beeps in 5 s (or 2 s of tone)
-  are a smoke alarm, two notes a third to a fifth apart a doorbell, three
+  of the same kind become segments: three beeps in 5 s, eight short ones on
+  one note in 12 s (CO alarms: four, a pause, four) or 2 s of tone are an
+  alarm, two notes a third to a fifth apart a doorbell, three
   bursts in 12 s a baby crying; each sound rests 30 s after it is told.
   The alert effect flashes at most twice a second.
 - Pages on the home Wi-Fi (`lib/src/core/net/home_page_server.dart`):
@@ -1343,6 +1358,30 @@ iOS lists the languages in `CFBundleLocalizations`.
 - iOS extensions (widget, watch) are not in the committed Xcode project:
   `tool/add_ios_targets.rb` adds them in CI, and in a release only when
   their profiles are there.
+
+### Round 21 notes: the full audit
+
+- Starting an effect takes a moment: `PlaybackController._starting` is
+  awaited by a bedtime, a playlist or a room chosen meanwhile, and Play
+  before the bridge has answered asks it first instead of showing a preview.
+- If the phone ends the app in the middle of an effect, the lights stay as
+  they were at that instant. What they were before is kept with the
+  preferences (on the phone only, `$_key.lights`, never in the backup) while
+  an effect plays; at the next start, within 12 hours, a notice offers to put
+  them back (`takeLightsLeft`, `putLightsBack`).
+- Preferences are written when the finger stops: changes that come while a
+  write is under way go together in the next one (`_changes`, `_written`).
+- `UnsavedGuard` (`lib/src/features/common/unsaved_guard.dart`) asks before
+  Back loses a story, a scene, a playlist or a dream: it compares what is
+  written now with what there was when the page opened.
+- The night light screen goes through `FlashGuard` and `softenFrames` like
+  the lamps, at 20 frames a second.
+- `setSleepTimer(once: true)` is a timer of the light that plays (the
+  guardian light), gone when it stops; the others last until changed.
+- An area of the Hue app or of another program that is already streaming is
+  "in use": it is never stopped, and one taken over while playing is told.
+- `colourNameOf` names any colour for screen readers, next to the number of
+  the swatch.
 
 ### Lights in time with sound
 
