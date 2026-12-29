@@ -176,7 +176,8 @@ enum AppScreen {
   dreamDiary('dream-diary'),
   soundAlerts('sound-alerts'),
   familySync('family-sync'),
-  whatNow('what-now');
+  whatNow('what-now'),
+  countdowns('countdowns');
 
   const AppScreen(this.slug);
 

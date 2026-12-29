@@ -2024,5 +2024,11 @@
   "turnOn": "Activar",
   "twoLanguagesNoVoice": "Este teléfono aún no tiene voz para este idioma ({language}): descárgala en los ajustes de síntesis de voz.",
   "twoLanguagesTry": "Escucha cómo suena",
-  "twoLanguagesStories": "Elige un cuento"
+  "twoLanguagesStories": "Elige un cuento",
+  "widgetSleepOne": "noche",
+  "widgetSleepsOther": "noches",
+  "widgetSleepsToday": "¡Hoy!",
+  "widgetCountdownEmpty": "Añade un día especial en LumiFX para contar aquí las noches.",
+  "countdownOnHome": "Ponerlo en la pantalla de inicio",
+  "countdownOnHomeHint": "El próximo día esperado, con su imagen, sin abrir la app."
 }

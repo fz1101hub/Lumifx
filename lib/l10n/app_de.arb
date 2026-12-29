@@ -2024,5 +2024,11 @@
   "turnOn": "Einschalten",
   "twoLanguagesNoVoice": "Dieses Telefon hat noch keine Stimme für {language}: Lade sie in den Einstellungen für die Sprachausgabe.",
   "twoLanguagesTry": "Hör mal, wie es klingt",
-  "twoLanguagesStories": "Wähle eine Geschichte"
+  "twoLanguagesStories": "Wähle eine Geschichte",
+  "widgetSleepOne": "Mal schlafen",
+  "widgetSleepsOther": "Mal schlafen",
+  "widgetSleepsToday": "Heute!",
+  "widgetCountdownEmpty": "Füge in LumiFX einen besonderen Tag hinzu, um hier die Nächte zu zählen.",
+  "countdownOnHome": "Auf den Startbildschirm",
+  "countdownOnHomeHint": "Der nächste Tag, auf den ihr wartet, mit seinem Bild, ohne die App zu öffnen."
 }

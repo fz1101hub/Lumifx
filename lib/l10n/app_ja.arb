@@ -2024,5 +2024,11 @@
   "turnOn": "オンにする",
   "twoLanguagesNoVoice": "このスマホにはまだ{language}の声がありません。読み上げの設定からダウンロードしてください。",
   "twoLanguagesTry": "聞いてみる",
-  "twoLanguagesStories": "おはなしをえらぶ"
+  "twoLanguagesStories": "おはなしをえらぶ",
+  "widgetSleepOne": "回ねたら",
+  "widgetSleepsOther": "回ねたら",
+  "widgetSleepsToday": "きょう！",
+  "widgetCountdownEmpty": "LumiFXで特別な日を追加すると、ここに表示されます。",
+  "countdownOnHome": "ホーム画面に置く",
+  "countdownOnHomeHint": "つぎの楽しみな日を絵といっしょに。アプリを開かなくても見えます。"
 }

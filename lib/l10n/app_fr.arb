@@ -2024,5 +2024,11 @@
   "turnOn": "Activer",
   "twoLanguagesNoVoice": "Ce téléphone n'a pas encore de voix pour cette langue ({language}) : télécharge-la dans les réglages de synthèse vocale.",
   "twoLanguagesTry": "Écoute ce que ça donne",
-  "twoLanguagesStories": "Choisis une histoire"
+  "twoLanguagesStories": "Choisis une histoire",
+  "widgetSleepOne": "dodo",
+  "widgetSleepsOther": "dodos",
+  "widgetSleepsToday": "Aujourd'hui !",
+  "widgetCountdownEmpty": "Ajoute un jour spécial dans LumiFX pour compter les dodos ici.",
+  "countdownOnHome": "Mettre sur l'écran d'accueil",
+  "countdownOnHomeHint": "Le prochain jour attendu, avec son image, sans ouvrir l'appli."
 }

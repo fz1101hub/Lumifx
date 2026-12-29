@@ -97,7 +97,8 @@ class LumiFxApp extends StatefulWidget {
   /// Home-screen shortcuts to the favourite effects.
   final AppShortcuts shortcuts;
 
-  /// The home-screen widget of the favourite effects.
+  /// The home-screen widgets of the favourite effects and of the days
+  /// waited for.
   final HomeWidgets widgets;
 
   /// Keeps the screen on while an effect plays.
@@ -638,6 +639,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       doors: _doors,
       homeAway: widget.homeAway,
       files: widget.files,
+      widgets: widget.widgets,
       child: MaterialApp(
         navigatorKey: _navigatorKey,
         scaffoldMessengerKey: _messengerKey,
@@ -651,6 +653,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
         builder: (context, child) => ShortcutsBridge(
           shortcuts: widget.shortcuts,
           widgets: widget.widgets,
+          clock: widget.clock,
           preferences: widget.preferences,
           library: _library,
           navigatorKey: _navigatorKey,

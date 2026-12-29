@@ -7,6 +7,11 @@
     <string name="widget_title">Favourites</string>
     <string name="widget_empty">Star effects in LumiFX to see them here.</string>
     <string name="widget_description">Your favourite LumiFX effects, one tap away.</string>
+    <string name="widget_countdown_name">Countdown</string>
+    <string name="widget_countdown_description">The sleeps left to the next big day, with its picture.</string>
+    <string name="widget_countdown_empty">Add a special day in LumiFX to count the sleeps here.</string>
+    <string name="widget_countdown_sleeps">sleeps</string>
+    <string name="widget_countdown_sample">Christmas</string>
     <string name="playback_channel">Playback</string>
     <!-- Quick settings tiles. -->
     <string name="tile_stop">Stop effect</string>

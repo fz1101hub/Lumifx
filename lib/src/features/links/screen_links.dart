@@ -16,6 +16,7 @@ import '../fun/board_game_screen.dart';
 import '../fun/goal_screen.dart';
 import '../fun/hide_and_seek_screen.dart';
 import '../cinema/cinema_screen.dart';
+import '../fun/countdowns_screen.dart';
 import '../fun/fun_screen.dart';
 import '../fun/haunted_party_screen.dart';
 import '../fun/hot_cold_screen.dart';
@@ -86,6 +87,7 @@ Widget screenOf(AppScreen screen) => switch (screen) {
       AppScreen.familySync => const FamilySyncScreen(),
       AppScreen.noise => const NoiseLightScreen(),
       AppScreen.whatNow => const WhatNowScreen(),
+      AppScreen.countdowns => const CountdownsScreen(),
     };
 
 /// The route name of [screen], to tell when it is on top already.

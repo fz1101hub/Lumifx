@@ -131,6 +131,21 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_favorites_info" />
         </receiver>
+        <!-- The sleeps left to a day waited for; counted again when the
+             clock or the time zone changes. -->
+        <receiver
+            android:name=".CountdownWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_countdown_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_countdown_info" />
+        </receiver>
         <service
             android:name=".PlaybackService"
             android:exported="false"

@@ -19,6 +19,7 @@ import 'features/bridge/bridge_controller.dart';
 import 'features/effects/playback_controller.dart';
 import 'features/library/effect_library.dart';
 import 'features/library/preferences_controller.dart';
+import 'features/shortcuts/home_widgets.dart';
 
 /// App-wide services, provided at the root of the widget tree.
 class AppScope extends InheritedWidget {
@@ -46,6 +47,7 @@ class AppScope extends InheritedWidget {
     this.doors,
     this.homeAway = const NoHomeAway(),
     this.files = const NoPhoneFiles(),
+    this.widgets = const NoHomeWidgets(),
     required super.child,
     super.key,
   });
@@ -110,6 +112,9 @@ class AppScope extends InheritedWidget {
   /// The system's file picker and share sheet.
   final PhoneFiles files;
 
+  /// The widgets on the phone's home screen.
+  final HomeWidgets widgets;
+
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
     assert(scope != null, 'No AppScope found in context');
@@ -139,5 +144,6 @@ class AppScope extends InheritedWidget {
       calendarLights != oldWidget.calendarLights ||
       doors != oldWidget.doors ||
       files != oldWidget.files ||
+      widgets != oldWidget.widgets ||
       homeAway != oldWidget.homeAway;
 }

@@ -2024,5 +2024,11 @@
   "turnOn": "Aanzetten",
   "twoLanguagesNoVoice": "Deze telefoon heeft nog geen stem voor {language}: download er een bij de instellingen voor tekst-naar-spraak.",
   "twoLanguagesTry": "Hoor hoe het klinkt",
-  "twoLanguagesStories": "Kies een verhaal"
+  "twoLanguagesStories": "Kies een verhaal",
+  "widgetSleepOne": "nachtje",
+  "widgetSleepsOther": "nachtjes",
+  "widgetSleepsToday": "Vandaag!",
+  "widgetCountdownEmpty": "Voeg in LumiFX een bijzondere dag toe om hier de nachtjes te tellen.",
+  "countdownOnHome": "Op het startscherm zetten",
+  "countdownOnHomeHint": "De eerstvolgende dag, met zijn plaatje, zonder de app te openen."
 }

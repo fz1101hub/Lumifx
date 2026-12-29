@@ -6,6 +6,11 @@
     <string name="widget_title">Favoritos</string>
     <string name="widget_empty">Marca efectos como favoritos en LumiFX para verlos aquí.</string>
     <string name="widget_description">Tus efectos favoritos de LumiFX, a un toque.</string>
+    <string name="widget_countdown_name">Cuenta atrás</string>
+    <string name="widget_countdown_description">Cuántas noches faltan para el próximo gran día, con su imagen.</string>
+    <string name="widget_countdown_empty">Añade un día especial en LumiFX para contar aquí las noches.</string>
+    <string name="widget_countdown_sleeps">noches</string>
+    <string name="widget_countdown_sample">Navidad</string>
     <string name="playback_channel">Reproducción</string>
     <!-- Quick settings tiles. -->
     <string name="tile_stop">Detener efecto</string>

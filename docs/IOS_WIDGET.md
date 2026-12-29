@@ -9,14 +9,17 @@ What already exists:
 - `ios/LumiFXWidget/LumiFXWidget.swift` and `Info.plist`: the widget
   (medium size, up to four favourites, a tap plays the effect through a
   `lumifx://` link). The extension's `@main` is the widget bundle
-  `LumiFXWidgets`: the favourites widget plus, from iOS 16.1, the Live
-  Activity.
+  `LumiFXWidgets`: the favourites widget, the countdown and, from iOS
+  16.1, the Live Activity.
+- `ios/LumiFXWidget/CountdownWidget.swift`: the sleeps to the next day in
+  "How many sleeps?", with its picture (small and medium, and from iOS 16
+  on the lock screen). It counts by itself: one entry per midnight.
 - `ios/LumiFXWidget/PlayingLiveActivity.swift`: the effect playing on
   the lock screen and in the Dynamic Island, with its room, colours and
   a Stop (a `lumifx://app/stop` link).
 - `ios/Runner/AppDelegate.swift`: the app writes the widget's content to
-  the group `group.com.lumifx.lumifx` and reloads the widget whenever the
-  favourites change, and starts, updates and ends the Live Activity
+  the group `group.com.lumifx.lumifx` and reloads the widgets whenever the
+  favourites or the days waited for change, and starts, updates and ends the Live Activity
   (`LiveActivityBridge`; `NSSupportsLiveActivities` is in the app's
   `Info.plist`).
 
@@ -68,6 +71,8 @@ draws them. Once the extension is in the build, say it again in:
 
 - `docs/STORE_LISTING.md`: "Every day" and "What's new" in each language,
   and keep the Live Activities paragraph of the review notes;
+- the countdown page: offer it there with a line on how to add it (Android
+  has a button, `HomeWidgets.canPin`);
 - `docs/PRIVACY_POLICY.md` (both languages): the effect's name, its room,
   its colours and a Stop button are visible on the locked iPhone, and
   nothing is sent anywhere to show them;

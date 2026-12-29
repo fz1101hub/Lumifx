@@ -6,6 +6,11 @@
     <string name="widget_title">Favorieten</string>
     <string name="widget_empty">Markeer effecten met een ster in LumiFX om ze hier te zien.</string>
     <string name="widget_description">Je favoriete LumiFX-effecten, één tik verderop.</string>
+    <string name="widget_countdown_name">Aftellen</string>
+    <string name="widget_countdown_description">Hoeveel nachtjes nog tot de volgende grote dag, met zijn plaatje.</string>
+    <string name="widget_countdown_empty">Voeg in LumiFX een bijzondere dag toe om hier de nachtjes te tellen.</string>
+    <string name="widget_countdown_sleeps">nachtjes</string>
+    <string name="widget_countdown_sample">Kerstmis</string>
     <string name="playback_channel">Afspelen</string>
     <!-- Quick settings tiles. -->
     <string name="tile_stop">Effect stoppen</string>

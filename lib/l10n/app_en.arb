@@ -8662,5 +8662,29 @@
   "twoLanguagesStories": "Choose a story",
   "@twoLanguagesStories": {
     "description": "Button: go to the stories"
+  },
+  "widgetSleepOne": "sleep",
+  "@widgetSleepOne": {
+    "description": "Beside a large figure 1 on the phone's home screen"
+  },
+  "widgetSleepsOther": "sleeps",
+  "@widgetSleepsOther": {
+    "description": "Beside a large figure (2 and more) on the phone's home screen"
+  },
+  "widgetSleepsToday": "Today!",
+  "@widgetSleepsToday": {
+    "description": "On the phone's home screen, on the day itself"
+  },
+  "widgetCountdownEmpty": "Add a special day in LumiFX to count the sleeps here.",
+  "@widgetCountdownEmpty": {
+    "description": "On the phone's home screen, when nothing is being waited for"
+  },
+  "countdownOnHome": "Put it on the home screen",
+  "@countdownOnHome": {
+    "description": "Button: put the countdown on the phone's home screen"
+  },
+  "countdownOnHomeHint": "The next day you are waiting for, with its picture, without opening the app.",
+  "@countdownOnHomeHint": {
+    "description": "Under the button"
   }
 }

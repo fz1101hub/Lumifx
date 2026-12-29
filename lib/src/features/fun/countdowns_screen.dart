@@ -123,12 +123,48 @@ class CountdownsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+              if (countdowns.isNotEmpty) const _OnHomeScreen(),
             ],
           );
         },
       ),
     );
   }
+}
+
+/// Puts the next day waited for on the phone's home screen, where the phone
+/// lets an app ask for it.
+class _OnHomeScreen extends StatefulWidget {
+  const _OnHomeScreen();
+
+  @override
+  State<_OnHomeScreen> createState() => _OnHomeScreenState();
+}
+
+class _OnHomeScreenState extends State<_OnHomeScreen> {
+  Future<bool>? _can;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _can ??= AppScope.of(context).widgets.canPin();
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+        future: _can,
+        builder: (context, snapshot) => snapshot.data != true
+            ? const SizedBox.shrink()
+            : Card(
+                child: ListTile(
+                  minVerticalPadding: 14,
+                  leading: const Icon(Icons.add_to_home_screen),
+                  title: Text(context.l10n.countdownOnHome),
+                  subtitle: Text(context.l10n.countdownOnHomeHint),
+                  onTap: AppScope.of(context).widgets.pinCountdown,
+                ),
+              ),
+      );
 }
 
 /// A day waited for: its picture, and the sleeps left in large figures.

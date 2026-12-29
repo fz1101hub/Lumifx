@@ -28,19 +28,36 @@ class MainActivity : FlutterActivity() {
         homeAway = HomeAwayChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         files = FilesChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         nowPlaying = NowPlayingChannel(this, flutterEngine.dartExecutor.binaryMessenger)
-        // The home-screen widget's content: stored, then every widget redrawn.
+        // The home-screen widgets' content: stored, then every widget redrawn.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.lumifx/widgets")
             .setMethodCallHandler { call, result ->
-                if (call.method == "update") {
-                    val content = (call.arguments as? Map<*, *>)?.let { JSONObject(it) }
-                    if (content != null) {
-                        WidgetData.save(applicationContext, content)
-                        FavoritesWidgetProvider.updateAll(applicationContext)
-                        Watch.send(applicationContext, content)
+                when (call.method) {
+                    "update" -> {
+                        val content = (call.arguments as? Map<*, *>)?.let { JSONObject(it) }
+                        if (content != null) {
+                            WidgetData.save(applicationContext, content)
+                            FavoritesWidgetProvider.updateAll(applicationContext)
+                            Watch.send(applicationContext, content)
+                        }
+                        result.success(null)
                     }
-                    result.success(null)
-                } else {
-                    result.notImplemented()
+                    "updateCountdowns" -> {
+                        val content = call.argument<String>("content")
+                        if (content != null) {
+                            CountdownData.save(
+                                applicationContext, content,
+                                call.argument<Map<*, *>>("pictures") ?: emptyMap<Any, Any>(),
+                            )
+                            CountdownWidgetProvider.updateAll(applicationContext)
+                        }
+                        result.success(null)
+                    }
+                    "canPin" -> result.success(CountdownWidgetProvider.canPin(applicationContext))
+                    "pinCountdown" -> {
+                        CountdownWidgetProvider.pin(applicationContext)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
                 }
             }
     }

@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../common/app_text.dart';
 import '../effects/player_route.dart';
+import '../fun/countdown_art.dart';
 import '../library/effect_library.dart';
 import '../library/preferences_controller.dart';
 import '../effects/effect_palette.dart';
@@ -22,6 +25,7 @@ class ShortcutsBridge extends StatefulWidget {
     required this.preferences,
     required this.library,
     required this.navigatorKey,
+    this.clock = DateTime.now,
     required this.child,
     super.key,
   });
@@ -31,6 +35,7 @@ class ShortcutsBridge extends StatefulWidget {
   final PreferencesController preferences;
   final EffectLibrary library;
   final GlobalKey<NavigatorState> navigatorKey;
+  final DateTime Function() clock;
   final Widget child;
 
   /// At most this many shortcuts; both platforms show about four.
@@ -38,6 +43,9 @@ class ShortcutsBridge extends StatefulWidget {
 
   /// The widget shows as many as fit; a watch scrolls through them all.
   static const maxWidgetEffects = 12;
+
+  /// The widget shows the next one, then the one after it, and so on.
+  static const maxWidgetCountdowns = 5;
   static const _prefix = 'effect:';
 
   @override
@@ -46,6 +54,7 @@ class ShortcutsBridge extends StatefulWidget {
 
 class _ShortcutsBridgeState extends State<ShortcutsBridge> {
   List<String>? _published;
+  String? _publishedCountdowns;
   String? _pendingLaunch;
 
   @override
@@ -60,6 +69,7 @@ class _ShortcutsBridgeState extends State<ShortcutsBridge> {
     super.didChangeDependencies();
     // Also runs when the locale changes: titles are republished.
     _published = null;
+    _publishedCountdowns = null;
     _publish();
   }
 
@@ -80,6 +90,7 @@ class _ShortcutsBridgeState extends State<ShortcutsBridge> {
     if (!preferences.isLoaded) {
       return;
     }
+    _publishCountdowns();
     final ids = (preferences.favorites.isNotEmpty
             ? preferences.favorites
             : preferences.recents)
@@ -118,6 +129,35 @@ class _ShortcutsBridgeState extends State<ShortcutsBridge> {
             ),
       ],
     );
+  }
+
+  /// The days still to come; the phone passes from one to the next.
+  void _publishCountdowns() {
+    final l10n = context.l10n;
+    final today = widget.clock();
+    final countdowns = [
+      for (final countdown in widget.preferences.countdowns
+          .where((c) => c.sleepsFrom(today) >= 0)
+          .take(ShortcutsBridge.maxWidgetCountdowns))
+        WidgetCountdown(
+          id: countdown.id,
+          name: countdown.name,
+          date: countdown.day,
+          link: AppLink.go(AppScreen.countdowns),
+          art: countdownArt(countdown.name),
+        ),
+    ];
+    final key = countdowns.map((c) => '${c.id}=${c.date}=${c.name}').join('\n');
+    if (key == _publishedCountdowns) {
+      return;
+    }
+    _publishedCountdowns = key;
+    unawaited(widget.widgets.updateCountdowns((
+      empty: l10n.widgetCountdownEmpty,
+      one: l10n.widgetSleepOne,
+      other: l10n.widgetSleepsOther,
+      today: l10n.widgetSleepsToday,
+    ), countdowns));
   }
 
   void _launchPending() {

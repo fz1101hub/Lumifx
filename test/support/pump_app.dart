@@ -14,6 +14,7 @@ import 'package:lumifx/src/core/speech/voice_recordings.dart';
 import 'package:lumifx/src/features/bridge/bridge_controller.dart';
 import 'package:lumifx/src/features/bridge/credential_store.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
+import 'package:lumifx/src/features/shortcuts/home_widgets.dart';
 
 import 'fake_audio_input.dart';
 
@@ -33,6 +34,7 @@ Future<PreferencesController> pumpLumiFx(
   VoiceRecorder voiceRecorder = const NoVoiceRecorder(),
   VoicePlayer voicePlayer = const NoVoicePlayer(),
   PhotoPicker photos = const NoPhotoPicker(),
+  HomeWidgets widgets = const NoHomeWidgets(),
   DateTime? now,
 }) async {
   final controller =
@@ -60,6 +62,7 @@ Future<PreferencesController> pumpLumiFx(
     voiceRecorder: voiceRecorder,
     voicePlayer: voicePlayer,
     photos: photos,
+    widgets: widgets,
     clock: () => now ?? DateTime(2026, 6, 15, 12),
   ));
   await tester.pumpAndSettle();
