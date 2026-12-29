@@ -2030,5 +2030,22 @@
   "widgetSleepsToday": "きょう！",
   "widgetCountdownEmpty": "LumiFXで特別な日を追加すると、ここに表示されます。",
   "countdownOnHome": "ホーム画面に置く",
-  "countdownOnHomeHint": "つぎの楽しみな日を絵といっしょに。アプリを開かなくても見えます。"
+  "countdownOnHomeHint": "つぎの楽しみな日を絵といっしょに。アプリを開かなくても見えます。",
+  "quizPhones": "それぞれのスマホで",
+  "quizPhonesHint": "インストール不要。おうちのWi-Fiでコードを読み取れば、8人まで自分のスマホで早押しできます。",
+  "quizLobby": "カメラでコードを読み取って、名前を入れてね",
+  "quizLobbyEmpty": "プレイヤーを待っています…",
+  "quizNoWifi": "このスマホをおうちのWi-Fiにつないでください。ほかのスマホはそこからつながります。",
+  "quizRemovePlayer": "{name}を外す",
+  "quizPlayerAway": "{name}（切断中）",
+  "quizWinnerName": "{name}の勝ち！",
+  "quizPageName": "お名前は？",
+  "quizPageJoin": "参加する！",
+  "quizPageWait": "参加できたよ！もうすぐ始まるよ",
+  "quizPageBuzz": "わかった！",
+  "quizPageYou": "きみの番！大きな声で答えてね",
+  "quizPageOther": "{name}が答えています",
+  "quizPageOut": "つぎの問題でがんばろう！",
+  "quizPageFull": "満員です（8人まで）。",
+  "quizPageLost": "接続が切れました。つなぎ直しています…"
 }

@@ -2030,5 +2030,22 @@
   "widgetSleepsToday": "Aujourd'hui !",
   "widgetCountdownEmpty": "Ajoute un jour spécial dans LumiFX pour compter les dodos ici.",
   "countdownOnHome": "Mettre sur l'écran d'accueil",
-  "countdownOnHomeHint": "Le prochain jour attendu, avec son image, sans ouvrir l'appli."
+  "countdownOnHomeHint": "Le prochain jour attendu, avec son image, sans ouvrir l'appli.",
+  "quizPhones": "Chacun avec son téléphone",
+  "quizPhonesHint": "Rien à installer : jusqu'à 8 joueurs scannent un code sur le Wi-Fi de la maison et buzzent de là.",
+  "quizLobby": "Scanne le code avec l'appareil photo, puis écris ton nom",
+  "quizLobbyEmpty": "En attente des joueurs…",
+  "quizNoWifi": "Connecte ce téléphone au Wi-Fi de la maison : les autres le rejoignent par là.",
+  "quizRemovePlayer": "Retirer {name}",
+  "quizPlayerAway": "{name} (déconnecté)",
+  "quizWinnerName": "{name} gagne !",
+  "quizPageName": "Comment tu t'appelles ?",
+  "quizPageJoin": "Je joue !",
+  "quizPageWait": "C'est bon ! On commence bientôt",
+  "quizPageBuzz": "Je sais !",
+  "quizPageYou": "À toi : dis-le à voix haute !",
+  "quizPageOther": "{name} répond",
+  "quizPageOut": "Ce sera pour la prochaine question !",
+  "quizPageFull": "Le quiz est complet : 8 joueurs maximum.",
+  "quizPageLost": "Connexion perdue : nouvel essai…"
 }

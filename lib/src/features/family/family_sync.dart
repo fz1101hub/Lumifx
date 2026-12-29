@@ -10,7 +10,7 @@ import 'dart:typed_data';
 
 import 'package:pointycastle/export.dart';
 
-import '../guests/guest_remote.dart';
+import '../../core/net/home_page_server.dart';
 import '../library/preferences_controller.dart';
 import '../library/user_scene.dart';
 import '../library/user_story.dart';
@@ -343,7 +343,7 @@ abstract final class FamilySync {
   static bool isHome(String host) {
     final address = InternetAddress.tryParse(host);
     return address != null &&
-        (GuestRemote.isPrivate(address) || address.isLoopback);
+        (HomePageServer.isPrivate(address) || address.isLoopback);
   }
 
   /// No 0 and O, no 1 and I: read from one phone and typed on another.

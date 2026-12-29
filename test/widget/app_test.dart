@@ -1725,6 +1725,8 @@ void main() {
         MaterialPageRoute<void>(
             builder: (_) => const FamilyQuizScreen(seed: 3))));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Start the quiz'), 200,
+        scrollable: find.byType(Scrollable).last);
     await tester.tap(find.text('Start the quiz'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));

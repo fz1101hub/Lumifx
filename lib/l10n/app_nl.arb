@@ -2030,5 +2030,22 @@
   "widgetSleepsToday": "Vandaag!",
   "widgetCountdownEmpty": "Voeg in LumiFX een bijzondere dag toe om hier de nachtjes te tellen.",
   "countdownOnHome": "Op het startscherm zetten",
-  "countdownOnHomeHint": "De eerstvolgende dag, met zijn plaatje, zonder de app te openen."
+  "countdownOnHomeHint": "De eerstvolgende dag, met zijn plaatje, zonder de app te openen.",
+  "quizPhones": "Iedereen op de eigen telefoon",
+  "quizPhonesHint": "Niets te installeren: tot 8 spelers scannen een code op de wifi thuis en drukken daar.",
+  "quizLobby": "Scan de code met je camera en typ je naam",
+  "quizLobbyEmpty": "Wachten op de spelers…",
+  "quizNoWifi": "Verbind deze telefoon met de wifi thuis: de andere telefoons bereiken hem daarlangs.",
+  "quizRemovePlayer": "{name} verwijderen",
+  "quizPlayerAway": "{name} (verbinding kwijt)",
+  "quizWinnerName": "{name} wint!",
+  "quizPageName": "Hoe heet je?",
+  "quizPageJoin": "Ik doe mee!",
+  "quizPageWait": "Je doet mee! We beginnen zo",
+  "quizPageBuzz": "Ik weet het!",
+  "quizPageYou": "Jij bent: zeg het hardop!",
+  "quizPageOther": "{name} geeft antwoord",
+  "quizPageOut": "Volgende keer! Wacht op de volgende vraag",
+  "quizPageFull": "De quiz is vol: hoogstens 8 spelers.",
+  "quizPageLost": "Verbinding kwijt: opnieuw proberen…"
 }

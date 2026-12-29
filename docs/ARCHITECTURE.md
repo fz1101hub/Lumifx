@@ -1149,9 +1149,19 @@ iOS lists the languages in `CFBundleLocalizations`.
   are a smoke alarm, two notes a third to a fifth apart a doorbell, three
   bursts in 12 s a baby crying; each sound rests 30 s after it is told.
   The alert effect flashes at most twice a second.
-- Remote for guests (`lib/src/features/guests/`): `GuestRemote` is a
-  `dart:io` HttpServer bound to the phone's private IPv4 address while the
-  screen is open; every request carries the six-digit code, picks are
+- Pages on the home Wi-Fi (`lib/src/core/net/home_page_server.dart`):
+  `HomePageServer` is a `dart:io` HttpServer bound to the phone's private
+  IPv4 address while a screen is open; every request carries the six-digit
+  code, a phone that gets it wrong 20 times is not listened to any more,
+  and a content security policy lets nothing in from elsewhere.
+- Quiz on everyone's phone (`lib/src/features/fun/quiz_phones.dart`): each
+  player's browser keeps a web socket open and only draws what it is told
+  (`QuizView`), so the rules and the words stay in the app. Round trips are
+  measured every 2 s: a buzz counts from when it left the phone, and the
+  decision waits (80 ms at most) as long as a further phone's could still be
+  on its way. A phone that drops comes back by a key of its own.
+- Remote for guests (`lib/src/features/guests/`): `GuestRemote` is such a
+  page; picks are
   checked against the safe list (scenes without rapid flashes, the colour
   words' colours) and spaced 1.5 s apart.
 - Family in sync (`lib/src/features/family/`): the bridge has no room for

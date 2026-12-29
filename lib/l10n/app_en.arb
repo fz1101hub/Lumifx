@@ -8686,5 +8686,93 @@
   "countdownOnHomeHint": "The next day you are waiting for, with its picture, without opening the app.",
   "@countdownOnHomeHint": {
     "description": "Under the button"
+  },
+  "quizPhones": "Everyone on their own phone",
+  "@quizPhones": {
+    "description": "Switch: each player buzzes from a phone of their own"
+  },
+  "quizPhonesHint": "Nothing to install: up to 8 players scan a code on the home Wi-Fi and buzz from there.",
+  "@quizPhonesHint": {
+    "description": "Under the switch"
+  },
+  "quizLobby": "Scan the code with your camera, then type your name",
+  "@quizLobby": {
+    "description": "Over the QR code the players scan"
+  },
+  "quizLobbyEmpty": "Waiting for the players…",
+  "@quizLobbyEmpty": {
+    "description": "Nobody has joined yet"
+  },
+  "quizNoWifi": "Connect this phone to the home Wi-Fi: the other phones reach it from there.",
+  "@quizNoWifi": {
+    "description": "The phone is not on the home Wi-Fi"
+  },
+  "quizRemovePlayer": "Remove {name}",
+  "@quizRemovePlayer": {
+    "description": "Tooltip: take a player out before the quiz starts",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quizPlayerAway": "{name} (disconnected)",
+  "@quizPlayerAway": {
+    "description": "A player whose phone lost the connection",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quizWinnerName": "{name} wins!",
+  "@quizWinnerName": {
+    "description": "A player has won",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quizPageName": "What's your name?",
+  "@quizPageName": {
+    "description": "On a player's phone: the field for the name"
+  },
+  "quizPageJoin": "I'm in!",
+  "@quizPageJoin": {
+    "description": "On a player's phone: button"
+  },
+  "quizPageWait": "You're in! We start soon",
+  "@quizPageWait": {
+    "description": "On a player's phone, before the quiz starts"
+  },
+  "quizPageBuzz": "I know it!",
+  "@quizPageBuzz": {
+    "description": "On a player's phone: the large button to answer first"
+  },
+  "quizPageYou": "Your turn: say it out loud!",
+  "@quizPageYou": {
+    "description": "On the phone of the player who answers"
+  },
+  "quizPageOther": "{name} is answering",
+  "@quizPageOther": {
+    "description": "On the other players' phones",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quizPageOut": "Next time! Wait for the next question",
+  "@quizPageOut": {
+    "description": "On the phone of a player who got it wrong"
+  },
+  "quizPageFull": "The quiz is full: 8 players at most.",
+  "@quizPageFull": {
+    "description": "On the phone of someone who comes too late"
+  },
+  "quizPageLost": "Connection lost: trying again…",
+  "@quizPageLost": {
+    "description": "On a player's phone, while it tries to come back"
   }
 }

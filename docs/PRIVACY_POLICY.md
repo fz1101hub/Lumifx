@@ -318,6 +318,11 @@ share them, save a backup or sync your family's phones.
   local network, which works only with the code shown on your screen
   and offers only colours and calm effects. Nothing it receives is kept
   beyond the pick, and it stops when you leave that screen.
+- **The quiz players' phones on your Wi-Fi**, only while a quiz with
+  "Everyone on their own phone" is open: a page like the one for guests,
+  behind a code, where each player types a name and buzzes. The names stay
+  on your phone until you close the quiz, and on each player's own browser,
+  which offers the name again next time.
 - **Your family's other phone on your Wi-Fi**, only when you sync them:
   the two phones swap your own scenes, stories, playlists, favourites and
   the children's profiles (names, routines and stars) directly over the
@@ -676,6 +681,11 @@ famiglia.
   sullo schermo e offre solo colori ed effetti tranquilli. Di ciò che
   riceve non tiene nulla oltre alla scelta, e si ferma quando lasci quella
   schermata.
+- **I telefoni dei giocatori del quiz sul tuo Wi-Fi**, solo mentre è
+  aperto un quiz con "Ognuno col proprio telefono": una pagina come quella
+  per gli ospiti, protetta da un codice, dove ogni giocatore scrive un nome
+  e si prenota. I nomi restano sul tuo telefono finché chiudi il quiz, e nel
+  browser di ciascun giocatore, che lo ripropone la volta dopo.
 - **L'altro telefono della famiglia sul tuo Wi-Fi**, solo quando li
   sincronizzi: i due telefoni si scambiano direttamente sulla rete locale
   le tue scene, storie, playlist, preferiti e i profili dei bambini (nomi,

@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../app_scope.dart';
+import '../../core/net/home_page_server.dart';
 import '../../core/problems.dart';
 import '../../core/speech/voice_recordings.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
-import '../guests/guest_remote.dart';
 import '../library/preferences_controller.dart';
 import '../links/app_link.dart';
 import '../routines/child.dart';
@@ -110,7 +110,7 @@ class _FamilySyncScreenState extends State<FamilySyncScreen> {
         }
       },
     );
-    final address = widget.address ?? await GuestRemote.lanAddress();
+    final address = widget.address ?? await HomePageServer.lanAddress();
     if (!mounted) {
       return;
     }

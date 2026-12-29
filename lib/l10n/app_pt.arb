@@ -2030,5 +2030,22 @@
   "widgetSleepsToday": "É hoje!",
   "widgetCountdownEmpty": "Adicione um dia especial no LumiFX para contar os soninhos aqui.",
   "countdownOnHome": "Colocar na tela inicial",
-  "countdownOnHomeHint": "O próximo dia esperado, com sua imagem, sem abrir o app."
+  "countdownOnHomeHint": "O próximo dia esperado, com sua imagem, sem abrir o app.",
+  "quizPhones": "Cada um no seu celular",
+  "quizPhonesHint": "Nada para instalar: até 8 jogadores leem um código no Wi-Fi de casa e respondem por ali.",
+  "quizLobby": "Leia o código com a câmera e escreva seu nome",
+  "quizLobbyEmpty": "Esperando os jogadores…",
+  "quizNoWifi": "Conecte este telefone ao Wi-Fi de casa: os outros o encontram por ali.",
+  "quizRemovePlayer": "Remover {name}",
+  "quizPlayerAway": "{name} (desconectado)",
+  "quizWinnerName": "{name} venceu!",
+  "quizPageName": "Qual é o seu nome?",
+  "quizPageJoin": "Vou jogar!",
+  "quizPageWait": "Você entrou! Já vai começar",
+  "quizPageBuzz": "Eu sei!",
+  "quizPageYou": "Sua vez: fale em voz alta!",
+  "quizPageOther": "{name} está respondendo",
+  "quizPageOut": "Fica para a próxima pergunta!",
+  "quizPageFull": "O quiz está cheio: no máximo 8 jogadores.",
+  "quizPageLost": "Conexão perdida: tentando de novo…"
 }

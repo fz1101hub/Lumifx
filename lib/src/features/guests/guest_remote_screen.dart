@@ -6,6 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
+import '../../core/net/home_page_server.dart';
 import '../../core/problems.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
@@ -79,7 +80,7 @@ class _GuestRemoteScreenState extends State<GuestRemoteScreen> {
       ),
       onPick: (pick) => unawaited(_play(pick)),
     );
-    final address = widget.address ?? await GuestRemote.lanAddress();
+    final address = widget.address ?? await HomePageServer.lanAddress();
     if (!mounted) {
       return;
     }
