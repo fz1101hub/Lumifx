@@ -501,6 +501,11 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     return Future.value(true);
   }
 
+  /// A notice with a button stays until it is answered only for who uses a
+  /// screen reader, and needs the time; the others see it go by itself.
+  static bool _noticesStay(BuildContext context) =>
+      MediaQuery.accessibleNavigationOf(context);
+
   void _showNotice(PlaybackNotice notice) {
     final context = _navigatorKey.currentContext;
     final messenger = _messengerKey.currentState;
@@ -513,6 +518,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       ..showSnackBar(SnackBar(
         content: Text(describePlaybackNotice(context.l10n, notice)),
         duration: Duration(seconds: blocked ? 12 : 4),
+        persist: _noticesStay(context),
         action: blocked
             ? SnackBarAction(
                 label: context.l10n.useMicrophone,
@@ -549,6 +555,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
             ? l10n.stickerEarnedYou
             : l10n.stickerEarned(name)),
         duration: const Duration(seconds: 6),
+        persist: _noticesStay(context),
         action: SnackBarAction(
           label: l10n.stickerOpen,
           onPressed: () {
@@ -573,6 +580,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         duration: const Duration(seconds: 10),
+        persist: _noticesStay(context),
         content: Text(l10n.doorLeftOpen(door.name)),
         action: SnackBarAction(
           label: l10n.doorIKnow,

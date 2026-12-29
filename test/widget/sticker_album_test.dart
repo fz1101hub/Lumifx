@@ -9,6 +9,18 @@ import '../support/pump_app.dart';
 void main() {
   usePhoneWindow();
 
+  testWidgets('the notice of a sticker goes away by itself', (tester) async {
+    final preferences = await pumpLumiFx(tester);
+    await preferences.addChild('Mia');
+    preferences.earnSticker('simon');
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('A sticker for Mia!'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(find.text('A sticker for Mia!'), findsNothing);
+  });
+
   testWidgets('a packet arrives, is torn open and goes in the album',
       (tester) async {
     final semantics = tester.ensureSemantics();
