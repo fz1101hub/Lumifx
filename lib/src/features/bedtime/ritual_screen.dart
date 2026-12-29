@@ -60,6 +60,7 @@ class _BedtimeRitualScreenState extends State<BedtimeRitualScreen> {
   @override
   void dispose() {
     unawaited(_notices?.cancel());
+    _skipped?.cancel();
     super.dispose();
   }
 
@@ -103,6 +104,17 @@ class _BedtimeRitualScreenState extends State<BedtimeRitualScreen> {
     await _next();
   }
 
+  /// A finger that taps twice skips one step, not two.
+  Timer? _skipped;
+
+  void _skip() {
+    if (_skipped?.isActive ?? false) {
+      return;
+    }
+    _skipped = Timer(const Duration(milliseconds: 700), () {});
+    unawaited(_next());
+  }
+
   Future<void> _next() async {
     if (!mounted) {
       return;
@@ -117,6 +129,7 @@ class _BedtimeRitualScreenState extends State<BedtimeRitualScreen> {
     });
     final step = _step;
     if (step == null) {
+      _goodNight(scope);
       return;
     }
     // A timer left by the monster spray's guardian light would cut the
@@ -149,12 +162,18 @@ class _BedtimeRitualScreenState extends State<BedtimeRitualScreen> {
             times: 1, name: MusicBoxScreen.nameOf(l10n, melody)));
       case RitualStep.guardian:
         await _play(MonsterHunt.guardian(l10n.guardianLight));
-        _playback.setSleepTimer(Duration(minutes: settings.guardianMinutes));
-        scope.preferences
-          ..recordBedtime(scope.clock())
-          ..earnSticker('ritual');
-        _sayGoodnight();
+        _playback.setSleepTimer(Duration(minutes: settings.guardianMinutes),
+            once: true);
+        _goodNight(scope);
     }
+  }
+
+  /// The ritual is done, with the light that keeps watch or without it.
+  void _goodNight(AppScope scope) {
+    scope.preferences
+      ..recordBedtime(scope.clock())
+      ..earnSticker('ritual');
+    _sayGoodnight();
   }
 
   /// "Goodnight, Mia!", by the child's name.
@@ -340,7 +359,7 @@ class _BedtimeRitualScreenState extends State<BedtimeRitualScreen> {
             const SizedBox(height: 16),
             Center(
               child: TextButton.icon(
-                onPressed: _next,
+                onPressed: _skip,
                 icon: const Icon(Icons.skip_next),
                 label: Text(l10n.ritualNext),
               ),

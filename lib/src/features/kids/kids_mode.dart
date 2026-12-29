@@ -438,23 +438,38 @@ class GrownUpGate extends StatefulWidget {
 
 class _GrownUpGateState extends State<GrownUpGate> {
   final _random = math.Random();
-  late final int _a = 11 + _random.nextInt(9);
-  late final int _b = 6 + _random.nextInt(9);
+  late int _a = 11 + _random.nextInt(9);
+  late int _b = 6 + _random.nextInt(9);
   final _answer = TextEditingController();
   var _wrong = false;
 
+  /// After a wrong answer there is another sum, and a moment to wait: no
+  /// trying one number after the other.
+  Timer? _wait;
+  static const _pause = Duration(seconds: 3);
+
   @override
   void dispose() {
+    _wait?.cancel();
     _answer.dispose();
     super.dispose();
   }
 
   void _check() {
+    if (_wait != null) {
+      return;
+    }
     if (int.tryParse(_answer.text.trim()) == _a + _b) {
       Navigator.of(context).pop(true);
-    } else {
-      setState(() => _wrong = true);
+      return;
     }
+    setState(() {
+      _wrong = true;
+      _a = 11 + _random.nextInt(9);
+      _b = 6 + _random.nextInt(9);
+      _answer.clear();
+      _wait = Timer(_pause, () => setState(() => _wait = null));
+    });
   }
 
   @override
@@ -486,7 +501,7 @@ class _GrownUpGateState extends State<GrownUpGate> {
           child: Text(l10n.cancel),
         ),
         FilledButton(
-          onPressed: _check,
+          onPressed: _wait == null ? _check : null,
           child: Text(
               widget.title == null ? l10n.kidsGateOk : l10n.grownUpConfirm),
         ),

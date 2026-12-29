@@ -656,7 +656,15 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
         content: Text(l10n.doorLeftOpen(door.name)),
         action: SnackBarAction(
           label: l10n.doorIKnow,
-          onPressed: () => _doors.hush(door),
+          onPressed: () async {
+            final here = _navigatorKey.currentContext;
+            if (!widget.preferences.kidsLocked ||
+                here != null &&
+                    await GrownUpGate.ask(here,
+                        title: l10n.doorLeftOpen(door.name))) {
+              _doors.hush(door);
+            }
+          },
         ),
       ));
   }
@@ -807,6 +815,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
             controller: _playback,
             routes: _routes,
             onOpen: _openPlaying,
+            locked: () => widget.preferences.kidsLocked,
             child: child ?? const SizedBox.shrink(),
           ),
         ),

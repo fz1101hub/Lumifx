@@ -140,12 +140,16 @@ class PlaybackShell extends StatelessWidget {
     required this.controller,
     required this.routes,
     required this.onOpen,
+    required this.locked,
     required this.child,
     super.key,
   });
 
   final PlaybackController controller;
   final RouteTracker routes;
+
+  /// Whether kids mode is on.
+  final bool Function() locked;
   final VoidCallback onOpen;
   final Widget child;
 
@@ -159,6 +163,8 @@ class PlaybackShell extends StatelessWidget {
         // noise light plays only while its own screen is open.
         final visible = controller.status != PlaybackStatus.idle &&
             !isKidsModeRoute(routes.topRouteName) &&
+            // Nor from a page a game opens, whatever it is called.
+            !locked() &&
             NoiseZone.of(controller.effect) == null &&
             (shownId == null || !controller.isShownBy(shownId));
         return Column(

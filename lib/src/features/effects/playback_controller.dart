@@ -924,6 +924,9 @@ class PlaybackController extends ChangeNotifier {
       _armSleepTimer();
     }
     _endBedtime();
+    if (!identical(next, _effect)) {
+      _forgetSleepOnce();
+    }
     await _switchEffect(next, crossfade: crossfade);
   }
 
@@ -952,6 +955,7 @@ class PlaybackController extends ChangeNotifier {
     double? brightness,
   }) async {
     final controls = _controls;
+    _forgetSleepOnce();
     final sleep = _sleepAfter;
     await switchEffect(story);
     if (brightness != null) {
@@ -1648,6 +1652,7 @@ class PlaybackController extends ChangeNotifier {
     _activeLightIds = const [];
     _setStatus(PlaybackStatus.idle);
     _endBedtime();
+    _forgetSleepOnce();
     final previous = _teardown;
     Future<void>? restoring;
     final stopped = () async {
@@ -1754,6 +1759,9 @@ class PlaybackController extends ChangeNotifier {
     }
   }
 
+  /// Completes when the lights are back to how they were, after a stop.
+  Future<void> get settled => _teardown ?? Future.value();
+
   /// What was last said of the phone's Bluetooth.
   BleState? _bluetoothTold;
 
@@ -1852,13 +1860,28 @@ class PlaybackController extends ChangeNotifier {
 
   /// Switches the lights off after [duration] (null: never). Counts wall
   /// time from now, or from the next start when nothing is playing.
-  void setSleepTimer(Duration? duration) {
+  ///
+  /// [once]: a timer that belongs to what plays now (the light that keeps
+  /// the monsters away), not one the user chose for whatever plays.
+  void setSleepTimer(Duration? duration, {bool once = false}) {
     _sleepAfter = duration;
+    _sleepOnce = once && duration != null;
     _cancelSleepTimer();
     if (_status == PlaybackStatus.playing || _status == PlaybackStatus.paused) {
       _armSleepTimer();
     }
     _notify();
+  }
+
+  bool _sleepOnce = false;
+
+  /// What the timer was for is over.
+  void _forgetSleepOnce() {
+    if (_sleepOnce) {
+      _sleepOnce = false;
+      _sleepAfter = null;
+      _cancelSleepTimer();
+    }
   }
 
   void _armSleepTimer() {

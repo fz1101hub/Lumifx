@@ -17,7 +17,7 @@ enum MoonPhase {
 
 /// Tonight's moon, worked out on the phone (no internet): its phase, how
 /// much of it is lit, and the lamps showing it, the lit part on the side
-/// it is lit from (as seen from the northern hemisphere).
+/// it is lit from (as seen from the northern hemisphere, or from the south).
 abstract final class Moon {
   /// Days from one new moon to the next.
   static const synodicMonth = 29.530588853;
@@ -46,19 +46,25 @@ abstract final class Moon {
 
   static bool isWaxing(DateTime when) => ageOf(when) < synodicMonth / 2;
 
+  /// Whether the right side is the lit one: while waxing, but south of the
+  /// equator the moon is seen upside down.
+  static bool isLitOnRight(DateTime when, {bool south = false}) =>
+      isWaxing(when) != south;
+
   static MoonPhase phaseOf(DateTime when) =>
       MoonPhase.values[((ageOf(when) / synodicMonth) * 8 + 0.5).floor() % 8];
 
   /// Whole days until the next full moon (0 tonight).
   static int daysToFull(DateTime when) {
     final until = (synodicMonth / 2 - ageOf(when)) % synodicMonth;
-    final days = until.round();
-    return days >= synodicMonth.round() ? 0 : days;
+    // Full a few hours ago: tonight, not in a month.
+    return until > synodicMonth - 0.5 ? 0 : until.round();
   }
 
   /// The lamps showing the moon at [when]: deep night blue, the lit part
   /// in moonlight across the room.
-  static LightingEffect effect(String name, DateTime when) {
+  static LightingEffect effect(String name, DateTime when,
+      {bool south = false}) {
     final lit = litOf(when);
     return LightingEffect(
       id: '$_prefix${phaseOf(when).name}:${(lit * 100).round()}',
@@ -87,7 +93,7 @@ abstract final class Moon {
             'from': night,
             'to': moonlight,
             'brightness': 0.6,
-            'fromEnd': isWaxing(when),
+            'fromEnd': isLitOnRight(when, south: south),
           },
         ),
       ],

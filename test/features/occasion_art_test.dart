@@ -148,7 +148,7 @@ void main() {
       () async {
     MoonPainter moon(double lit, {bool waxing = true}) => MoonPainter(
         lit: lit,
-        waxing: waxing,
+        onRight: waxing,
         light: const Color(0xFFDCE6FF),
         dark: const Color(0xFF1A2450));
     var last = -1.0;

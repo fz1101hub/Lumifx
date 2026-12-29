@@ -89,7 +89,8 @@ class _CinemaScreenState extends State<CinemaScreen> {
                 onChanged: (on) {
                   setState(() => _withGlow = on);
                   if (phase == CinemaPhase.film) {
-                    _play(Cinema.film(l10n.cinema, withGlow: on));
+                    _play(
+                        Cinema.film(l10n.cinema, withGlow: on, started: true));
                   }
                 },
               ),
@@ -114,7 +115,8 @@ class _CinemaScreenState extends State<CinemaScreen> {
                 phase == CinemaPhase.intermission
                     ? l10n.cinemaResume
                     : l10n.cinemaStart,
-                () => Cinema.film(l10n.cinema, withGlow: _withGlow),
+                () => Cinema.film(l10n.cinema,
+                    withGlow: _withGlow, started: phase == CinemaPhase.film),
               ),
               step(
                 CinemaPhase.intermission,

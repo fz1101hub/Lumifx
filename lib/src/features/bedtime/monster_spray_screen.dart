@@ -51,8 +51,10 @@ class _MonsterSprayScreenState extends State<MonsterSprayScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _playback = AppScope.of(context).playback;
+    _guardianName = context.l10n.guardianLight;
     // Back from the mini-player: the chips show the timer already set.
-    final minutes = AppScope.of(context).playback.sleepTimer?.inMinutes;
+    final minutes = _playback.sleepTimer?.inMinutes;
     if (_stage == _Stage.safe &&
         _generation == 0 &&
         MonsterHunt.guardianMinutes.contains(minutes)) {
@@ -63,11 +65,34 @@ class _MonsterSprayScreenState extends State<MonsterSprayScreen> {
   @override
   void dispose() {
     _generation++;
+    final playback = _playback;
+    if (_hunt.isDone && !_guarded) {
+      // Closed as soon as the last one was gone: the light that keeps them
+      // away comes all the same.
+      unawaited(Future.microtask(() => _guard(playback)));
+    }
     super.dispose();
   }
 
+  late PlaybackController _playback;
+  late String _guardianName;
+
+  /// Whether the guardian light is on already.
+  var _guarded = false;
+
+  Future<void> _guard(PlaybackController playback) async {
+    _guarded = true;
+    if (!MonsterHunt.isHunting(playback.effect) ||
+        playback.status == PlaybackStatus.idle) {
+      // Stopped, or something else was chosen meanwhile.
+      return;
+    }
+    await _play(MonsterHunt.guardian(_guardianName));
+    playback.setSleepTimer(Duration(minutes: _minutes), once: true);
+  }
+
   Future<void> _play(LightingEffect effect) async {
-    final playback = AppScope.of(context).playback;
+    final playback = _playback;
     await playback.switchEffect(effect);
     if (playback.status == PlaybackStatus.idle) {
       await playback.start();
@@ -80,6 +105,7 @@ class _MonsterSprayScreenState extends State<MonsterSprayScreen> {
     _generation++;
     setState(() {
       _hunt = MonsterHunt();
+      _guarded = false;
       _stage = _Stage.hunting;
     });
     final playback = AppScope.of(context).playback;
@@ -92,7 +118,6 @@ class _MonsterSprayScreenState extends State<MonsterSprayScreen> {
       return;
     }
     final scope = AppScope.of(context);
-    final l10n = context.l10n;
     unawaited(HapticFeedback.mediumImpact());
     scope.playback.flash(LightColor.fromHex(MonsterHunt.sprayColor),
         length: const Duration(milliseconds: 700));
@@ -100,21 +125,20 @@ class _MonsterSprayScreenState extends State<MonsterSprayScreen> {
     if (!_hunt.isDone) {
       return;
     }
+    scope.preferences.earnSticker('monsterSpray');
     final generation = ++_generation;
     await Future<void>.delayed(const Duration(milliseconds: 900));
     if (!mounted || generation != _generation) {
       return;
     }
     setState(() => _stage = _Stage.safe);
-    scope.preferences.earnSticker('monsterSpray');
     scope.playback.flash(const LightColor(1, 0.9, 0.6),
         length: const Duration(milliseconds: 1200));
     await Future<void>.delayed(const Duration(milliseconds: 1500));
     if (!mounted || generation != _generation) {
       return;
     }
-    await _play(MonsterHunt.guardian(l10n.guardianLight));
-    scope.playback.setSleepTimer(Duration(minutes: _minutes));
+    await _guard(scope.playback);
   }
 
   void _setMinutes(int minutes) {
@@ -122,7 +146,7 @@ class _MonsterSprayScreenState extends State<MonsterSprayScreen> {
     final playback = AppScope.of(context).playback;
     if (MonsterHunt.isGuardian(playback.effect) &&
         playback.status != PlaybackStatus.idle) {
-      playback.setSleepTimer(Duration(minutes: minutes));
+      playback.setSleepTimer(Duration(minutes: minutes), once: true);
     }
   }
 

@@ -29,15 +29,22 @@ abstract final class Cinema {
   static const intermissionHold = Duration(minutes: 20);
 
   /// The film starts: the lights dim to a faint glow, or to dark.
-  static LightingEffect film(String name, {required bool withGlow}) {
+  ///
+  /// [started]: it is on already, only the glow changes. The room must not
+  /// light up again in the middle of a scene.
+  static LightingEffect film(String name,
+      {required bool withGlow, bool started = false}) {
     final level = withGlow ? glowLevel : 0.0;
+    final dim = started ? const Duration(seconds: 3) : dimFor;
     return _effect(
       '${CinemaPhase.film.name}:${withGlow ? 'glow' : 'dark'}',
       name,
-      length: dimFor + filmHold,
+      length: dim + filmHold,
       events: [
-        _ramp(Duration.zero, dimFor, 0.6, level, warm, glow),
-        _hold(dimFor, filmHold, glow, level),
+        started
+            ? _ramp(Duration.zero, dim, glowLevel - level, level, glow, glow)
+            : _ramp(Duration.zero, dim, 0.6, level, warm, glow),
+        _hold(dim, filmHold, glow, level),
       ],
     );
   }

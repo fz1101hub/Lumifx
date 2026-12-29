@@ -41,6 +41,8 @@ class _TimersScreenState extends State<TimersScreen> {
     final playback = AppScope.of(context).playback;
     final pomodoro = Pomodoro(rounds: _pomodoroRounds);
     final effect = pomodoro.effect(l10n.pomodoro);
+    // A sleep timer left from last night would cut it short.
+    playback.setSleepTimer(null);
     await playback.switchEffect(effect);
     if (playback.status == PlaybackStatus.idle) {
       await playback.start();
@@ -77,6 +79,7 @@ class _TimersScreenState extends State<TimersScreen> {
       tune: timer == LightTimer.teeth &&
           AppScope.of(context).preferences.teethTune,
     );
+    playback.setSleepTimer(null);
     await playback.switchEffect(effect);
     if (playback.status == PlaybackStatus.idle) {
       await playback.start();

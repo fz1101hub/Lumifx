@@ -45,4 +45,19 @@ void main() {
       expect(effect.hasRapidFlashes, isFalse);
     }
   });
+
+  test('changing the glow during the film never lights the room up', () {
+    for (final withGlow in [true, false]) {
+      final film = EffectRenderer(
+          Cinema.film('Cinema', withGlow: withGlow, started: true),
+          slotCount: 2,
+          seed: 1);
+      for (var ms = 0; ms < 60000; ms += 250) {
+        expect(brightnessAt(film, Duration(milliseconds: ms)),
+            lessThanOrEqualTo(Cinema.glowLevel + 0.01));
+      }
+      expect(brightnessAt(film, const Duration(minutes: 5)),
+          closeTo(withGlow ? Cinema.glowLevel : 0, 0.01));
+    }
+  });
 }

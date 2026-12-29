@@ -9,6 +9,7 @@ import '../../core/speech/speaker.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/playback_controller.dart';
+import '../fun/treasure_hunt.dart';
 import '../home/feature_art.dart';
 import 'tooth_fairy.dart';
 
@@ -41,7 +42,7 @@ class _ToothFairyScreenState extends State<ToothFairyScreen> {
     setState(() => _busy = true);
     try {
       final client = scope.bridge.client;
-      final room = _room;
+      final room = _room ?? _rooms.firstOrNull?.idV1;
       if (client != null && room != null) {
         await client.createFairyVisit(
             groupId: room,
@@ -62,6 +63,21 @@ class _ToothFairyScreenState extends State<ToothFairyScreen> {
         setState(() => _busy = false);
       }
     }
+  }
+
+  /// Where she can leave a light, the children's room first.
+  List<HueGroup> get _rooms {
+    final groups = [
+      for (final group
+          in AppScope.of(context).bridge.home?.groups ?? const <HueGroup>[])
+        if (group.idV1 != null && group.lightIds.isNotEmpty) group,
+    ];
+    bool isKids(HueGroup g) =>
+        TreasureHunt.kindOf(g.archetype) == RoomKind.kids;
+    return [
+      ...groups.where(isKids),
+      ...groups.where((g) => !isKids(g)),
+    ];
   }
 
   Future<void> _cancel() async {
@@ -137,10 +153,8 @@ class _ToothFairyScreenState extends State<ToothFairyScreen> {
         builder: (context, _) {
           final visit = preferences.toothFairy;
           final now = scope.clock();
-          final groups = [
-            for (final group in scope.bridge.home?.groups ?? const <HueGroup>[])
-              if (group.idV1 != null && group.lightIds.isNotEmpty) group,
-          ];
+          final groups = _rooms;
+          final room = _room ?? groups.firstOrNull?.idV1;
           return ListView(
             padding: context.pageInsets(),
             children: [
@@ -212,7 +226,7 @@ class _ToothFairyScreenState extends State<ToothFairyScreen> {
                       for (final group in groups)
                         ChoiceChip(
                           label: Text(group.name),
-                          selected: _room == group.idV1,
+                          selected: room == group.idV1,
                           onSelected: (_) => setState(() => _room = group.idV1),
                         ),
                     ],

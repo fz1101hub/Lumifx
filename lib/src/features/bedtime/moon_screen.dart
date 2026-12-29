@@ -31,6 +31,15 @@ class MoonScreen extends StatelessWidget {
         MoonPhase.waningCrescent => l10n.moonWaningCrescent,
       };
 
+  /// South of the equator, by the place chosen for the weather or for
+  /// coming home (asked for nothing else).
+  static bool _isSouth(BuildContext context) {
+    final preferences = AppScope.of(context).preferences;
+    final latitude =
+        preferences.weatherPlace?.latitude ?? preferences.homeAway?.latitude;
+    return latitude != null && latitude < 0;
+  }
+
   Future<void> _show(BuildContext context, DateTime now) async {
     final scope = AppScope.of(context);
     final l10n = context.l10n;
@@ -46,7 +55,8 @@ class MoonScreen extends StatelessWidget {
       }());
     }
     playback.setSleepTimer(null);
-    await playback.switchEffect(Moon.effect(l10n.moon, now));
+    await playback
+        .switchEffect(Moon.effect(l10n.moon, now, south: _isSouth(context)));
     if (playback.status == PlaybackStatus.idle) {
       await playback.start();
     } else if (playback.status == PlaybackStatus.paused) {
@@ -85,7 +95,7 @@ class MoonScreen extends StatelessWidget {
                     size: Size.square(LiveStage.heightOf(context) * 0.94),
                     painter: MoonPainter(
                       lit: lit,
-                      waxing: Moon.isWaxing(now),
+                      onRight: Moon.isLitOnRight(now, south: _isSouth(context)),
                       light: LightColor.fromHex(Moon.moonlight).toColor(),
                       dark: LightColor.fromHex(Moon.night).toColor(),
                     ),
@@ -204,17 +214,17 @@ class NightSkyPainter extends CustomPainter {
   }
 }
 
-/// The moon with [lit] of it lit (0..1), on the right while [waxing].
+/// The moon with [lit] of it lit (0..1), on the right or on the left.
 class MoonPainter extends CustomPainter {
   const MoonPainter({
     required this.lit,
-    required this.waxing,
+    required this.onRight,
     required this.light,
     required this.dark,
   });
 
   final double lit;
-  final bool waxing;
+  final bool onRight;
   final Color light;
   final Color dark;
 
@@ -241,7 +251,7 @@ class MoonPainter extends CustomPainter {
         center, r, Paint()..color = Color.lerp(dark, light, 0.13)!);
     // The lit half, then the terminator as half an ellipse: added for a
     // gibbous moon, taken away for a crescent.
-    final side = waxing ? 1.0 : -1.0;
+    final side = onRight ? 1.0 : -1.0;
     final half = Path()
       ..addArc(disc, -math.pi / 2, side * math.pi)
       ..close();
@@ -287,5 +297,6 @@ class MoonPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(MoonPainter old) => old.lit != lit || old.waxing != waxing;
+  bool shouldRepaint(MoonPainter old) =>
+      old.lit != lit || old.onRight != onRight;
 }

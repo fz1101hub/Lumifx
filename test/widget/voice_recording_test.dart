@@ -376,6 +376,8 @@ void dreamTests() {
     expect(voices.recorded, hasLength(1));
     await tester.pageBack();
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Leave'));
+    await tester.pumpAndSettle();
     expect(voices.recorded, isEmpty);
     expect(preferences.dreamsOf(''), isEmpty);
   });

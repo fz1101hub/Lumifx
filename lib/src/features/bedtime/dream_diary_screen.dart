@@ -11,6 +11,7 @@ import '../common/cover.dart';
 import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../common/unsaved_guard.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
 import 'dream_diary.dart';
@@ -174,7 +175,8 @@ class DreamEditorScreen extends StatefulWidget {
   State<DreamEditorScreen> createState() => _DreamEditorScreenState();
 }
 
-class _DreamEditorScreenState extends State<DreamEditorScreen> {
+class _DreamEditorScreenState extends State<DreamEditorScreen>
+    with WidgetsBindingObserver {
   final _id = Dream.newId();
   final _words = TextEditingController();
   late VoiceRecordings _voices;
@@ -187,6 +189,15 @@ class _DreamEditorScreenState extends State<DreamEditorScreen> {
   void initState() {
     super.initState();
     _words.addListener(() => setState(() {}));
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Another app, or the phone in a pocket: not listened to there.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      unawaited(_stop());
+    }
   }
 
   @override
@@ -199,6 +210,7 @@ class _DreamEditorScreenState extends State<DreamEditorScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _limit?.cancel();
     if (_recording) {
       unawaited(_recorder.stop());
@@ -258,12 +270,15 @@ class _DreamEditorScreenState extends State<DreamEditorScreen> {
   }
 
   Future<void> _save() async {
+    if (_saved) {
+      return;
+    }
+    _saved = true;
     await _stop();
     if (!mounted) {
       return;
     }
     final dream = _draft;
-    _saved = true;
     final preferences = AppScope.of(context).preferences
       ..earnSticker('dreamDiary', child: dream.child);
     await preferences.saveDream(dream);
@@ -282,6 +297,16 @@ class _DreamEditorScreenState extends State<DreamEditorScreen> {
     final draft = _draft;
     final hasVoice = _voices.pathOf(Dream.recordingKeyOf(_id), 0) != null;
     final canSave = draft.words.isNotEmpty || hasVoice;
+    return UnsavedGuard(
+      state: (_words.text.trim(), hasVoice || _recording),
+      child: _page(context, l10n, theme, draft,
+          hasVoice: hasVoice, canSave: canSave),
+    );
+  }
+
+  Widget _page(
+      BuildContext context, AppLocalizations l10n, ThemeData theme, Dream draft,
+      {required bool hasVoice, required bool canSave}) {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.dreamNew),

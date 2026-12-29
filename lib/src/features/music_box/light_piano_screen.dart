@@ -323,9 +323,10 @@ class _LightPianoScreenState extends State<LightPianoScreen> {
     unawaited(HapticFeedback.selectionClick());
     unawaited(playback.note(key.midi, Instrument.musicBox));
     final lesson = replay ? null : _lesson;
+    final learning = lesson != null && !lesson.isFinished;
     setState(() {
       _pressed = index;
-      if (lesson != null && !lesson.isFinished) {
+      if (learning) {
         _missed = !lesson.press(index);
       }
     });
@@ -333,7 +334,7 @@ class _LightPianoScreenState extends State<LightPianoScreen> {
     playback.flash(LightColor.fromHex(key.color),
         length: const Duration(milliseconds: 900),
         at: index / (pianoKeys.length - 1));
-    if (lesson != null && lesson.isFinished && !_missed) {
+    if (learning && lesson.isFinished && !_missed) {
       if (mounted) {
         AppScope.of(context).preferences.earnSticker('piano');
       }
@@ -465,7 +466,10 @@ class _LightPianoScreenState extends State<LightPianoScreen> {
                           label: Text(tune.name),
                           onPressed:
                               _playingBack ? null : () => _playBack(tune.notes),
-                          onDeleted: () => _tuneMenu(tune),
+                          // In kids mode the tunes are for playing.
+                          onDeleted: preferences.kidsLocked
+                              ? null
+                              : () => _tuneMenu(tune),
                           deleteIcon: const Icon(Icons.more_vert, size: 18),
                           deleteButtonTooltipMessage: tune.name,
                         ),
