@@ -21,6 +21,15 @@ abstract final class Look {
   /// Warm white, for words.
   static const paper = Color(0xFFF6F1E7);
 
+  /// Gold first, then every colour: for winners and treasures.
+  static const party = [
+    Color(0xFFFFC94D),
+    Color(0xFFFF6FA8),
+    Color(0xFF5CC8FF),
+    Color(0xFF7BE88A),
+    Color(0xFFB98CFF),
+  ];
+
   /// Titles; the rest is written in [text].
   static const display = 'Gabarito';
   static const text = 'Figtree';

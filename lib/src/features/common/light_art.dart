@@ -3,8 +3,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/effects/effect.dart';
+import '../bedtime/monster_art.dart';
 import '../effects/effect_palette.dart';
+import '../learn/farm.dart';
+import '../learn/farm_art.dart';
+import 'cake_art.dart';
 import 'look.dart';
+
+part 'light_art_play.dart';
 
 /// What the picture of an effect shows: a wall lit by lamps for a scene, a
 /// paper theatre lit from behind for a story, a stage for a show.
@@ -54,7 +60,31 @@ enum LightMotif {
   confetti,
   stage,
   bars,
-  screen;
+  screen,
+
+  // Parties and games.
+  cake,
+  calendar,
+  stadium,
+  tokens,
+  eyes,
+  questions,
+  trafficLight,
+  dancers,
+  lens,
+  keys,
+  fireAndIce,
+  gauge,
+  pads,
+  bulbs,
+  crayons,
+  farm,
+  mixing,
+  pillow,
+  trophy,
+  chest,
+  treasure,
+  monsters;
 
   static const _ofEffect = {
     'aperitivo': city,
@@ -125,8 +155,55 @@ enum LightMotif {
   /// For the stories made in the app, which have no picture of their own.
   static const _places = [hills, forest, village, castle, mountains, sea];
 
+  /// What the parties and the games play, by the first word of its id.
+  static const _ofPlay = {
+    'advent': calendar,
+    'birthday': cake,
+    'board': tokens,
+    'colourword': crayons,
+    'countdown': fireworks,
+    'counting': bulbs,
+    'farm': farm,
+    'goal': stadium,
+    'haunted': manor,
+    'hideseek': eyes,
+    'hotcold': fireAndIce,
+    'mix': mixing,
+    'monsters': monsters,
+    'morse': lighthouse,
+    'noise': gauge,
+    'piano': keys,
+    'quiz': questions,
+    'simon': pads,
+    'starshop': trophy,
+    'tooth': pillow,
+    'treasure': treasure,
+    'redLightGreenLight': trafficLight,
+    'statues': dancers,
+    'colourHunt': lens,
+    'cinema': screen,
+    'dream': space,
+    'feeling': hearts,
+    'guardian': window,
+    'moon': window,
+    'nap': window,
+    'sing': stage,
+  };
+
+  static LightMotif? _play(String id) {
+    if (!id.startsWith(LightingEffect.generatedPrefix)) {
+      return null;
+    }
+    final words = id
+        .substring(LightingEffect.generatedPrefix.length)
+        .split(RegExp('[:-]'));
+    // After what kind of thing it is: `rt:`, `game:`.
+    return _ofPlay[words.first] ?? _ofPlay[words.elementAtOrNull(1)];
+  }
+
   static LightMotif of(LightingEffect effect) =>
       _ofEffect[effect.id] ??
+      _play(effect.id) ??
       switch (effect.kind) {
         EffectKind.scene => wall,
         EffectKind.story => _places[_seedOf(effect.id) % _places.length],
@@ -442,6 +519,50 @@ class _Scene {
         _bars();
       case LightMotif.screen:
         _screen();
+      case LightMotif.cake:
+        _cakeOnTable();
+      case LightMotif.calendar:
+        _calendar();
+      case LightMotif.stadium:
+        _stadium();
+      case LightMotif.tokens:
+        _tokens();
+      case LightMotif.eyes:
+        _eyes();
+      case LightMotif.questions:
+        _questions();
+      case LightMotif.trafficLight:
+        _trafficLight();
+      case LightMotif.dancers:
+        _dancers();
+      case LightMotif.lens:
+        _lens();
+      case LightMotif.keys:
+        _keys();
+      case LightMotif.fireAndIce:
+        _fireAndIce();
+      case LightMotif.gauge:
+        _gauge();
+      case LightMotif.pads:
+        _pads();
+      case LightMotif.bulbs:
+        _bulbs();
+      case LightMotif.crayons:
+        _crayons();
+      case LightMotif.farm:
+        _farm();
+      case LightMotif.mixing:
+        _mixing();
+      case LightMotif.pillow:
+        _pillow();
+      case LightMotif.trophy:
+        _trophy();
+      case LightMotif.chest:
+        _chest(open: false);
+      case LightMotif.treasure:
+        _chest(open: true);
+      case LightMotif.monsters:
+        _monsters();
     }
   }
 

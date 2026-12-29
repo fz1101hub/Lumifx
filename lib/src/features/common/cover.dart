@@ -121,6 +121,82 @@ class PictureTile extends StatelessWidget {
       );
 }
 
+/// A face to tap, with its name below, on a light of its own.
+class FaceTile extends StatelessWidget {
+  const FaceTile({
+    required this.painter,
+    required this.label,
+    required this.color,
+    required this.onTap,
+    this.selected = false,
+    super.key,
+  });
+
+  final CustomPainter painter;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        onTap: onTap,
+        excludeSemantics: true,
+        child: Material(
+          color: Look.wall,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Look.tileRadius),
+            side: selected
+                ? const BorderSide(color: Look.lamp, width: 4)
+                : BorderSide.none,
+          ),
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(0, -0.25),
+                radius: 0.95,
+                colors: [
+                  color.withValues(alpha: selected ? 0.62 : 0.36),
+                  color.withValues(alpha: selected ? 0.20 : 0.08),
+                ],
+              ),
+            ),
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: CustomPaint(size: Size.infinite, painter: painter),
+                    ),
+                    const SizedBox(height: 8),
+                    Flexible(
+                      flex: 0,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleSmall
+                              ?.copyWith(color: Look.paper),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
 /// A small picture of an effect, beside its name.
 class EffectThumb extends StatelessWidget {
   const EffectThumb(this.effect, {this.size = 48, super.key});
@@ -166,13 +242,19 @@ class LampIcon extends StatelessWidget {
 /// The picture at the top of a page about one thing to do. It makes room
 /// for the controls while the lights play.
 class PageBanner extends StatelessWidget {
-  const PageBanner(this.motif, this.lights, {super.key});
+  const PageBanner(this.motif, this.lights, {this.tall = false, super.key});
 
   final LightMotif motif;
   final List<Color> lights;
 
+  /// For a page with little else on it: larger, and always in sight.
+  final bool tall;
+
   @override
   Widget build(BuildContext context) {
+    if (tall) {
+      return _picture(context);
+    }
     final playback = AppScope.of(context).playback;
     return ListenableBuilder(
       listenable: playback,
@@ -193,9 +275,12 @@ class PageBanner extends StatelessWidget {
   Widget _picture(BuildContext context) {
     // Lower on small screens and with very large text: the controls
     // matter more.
-    final large = MediaQuery.textScalerOf(context).scale(10) > 15;
-    final height = math.min(context.isWide ? 220.0 : 158.0,
-        MediaQuery.sizeOf(context).height * (large ? 0.11 : 0.19));
+    final large = context.hasLargeText;
+    final page = MediaQuery.sizeOf(context).height;
+    final height = tall
+        ? math.min(context.isWide ? 380.0 : 290.0, page * (large ? 0.18 : 0.34))
+        : math.min(
+            context.isWide ? 220.0 : 158.0, page * (large ? 0.11 : 0.19));
     return ExcludeSemantics(
       child: Padding(
         padding: const EdgeInsets.only(bottom: 16),
