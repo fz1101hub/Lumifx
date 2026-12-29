@@ -20,7 +20,7 @@ Map<String, BoardSpot> boardLayout(List<String> lightIds, HueHome? home) {
         if (position == null) {
           continue;
         }
-        for (final light in services[location.serviceId] ?? const []) {
+        for (final light in services[location.serviceId] ?? const <String>[]) {
           // x runs left to right, y from the back (the TV) to the front.
           known.putIfAbsent(
               light,

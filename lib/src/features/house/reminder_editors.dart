@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/hue/hue_bridge_client.dart';
+import '../../core/hue/hue_models.dart';
 import '../../core/hue/hue_reminders.dart';
 import '../automations/automations_screen.dart';
 import '../common/app_text.dart';
@@ -73,7 +74,8 @@ class _LightReminderEditorState extends State<LightReminderEditor> {
     final localizations = MaterialLocalizations.of(context);
     final h24 = MediaQuery.alwaysUse24HourFormatOf(context);
     final groups = [
-      for (final group in AppScope.of(context).bridge.home?.groups ?? const [])
+      for (final group
+          in AppScope.of(context).bridge.home?.groups ?? const <HueGroup>[])
         if (group.idV1 != null && group.lightIds.isNotEmpty) group,
     ];
     return Scaffold(
@@ -263,7 +265,8 @@ class _NightOffEditorState extends State<NightOffEditor> {
     final localizations = MaterialLocalizations.of(context);
     final h24 = MediaQuery.alwaysUse24HourFormatOf(context);
     final groups = [
-      for (final group in AppScope.of(context).bridge.home?.groups ?? const [])
+      for (final group
+          in AppScope.of(context).bridge.home?.groups ?? const <HueGroup>[])
         if (group.idV1 != null && group.lightIds.isNotEmpty) group,
     ];
     return Scaffold(

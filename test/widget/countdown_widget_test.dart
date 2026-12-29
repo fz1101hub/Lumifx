@@ -93,7 +93,11 @@ void main() {
     final arguments = sent!.arguments as Map;
     final content = jsonDecode(arguments['content'] as String) as Map;
     expect(content['other'], 'sleeps');
-    expect((content['countdowns'] as List).single['date'], '2026-07-01');
+    expect(
+        (content['countdowns'] as List)
+            .cast<Map<String, Object?>>()
+            .single['date'],
+        '2026-07-01');
     final png = (arguments['pictures'] as Map)['c1'] as Uint8List;
     final image = await tester.runAsync(() async =>
         (await (await ui.instantiateImageCodec(png)).getNextFrame()).image);

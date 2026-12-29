@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
 import '../../core/hue/hue_bridge_client.dart';
+import '../../core/hue/hue_models.dart';
 import '../../core/speech/speaker.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
@@ -137,7 +138,7 @@ class _ToothFairyScreenState extends State<ToothFairyScreen> {
           final visit = preferences.toothFairy;
           final now = scope.clock();
           final groups = [
-            for (final group in scope.bridge.home?.groups ?? const [])
+            for (final group in scope.bridge.home?.groups ?? const <HueGroup>[])
               if (group.idV1 != null && group.lightIds.isNotEmpty) group,
           ];
           return ListView(

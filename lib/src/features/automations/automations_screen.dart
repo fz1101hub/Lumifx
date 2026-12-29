@@ -223,7 +223,8 @@ class _AutomationsScreenState extends State<AutomationsScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Text(l10n.noRoutinesYet),
                     ),
-                  for (final automation in automations ?? const [])
+                  for (final automation
+                      in automations ?? const <HueAutomation>[])
                     Card(
                       key: ValueKey(automation.id),
                       child: ListTile(

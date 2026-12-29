@@ -400,7 +400,7 @@ class StoryTv extends HomePageServer with ChangeNotifier {
         : const <String>[];
     final key = '$name ${words.join('\n')}';
     if (!_drawn.containsKey(key) && _drawn.length > 5) {
-      _drawn.remove(_drawn.keys.first);
+      unawaited(_drawn.remove(_drawn.keys.first));
     }
     final png = await (_drawn[key] ??= StoryPictures.png(art, words: words));
     response.headers

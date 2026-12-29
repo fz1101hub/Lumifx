@@ -510,7 +510,8 @@ class _AwayModeEditorState extends State<AwayModeEditor> {
     final localizations = MaterialLocalizations.of(context);
     final h24 = MediaQuery.alwaysUse24HourFormatOf(context);
     final groups = [
-      for (final group in AppScope.of(context).bridge.home?.groups ?? const [])
+      for (final group
+          in AppScope.of(context).bridge.home?.groups ?? const <HueGroup>[])
         if (group.idV1 != null && group.lightIds.isNotEmpty) group,
     ];
     Future<void> pick(TimeOfDay initial, ValueChanged<TimeOfDay> set) async {
@@ -655,7 +656,8 @@ class _NightPathEditorState extends State<NightPathEditor> {
     final localizations = MaterialLocalizations.of(context);
     final h24 = MediaQuery.alwaysUse24HourFormatOf(context);
     final groups = [
-      for (final group in AppScope.of(context).bridge.home?.groups ?? const [])
+      for (final group
+          in AppScope.of(context).bridge.home?.groups ?? const <HueGroup>[])
         if (group.idV1 != null && group.lightIds.isNotEmpty) group,
     ];
     final room = _room ?? groups.firstOrNull?.idV1;

@@ -203,7 +203,7 @@ void main() {
     addTearDown(server.kill);
     final received = <int>[];
     server.stdout.listen(received.addAll);
-    server.stderr.drain<void>();
+    unawaited(server.stderr.drain<void>());
     await Future<void>.delayed(const Duration(milliseconds: 400));
 
     final actions = <String>[];

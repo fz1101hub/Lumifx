@@ -2732,7 +2732,6 @@
   "@pathStories": {
     "description": "Stories where the listener chooses what happens"
   },
-  "pathStoriesSubtitle": "Stories where you decide what happens",
   "@pathStoriesSubtitle": {
     "description": "Subtitle of the choose-your-path stories"
   },

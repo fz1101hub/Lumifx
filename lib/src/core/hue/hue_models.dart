@@ -137,7 +137,7 @@ class HueLight {
       gradientPoints:
           (_map(json['gradient'])['points_capable'] as num?)?.toInt() ?? 0,
       gradient: [
-        if (_map(json['gradient'])['points'] case final List points)
+        if (_map(json['gradient'])['points'] case final List<Object?> points)
           for (final point in points)
             if (_map(_map(_map(point)['color'])['xy'])
                 case {
@@ -563,7 +563,7 @@ class HuePosition {
   const HuePosition(this.x, this.y, [this.z = 0]);
 
   factory HuePosition.fromJson(Object? json) {
-    final map = json is Map ? json : const {};
+    final map = json is Map ? json : const <Object?, Object?>{};
     double axis(String key) =>
         ((map[key] as num?)?.toDouble() ?? 0).clamp(-1.0, 1.0);
     return HuePosition(axis('x'), axis('y'), axis('z'));

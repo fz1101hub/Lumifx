@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/app.dart';
@@ -254,7 +256,7 @@ void familyTests() {
     final voices = MemoryVoices()..saved('goblin_mine', 0);
     await open(tester, voices, FakeVoiceRecorder(), FakeVoicePlayer());
     final context = tester.element(find.byType(FamilyVoicesScreen));
-    openPlayer(context, effectById('goblin_mine')!);
+    unawaited(openPlayer(context, effectById('goblin_mine')!));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     final tile = find.text('Record your voice');

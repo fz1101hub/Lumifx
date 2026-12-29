@@ -75,7 +75,8 @@ class _EntertainmentAreaEditorState extends State<EntertainmentAreaEditor> {
   HueHome? get _home => AppScope.of(context).bridge.home;
 
   List<HueEntertainmentService> get _services => [
-        for (final service in _home?.entertainmentServices ?? const [])
+        for (final service in _home?.entertainmentServices ??
+            const <HueEntertainmentService>[])
           if (service.isRenderer && service.lightIds.isNotEmpty) service,
       ];
 

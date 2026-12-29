@@ -83,7 +83,7 @@ class HueBridgeClient {
     final response =
         await _client.get(Uri.https(host, '/api/0/config')).timeout(_timeout);
     final body = _decode(response);
-    final config = body is Map ? body : const {};
+    final config = body is Map ? body : const <Object?, Object?>{};
     final id = config['bridgeid'];
     if (id is! String || !HueBridgeInfo.isValidId(id.toLowerCase())) {
       throw const HueException('This device does not look like a Hue Bridge');
@@ -1070,8 +1070,8 @@ class HueBridgeClient {
           statusCode: response.statusCode);
     }
     if (response.statusCode >= 400) {
-      final errors = body is Map ? _list(body['errors']) : const [];
-      final description = errors.firstOrNull?['description'];
+      final errors = body is Map ? _list(body['errors']) : const <Object?>[];
+      final description = _map(errors.firstOrNull)['description'];
       throw HueException(
         '${description ?? 'Request failed'} (${response.statusCode})',
         statusCode: response.statusCode,

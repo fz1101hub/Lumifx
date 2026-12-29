@@ -30,7 +30,8 @@ void main() {
 
   test('stored scenes are checked when they are read back', () {
     expect(
-        UserScene.fromJson({'id': 'ocean', 'name': 'x', 'colors': []}), isNull,
+        UserScene.fromJson({'id': 'ocean', 'name': 'x', 'colors': <String>[]}),
+        isNull,
         reason: 'ids of built-in effects are refused');
     expect(
       UserScene.fromJson({

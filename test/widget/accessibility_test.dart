@@ -20,11 +20,12 @@ void main() {
   Future<void> pumpApp(WidgetTester tester) async {
     final bridge = BridgeController(store: InMemoryCredentialStore());
     await tester.runAsync(bridge.initialize);
+    final preferences = PreferencesController(store: InMemoryKeyValueStore());
+    await preferences.setFlashWarningShown(true);
     await tester.pumpWidget(LumiFxApp(
       bridge: bridge,
       discovery: const _NoDiscovery(),
-      preferences: PreferencesController(store: InMemoryKeyValueStore())
-        ..setFlashWarningShown(true),
+      preferences: preferences,
       audioInput: FakeAudioInput(),
       // In season, so the seasonal shelf is checked too.
       clock: () => DateTime(2026, 10, 20),

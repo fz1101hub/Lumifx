@@ -75,7 +75,8 @@ void main() {
   test('stories read back from storage or a link are checked', () {
     expect(UserStory.fromJson(null), isNull);
     expect(
-        UserStory.fromJson({'id': 'user:1', 'name': 'x', 'colors': []}), isNull,
+        UserStory.fromJson({'id': 'user:1', 'name': 'x', 'colors': <String>[]}),
+        isNull,
         reason: 'not a story id');
     expect(
       UserStory.fromJson({

@@ -88,15 +88,16 @@ class _Bridge {
             ],
           });
         case ('GET', '/clip/v2/resource/smart_scene'):
-          return ok({'data': smartScenes.values.toList(), 'errors': []});
+          return ok(
+              {'data': smartScenes.values.toList(), 'errors': <Object?>[]});
       }
       if (request.method == 'DELETE' && path.startsWith('/clip/v2/')) {
         scenes.remove(path.split('/').last);
         smartScenes.remove(path.split('/').last);
-        return ok({'data': [], 'errors': []});
+        return ok({'data': <Object?>[], 'errors': <Object?>[]});
       }
       if (request.method == 'PUT' && path.startsWith('/clip/v2/')) {
-        return ok({'data': [], 'errors': []});
+        return ok({'data': <Object?>[], 'errors': <Object?>[]});
       }
       if (request.method == 'DELETE' &&
           !schedules.containsKey(path.split('/').last) &&

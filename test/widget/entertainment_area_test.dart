@@ -153,7 +153,8 @@ void main() {
         ((body['locations']! as Map)['service_locations']! as List)
             .cast<Map<String, Object?>>();
     expect(locations.map((l) => (l['service']! as Map)['rid']), ['e1', 'e2']);
-    final lampPositions = (locations[0]['positions']! as List).cast<Map>();
+    final lampPositions =
+        (locations[0]['positions']! as List).cast<Map<String, Object?>>();
     expect(lampPositions.single['x'], -1.0);
     expect(lampPositions.single['y'], -1.0);
     // A gradient light gets one position per segment.

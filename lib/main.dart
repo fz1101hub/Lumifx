@@ -59,7 +59,8 @@ Future<void> main() async {
       openBrowser: (page) =>
           launchUrl(page, mode: LaunchMode.externalApplication),
     ),
-  )..initialize();
+  );
+  unawaited(bridge.initialize());
   // Loaded before the first frame: nothing can be changed (and saved over
   // the stored scenes, profiles and stars) before they are read.
   final preferences = PreferencesController(store: store);

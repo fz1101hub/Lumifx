@@ -320,8 +320,8 @@ class TtsSpeaker implements Speaker {
   Future<void> _ready() => _setUp ??= () async {
         _tts.setStartHandler(_onStart);
         _tts.setCompletionHandler(_onDone);
-        _tts.setErrorHandler((message) {
-          noteProblem('Speech', message);
+        _tts.setErrorHandler((Object? message) {
+          noteProblem('Speech', message ?? 'unknown');
           _onDone();
         });
         if (Platform.isAndroid) {

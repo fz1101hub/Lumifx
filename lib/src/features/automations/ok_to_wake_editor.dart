@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
 import '../../core/hue/hue_bridge_client.dart';
+import '../../core/hue/hue_models.dart';
 import '../../core/hue/hue_schedules.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
@@ -95,7 +96,8 @@ class _OkToWakeEditorState extends State<OkToWakeEditor> {
     String time(TimeOfDay t) =>
         localizations.formatTimeOfDay(t, alwaysUse24HourFormat: h24);
     final groups = [
-      for (final group in AppScope.of(context).bridge.home?.groups ?? const [])
+      for (final group
+          in AppScope.of(context).bridge.home?.groups ?? const <HueGroup>[])
         if (group.idV1 != null && group.lightIds.isNotEmpty) group,
     ];
     final groupId = _groupId ?? groups.firstOrNull?.idV1;
