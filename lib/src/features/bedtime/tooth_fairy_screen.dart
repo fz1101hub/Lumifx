@@ -94,7 +94,9 @@ class _ToothFairyScreenState extends State<ToothFairyScreen> {
     final language =
         speechLanguage(Localizations.localeOf(context).languageCode);
     setState(() => _read = message);
-    preferences.earnStar(ToothFairy.starKey(visit.at), child: visit.child);
+    preferences
+      ..earnStar(ToothFairy.starKey(visit.at), child: visit.child)
+      ..earnSticker('toothFairy', child: visit.child);
     await preferences.setToothFairy(null);
     if (!mounted) {
       return;

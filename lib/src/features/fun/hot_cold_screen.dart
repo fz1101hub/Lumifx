@@ -74,6 +74,7 @@ class _HotColdScreenState extends State<HotColdScreen> {
     final playback = AppScope.of(context).playback;
     unawaited(HapticFeedback.heavyImpact());
     setState(() => _found = true);
+    AppScope.of(context).preferences.earnSticker('hotCold');
     _say(l10n.hotColdFound);
     await _play(playback, HotCold.found(l10n.hotCold));
   }

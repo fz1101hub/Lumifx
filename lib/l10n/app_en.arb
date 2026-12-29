@@ -8241,5 +8241,113 @@
         "type": "int"
       }
     }
+  },
+  "stickers": "Sticker album",
+  "@stickers": {
+    "description": "The album of the stickers a child wins"
+  },
+  "stickersSubtitle": "One for every story, game and routine finished",
+  "@stickersSubtitle": {
+    "description": "Under the sticker album in the list of features"
+  },
+  "stickersDescription": "Follow a story to its end, win a game or finish a routine, and a packet arrives with a drawn sticker. Every child has their own album, and no two are alike.",
+  "@stickersDescription": {
+    "description": "Top of the sticker album"
+  },
+  "stickersEveryDay": "Every day",
+  "@stickersEveryDay": {
+    "description": "Page of the sticker album: what is done every day"
+  },
+  "stickersCount": "{count} of {total}",
+  "@stickersCount": {
+    "description": "How many stickers a child has, of all",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stickerPackets": "{count, plural, =1{A packet to open!} other{{count} packets to open!}}",
+  "@stickerPackets": {
+    "description": "Packets of stickers waiting to be opened",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stickerOpen": "Open",
+  "@stickerOpen": {
+    "description": "Button: open a packet of stickers"
+  },
+  "stickerTear": "Tap the packet to tear it open",
+  "@stickerTear": {
+    "description": "On a sealed packet of stickers"
+  },
+  "stickerNew": "A new sticker!",
+  "@stickerNew": {
+    "description": "A sticker came out of its packet"
+  },
+  "stickerGolden": "It turned golden!",
+  "@stickerGolden": {
+    "description": "A sticker won three times came out golden"
+  },
+  "stickerEarned": "A sticker for {name}!",
+  "@stickerEarned": {
+    "description": "Message: the child won a sticker",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stickerEarnedYou": "A sticker for the album!",
+  "@stickerEarnedYou": {
+    "description": "Message: a sticker was won, by a family without child profiles"
+  },
+  "stickerTimes": "{count, plural, =1{Won once} other{Won {count} times}}",
+  "@stickerTimes": {
+    "description": "How often a sticker was won",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stickerGoldIn": "{count, plural, =1{Once more and it turns golden.} other{{count} more times and it turns golden.}}",
+  "@stickerGoldIn": {
+    "description": "How many more times until a sticker turns golden",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stickerMissing": "Not in the album yet",
+  "@stickerMissing": {
+    "description": "A sticker not won yet"
+  },
+  "stickerHowStory": "Follow this story to its end to win its sticker.",
+  "@stickerHowStory": {
+    "description": "How to win the sticker of a story"
+  },
+  "stickerHowShow": "Watch this show to its end to win its sticker.",
+  "@stickerHowShow": {
+    "description": "How to win the sticker of a light show"
+  },
+  "stickerHowGame": "Play this game to the end to win its sticker.",
+  "@stickerHowGame": {
+    "description": "How to win the sticker of a game"
+  },
+  "stickerHowEveryDay": "Do this to the end to win its sticker.",
+  "@stickerHowEveryDay": {
+    "description": "How to win the sticker of something done every day"
+  },
+  "stickerGo": "Let's go",
+  "@stickerGo": {
+    "description": "Button: go to the story or game of a sticker"
   }
 }

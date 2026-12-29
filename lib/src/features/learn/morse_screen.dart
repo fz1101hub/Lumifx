@@ -138,7 +138,14 @@ class _MorseScreenState extends State<MorseScreen> {
                   ),
                   onPressed: right == true
                       ? null
-                      : () => setState(() => _right = quiz.answer(letter)),
+                      : () {
+                          setState(() => _right = quiz.answer(letter));
+                          if (_right == true && quiz.score % 5 == 0) {
+                            AppScope.of(context)
+                                .preferences
+                                .earnSticker('morse');
+                          }
+                        },
                   child: Text(letter),
                 ),
               ),

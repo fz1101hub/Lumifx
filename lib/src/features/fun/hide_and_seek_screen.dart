@@ -46,6 +46,7 @@ class _HideAndSeekScreenState extends State<HideAndSeekScreen> {
   Future<void> _found() async {
     final l10n = context.l10n;
     final playback = AppScope.of(context).playback;
+    AppScope.of(context).preferences.earnSticker('hideSeek');
     _say(l10n.hideSeekWellDone);
     await playback.switchEffect(HideAndSeek.found(l10n.hideSeek),
         crossfade: PlaybackController.answer);

@@ -20,6 +20,7 @@ import '../timers/timers_screen.dart';
 import 'child_picker.dart';
 import 'custom_step.dart';
 import 'kid_routine.dart';
+import '../stickers/stickers.dart';
 import 'star_shop_screen.dart';
 
 /// The steps of [routine] a grown-up kept, in order: the built-in ones,
@@ -486,6 +487,9 @@ class _RoutineScreenState extends State<RoutineScreen> {
     if (_done.length == _steps.length) {
       final earned = scope.preferences
           .earnStar(routineDayKey(widget.routine, scope.clock()));
+      if (earned) {
+        scope.preferences.earnSticker(Sticker.routine(widget.routine));
+      }
       setState(() => _newStar = earned);
       await _play(scope.playback,
           widget.routine.doneEffect(widget.routine.title(l10n)));

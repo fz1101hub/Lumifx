@@ -209,6 +209,7 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
     scope.preferences.earnStar('${today.year.toString().padLeft(4, '0')}-'
         '${today.month.toString().padLeft(2, '0')}-'
         '${today.day.toString().padLeft(2, '0')}:treasure');
+    scope.preferences.earnSticker('treasureHunt');
     final playback = scope.playback;
     playback.setSleepTimer(null);
     await playback.switchEffect(TreasureHunt.treasure(l10n.treasureHunt),

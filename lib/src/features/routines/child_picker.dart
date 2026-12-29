@@ -7,7 +7,10 @@ import 'child.dart';
 /// The children's profiles: one chip each to choose whose routines and
 /// stars show, a chip to add a child and a button to rename or remove.
 class ChildPicker extends StatelessWidget {
-  const ChildPicker({super.key});
+  const ChildPicker({this.editable = true, super.key});
+
+  /// Whether children can be added, renamed and removed here.
+  final bool editable;
 
   static Future<String?> _askName(BuildContext context, String title,
           [String initial = '']) =>
@@ -39,7 +42,7 @@ class ChildPicker extends StatelessWidget {
                 selected: child.id == active,
                 onSelected: (_) => preferences.setActiveChild(child.id),
               ),
-            if (children.length < Child.maxChildren)
+            if (editable && children.length < Child.maxChildren)
               ActionChip(
                 avatar: const Icon(Icons.person_add_alt_1),
                 label: Text(l10n.childAdd),
@@ -50,7 +53,7 @@ class ChildPicker extends StatelessWidget {
                   }
                 },
               ),
-            if (children.isNotEmpty)
+            if (editable && children.isNotEmpty)
               IconButton(
                 tooltip: l10n.childrenEdit,
                 icon: const Icon(Icons.edit_outlined),

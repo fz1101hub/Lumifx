@@ -22,6 +22,7 @@ import '../learn/farm_screen.dart';
 import '../library/effect_library.dart';
 import '../library/preferences_controller.dart';
 import '../music_box/light_piano_screen.dart';
+import '../stickers/sticker_album_screen.dart';
 
 /// Games kids mode can offer besides the effects: nothing on them leads
 /// to the rest of the app.
@@ -33,7 +34,8 @@ enum KidsActivity {
   simon(Icons.psychology_outlined),
   breathing(Icons.spa_outlined),
   feelings(Icons.mood),
-  farm(Icons.pets);
+  farm(Icons.pets),
+  stickers(Icons.auto_awesome_motion_outlined);
 
   const KidsActivity(this.icon);
 
@@ -48,6 +50,7 @@ enum KidsActivity {
         breathing => l10n.breathe,
         feelings => l10n.feelings,
         farm => l10n.farm,
+        stickers => l10n.stickers,
       };
 
   /// Its picture on the button.
@@ -66,6 +69,7 @@ enum KidsActivity {
             lights: [Color(0xFFFF8FB0), Color(0xFFFFD36B)],
           ),
         farm => featureArt['farm']!,
+        stickers => featureArt['stickers']!,
       };
 
   Widget screen() => switch (this) {
@@ -77,6 +81,7 @@ enum KidsActivity {
         breathing => const BreathingScreen(),
         feelings => const FeelingsScreen(),
         farm => const FarmScreen(),
+        stickers => const StickerAlbumScreen(),
       };
 
   /// The games a grown-up kept (all of them until one chooses).

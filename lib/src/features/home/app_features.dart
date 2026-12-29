@@ -62,6 +62,7 @@ import '../routines/weekly_report_screen.dart';
 import '../settings/problem_report_screen.dart';
 import '../settings/settings_screen.dart';
 import '../settings/sound_timing_screen.dart';
+import '../stickers/sticker_album_screen.dart';
 import '../tales/tale_maker_screen.dart';
 import '../timers/interval_training_screen.dart';
 import '../timers/light_clock_screen.dart';
@@ -190,6 +191,13 @@ final List<AppFeature> appFeatures = [
       (l) => l.kidRoutines,
       (l) => l.kidRoutinesSubtitle,
       () => const RoutinesScreen()),
+  AppFeature(
+      'stickers',
+      FeatureGroup.family,
+      Icons.auto_awesome_motion_outlined,
+      (l) => l.stickers,
+      (l) => l.stickersSubtitle,
+      () => const StickerAlbumScreen()),
   AppFeature(
       'weeklyReport',
       FeatureGroup.family,

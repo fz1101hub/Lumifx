@@ -178,6 +178,9 @@ class _FamilyQuizScreenState extends State<FamilyQuizScreen> {
     final l10n = context.l10n;
     final playback = AppScope.of(context).playback;
     final best = _scores.fold(0, math.max);
+    if (best > 0) {
+      AppScope.of(context).preferences.earnSticker('familyQuiz');
+    }
     final winners = [
       for (var t = 0; t < _scores.length; t++)
         if (_scores[t] == best) t,

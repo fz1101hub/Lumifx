@@ -264,7 +264,9 @@ class _DreamEditorScreenState extends State<DreamEditorScreen> {
     }
     final dream = _draft;
     _saved = true;
-    await AppScope.of(context).preferences.saveDream(dream);
+    final preferences = AppScope.of(context).preferences
+      ..earnSticker('dreamDiary', child: dream.child);
+    await preferences.saveDream(dream);
     if (mounted) {
       await showDream(context, dream);
     }

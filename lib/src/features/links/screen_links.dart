@@ -35,6 +35,7 @@ import '../music_box/music_box_screen.dart';
 import '../routines/routines_screen.dart';
 import '../routines/star_shop_screen.dart';
 import '../routines/weekly_report_screen.dart';
+import '../stickers/sticker_album_screen.dart';
 import '../tales/tale_maker_screen.dart';
 import '../timers/timers_screen.dart';
 import 'app_link.dart';
@@ -44,6 +45,7 @@ Widget screenOf(AppScreen screen) => switch (screen) {
       AppScreen.ritual => const BedtimeRitualScreen(),
       AppScreen.routines => const RoutinesScreen(),
       AppScreen.starShop => const StarShopScreen(),
+      AppScreen.stickers => const StickerAlbumScreen(),
       AppScreen.storyMaker => const TaleMakerScreen(),
       AppScreen.lullabies => const MusicBoxScreen(festive: false),
       AppScreen.monsterSpray => const MonsterSprayScreen(),

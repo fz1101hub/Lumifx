@@ -114,6 +114,9 @@ class _ColourMixingScreenState extends State<ColourMixingScreen> {
       return;
     }
     unawaited(HapticFeedback.selectionClick());
+    if (_quiz.score % 5 == 0) {
+      AppScope.of(context).preferences.earnSticker('colourMixing');
+    }
     final generation = ++_generation;
     setState(() => _right = true);
     final (a, b) = _quiz.paints;

@@ -237,7 +237,11 @@ class _LightPianoScreenState extends State<LightPianoScreen> {
       return;
     }
     if (result == EchoPress.done) {
-      AppScope.of(context).preferences.recordPianoEcho(_echo.keys.length);
+      final preferences = AppScope.of(context).preferences;
+      preferences.recordPianoEcho(_echo.keys.length);
+      if (_echo.keys.length == 5) {
+        preferences.earnSticker('piano');
+      }
     }
     final generation = ++_generation;
     setState(
@@ -330,6 +334,9 @@ class _LightPianoScreenState extends State<LightPianoScreen> {
         length: const Duration(milliseconds: 900),
         at: index / (pianoKeys.length - 1));
     if (lesson != null && lesson.isFinished && !_missed) {
+      if (mounted) {
+        AppScope.of(context).preferences.earnSticker('piano');
+      }
       unawaited(HapticFeedback.heavyImpact());
     }
     await Future<void>.delayed(const Duration(milliseconds: 250));

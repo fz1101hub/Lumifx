@@ -124,6 +124,9 @@ class _CountingScreenState extends State<CountingScreen> {
     unawaited(HapticFeedback.selectionClick());
     final generation = ++_generation;
     final best = scope.preferences.recordCountingScore(game.score);
+    if (game.score == 5) {
+      scope.preferences.earnSticker('countLights');
+    }
     setState(() {
       _stage = _Stage.right;
       _newBest = _newBest || best;

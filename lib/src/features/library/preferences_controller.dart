@@ -13,6 +13,7 @@ import '../bedtime/dream_diary.dart';
 import '../bedtime/ritual.dart';
 import '../fun/countdown.dart';
 import '../fun/surprises.dart';
+import '../stickers/stickers.dart';
 import '../house/calendar_lights.dart';
 import '../house/door_rule.dart';
 import '../home/what_now.dart';
@@ -371,8 +372,8 @@ class PreferencesController extends ChangeNotifier {
     }
   }
 
-  /// Removes a child with their stars, routine steps, bedtimes, dreams
-  /// and spent stars.
+  /// Removes a child with their stars, routine steps, bedtimes, dreams,
+  /// stickers and spent stars.
   Future<void> removeChild(String id) {
     _children = [
       for (final c in _children)
@@ -395,6 +396,14 @@ class PreferencesController extends ChangeNotifier {
         if (d.child != id) d
     ];
     _starsSpent = {..._starsSpent}..remove(id);
+    _stickers = {
+      for (final MapEntry(:key, :value) in _stickers.entries)
+        if (!_belongsTo(key, id)) key: value,
+    };
+    _stickerPackets = {
+      for (final key in _stickerPackets)
+        if (!_belongsTo(key, id)) key,
+    };
     if (_activeChild == id) {
       _activeChild = _children.firstOrNull?.id ?? '';
     }
@@ -511,6 +520,69 @@ class PreferencesController extends ChangeNotifier {
   }
 
   static const _maxStars = 800 * Child.maxChildren;
+
+  /// How often each child won each sticker, and the packets they have not
+  /// opened yet: a new sticker, or one that turned golden.
+  var _stickers = <String, int>{};
+  var _stickerPackets = <String>{};
+
+  /// The stickers of [child], by id, with how often each was won.
+  Map<String, int> stickersOf(String child) => {
+        for (final MapEntry(:key, :value) in _stickers.entries)
+          if (_belongsTo(key, child)) _stripped(key, child): value,
+      };
+
+  /// The stickers [child] won and has not unwrapped yet.
+  Set<String> stickerPacketsOf(String child) => {
+        for (final key in _stickerPackets)
+          if (_belongsTo(key, child)) _stripped(key, child),
+      };
+
+  static String _stripped(String key, String child) =>
+      child.isEmpty ? key : key.substring(child.length + 1);
+
+  /// Told when a packet arrives, with the child it is for.
+  void Function(String child)? onStickerPacket;
+
+  /// Gives sticker [id] to the active child (or [child]).
+  void earnSticker(String id, {String? child}) {
+    final to = child ?? activeChildId;
+    final key = _ofChild(to, id);
+    final times = (_stickers[key] ?? 0) + 1;
+    if (times > _maxTimes) {
+      return;
+    }
+    _stickers = {..._stickers, key: times};
+    final packet = times == 1 || times == Sticker.golden;
+    if (packet) {
+      _stickerPackets = {..._stickerPackets, key};
+    }
+    unawaited(_changed());
+    if (packet) {
+      onStickerPacket?.call(to);
+    }
+  }
+
+  static const _maxTimes = 999;
+  static const _maxStickers = 400 * Child.maxChildren;
+
+  Future<void> openStickerPacket(String id, {required String child}) {
+    _stickerPackets = {..._stickerPackets}..remove(_ofChild(child, id));
+    return _changed();
+  }
+
+  var _stickersSeen = false;
+
+  /// Whether anyone ever looked at the album.
+  bool get stickersSeen => _stickersSeen;
+
+  Future<void> setStickersSeen() {
+    if (_stickersSeen) {
+      return Future.value();
+    }
+    _stickersSeen = true;
+    return _changed();
+  }
 
   var _ritual = const RitualSettings();
 
@@ -1216,6 +1288,21 @@ class PreferencesController extends ChangeNotifier {
         for (final MapEntry(:key, :value) in spent.entries)
           if (key is String && value is int && value >= 0) key: value,
     };
+    final stickers = json['stickers'];
+    _stickers = {
+      if (stickers is Map)
+        for (final MapEntry(:key, :value)
+            in stickers.entries.take(_maxStickers))
+          if (key is String && value is int && value > 0)
+            key: math.min(value, _maxTimes),
+    };
+    final packets = json['stickerPackets'];
+    _stickerPackets = {
+      if (packets is List)
+        for (final key in packets)
+          if (key is String && _stickers.containsKey(key)) key,
+    };
+    _stickersSeen = json['stickersSeen'] == true;
     _notificationLights =
         NotificationLightsSettings.fromJson(json['notificationLights']);
     final activities = json['kidsActivities'];
@@ -1761,6 +1848,9 @@ class PreferencesController extends ChangeNotifier {
         'children': [for (final c in _children) c.toJson()],
         'activeChild': _activeChild,
         'starsSpent': _starsSpent,
+        'stickers': _stickers,
+        'stickerPackets': [..._stickerPackets],
+        'stickersSeen': _stickersSeen,
         'rewards': [for (final r in _rewards) r.toJson()],
         'ritual': _ritual.toJson(),
         'customSteps': [for (final s in _customSteps) s.toJson()],

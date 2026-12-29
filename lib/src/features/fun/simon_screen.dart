@@ -124,6 +124,9 @@ class _SimonScreenState extends State<SimonScreen> {
         _stage = _Stage.over;
         _newBest = preferences.recordSimonScore(game.score);
       });
+      if (game.score >= 4) {
+        preferences.earnSticker('gameSimon');
+      }
       unawaited(HapticFeedback.heavyImpact());
       _playback.flash(const LightColor(1, 1, 1),
           length: const Duration(milliseconds: 1200));

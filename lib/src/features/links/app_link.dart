@@ -139,6 +139,7 @@ enum AppScreen {
   ritual('ritual'),
   routines('routines'),
   starShop('star-shop'),
+  stickers('stickers'),
   storyMaker('story-maker'),
   lullabies('lullabies'),
   monsterSpray('monster-spray'),

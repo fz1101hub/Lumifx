@@ -106,6 +106,7 @@ class _MonsterSprayScreenState extends State<MonsterSprayScreen> {
       return;
     }
     setState(() => _stage = _Stage.safe);
+    scope.preferences.earnSticker('monsterSpray');
     scope.playback.flash(const LightColor(1, 0.9, 0.6),
         length: const Duration(milliseconds: 1200));
     await Future<void>.delayed(const Duration(milliseconds: 1500));

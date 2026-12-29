@@ -134,6 +134,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
       _party = party;
       _stage = _Stage.party;
     });
+    AppScope.of(context).preferences.earnSticker('birthday');
     unawaited(HapticFeedback.mediumImpact());
     await _stopListening();
     await _play(party);

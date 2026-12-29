@@ -209,6 +209,15 @@ const Map<String, FeatureArt> featureArt = {
     motif: LightMotif.space,
     lights: [Color(0xFFB98CFF), Color(0xFF6FD3FF)],
   ),
+  'stickers': (
+    motif: LightMotif.confetti,
+    lights: [
+      Color(0xFFFFC26B),
+      Color(0xFFFF7FB0),
+      Color(0xFF7FC4FF),
+      Color(0xFF9BE08A),
+    ],
+  ),
   'ritual': (
     motif: LightMotif.village,
     lights: [Color(0xFFFFC26B), Color(0xFF6A7BFF)],

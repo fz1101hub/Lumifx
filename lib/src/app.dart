@@ -15,6 +15,8 @@ import 'core/sound/sound_player.dart';
 import 'features/tv/camera_input.dart';
 import 'features/buttons/hue_button_listener.dart';
 import 'features/effects/read_aloud.dart';
+import 'features/stickers/sticker_album_screen.dart';
+import 'features/stickers/sticker_watch.dart';
 import 'core/phone_files.dart';
 import 'core/photos/photo_picker.dart';
 import 'core/live_activity.dart';
@@ -173,6 +175,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
   late final HueButtonListener _buttons;
   late final DoorWatch _doors;
   late final ReadAloud _readAloud;
+  late final StickerWatch _stickers;
   late final NotificationLightsSync _notificationLights;
   late final CalendarLightsSync _calendarLights;
   late final HomeAwaySync _homeAway;
@@ -231,6 +234,10 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       clock: widget.clock,
       onLeftOpen: _showLeftOpen,
     )..start();
+    _stickers =
+        StickerWatch(playback: _playback, preferences: widget.preferences)
+          ..start();
+    widget.preferences.onStickerPacket = _showSticker;
     _readAloud = ReadAloud(
       playback: _playback,
       preferences: widget.preferences,
@@ -471,6 +478,45 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       ));
   }
 
+  /// A packet for the album: told where there are children, or to who
+  /// looked at the album before.
+  void _showSticker(String child) {
+    final context = _navigatorKey.currentContext;
+    final messenger = _messengerKey.currentState;
+    final preferences = widget.preferences;
+    if (context == null ||
+        messenger == null ||
+        !(preferences.children.isNotEmpty ||
+            preferences.kidsLocked ||
+            preferences.stickersSeen)) {
+      return;
+    }
+    final l10n = context.l10n;
+    final name = preferences.children
+        .where((c) => c.id == child)
+        .firstOrNull
+        ?.name
+        .trim();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(name == null || name.isEmpty
+            ? l10n.stickerEarnedYou
+            : l10n.stickerEarned(name)),
+        duration: const Duration(seconds: 6),
+        action: SnackBarAction(
+          label: l10n.stickerOpen,
+          onPressed: () {
+            final navigator = _navigatorKey.currentState;
+            if (navigator != null) {
+              unawaited(
+                  openStickerAlbum(navigator, kids: preferences.kidsLocked));
+            }
+          },
+        ),
+      ));
+  }
+
   void _showLeftOpen(HueContactSensor door) {
     final context = _navigatorKey.currentContext;
     final messenger = _messengerKey.currentState;
@@ -544,6 +590,8 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     _buttons.dispose();
     _doors.dispose();
     _readAloud.dispose();
+    _stickers.dispose();
+    widget.preferences.onStickerPacket = null;
     _notificationLights.dispose();
     _calendarLights.dispose();
     _homeAway.dispose();

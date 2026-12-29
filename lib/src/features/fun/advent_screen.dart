@@ -32,6 +32,9 @@ class AdventScreen extends StatelessWidget {
     final scope = AppScope.of(context);
     final l10n = context.l10n;
     final today = scope.clock();
+    if (!scope.preferences.isAdventOpened(day, scope.clock())) {
+      scope.preferences.earnSticker('advent');
+    }
     await scope.preferences.openAdventDoor(day, today);
     final playback = scope.playback;
     await playback.switchEffect(Advent.effect(day, l10n.adventDay(day)));

@@ -112,6 +112,9 @@ class _FarmScreenState extends State<FarmScreen> {
       _right = true;
       _shown = animal;
     });
+    if (_quiz.score % 5 == 0) {
+      AppScope.of(context).preferences.earnSticker('farm');
+    }
     _say(l10n.colourWordsRight);
     await _show(animal);
     await Future<void>.delayed(const Duration(seconds: 3));

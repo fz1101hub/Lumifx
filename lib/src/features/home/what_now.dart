@@ -122,6 +122,7 @@ const ideas = [
   Idea.feature('breathe', _everyone, _calm, 5),
   Idea.feature('moon', _everyone, _calm, 5, hours: _evening),
   Idea.feature('feelings', _children, _calm, 5),
+  Idea.feature('stickers', _children, _calm, 5),
   Idea.feature('lullabies', _children, _calm, 5),
   Idea.feature('storyMaker', _families, _calm, 5),
   Idea.feature('dreamDiary', _young, _calm, 5, hours: (5, 12)),
