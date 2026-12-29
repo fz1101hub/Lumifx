@@ -128,7 +128,11 @@ service account with the *Release manager* role (or *Release to testing
 tracks* only), download its JSON key and paste the whole file into the
 repository secret `PLAY_SERVICE_ACCOUNT_JSON`. The very first bundle of
 the app must be uploaded by hand in the console once; after that the
-workflow can upload.
+workflow can upload. Until the app has been published for the first time
+Google Play accepts drafts only: set the repository *variable*
+`PLAY_RELEASE_STATUS` to `draft` and roll each release out in the console,
+then delete it. A refusal by Google Play does not touch the GitHub
+Release, whose bundle can be uploaded by hand.
 
 **TestFlight secrets.** From Apple Developer › Certificates, IDs &
 Profiles: an *Apple Distribution* certificate exported as `.p12` with a
