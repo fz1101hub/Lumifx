@@ -82,4 +82,21 @@ void main() {
     expect(AppLink.parse('lumifx://app/sync?h=1.2.3.4&c=1'), isNull,
         reason: 'no port');
   });
+
+  test('a link that is not text is no link', () {
+    for (final location in [
+      'lumifx://app/play/%FF',
+      '/play/%E0%A4%A',
+      'lumifx://app/play/ocean?room=%FF',
+    ]) {
+      expect(AppLink.parse(location), isNull, reason: location);
+    }
+  });
+
+  test('any name of a playlist goes through its link', () {
+    for (final name in ['AC/DC', 'Chill 50%', '100%FFx', 'Sì? #1', 'a&b=c']) {
+      final link = AppLink.parse(AppLink.playlist(name))! as PlaylistLink;
+      expect(link.nameOrId, name);
+    }
+  });
 }

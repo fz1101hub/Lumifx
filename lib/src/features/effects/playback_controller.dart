@@ -2278,21 +2278,48 @@ LightOutput hueRestOutput(
 
 /// Puts lights back, one command at a time to stay within the bridge's
 /// rate limit. Waits briefly first so effect commands still in flight do
-/// not land after the restore.
+/// not land after the restore. What the bridge refused, busy as it may
+/// still be, is asked once more.
 Future<void> restoreLights(
   HueBridgeClient client,
   Map<String, HueLightCommand> commands, {
   Duration settle = const Duration(milliseconds: 350),
   Duration gap = const Duration(milliseconds: 110),
+  Duration again = const Duration(seconds: 1),
 }) async {
   await Future<void>.delayed(settle);
-  for (final MapEntry(key: id, value: command) in commands.entries) {
-    try {
-      await client.setLight(id, command);
-    } on Object {
-      // Best effort: one unreachable light should not block the others.
+
+  /// The lamps not put back; [patience]: how many times in a row the bridge
+  /// may leave us without an answer.
+  Future<List<String>> put(Iterable<String> ids,
+      {required int patience}) async {
+    final left = <String>[];
+    var unanswered = 0;
+    for (final id in ids) {
+      if (unanswered >= patience) {
+        left.add(id);
+        continue;
+      }
+      try {
+        await client.setLight(id, commands[id]!);
+        unanswered = 0;
+      } on HueException {
+        // One light that fails does not hold up the others.
+        left.add(id);
+        unanswered = 0;
+      } on Object {
+        left.add(id);
+        unanswered++;
+      }
+      await Future<void>.delayed(gap);
     }
-    await Future<void>.delayed(gap);
+    return left;
+  }
+
+  final left = await put(commands.keys, patience: 2);
+  if (left.isNotEmpty) {
+    await Future<void>.delayed(again);
+    await put(left, patience: 1);
   }
 }
 

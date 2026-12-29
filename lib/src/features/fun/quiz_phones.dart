@@ -112,6 +112,9 @@ class QuizPhones extends HomePageServer with ChangeNotifier {
   final _players = <QuizPlayer>[];
   List<QuizPlayer> get players => List.unmodifiable(_players);
 
+  /// Every phone connected, also those there was no room for.
+  final _sockets = <WebSocket>{};
+
   Timer? _pings;
   QuizView Function(int player)? _view;
   final _open = <int>{};
@@ -134,9 +137,12 @@ class QuizPhones extends HomePageServer with ChangeNotifier {
     _deciding?.cancel();
     _buzzes.clear();
     for (final player in _players) {
-      unawaited(player._socket?.close());
       player._socket = null;
     }
+    for (final socket in [..._sockets]) {
+      unawaited(socket.close());
+    }
+    _sockets.clear();
     await super.stop();
   }
 
@@ -172,6 +178,7 @@ class QuizPhones extends HomePageServer with ChangeNotifier {
   void _serve(WebSocket socket) {
     // A phone that went to sleep is noticed.
     socket.pingInterval = const Duration(seconds: 5);
+    _sockets.add(socket);
     QuizPlayer? player;
     socket.listen(
       (data) {
@@ -199,6 +206,7 @@ class QuizPhones extends HomePageServer with ChangeNotifier {
         }
       },
       onDone: () {
+        _sockets.remove(socket);
         final gone = player;
         if (gone != null && identical(gone._socket, socket)) {
           gone._socket = null;

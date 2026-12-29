@@ -98,7 +98,7 @@ TimedLyrics parseLyricsfile(String text) {
       if (at == null) {
         continue;
       }
-      var words = '${line['text'] ?? ''}';
+      var words = _wordsIn(line['text']);
       final marks = <(int, Duration)>[];
       if (line['words'] case final List<Object?> parts when parts.isNotEmpty) {
         final joined = StringBuffer();
@@ -109,7 +109,7 @@ TimedLyrics parseLyricsfile(String text) {
           if (time(part['start_ms']) case final start?) {
             marks.add((joined.length, start));
           }
-          joined.write(part['text'] ?? '');
+          joined.write(_wordsIn(part['text']));
         }
         words = joined.toString();
       }
@@ -124,3 +124,9 @@ TimedLyrics parseLyricsfile(String text) {
           ? language.substring(0, 2).toLowerCase()
           : null);
 }
+
+/// Words, or a number that is sung. Anything else in their place is no
+/// text, and written out could be endless: a small file can hold lists of
+/// lists of lists.
+String _wordsIn(Object? value) =>
+    value is String || value is num || value is bool ? '$value' : '';

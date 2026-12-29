@@ -23,6 +23,8 @@ typedef CastMessage = ({String from, String to, String channel, String text});
 /// picture, which it fetches from this phone.
 class CastSession {
   CastSession._(this._socket) {
+    // Said by the end of what it reads as well.
+    _socket.done.ignore();
     _socket.listen(
       _onData,
       onError: (Object _) => _close(),

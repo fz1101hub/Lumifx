@@ -142,8 +142,13 @@ class StoryTv extends HomePageServer with ChangeNotifier {
   @visibleForTesting
   TvScene get scene => _scene ?? _sceneNow();
 
+  Future<bool>? _opening;
+
   /// Turns it on. False when the phone is not on a home network.
-  Future<bool> open() async {
+  Future<bool> open() =>
+      _opening ??= _open().whenComplete(() => _opening = null);
+
+  Future<bool> _open() async {
     if (isOn) {
       return true;
     }

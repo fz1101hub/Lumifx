@@ -38,4 +38,10 @@ void main() {
     expect(folder.listSync(), isEmpty);
     expect(File(await files.of('rain', _one)).existsSync(), isTrue);
   });
+
+  test('one the phone has cleared away is made again', () async {
+    final files = SoundFiles(folder, version: '1');
+    File(await files.of('rain', _one)).deleteSync();
+    expect(File(await files.of('rain', _two)).readAsBytesSync(), [2]);
+  });
 }

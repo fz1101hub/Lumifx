@@ -43,4 +43,18 @@ void main() {
     }
     expect(last, greaterThan(first + 0.2));
   });
+
+  test('a note held is as bright whatever the microphone hands over', () {
+    double after2s(int chunk) {
+      final watch = PitchWatch(sampleRate: 44100);
+      var last = 0.0;
+      final all = _tone(330, samples: chunk);
+      for (var heard = 0; heard < 44100 * 2.2; heard += chunk) {
+        last = watch.add(all)!.brightness;
+      }
+      return last;
+    }
+
+    expect(after2s(4096), closeTo(after2s(1024), 0.02));
+  });
 }

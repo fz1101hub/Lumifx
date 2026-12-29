@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+import 'dart:io';
+import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/core/cast/cast.dart';
 import 'package:lumifx/src/core/cast/cast_session.dart';
@@ -86,4 +89,28 @@ void main() {
     expect(of({'ca': '463365', 'fn': 'Salotto', 'id': '1'})?.name, 'Salotto');
     expect(of({})?.name, 'x');
   });
+
+  test('a television that hangs up at once is no error of the app', () async {
+    final errors = <Object>[];
+    await runZonedGuarded(() async {
+      final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((socket) {
+        socket.done.ignore();
+        socket.listen((_) {}, onError: (Object _) {});
+        // SO_LINGER at zero: a reset instead of a goodbye.
+        socket
+          ..setRawOption(RawSocketOption(
+              1, 13, Uint8List.fromList([1, 0, 0, 0, 0, 0, 0, 0])))
+          ..destroy();
+      });
+      await expectLater(
+          CastSession.start(tv.device,
+              patience: const Duration(milliseconds: 300),
+              connect: (_) => Socket.connect('127.0.0.1', server.port)),
+          throwsA(isA<CastException>()));
+      await _soon();
+      await server.close();
+    }, (error, _) => errors.add(error));
+    expect(errors, isEmpty);
+  }, testOn: 'linux');
 }

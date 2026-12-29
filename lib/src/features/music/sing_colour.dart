@@ -45,8 +45,9 @@ class PitchWatch {
       return null;
     }
     final frame = _samples.sublist(_samples.length - window);
+    final step =
+        Duration(microseconds: _samples.length * 1000000 ~/ sampleRate);
     _samples.clear();
-    final step = Duration(microseconds: window * 1000000 ~/ sampleRate);
     var sum = 0.0;
     for (final s in frame) {
       sum += s * s;

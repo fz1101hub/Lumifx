@@ -168,8 +168,7 @@ class NanoleafLink implements LampLink {
       final response =
           await request.close().timeout(const Duration(seconds: 3));
       status = response.statusCode;
-      text =
-          await utf8.decodeStream(response).timeout(const Duration(seconds: 3));
+      text = await _read(response);
     } on Object {
       throw const LampSilent(LampBrand.nanoleaf);
     }
@@ -187,6 +186,22 @@ class NanoleafLink implements LampLink {
     } on FormatException {
       return null;
     }
+  }
+
+  /// All they say of themselves is some kilobytes.
+  static const _longest = 1 << 20;
+
+  static Future<String> _read(HttpClientResponse response) async {
+    final bytes = BytesBuilder(copy: false);
+    final watch = Stopwatch()..start();
+    // Given up on, the loop lets go of the connection.
+    await for (final part in response.timeout(const Duration(seconds: 3))) {
+      bytes.add(part);
+      if (bytes.length > _longest || watch.elapsed.inSeconds >= 5) {
+        throw const LampSilent(LampBrand.nanoleaf);
+      }
+    }
+    return utf8.decode(bytes.takeBytes());
   }
 
   String get _key {

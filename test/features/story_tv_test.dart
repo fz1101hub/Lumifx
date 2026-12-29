@@ -152,6 +152,34 @@ void main() {
           403);
     });
 
+    test('a page left open since last time does not lock the television out',
+        () async {
+      final link = tv.link!;
+      Future<int> live(String code) async => (await _get(
+              link.replace(path: '/live', queryParameters: {'c': code})))
+          .$1;
+      for (var i = 0; i < 30; i++) {
+        expect(await live('123'), 403);
+      }
+      expect((await _get(link)).$1, 200);
+      for (var i = 0; i < 20; i++) {
+        await live('guess $i');
+      }
+      expect((await _get(link)).$1, 429, reason: 'someone is guessing');
+    });
+
+    test('turned on twice at once it is on once', () async {
+      await tv.close();
+      final ports = <int>{};
+      tv.addListener(() {
+        if (tv.link case final link?) {
+          ports.add(link.port);
+        }
+      });
+      expect(await Future.wait([tv.open(), tv.open()]), [true, true]);
+      expect(ports, hasLength(1));
+    });
+
     test('shows each line as it is told, and what the lamps show', () async {
       final screen = await _Screen.open(tv.link!);
       await _soon();

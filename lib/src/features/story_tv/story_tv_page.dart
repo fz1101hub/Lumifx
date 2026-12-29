@@ -129,7 +129,14 @@ function connect(){
   var socket=new WebSocket('ws://'+location.host+'/live?c='+code);
   socket.onopen=function(){el('lost').style.display='none'};
   socket.onmessage=function(e){tell(JSON.parse(e.data))};
-  socket.onclose=function(){el('lost').style.display='block';setTimeout(connect,2000)};
+  socket.onclose=function(){el('lost').style.display='block';setTimeout(again,2000)};
+}
+function again(){
+  var asked=new XMLHttpRequest();
+  asked.open('GET','/?c='+code);
+  asked.onload=function(){if(asked.status===403)location.reload();else connect()};
+  asked.onerror=function(){setTimeout(again,2000)};
+  asked.send();
 }
 connect();
 })();

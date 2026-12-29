@@ -55,9 +55,10 @@ abstract class HomePageServer {
   String? codePage({required bool wrong}) => null;
 
   /// Wrong codes by guest: after [maxWrongCodes] that phone is not
-  /// listened to any more, so the code cannot be guessed.
+  /// listened to any more, so the code cannot be guessed. The same one
+  /// again (a page left open since last time) is no guess.
   static const maxWrongCodes = 20;
-  final _wrongCodes = <String, int>{};
+  final _wrongCodes = <String, Set<String>>{};
 
   Future<void> _handle(HttpRequest request) async {
     final response = request.response;
@@ -75,8 +76,7 @@ abstract class HomePageServer {
     try {
       final given = request.uri.queryParameters['c'];
       final guest = request.connectionInfo?.remoteAddress.address ?? '';
-      final wrong = _wrongCodes[guest] ?? 0;
-      if (wrong >= maxWrongCodes) {
+      if ((_wrongCodes[guest]?.length ?? 0) >= maxWrongCodes) {
         response.statusCode = HttpStatus.tooManyRequests;
         return;
       }
@@ -88,7 +88,7 @@ abstract class HomePageServer {
           writePage(response, typing);
           return;
         }
-        _wrongCodes[guest] = wrong + 1;
+        (_wrongCodes[guest] ??= {}).add(given ?? '');
         response.statusCode = HttpStatus.forbidden;
         writePage(response, typing ?? page(wrongCode));
         return;

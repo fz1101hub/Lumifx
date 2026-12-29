@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import '../effects/engine/gradient_light_output.dart';
 import '../effects/engine/held_frames.dart';
@@ -24,6 +25,9 @@ class _Player {
   BleState? closed;
   int failures = 0;
   DateTime? lookedForAt;
+
+  /// How many times in a row it was looked for in vain.
+  int searches = 0;
   late final LightOutput output;
   late final held = HeldFrames(output);
   final segments = <String, Map<String, LightFrame>>{};
@@ -114,7 +118,10 @@ class LampSession implements LightOutput {
   final DateTime Function() _clock;
   bool _closed = false;
 
-  static const _lookAgain = Duration(minutes: 1);
+  /// Looking for a lamp asks the whole network: one that is off at the
+  /// wall is looked for less and less.
+  static Duration _lookAgain(int searches) =>
+      Duration(minutes: math.min(1 << math.min(searches, 4), 15));
 
   List<Lamp> get lamps => [for (final player in _players) player.lamp];
 
@@ -188,10 +195,13 @@ class LampSession implements LightOutput {
     final now = _clock();
     final last = player.lookedForAt;
     if (_locate == null ||
-        (last != null && now.difference(last) < _lookAgain)) {
+        (last != null &&
+            now.difference(last) < _lookAgain(player.searches - 1))) {
       return;
     }
-    player.lookedForAt = now;
+    player
+      ..lookedForAt = now
+      ..searches += 1;
     try {
       final found = await _locate(player.lamp);
       if (found == null ||
@@ -220,7 +230,9 @@ class LampSession implements LightOutput {
         else
           for (final slot in player.lamp.slots) parts[slot] ?? frame,
       ], transition);
-      player.failures = 0;
+      player
+        ..failures = 0
+        ..searches = 0;
     } on Object {
       // Off and on again, it must be readied anew.
       if (++player.failures >= 3) {

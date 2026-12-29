@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -17,14 +18,27 @@ class SoundFiles {
   /// The file of [name], made by [render] (in an isolate) the first time.
   /// Written under another name and renamed, so an app killed mid-write
   /// never leaves half a file; a failure is not remembered, so the next
-  /// play tries again.
-  Future<String> of(String name, Uint8List Function() render) =>
+  /// play tries again, nor is a file the phone has cleared away since.
+  Future<String> of(String name, Uint8List Function() render) async {
+    if (_files[name] case final made?) {
+      final path = await made;
+      if (File(path).existsSync()) {
+        return path;
+      }
+      if (identical(_files[name], made)) {
+        unawaited(_files.remove(name));
+      }
+    }
+    return _made(name, render);
+  }
+
+  Future<String> _made(String name, Uint8List Function() render) =>
       _files[name] ??= () async {
         await _tidied;
         final file = File('${folder.path}/${version}_$name.wav');
         if (!file.existsSync()) {
           folder.createSync(recursive: true);
-          final bytes = await _made(render);
+          final bytes = await _rendered(render);
           final partial = File('${file.path}.part');
           await partial.writeAsBytes(bytes, flush: true);
           await partial.rename(file.path);
@@ -37,7 +51,7 @@ class SoundFiles {
       });
 
   // Apart from [of]: an isolate takes along all that is around what it runs.
-  static Future<Uint8List> _made(Uint8List Function() render) =>
+  static Future<Uint8List> _rendered(Uint8List Function() render) =>
       compute((_) => render(), null);
 
   /// Another version's sounds make room.

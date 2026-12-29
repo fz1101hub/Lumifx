@@ -206,6 +206,15 @@ plain: |-
       expect(lyrics.lines.last.marks, isEmpty);
       expect(parseLyricsfile('- a: [').isEmpty, isTrue);
       expect(parseLyricsfile('just words').isEmpty, isTrue);
+      // Lists of lists of lists, ten times as many at each step.
+      final endless = StringBuffer('a0: &a0 ["xxxxxxxxxx"]\n');
+      for (var i = 1; i < 12; i++) {
+        endless
+            .writeln('a$i: &a$i [${List.filled(10, '*a${i - 1}').join(',')}]');
+      }
+      endless.writeln('lines:\n  - {start_ms: 0, text: *a11}\n'
+          '  - {start_ms: 9, text: 99}');
+      expect(parseLyricsfile('$endless').lines.map((l) => l.text), ['', '99']);
       expect(parseLyricsfile('lines: 3').isEmpty, isTrue);
       expect(SongMap.of(lyrics).moments.single.at, s(3.2),
           reason: 'the blue when it is sung');

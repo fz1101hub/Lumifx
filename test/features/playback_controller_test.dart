@@ -1594,4 +1594,40 @@ void main() {
     expect(HueLightCommand.mirekFor(const LightColor(0, 0, 1), 200, 300),
         inInclusiveRange(200, 300));
   });
+
+  group('putting the lights back', () {
+    const on = HueLightCommand(on: true);
+    late List<String> put;
+    late int asked;
+
+    Future<void> restore(http.Response? Function(int asked) answer) {
+      put = [];
+      asked = 0;
+      final client = HueBridgeClient(
+        host: 'h',
+        applicationKey: 'k',
+        client: MockClient((request) async {
+          final other = answer(++asked);
+          if (other == null) {
+            put.add(request.url.pathSegments.last);
+          }
+          return other ?? http.Response('{"errors":[],"data":[]}', 200);
+        }),
+      );
+      return restoreLights(client, {'a': on, 'b': on, 'c': on, 'd': on},
+          settle: Duration.zero, gap: Duration.zero, again: Duration.zero);
+    }
+
+    test('one refused by a busy bridge is asked again', () async {
+      await restore((n) => n == 2 ? http.Response('{"errors":[]}', 429) : null);
+      expect(put, ['a', 'c', 'd', 'b']);
+    });
+
+    test('a bridge that is gone is not waited for at every light', () async {
+      await restore((n) => throw http.ClientException('gone'));
+      expect(asked, 3);
+      await restore((n) => n <= 2 ? throw http.ClientException('gone') : null);
+      expect(put, ['c', 'd', 'a', 'b']);
+    });
+  });
 }

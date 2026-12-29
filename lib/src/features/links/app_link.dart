@@ -33,6 +33,15 @@ sealed class AppLink {
   /// The link [location] stands for, or null when it is not one. Accepts a
   /// full URL or just the path and query, as the platforms report it.
   static AppLink? parse(String location) {
+    try {
+      return _parse(location);
+    } on Object {
+      // Anyone can make a link: one with "%FF" in it, say, is not text.
+      return null;
+    }
+  }
+
+  static AppLink? _parse(String location) {
     final uri = Uri.tryParse(location);
     if (uri == null || (uri.hasScheme && uri.scheme != scheme)) {
       return null;
@@ -99,12 +108,13 @@ sealed class AppLink {
   static String play(String effectId, {String? room}) => Uri(
         scheme: scheme,
         host: 'app',
-        path: '/play/$effectId',
+        pathSegments: ['play', effectId],
         queryParameters: room == null ? null : {'room': room},
       ).toString();
 
   static String playlist(String name) =>
-      Uri(scheme: scheme, host: 'app', path: '/playlist/$name').toString();
+      Uri(scheme: scheme, host: 'app', pathSegments: ['playlist', name])
+          .toString();
 
   static String get stop => '$scheme://app/stop';
 

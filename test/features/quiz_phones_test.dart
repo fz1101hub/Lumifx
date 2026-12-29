@@ -195,4 +195,15 @@ void main() {
     expect(phones.ranking([1, 3, 1]).map((r) => '${r.name}${r.score}'),
         ['B3', 'A1', 'C1']);
   });
+
+  test('at the end every phone is let go, also one there was no room for',
+      () async {
+    final all = [
+      for (var i = 0; i <= QuizPhones.maxPlayers; i++) await joined('P$i'),
+    ];
+    expect(all.last.shown.single, {'t': 'full'});
+    await phones.stop();
+    await _wait(80);
+    expect(all.map((phone) => phone.closed), everyElement(isTrue));
+  });
 }

@@ -18,6 +18,14 @@ import '../../support/fake_lamps.dart';
 LightFrame _frame(String hex, [double brightness = 1]) =>
     LightFrame(LightColor.fromHex(hex), brightness);
 
+/// Switched off at the wall.
+class _Gone implements LampLink {
+  @override
+  Object? noSuchMethod(Invocation invocation) => invocation.memberName == #close
+      ? null
+      : Future<Never>.error(const LampSilent(LampBrand.wiz));
+}
+
 void main() {
   setUp(() => HttpOverrides.global = null);
 
@@ -284,6 +292,40 @@ void main() {
     await session.close();
     await session.putBack();
     expect(there.pilot, {'state': true, 'temp': 2700, 'dimming': 40});
+    session.letGo();
+  });
+
+  test('a lamp that stays off is looked for less and less', () async {
+    final talk = UdpTalk();
+    const lamp = Lamp(
+      brand: LampBrand.wiz,
+      serial: 'a8bb50000001',
+      host: '127.0.12.9',
+      port: Wiz.port,
+      name: 'Cellar',
+    );
+    var now = DateTime(2026, 6, 15, 21);
+    final searches = <int>[];
+    final start = now;
+    final session = LampSession(
+      lamps: [lamp],
+      link: (_) => _Gone(),
+      locate: (_) async {
+        searches.add(now.difference(start).inMinutes);
+        return null;
+      },
+      onClosed: talk.close,
+      clock: () => now,
+    );
+    for (var second = 0; second < 3600; second += 2) {
+      now = start.add(Duration(seconds: second));
+      session.update({
+        lamp.id: _frame(second % 4 == 0 ? '#FF0000' : '#0000FF'),
+      }, const Duration(seconds: 2));
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(searches, [0, 1, 3, 7, 15, 30, 45]);
+    await session.close();
     session.letGo();
   });
 }

@@ -271,6 +271,28 @@ void main() {
       expect(heard, ['start', 'done']);
     });
 
+    test('a language refused once is set again for the next words', () async {
+      final set = <String>[];
+      var refuses = true;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'setLanguage') {
+          if (refuses) {
+            refuses = false;
+            throw PlatformException(code: 'busy');
+          }
+          set.add('${call.arguments}');
+        }
+        return call.method == 'getVoices' ? _iphone : 1;
+      });
+      final speaker = TtsSpeaker();
+      await speaker.prepare('it-IT');
+      expect(set, isEmpty);
+      await speaker.speak('Ciao', 'it-IT');
+      await speaker.speak('Ancora', 'it-IT');
+      expect(set, ['it-IT']);
+    });
+
     test('made ready ahead, the first word only has to be said', () async {
       final speaker = TtsSpeaker();
       await speaker.prepare('it-IT');

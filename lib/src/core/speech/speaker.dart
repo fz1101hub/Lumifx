@@ -334,7 +334,12 @@ class TtsSpeaker implements Speaker {
             [IosTextToSpeechAudioCategoryOptions.mixWithOthers],
           );
         }
-      }();
+      }()
+          .catchError((Object error) {
+        // Not ready yet, perhaps: the next words try again.
+        _setUp = null;
+        throw error;
+      });
 
   Future<List<SpeechVoice>> _allVoices({bool fresh = false}) {
     if (fresh) {
@@ -375,18 +380,21 @@ class TtsSpeaker implements Speaker {
       await _ready();
       final voice = await _voiceFor(language);
       if (_language != language || _voice != voice) {
-        _language = language;
-        _voice = voice;
+        // Known only once done: after a refusal it is set anew.
+        _language = null;
         // On iPhone the language clears the voice: the voice comes after.
         await _tts.setLanguage(language);
         if (voice != null) {
           await _tts.setVoice(voice.toPlatform());
         }
+        _language = language;
+        _voice = voice;
       }
       if (_style != style) {
-        _style = style;
+        _style = null;
         await _tts.setSpeechRate(_rate[style]!);
         await _tts.setPitch(_pitch[style]!);
+        _style = style;
       }
     });
     _configuring = configured.catchError((Object _) {});
