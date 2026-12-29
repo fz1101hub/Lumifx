@@ -369,6 +369,8 @@ void main() {
     final preferences =
         AppScope.of(tester.element(find.byType(HomeScreen))).preferences;
     await preferences.setSoundOn(false);
+    await tester.ensureVisible(find.text('Light shows'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Light shows'));
     await tester.pumpAndSettle();
     // Without sounds a show is half a show: one switch away.
@@ -474,6 +476,8 @@ void main() {
 
   testWidgets('TV Sync explains itself and a missing camera', (tester) async {
     await _pumpApp(tester);
+    await tester.ensureVisible(find.text('Interactive'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Interactive'));
     await tester.pumpAndSettle();
     await tester.dragUntilVisible(
@@ -3900,6 +3904,8 @@ void main() {
       audioInput: input,
     ));
 
+    await tester.ensureVisible(find.text('Interactive'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Interactive'));
     await tester.pumpAndSettle();
     expect(find.text('Follow the Song'), findsOneWidget);
@@ -3954,6 +3960,8 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Interactive'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Interactive'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Beat Pulse'));

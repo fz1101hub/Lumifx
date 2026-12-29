@@ -45,6 +45,8 @@ void main() {
     await pumpApp(tester);
     await expectGuidelines(tester);
 
+    await tester.ensureVisible(find.text('Scenes'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Scenes'));
     await tester.pumpAndSettle();
     await expectGuidelines(tester);
@@ -115,6 +117,8 @@ void main() {
     }
 
     // And of the mini-player, while something plays.
+    await tester.ensureVisible(find.text('Scenes'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Scenes'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ocean'));

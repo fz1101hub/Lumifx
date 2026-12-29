@@ -280,38 +280,41 @@ class _IdeaCard extends StatelessWidget {
         ],
       ),
     );
-    return Semantics(
-      button: true,
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: InkWell(
-          onTap: () => effect != null
-              ? openPlayer(context, effect)
-              : feature!.open(context),
-          child: tall
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                        height: context.isWide ? 190 : 150, child: picture),
-                    words,
-                  ],
-                )
-              : IntrinsicHeight(
-                  child: Row(
+    // One thing to press, for a screen reader too.
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: Card(
+          margin: EdgeInsets.zero,
+          child: InkWell(
+            onTap: () => effect != null
+                ? openPlayer(context, effect)
+                : feature!.open(context),
+            child: tall
+                ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       SizedBox(
-                        width: 126,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 116),
-                          child: picture,
-                        ),
-                      ),
-                      Expanded(child: words),
+                          height: context.isWide ? 190 : 150, child: picture),
+                      words,
                     ],
+                  )
+                : IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(
+                          width: 126,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 116),
+                            child: picture,
+                          ),
+                        ),
+                        Expanded(child: words),
+                      ],
+                    ),
                   ),
-                ),
+          ),
         ),
       ),
     );
