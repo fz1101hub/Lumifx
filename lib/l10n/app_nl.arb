@@ -1896,5 +1896,20 @@
   "homeAfternoon": "Goedemiddag",
   "homeEvening": "Goedenavond",
   "homeNight": "Goedenacht",
-  "adventNights": "{count, plural, =1{Nog 1 nacht tot Kerstmis} other{Nog {count} nachten tot Kerstmis}}"
+  "adventNights": "{count, plural, =1{Nog 1 nacht tot Kerstmis} other{Nog {count} nachten tot Kerstmis}}",
+  "whatNow": "Wat gaan we nu doen?",
+  "whatNowSubtitle": "Drie ideeën voor wie er is en de tijd die jullie hebben",
+  "whatNowWho": "Wie is er?",
+  "whatNowLittle": "De kleintjes",
+  "whatNowKids": "Kinderen",
+  "whatNowFamily": "Het hele gezin",
+  "whatNowGrownUps": "Alleen volwassenen",
+  "whatNowTime": "Hoeveel tijd hebben jullie?",
+  "whatNowMood": "Waar hebben jullie zin in?",
+  "whatNowCalm": "Rust",
+  "whatNowPlay": "Spelen",
+  "whatNowParty": "Feest",
+  "whatNowIdeas": "Wat dacht je van…",
+  "whatNowMore": "Andere ideeën",
+  "whatNowMinutes": "vanaf {minutes} min"
 }

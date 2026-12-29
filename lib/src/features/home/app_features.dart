@@ -68,6 +68,7 @@ import '../timers/light_clock_screen.dart';
 import '../timers/timers_screen.dart';
 import '../weather/weather_screen.dart';
 import 'wall_panel_screen.dart';
+import 'what_now_screen.dart';
 
 /// Where a feature is listed; those [elsewhere] (in the settings, inside
 /// another screen) are only found by the search.
@@ -109,6 +110,8 @@ bool _connected(AppScope scope) => scope.bridge.isConnected;
 
 /// Every feature, in the order the lists show them.
 final List<AppFeature> appFeatures = [
+  AppFeature('whatNow', FeatureGroup.family, Icons.lightbulb_outline,
+      (l) => l.whatNow, (l) => l.whatNowSubtitle, () => const WhatNowScreen()),
   AppFeature(
       'ritual',
       FeatureGroup.family,

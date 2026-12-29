@@ -171,7 +171,8 @@ enum AppScreen {
   familyQuiz('family-quiz'),
   dreamDiary('dream-diary'),
   soundAlerts('sound-alerts'),
-  familySync('family-sync');
+  familySync('family-sync'),
+  whatNow('what-now');
 
   const AppScreen(this.slug);
 

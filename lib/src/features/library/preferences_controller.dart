@@ -14,6 +14,7 @@ import '../bedtime/ritual.dart';
 import '../fun/countdown.dart';
 import '../house/calendar_lights.dart';
 import '../house/door_rule.dart';
+import '../home/what_now.dart';
 import '../house/home_away.dart';
 import '../music_box/my_tune.dart';
 import '../notifications/notification_lights.dart';
@@ -811,6 +812,16 @@ class PreferencesController extends ChangeNotifier {
     return _changed();
   }
 
+  String? _whatNow;
+
+  /// What was asked last of "What shall we do now?".
+  WhatNowChoice get whatNow => WhatNowChoice.decode(_whatNow);
+
+  Future<void> setWhatNow(WhatNowChoice choice) {
+    _whatNow = choice.encode();
+    return _changed();
+  }
+
   int? _napMinutes;
 
   /// The rest chosen last for the nap light.
@@ -1169,6 +1180,8 @@ class PreferencesController extends ChangeNotifier {
         counting is int && counting > 0 && counting < 10000 ? counting : 0;
     final learn = json['learnLanguage'];
     _learnLanguage = learn is String && learn.length <= 5 ? learn : null;
+    final whatNow = json['whatNow'];
+    _whatNow = whatNow is String && whatNow.length <= 40 ? whatNow : null;
     final nap = json['napMinutes'];
     _napMinutes = nap is int && nap > 0 && nap <= 240 ? nap : null;
     final noise = json['noiseLimit'];
@@ -1672,6 +1685,7 @@ class PreferencesController extends ChangeNotifier {
         'countingBest': _countingBest,
         'learnLanguage': _learnLanguage,
         'napMinutes': _napMinutes,
+        'whatNow': _whatNow,
         'speechVoices': _speechVoices,
         'goalTeam': _goalTeam,
         'toothFairy': _toothFairy,

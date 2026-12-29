@@ -8089,5 +8089,70 @@
         "type": "int"
       }
     }
+  },
+  "whatNow": "What shall we do now?",
+  "@whatNow": {
+    "description": "Feature: it suggests three things to do with the lights"
+  },
+  "whatNowSubtitle": "Three ideas for who is here and the time you have",
+  "@whatNowSubtitle": {
+    "description": "Line under \"What shall we do now?\""
+  },
+  "whatNowWho": "Who is here?",
+  "@whatNowWho": {
+    "description": "Question above the choices of who is in the room"
+  },
+  "whatNowLittle": "Little ones",
+  "@whatNowLittle": {
+    "description": "Choice of who is here: children under about five"
+  },
+  "whatNowKids": "Children",
+  "@whatNowKids": {
+    "description": "Choice of who is here: children"
+  },
+  "whatNowFamily": "The whole family",
+  "@whatNowFamily": {
+    "description": "Choice of who is here: everyone"
+  },
+  "whatNowGrownUps": "Just grown-ups",
+  "@whatNowGrownUps": {
+    "description": "Choice of who is here: adults only"
+  },
+  "whatNowTime": "How much time do you have?",
+  "@whatNowTime": {
+    "description": "Question above the choices of how many minutes"
+  },
+  "whatNowMood": "What do you feel like?",
+  "@whatNowMood": {
+    "description": "Question above the choices of the mood"
+  },
+  "whatNowCalm": "Calm",
+  "@whatNowCalm": {
+    "description": "Choice of mood: something quiet"
+  },
+  "whatNowPlay": "A game",
+  "@whatNowPlay": {
+    "description": "Choice of mood: a game"
+  },
+  "whatNowParty": "A party",
+  "@whatNowParty": {
+    "description": "Choice of mood: a party"
+  },
+  "whatNowIdeas": "How about…",
+  "@whatNowIdeas": {
+    "description": "Title above the three suggestions"
+  },
+  "whatNowMore": "Other ideas",
+  "@whatNowMore": {
+    "description": "Button: suggest three other things"
+  },
+  "whatNowMinutes": "from {minutes} min",
+  "@whatNowMinutes": {
+    "description": "On a suggestion: how long it takes at the least",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   }
 }

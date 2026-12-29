@@ -24,6 +24,7 @@ import 'home_customize_screen.dart';
 import 'home_sky.dart';
 import 'seasons.dart';
 import 'wall_panel_screen.dart';
+import 'what_now_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -40,193 +41,204 @@ class HomeScreen extends StatelessWidget {
       backgroundColor: Look.night,
       body: ListenableBuilder(
         listenable: Listenable.merge([bridge, preferences]),
-        builder: (context, _) => CustomScrollView(
-          slivers: [
-            SliverAppBar(
-              pinned: true,
-              backgroundColor: Look.night,
-              expandedHeight: _skyHeight(context),
-              title: Text(l10n.appTitle),
-              flexibleSpace: FlexibleSpaceBar(
-                background: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    HomeSky(now: now),
-                    _Greeting(hour: now.hour),
-                  ],
-                ),
-              ),
-              actions: [
-                if (context.isWide)
-                  IconButton(
-                    tooltip: l10n.wallPanel,
-                    icon: const Icon(Icons.tablet_outlined),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        fullscreenDialog: true,
-                        builder: (_) => const WallPanelScreen(),
-                      ),
-                    ),
-                  ),
-                IconButton(
-                  tooltip: l10n.searchEverything,
-                  icon: const Icon(Icons.search),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                        builder: (_) =>
-                            const EffectSearchScreen(features: true)),
-                  ),
-                ),
-                IconButton(
-                  tooltip: l10n.settings,
-                  icon: const Icon(Icons.settings_outlined),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                        builder: (_) => const SettingsScreen()),
-                  ),
-                ),
-              ],
-            ),
-            SliverPadding(
-              padding: context.pageInsets(maxWidth: 1000, top: 8),
-              sliver: SliverList.list(
-                children: [
-                  _BridgeBanner(controller: bridge),
-                  if (_nowEntry(l10n, now) case final entry?)
-                    _NowCard(entry: entry),
-                  if (festivalOf(now) case final festival?)
-                    _EffectShelf(
-                      title: switch (festival) {
-                        Festival.diwali => l10n.festivalDiwali,
-                        Festival.hanukkah => l10n.festivalHanukkah,
-                        Festival.lunarNewYear => l10n.festivalLunarNewYear,
-                      },
-                      effectIds: [
-                        for (final e in effectsOfFestival(festival)) e.id
-                      ],
-                    ),
-                  if (seasonOf(now) case final season?)
-                    _EffectShelf(
-                      title: switch (season) {
-                        Season.newYear => l10n.seasonNewYear,
-                        Season.valentine => l10n.seasonValentine,
-                        Season.carnival => l10n.seasonCarnival,
-                        Season.easter => l10n.seasonEaster,
-                        Season.halloween => l10n.seasonHalloween,
-                        Season.christmas => l10n.seasonChristmas,
-                      },
-                      effectIds: [
-                        for (final e in effectsOfSeason(season)) e.id
-                      ],
-                    ),
-                  _EffectShelf(
-                    title: l10n.favorites,
-                    effectIds: preferences.favorites,
-                  ),
-                  _EffectShelf(
-                    title: l10n.recentlyPlayed,
-                    effectIds: preferences.recents,
-                  ),
-                  const SizedBox(height: 12),
-                  _Sections(
+        builder: (context, _) {
+          final askWhat = !preferences.homeHidden.contains('whatNow') &&
+              !preferences.homePinned.contains('whatNow');
+          final above = askWhat && !_hasOwnTime(now);
+          return CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                pinned: true,
+                backgroundColor: Look.night,
+                expandedHeight: _skyHeight(context),
+                title: Text(l10n.appTitle),
+                flexibleSpace: FlexibleSpaceBar(
+                  background: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      _SectionCard(
-                        title: l10n.scenes,
-                        subtitle: l10n.scenesSubtitle,
-                        kind: EffectKind.scene,
-                        motif: LightMotif.aurora,
-                        lights: const [
-                          Color(0xFF2BF0A0),
-                          Color(0xFF3FC8FF),
-                          Color(0xFF9B6BFF)
-                        ],
-                      ),
-                      _SectionCard(
-                        title: l10n.stories,
-                        subtitle: l10n.storiesSubtitle,
-                        kind: EffectKind.story,
-                        motif: LightMotif.castle,
-                        lights: const [
-                          Color(0xFFFF9A5C),
-                          Color(0xFFB36BFF),
-                          Color(0xFFFFD27A)
-                        ],
-                      ),
-                      _SectionCard(
-                        title: l10n.lightShows,
-                        subtitle: l10n.lightShowsSubtitle,
-                        kind: EffectKind.show,
-                        motif: LightMotif.stage,
-                        lights: const [
-                          Color(0xFFFF4FA3),
-                          Color(0xFF35C9FF),
-                          Color(0xFFFFD23F),
-                          Color(0xFF9B6BFF)
-                        ],
-                      ),
-                      _SectionCard(
-                        title: l10n.interactive,
-                        subtitle: l10n.interactiveSubtitle,
-                        kind: EffectKind.interactive,
-                        motif: LightMotif.bars,
-                        lights: const [
-                          Color(0xFFFF5C7A),
-                          Color(0xFFFFB03D),
-                          Color(0xFF3DE0C0),
-                          Color(0xFF4D8BFF)
-                        ],
-                      ),
+                      HomeSky(now: now),
+                      _Greeting(hour: now.hour),
                     ],
                   ),
-                  const SizedBox(height: 24),
-                  _HomeGroup(
-                    title: l10n.homePinned,
-                    features: [
-                      for (final id in preferences.homePinned)
-                        if (AppFeature.byId(id) case final feature?)
-                          if (feature.isAvailable(scope)) feature,
-                    ],
-                  ),
-                  for (final (group, title, color) in [
-                    (
-                      FeatureGroup.family,
-                      l10n.homeFamily,
-                      const Color(0xFFFFA48F)
-                    ),
-                    (FeatureGroup.more, l10n.homeMore, const Color(0xFFC4AEFF)),
-                    (
-                      FeatureGroup.house,
-                      l10n.homeYourHome,
-                      const Color(0xFF7FDCC8)
-                    ),
-                  ])
-                    _HomeGroup(
-                      title: title,
-                      color: color,
-                      features: [
-                        for (final feature in appFeatures)
-                          if (feature.group == group &&
-                              feature.isAvailable(scope) &&
-                              !preferences.homePinned.contains(feature.id) &&
-                              !preferences.homeHidden.contains(feature.id))
-                            feature,
-                      ],
-                    ),
-                  Center(
-                    child: TextButton.icon(
-                      icon: const Icon(Icons.tune),
-                      label: Text(l10n.homeCustomize),
+                ),
+                actions: [
+                  if (context.isWide)
+                    IconButton(
+                      tooltip: l10n.wallPanel,
+                      icon: const Icon(Icons.tablet_outlined),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                            builder: (_) => const HomeCustomizeScreen()),
+                          fullscreenDialog: true,
+                          builder: (_) => const WallPanelScreen(),
+                        ),
                       ),
+                    ),
+                  IconButton(
+                    tooltip: l10n.searchEverything,
+                    icon: const Icon(Icons.search),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                          builder: (_) =>
+                              const EffectSearchScreen(features: true)),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.settings,
+                    icon: const Icon(Icons.settings_outlined),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                          builder: (_) => const SettingsScreen()),
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
+              SliverPadding(
+                padding: context.pageInsets(maxWidth: 1000, top: 8),
+                sliver: SliverList.list(
+                  children: [
+                    _BridgeBanner(controller: bridge),
+                    if (_nowEntry(l10n, now, askWhat: askWhat)
+                        case final entry?)
+                      _NowCard(entry: entry),
+                    if (festivalOf(now) case final festival?)
+                      _EffectShelf(
+                        title: switch (festival) {
+                          Festival.diwali => l10n.festivalDiwali,
+                          Festival.hanukkah => l10n.festivalHanukkah,
+                          Festival.lunarNewYear => l10n.festivalLunarNewYear,
+                        },
+                        effectIds: [
+                          for (final e in effectsOfFestival(festival)) e.id
+                        ],
+                      ),
+                    if (seasonOf(now) case final season?)
+                      _EffectShelf(
+                        title: switch (season) {
+                          Season.newYear => l10n.seasonNewYear,
+                          Season.valentine => l10n.seasonValentine,
+                          Season.carnival => l10n.seasonCarnival,
+                          Season.easter => l10n.seasonEaster,
+                          Season.halloween => l10n.seasonHalloween,
+                          Season.christmas => l10n.seasonChristmas,
+                        },
+                        effectIds: [
+                          for (final e in effectsOfSeason(season)) e.id
+                        ],
+                      ),
+                    _EffectShelf(
+                      title: l10n.favorites,
+                      effectIds: preferences.favorites,
+                    ),
+                    _EffectShelf(
+                      title: l10n.recentlyPlayed,
+                      effectIds: preferences.recents,
+                    ),
+                    const SizedBox(height: 12),
+                    _Sections(
+                      children: [
+                        _SectionCard(
+                          title: l10n.scenes,
+                          subtitle: l10n.scenesSubtitle,
+                          kind: EffectKind.scene,
+                          motif: LightMotif.aurora,
+                          lights: const [
+                            Color(0xFF2BF0A0),
+                            Color(0xFF3FC8FF),
+                            Color(0xFF9B6BFF)
+                          ],
+                        ),
+                        _SectionCard(
+                          title: l10n.stories,
+                          subtitle: l10n.storiesSubtitle,
+                          kind: EffectKind.story,
+                          motif: LightMotif.castle,
+                          lights: const [
+                            Color(0xFFFF9A5C),
+                            Color(0xFFB36BFF),
+                            Color(0xFFFFD27A)
+                          ],
+                        ),
+                        _SectionCard(
+                          title: l10n.lightShows,
+                          subtitle: l10n.lightShowsSubtitle,
+                          kind: EffectKind.show,
+                          motif: LightMotif.stage,
+                          lights: const [
+                            Color(0xFFFF4FA3),
+                            Color(0xFF35C9FF),
+                            Color(0xFFFFD23F),
+                            Color(0xFF9B6BFF)
+                          ],
+                        ),
+                        _SectionCard(
+                          title: l10n.interactive,
+                          subtitle: l10n.interactiveSubtitle,
+                          kind: EffectKind.interactive,
+                          motif: LightMotif.bars,
+                          lights: const [
+                            Color(0xFFFF5C7A),
+                            Color(0xFFFFB03D),
+                            Color(0xFF3DE0C0),
+                            Color(0xFF4D8BFF)
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    _HomeGroup(
+                      title: l10n.homePinned,
+                      features: [
+                        for (final id in preferences.homePinned)
+                          if (AppFeature.byId(id) case final feature?)
+                            if (feature.isAvailable(scope)) feature,
+                      ],
+                    ),
+                    for (final (group, title, color) in [
+                      (
+                        FeatureGroup.family,
+                        l10n.homeFamily,
+                        const Color(0xFFFFA48F)
+                      ),
+                      (
+                        FeatureGroup.more,
+                        l10n.homeMore,
+                        const Color(0xFFC4AEFF)
+                      ),
+                      (
+                        FeatureGroup.house,
+                        l10n.homeYourHome,
+                        const Color(0xFF7FDCC8)
+                      ),
+                    ])
+                      _HomeGroup(
+                        title: title,
+                        color: color,
+                        features: [
+                          for (final feature in appFeatures)
+                            if (feature.group == group &&
+                                feature.isAvailable(scope) &&
+                                !preferences.homePinned.contains(feature.id) &&
+                                !preferences.homeHidden.contains(feature.id) &&
+                                !(above && feature.id == 'whatNow'))
+                              feature,
+                        ],
+                      ),
+                    Center(
+                      child: TextButton.icon(
+                        icon: const Icon(Icons.tune),
+                        label: Text(l10n.homeCustomize),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                              builder: (_) => const HomeCustomizeScreen()),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -277,8 +289,10 @@ class _Greeting extends StatelessWidget {
 }
 
 /// What fits the time of day: the morning routine from 6 to 10, the
-/// bedtime ritual from half past six to ten in the evening.
-_HomeEntry? _nowEntry(AppLocalizations l10n, DateTime now) {
+/// bedtime ritual from half past six to ten in the evening; at any other
+/// time, three ideas to choose from, if [askWhat].
+_HomeEntry? _nowEntry(AppLocalizations l10n, DateTime now,
+    {required bool askWhat}) {
   final minutes = now.hour * 60 + now.minute;
   if (minutes >= 6 * 60 && minutes < 10 * 60) {
     return _HomeEntry(
@@ -296,7 +310,21 @@ _HomeEntry? _nowEntry(AppLocalizations l10n, DateTime now) {
       () => const BedtimeRitualScreen(),
     );
   }
-  return null;
+  return askWhat
+      ? _HomeEntry(
+          Icons.lightbulb_outline,
+          l10n.whatNow,
+          l10n.whatNowSubtitle,
+          () => const WhatNowScreen(),
+        )
+      : null;
+}
+
+/// Whether the hour has something of its own to suggest.
+bool _hasOwnTime(DateTime now) {
+  final minutes = now.hour * 60 + now.minute;
+  return (minutes >= 6 * 60 && minutes < 10 * 60) ||
+      (minutes >= 18 * 60 + 30 && minutes < 22 * 60);
 }
 
 /// The one thing suggested for now, at the top of the home.

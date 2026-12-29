@@ -23,6 +23,7 @@ import '../fun/noise_light_screen.dart';
 import '../fun/family_quiz_screen.dart';
 import '../fun/simon_screen.dart';
 import '../fun/treasure_hunt_screen.dart';
+import '../home/what_now_screen.dart';
 import '../learn/colour_mixing_screen.dart';
 import '../learn/farm_screen.dart';
 import '../music/sing_colour_screen.dart';
@@ -76,6 +77,7 @@ Widget screenOf(AppScreen screen) => switch (screen) {
       AppScreen.soundAlerts => const SoundAlertsScreen(),
       AppScreen.familySync => const FamilySyncScreen(),
       AppScreen.noise => const NoiseLightScreen(),
+      AppScreen.whatNow => const WhatNowScreen(),
     };
 
 /// The route name of [screen], to tell when it is on top already.

@@ -181,6 +181,50 @@ const Map<String, FeatureArt> featureArt = {
     motif: LightMotif.pillow,
     lights: [Color(0xFFB98CFF), Color(0xFFFF9AD5), Color(0xFFFFE08A)],
   ),
+  'whatNow': (
+    motif: LightMotif.lanterns,
+    lights: [Color(0xFFFFC26B), Color(0xFFFF7A9A), Color(0xFF6FD3FF)],
+  ),
+  'breathe': (
+    motif: LightMotif.sea,
+    lights: [Color(0xFF5FD4E8), Color(0xFF3C7BFF)],
+  ),
+  'moon': (
+    motif: LightMotif.window,
+    lights: [Color(0xFFCFDCFF), Color(0xFF3D55B8)],
+  ),
+  'feelings': (
+    motif: LightMotif.hearts,
+    lights: [Color(0xFFFF8FB0), Color(0xFFFFD36B)],
+  ),
+  'lullabies': (
+    motif: LightMotif.sheep,
+    lights: [Color(0xFFB9C8FF), Color(0xFFFFD98A)],
+  ),
+  'storyMaker': (
+    motif: LightMotif.castle,
+    lights: [Color(0xFFFF9A5C), Color(0xFFB36BFF), Color(0xFFFFD27A)],
+  ),
+  'dreamDiary': (
+    motif: LightMotif.space,
+    lights: [Color(0xFFB98CFF), Color(0xFF6FD3FF)],
+  ),
+  'ritual': (
+    motif: LightMotif.village,
+    lights: [Color(0xFFFFC26B), Color(0xFF6A7BFF)],
+  ),
+  'napLight': (
+    motif: LightMotif.hills,
+    lights: [Color(0xFFFFB45C), Color(0xFF7FE0A0)],
+  ),
+  'lightBoard': (
+    motif: LightMotif.crayons,
+    lights: [Color(0xFFFF6FA8), Color(0xFFFFC53D), Color(0xFF4DB4FF)],
+  ),
+  'cinema': (
+    motif: LightMotif.screen,
+    lights: [Color(0xFF6FA8FF), Color(0xFFFF7A6B)],
+  ),
   'morse': (
     motif: LightMotif.lighthouse,
     lights: [Color(0xFFFFD98A), Color(0xFF5C8DFF)],

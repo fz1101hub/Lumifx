@@ -1896,5 +1896,20 @@
   "homeAfternoon": "Bon après-midi",
   "homeEvening": "Bonsoir",
   "homeNight": "Bonne nuit",
-  "adventNights": "{count, plural, =1{1 nuit avant Noël} other{{count} nuits avant Noël}}"
+  "adventNights": "{count, plural, =1{1 nuit avant Noël} other{{count} nuits avant Noël}}",
+  "whatNow": "On fait quoi maintenant ?",
+  "whatNowSubtitle": "Trois idées selon qui est là et le temps que vous avez",
+  "whatNowWho": "Qui est là ?",
+  "whatNowLittle": "Les tout-petits",
+  "whatNowKids": "Les enfants",
+  "whatNowFamily": "Toute la famille",
+  "whatNowGrownUps": "Rien que les grands",
+  "whatNowTime": "Combien de temps avez-vous ?",
+  "whatNowMood": "De quoi avez-vous envie ?",
+  "whatNowCalm": "Du calme",
+  "whatNowPlay": "Un jeu",
+  "whatNowParty": "La fête",
+  "whatNowIdeas": "Et si vous essayiez…",
+  "whatNowMore": "D'autres idées",
+  "whatNowMinutes": "dès {minutes} min"
 }

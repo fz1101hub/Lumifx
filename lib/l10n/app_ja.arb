@@ -1896,5 +1896,20 @@
   "homeAfternoon": "こんにちは",
   "homeEvening": "こんばんは",
   "homeNight": "おやすみなさい",
-  "adventNights": "{count, plural, other{クリスマスまであと{count}日}}"
+  "adventNights": "{count, plural, other{クリスマスまであと{count}日}}",
+  "whatNow": "いま何する？",
+  "whatNowSubtitle": "いる人と時間に合わせて３つご提案",
+  "whatNowWho": "だれがいる？",
+  "whatNowLittle": "小さい子",
+  "whatNowKids": "子ども",
+  "whatNowFamily": "家族みんな",
+  "whatNowGrownUps": "大人だけ",
+  "whatNowTime": "時間はどのくらい？",
+  "whatNowMood": "どんな気分？",
+  "whatNowCalm": "のんびり",
+  "whatNowPlay": "あそび",
+  "whatNowParty": "パーティー",
+  "whatNowIdeas": "こんなのはどう？",
+  "whatNowMore": "ほかのアイデア",
+  "whatNowMinutes": "{minutes}分から"
 }
