@@ -27,6 +27,7 @@ typedef DatagramTransportFactory = Future<DatagramTransport> Function(
 class EntertainmentSession {
   EntertainmentSession._(
     this._client,
+    this._us,
     this.area,
     this._dtls, {
     required Duration statusInterval,
@@ -60,25 +61,58 @@ class EntertainmentSession {
       throw const EmptyEntertainmentAreaException();
     }
 
-    final identity =
-        await client.fetchApplicationId() ?? credentials.applicationKey;
+    final us = await client.fetchApplicationId();
+    // Starting would not take it from another app, and nobody would answer.
+    if (await _isOthers(client, us, area.id)) {
+      throw const EntertainmentInUseException();
+    }
     await client.startEntertainment(area.id);
     try {
       final dtls = await DtlsPskClient.connect(
         transport: await transportFactory(
             credentials.bridge.host, hueEntertainmentPort),
-        identity: utf8.encode(identity),
+        identity: utf8.encode(us ?? credentials.applicationKey),
         psk: psk,
       );
-      return EntertainmentSession._(client, area, dtls,
+      return EntertainmentSession._(client, us, area, dtls,
           statusInterval: statusInterval);
     } on Object {
-      await client.stopEntertainment(area.id).catchError((Object _) {});
+      await _release(client, us, area.id);
       rethrow;
     }
   }
 
+  /// Whether another app streams to the area now; false when it cannot be
+  /// told. [us] is this app's id on the bridge.
+  static Future<bool> _isOthers(
+      HueBridgeClient client, String? us, String areaId) async {
+    try {
+      final now = await client.fetchEntertainmentStatus(areaId);
+      return now.active == true &&
+          us != null &&
+          now.streamer != null &&
+          now.streamer != us;
+    } on HueException {
+      return false;
+    }
+  }
+
+  /// Frees the area, unless another app has taken it meanwhile.
+  static Future<void> _release(
+      HueBridgeClient client, String? us, String areaId) async {
+    try {
+      if (!await _isOthers(client, us, areaId)) {
+        await client.stopEntertainment(areaId);
+      }
+    } on Object {
+      // The bridge also stops the stream by itself after a timeout.
+    }
+  }
+
   final HueBridgeClient _client;
+
+  /// This app's id on the bridge, if it told.
+  final String? _us;
   final HueEntertainmentArea area;
   final DtlsPskClient _dtls;
   final _done = Completer<void>();
@@ -100,8 +134,9 @@ class EntertainmentSession {
     }
     _checkingStatus = true;
     try {
-      final active = await _client.isEntertainmentActive(area.id);
-      if (active == false && !_closed) {
+      final now = await _client.fetchEntertainmentStatus(area.id);
+      final taken = _us != null && now.streamer != null && now.streamer != _us;
+      if ((now.active == false || taken) && !_closed) {
         _end(const EntertainmentStoppedException());
       }
     } on Object {
@@ -148,11 +183,7 @@ class EntertainmentSession {
     _statusTimer?.cancel();
     await _dtls.close();
     _end(null);
-    try {
-      await _client.stopEntertainment(area.id);
-    } on Object {
-      // The bridge also stops the stream by itself after a timeout.
-    }
+    await _release(_client, _us, area.id);
   }
 
   /// Decodes a hex string, or returns null when it is not one.

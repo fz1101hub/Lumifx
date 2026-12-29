@@ -29,6 +29,15 @@ class _Fixed implements BridgeDiscovery {
   }
 }
 
+class _Slow implements BridgeDiscovery {
+  _Slow(this.found);
+
+  final Stream<HueBridgeInfo> found;
+
+  @override
+  Stream<HueBridgeInfo> discover({Duration timeout = Duration.zero}) => found;
+}
+
 const _a = HueBridgeInfo(id: '001788fffe000001', host: '10.0.0.1');
 
 void main() {
@@ -62,5 +71,31 @@ void main() {
           )),
     );
     expect(await discovery.discover().toList(), [_a]);
+  });
+
+  test('what the bridge says of itself comes before an old address', () async {
+    const moved = HueBridgeInfo(id: '001788fffe000001', host: '10.0.0.9');
+    final found = <String>[];
+    // The cloud answers first, with last week's address.
+    final itself = StreamController<HueBridgeInfo>();
+    final subscription = CompositeBridgeDiscovery([
+      _Slow(itself.stream),
+      _Fixed([_a, _a]),
+    ]).discover().listen((bridge) => found.add(bridge.host));
+    await pumpEventQueue();
+    expect(found, ['10.0.0.1']);
+    itself
+      ..add(moved)
+      ..add(moved);
+    await pumpEventQueue();
+    expect(found, ['10.0.0.1', '10.0.0.9']);
+    await subscription.cancel();
+
+    final other = await CompositeBridgeDiscovery([
+      _Slow(Stream.value(moved)),
+      _Slow(Stream.fromFuture(
+          Future.delayed(const Duration(milliseconds: 10), () => _a))),
+    ]).discover().toList();
+    expect(other, [moved]);
   });
 }

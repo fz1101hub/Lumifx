@@ -25,6 +25,9 @@ class _FakeBridge {
 
   final int pressAfter;
   int pairAttempts = 0;
+
+  /// The attempts whose answer never comes.
+  Set<int> lost = {};
   bool reachable = true;
 
   http.Client get client => MockClient((request) async {
@@ -32,7 +35,10 @@ class _FakeBridge {
           throw http.ClientException('unreachable');
         }
         if (request.url.path == '/api' && request.method == 'POST') {
-          if (pairAttempts++ < pressAfter) {
+          if (lost.contains(++pairAttempts)) {
+            throw http.ClientException('lost');
+          }
+          if (pairAttempts <= pressAfter) {
             return _json([
               {
                 'error': {
@@ -118,6 +124,23 @@ void main() {
     expect(saved?.applicationKey, 'key-1');
     expect(saved?.clientKey, 'psk');
     expect(saved?.bridge, _bridge);
+  });
+
+  test('an answer lost on the way does not end the pairing', () async {
+    final fake = _FakeBridge(pressAfter: 3)..lost = {1, 2};
+    final controller = _controller(fake, InMemoryCredentialStore());
+    await controller.initialize();
+    expect(
+        await controller.pair(_bridge,
+            interval: const Duration(milliseconds: 1)),
+        isTrue);
+
+    final gone = _controller(_FakeBridge(pressAfter: 0)..lost = {1, 2, 3},
+        InMemoryCredentialStore());
+    await gone.initialize();
+    expect(await gone.pair(_bridge, interval: const Duration(milliseconds: 1)),
+        isFalse);
+    expect(gone.problem, BridgeProblem.unreachable);
   });
 
   test('gives up when the button is never pressed', () async {
@@ -210,6 +233,7 @@ void main() {
       store: store,
       discovery: _ListDiscovery([
         const HueBridgeInfo(id: 'ffffffffffffffff', host: '10.0.0.3'),
+        _bridge, // an old answer, before the good one
         movedBridge,
       ]),
       clientFactory: (pin, key) {

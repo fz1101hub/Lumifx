@@ -82,8 +82,10 @@ class CloudBridgeDiscovery implements BridgeDiscovery {
   }
 }
 
-/// Runs several discovery strategies at once, keeping the first result for
-/// each bridge id.
+/// Runs several discovery strategies at once, the most trusted first: what
+/// one of them says of a bridge gives way to what one before it says. The
+/// cloud may still have the address the bridge had last week, and answer
+/// before the bridge itself does.
 class CompositeBridgeDiscovery implements BridgeDiscovery {
   const CompositeBridgeDiscovery(this.strategies);
 
@@ -93,7 +95,7 @@ class CompositeBridgeDiscovery implements BridgeDiscovery {
   Stream<HueBridgeInfo> discover({
     Duration timeout = const Duration(seconds: 5),
   }) {
-    final seen = <String>{};
+    final seen = <String, ({int rank, String host})>{};
     final subscriptions = <StreamSubscription<HueBridgeInfo>>[];
     late final StreamController<HueBridgeInfo> controller;
     var pending = strategies.length;
@@ -115,7 +117,7 @@ class CompositeBridgeDiscovery implements BridgeDiscovery {
     if (pending == 0) {
       controller.close();
     }
-    for (final strategy in strategies) {
+    for (final (rank, strategy) in strategies.indexed) {
       final Stream<HueBridgeInfo> stream;
       try {
         stream = strategy.discover(timeout: timeout);
@@ -125,9 +127,14 @@ class CompositeBridgeDiscovery implements BridgeDiscovery {
       }
       subscriptions.add(stream.listen(
         (bridge) {
-          if (seen.add(bridge.id) && !controller.isClosed) {
-            controller.add(bridge);
+          final known = seen[bridge.id];
+          if (controller.isClosed ||
+              known != null &&
+                  (known.rank < rank || known.host == bridge.host)) {
+            return;
           }
+          seen[bridge.id] = (rank: rank, host: bridge.host);
+          controller.add(bridge);
         },
         onError: (Object _) {},
         onDone: done,

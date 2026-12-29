@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -109,6 +110,72 @@ void main() {
     );
     final events = await client.buttonEvents().toList();
     expect(events.map((e) => e.event), ['initial_press', 'short_release']);
+  });
+
+  test('a connection gone silent is replaced by a new one', () {
+    fakeAsync((time) {
+      final open = <StreamController<List<int>>>[];
+      var here = true;
+      final client = HueBridgeClient(
+        host: '10.0.0.5',
+        applicationKey: 'key',
+        client: MockClient.streaming((request, _) async {
+          if (!here) {
+            throw http.ClientException('no route');
+          }
+          if (request.url.path == '/eventstream/clip/v2') {
+            open.add(StreamController());
+            return http.StreamedResponse(open.last.stream, 200);
+          }
+          return http.StreamedResponse(
+              Stream.value(utf8.encode(jsonEncode({
+                'data': [
+                  {
+                    'id': 'c1',
+                    'contact_report': {'state': 'no_contact'},
+                  },
+                ],
+              }))),
+              200);
+        }),
+      );
+      final presses = <String>[];
+      final doors = <(String, bool)>[];
+      Object? error;
+      final buttons = client.buttonEvents().listen((e) => presses.add(e.event),
+          onError: (Object e) => error = e);
+      final contacts = client.contactEvents().listen(
+          (e) => doors.add((e.sensorId, e.isOpen)),
+          onError: (Object _) {});
+      time.flushMicrotasks();
+      expect(open, hasLength(1), reason: 'one for all who listen');
+
+      // As long as the bridge speaks, the connection stays.
+      for (var i = 0; i < 5; i++) {
+        time.elapse(const Duration(seconds: 90));
+        open.last.add(utf8.encode('data: ${_press('b1', 'long_press')}\n\n'));
+        time.flushMicrotasks();
+      }
+      expect(open, hasLength(1));
+      expect(presses, hasLength(5));
+
+      time.elapse(const Duration(minutes: 3));
+      expect(open, hasLength(2));
+      expect(open.first.hasListener, isFalse);
+      expect(doors, [('c1', true)], reason: 'what was missed is asked');
+      open.last.add(utf8.encode('data: ${_press('b1', 'short_release')}\n\n'));
+      time.flushMicrotasks();
+      expect(presses.last, 'short_release');
+
+      here = false;
+      time.elapse(const Duration(minutes: 3));
+      expect(error, isA<http.ClientException>());
+      expect(open.last.hasListener, isFalse);
+      unawaited(buttons.cancel());
+      unawaited(contacts.cancel());
+      time.flushMicrotasks();
+      expect(time.pendingTimers, isEmpty);
+    });
   });
 
   group('listener', () {

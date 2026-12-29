@@ -34,6 +34,7 @@ void main() {
   usePhoneWindow();
   testWidgets('creates an entertainment area from settings', (tester) async {
     final requests = <http.Request>[];
+    var made = false;
     final bridge = BridgeController(
       store: InMemoryCredentialStore(
         const HueCredentials(
@@ -48,6 +49,7 @@ void main() {
         client: MockClient((request) async {
           requests.add(request);
           if (request.method == 'POST') {
+            made = true;
             return _json({
               'data': [
                 {'rid': 'new-area', 'rtype': 'entertainment_configuration'},
@@ -63,6 +65,32 @@ void main() {
                   _light('l3', 'd3', 'Bridge plug'),
                 ],
               });
+            case '/clip/v2/resource/entertainment_configuration':
+              return _json({
+                'data': [
+                  if (made)
+                    {
+                      'id': 'tv-area',
+                      'metadata': {'name': 'TV'},
+                      'configuration_type': 'screen',
+                      'status': 'inactive',
+                      'locations': {
+                        'service_locations': [
+                          {
+                            'service': {'rid': 'e2', 'rtype': 'entertainment'},
+                            'position': {'x': 0, 'y': 0.8, 'z': 0},
+                            'positions': [
+                              {'x': -0.6, 'y': 0.8, 'z': 0},
+                              {'x': 0.6, 'y': 0.8, 'z': -0.4},
+                            ],
+                            'equalization_factor': 0.7,
+                          },
+                        ],
+                      },
+                      'channels': <Object>[],
+                    },
+                ],
+              });
             case '/clip/v2/resource/entertainment':
               return _json({
                 'data': [
@@ -76,7 +104,14 @@ void main() {
                     'owner': {'rid': 'd2', 'rtype': 'device'},
                     'renderer': true,
                     'renderer_reference': {'rid': 'l2', 'rtype': 'light'},
-                    'max_streams': 3,
+                    'max_streams': 1,
+                    'segments': {
+                      'configurable': false,
+                      'max_segments': 10,
+                      'segments': [
+                        for (var i = 0; i < 3; i++) {'start': i, 'length': 1},
+                      ],
+                    },
                   },
                   {
                     'id': 'e3',
@@ -157,10 +192,59 @@ void main() {
         (locations[0]['positions']! as List).cast<Map<String, Object?>>();
     expect(lampPositions.single['x'], -1.0);
     expect(lampPositions.single['y'], -1.0);
-    // A gradient light gets one position per segment.
-    expect(locations[1]['positions'], hasLength(3));
+    // A gradient light has its two ends: the bridge takes no more.
+    final ends =
+        (locations[1]['positions']! as List).cast<Map<String, Object?>>();
+    expect(ends, hasLength(2));
+    expect(ends[0]['x'], isNot(ends[1]['x']));
 
     // Back on the list after saving.
     expect(find.text('New area'), findsOneWidget);
+    requests.clear();
+
+    // An area made in the Hue app keeps what this one knows nothing of.
+    await tester.tap(find.text('TV'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byType(TextField), 'The television in the living room upstairs');
+    await tester.pump();
+    Future<Map<String, Object?>> save() async {
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Save'));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pumpAndSettle();
+      final put = requests.singleWhere((r) => r.method == 'PUT');
+      requests.clear();
+      return jsonDecode(put.body) as Map<String, Object?>;
+    }
+
+    final renamed = await save();
+    expect((renamed['metadata']! as Map)['name'], hasLength(32));
+    expect((renamed['locations']! as Map)['service_locations'], [
+      {
+        'service': {'rid': 'e2', 'rtype': 'entertainment'},
+        'positions': [
+          {'x': -0.6, 'y': 0.8, 'z': 0.0},
+          {'x': 0.6, 'y': 0.8, 'z': -0.4},
+        ],
+        'equalization_factor': 0.7,
+      },
+    ]);
+
+    // Dragged into a corner the ends move together, and stay apart.
+    await tester.tap(find.text('TV'));
+    await tester.pumpAndSettle();
+    await tester.drag(
+        find.byKey(const ValueKey('placement-e2')), const Offset(-2000, 2000));
+    await tester.pumpAndSettle();
+    final moved = await save();
+    final placed = ((moved['locations']! as Map)['service_locations']! as List)
+        .cast<Map<String, Object?>>()
+        .single;
+    expect(placed['positions'], [
+      {'x': -1.0, 'y': -1.0, 'z': 0.0},
+      {'x': 0.2, 'y': -1.0, 'z': -0.4},
+    ]);
   });
 }

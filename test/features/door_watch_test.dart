@@ -188,6 +188,15 @@ void main() {
     final told = <String>[];
     var connections = 0;
 
+    /// A test that stops listening at its end: a connection that is
+    /// listened to has a timer of its own.
+    void testDoors(String name, Future<void> Function(WidgetTester) body) =>
+        testWidgets(name, (tester) async {
+          await body(tester);
+          watch.pause();
+          await tester.pump();
+        });
+
     /// Time goes by, for the timers and the clock alike.
     Future<void> wait(WidgetTester tester, Duration time) async {
       elapsed += time;
@@ -272,7 +281,7 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('a dark room lights up as its door opens, in the evening',
+    testDoors('a dark room lights up as its door opens, in the evening',
         (tester) async {
       await open(tester, rules: {'c1': const DoorRule(welcome: 'r1')});
       expect(watch.doors.map((d) => d.name), ['Front door', 'Window']);
@@ -287,7 +296,7 @@ void main() {
       expect(sent, hasLength(1));
     });
 
-    testWidgets('not at noon, nor when a lamp is already on', (tester) async {
+    testDoors('not at noon, nor when a lamp is already on', (tester) async {
       await open(tester,
           at: DateTime(2026, 6, 15, 12),
           rules: {'c1': const DoorRule(welcome: 'r1')});
@@ -295,14 +304,14 @@ void main() {
       expect(sent, isEmpty);
     });
 
-    testWidgets('a lit room is left as it is', (tester) async {
+    testDoors('a lit room is left as it is', (tester) async {
       await open(tester,
           lit: true, rules: {'c1': const DoorRule(welcome: 'r1')});
       await change(tester, 'c1', open: true);
       expect(sent, isEmpty);
     });
 
-    testWidgets('a window left open is told of once, by the lamps that are on',
+    testDoors('a window left open is told of once, by the lamps that are on',
         (tester) async {
       await open(tester, lit: true, windowOpen: true, rules: {
         'c2': const DoorRule(warnAfter: Duration(minutes: 10)),
@@ -330,7 +339,7 @@ void main() {
       expect(told, ['Window', 'Window']);
     });
 
-    testWidgets('in the dark no lamp tells of it: someone may be asleep',
+    testDoors('in the dark no lamp tells of it: someone may be asleep',
         (tester) async {
       await open(tester, windowOpen: true, rules: {
         'c2': const DoorRule(warnAfter: Duration(minutes: 10)),
@@ -340,7 +349,7 @@ void main() {
       expect(sent, isEmpty);
     });
 
-    testWidgets('nobody asks the bridge when nothing is to be done',
+    testDoors('nobody asks the bridge when nothing is to be done',
         (tester) async {
       await open(tester);
       expect(connections, 0);
@@ -355,7 +364,7 @@ void main() {
       expect(events.hasListener, isFalse);
     });
 
-    testWidgets('cut off, it connects again and asks what is open',
+    testDoors('cut off, it connects again and asks what is open',
         (tester) async {
       await open(tester, rules: {'c1': const DoorRule(welcome: 'r1')});
       expect(connections, 1);

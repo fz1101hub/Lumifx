@@ -107,6 +107,7 @@
   "errorNoResponse": "de Bridge reageerde niet.",
   "errorGeneric": "er ging iets mis.",
   "errorStreamTakenOver": "De Bridge heeft de stream gestopt (misschien heeft een andere app de ruimte overgenomen).",
+  "errorAreaInUse": "Een andere app streamt al naar deze ruimte. Stop die eerst daar en probeer het dan opnieuw.",
   "errorStreamingKeyRejected": "De Bridge heeft de streamingsleutel niet geaccepteerd. Probeer het opnieuw; blijft het mislukken, vergeet dan de Bridge en koppel opnieuw.",
   "errorStreamingNoAnswer": "De Bridge reageerde niet op de start van de streaming.",
   "errorStreamingVerification": "Het antwoord van de Bridge kon niet worden geverifieerd. Probeer het opnieuw; blijft het mislukken, vergeet dan de Bridge en koppel opnieuw.",

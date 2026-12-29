@@ -259,13 +259,19 @@ Future<BridgeController> _demoBridge(WidgetTester tester) async {
         },
       };
   Map<String, Object> entertainment(String id, String device, String light,
-          {int streams = 1}) =>
+          {int segments = 1}) =>
       {
         'id': id,
         'owner': {'rid': device, 'rtype': 'device'},
         'renderer': true,
         'renderer_reference': {'rid': light, 'rtype': 'light'},
-        'max_streams': streams,
+        'segments': {
+          'configurable': false,
+          'max_segments': 10,
+          'segments': [
+            for (var i = 0; i < segments; i++) {'start': i, 'length': 1},
+          ],
+        },
       };
   Map<String, Object> scene(String id, String name, String group,
           {bool active = false}) =>
@@ -358,7 +364,7 @@ Future<BridgeController> _demoBridge(WidgetTester tester) async {
                 entertainment('e1', 'd1', 'l1'),
                 entertainment('e2', 'd2', 'l2'),
                 entertainment('e3', 'd3', 'l3'),
-                entertainment('e4', 'd4', 'l4', streams: 3),
+                entertainment('e4', 'd4', 'l4', segments: 3),
               ],
             });
           case '/clip/v2/resource/entertainment_configuration':

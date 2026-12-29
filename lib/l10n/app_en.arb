@@ -214,6 +214,7 @@
   "errorNoResponse": "the bridge did not respond.",
   "errorGeneric": "something went wrong.",
   "errorStreamTakenOver": "The bridge stopped the stream (another app may have taken over the area).",
+  "errorAreaInUse": "Another app is already streaming to this area. Stop it there first, then try again.",
   "errorStreamingKeyRejected": "The bridge did not accept the streaming key. Try again; if it keeps failing, forget the bridge and pair again.",
   "errorStreamingNoAnswer": "The bridge did not answer the streaming handshake.",
   "errorStreamingVerification": "The bridge's reply could not be verified. Try again; if it keeps failing, forget the bridge and pair again.",

@@ -41,7 +41,15 @@ class _BridgeSetupScreenState extends State<BridgeSetupScreen> {
       _searching = true;
     });
     _search = AppScope.of(context).discovery.discover().listen(
-      (bridge) => setState(() => _bridges.add(bridge)),
+      (bridge) => setState(() {
+        // Found again at a better address: in the place of the other.
+        final at = _bridges.indexWhere((b) => b.id == bridge.id);
+        if (at < 0) {
+          _bridges.add(bridge);
+        } else {
+          _bridges[at] = bridge;
+        }
+      }),
       onDone: () {
         if (mounted) {
           setState(() => _searching = false);

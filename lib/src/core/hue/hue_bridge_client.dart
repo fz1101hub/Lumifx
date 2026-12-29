@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:http/http.dart' as http;
 
@@ -196,7 +197,8 @@ class HueBridgeClient {
             _ => lightsByDevice[_map(json['owner'])['rid']] ?? const [],
           },
           isRenderer: json['renderer'] as bool? ?? true,
-          maxStreams: (json['max_streams'] as num?)?.toInt() ?? 1,
+          segments:
+              math.max(1, _list(_map(json['segments'])['segments']).length),
         ),
     ];
     final lightsByEntertainment = {
@@ -223,6 +225,7 @@ class HueBridgeClient {
                     : [location['position']])
                   HuePosition.fromJson(position),
               ],
+              equalizationFactor: location['equalization_factor'] as num?,
             ),
         ],
         channels: [
@@ -357,8 +360,20 @@ class HueBridgeClient {
     ];
   }
 
-  /// Doors and windows opening and closing, while listened to.
-  Stream<HueContactEvent> contactEvents() => _events().expand(contactEventsOf);
+  /// Doors and windows opening and closing, while listened to. After a
+  /// break in the connection it says how they all are.
+  Stream<HueContactEvent> contactEvents() =>
+      _events().asyncExpand((data) async* {
+        if (data != _renewed) {
+          yield* Stream.fromIterable(contactEventsOf(data));
+          return;
+        }
+        for (final door in await fetchContactSensors()) {
+          if (door.isOpen case final open?) {
+            yield HueContactEvent(sensorId: door.id, isOpen: open);
+          }
+        }
+      });
 
   /// Someone going by, while listened to: motion on a motion sensor, or a
   /// door with a contact sensor opening.
@@ -370,6 +385,14 @@ class HueBridgeClient {
 
   StreamController<String>? _live;
 
+  /// The bridge says nothing while nothing changes, and nobody says so when
+  /// the connection is gone (a power cut, the Wi-Fi lost): after this long
+  /// without a word a new one takes its place.
+  static const _silence = Duration(minutes: 2);
+
+  /// Told in the place of an event when that has happened.
+  static const _renewed = '[]';
+
   /// The `data:` lines of the bridge's event stream: one connection for all
   /// who listen, since a bridge holds only a few, closed as the last one
   /// stops. (Not an `async*`: that would close only at the next event.)
@@ -378,12 +401,14 @@ class HueBridgeClient {
       return live.stream;
     }
     StreamSubscription<String>? source;
+    Timer? silent;
     var wanted = false;
     late final StreamController<String> live;
     void over([Object? error, StackTrace? stack]) {
       if (identical(_live, live)) {
         _live = null;
       }
+      silent?.cancel();
       // Whoever listened may be gone before the connection was made.
       if (error != null && !live.isClosed) {
         live.addError(error, stack);
@@ -392,13 +417,21 @@ class HueBridgeClient {
       unawaited(live.close());
     }
 
-    Future<void> connect() async {
+    late final Future<void> Function() connect;
+    void waitForMore() {
+      silent?.cancel();
+      silent = Timer(_silence, () => unawaited(connect()));
+    }
+
+    connect = () async {
+      final before = source;
       try {
         final lines = (await _openEvents())
             .transform(utf8.decoder)
             .transform(const LineSplitter())
             .listen(
           (line) {
+            waitForMore();
             if (line.startsWith('data:')) {
               live.add(line.substring(5).trim());
             }
@@ -406,14 +439,20 @@ class HueBridgeClient {
           onError: over,
           onDone: over,
         );
-        source = lines;
-        if (!wanted) {
+        if (!wanted || live.isClosed) {
           await lines.cancel();
+          return;
+        }
+        source = lines;
+        waitForMore();
+        if (before != null) {
+          unawaited(before.cancel());
+          live.add(_renewed);
         }
       } on Object catch (error, stack) {
         over(error, stack);
       }
-    }
+    };
 
     live = StreamController<String>.broadcast(
       onListen: () {
@@ -943,7 +982,7 @@ class HueBridgeClient {
           headers: {..._headers, 'content-type': 'application/json'},
           body: jsonEncode({
             'type': 'entertainment_configuration',
-            ...draft.toJson(),
+            ..._areaBody(draft),
           }),
         )
         .timeout(_timeout);
@@ -960,7 +999,12 @@ class HueBridgeClient {
     String areaId,
     HueEntertainmentAreaDraft draft,
   ) =>
-      _put('entertainment_configuration/$areaId', draft.toJson());
+      _put('entertainment_configuration/$areaId', _areaBody(draft));
+
+  static Map<String, Object> _areaBody(HueEntertainmentAreaDraft draft) => {
+        ...draft.toJson(),
+        'metadata': {'name': _clipName(draft.name)},
+      };
 
   Future<void> deleteEntertainmentArea(String areaId) async {
     final response = await _client
@@ -985,9 +1029,10 @@ class HueBridgeClient {
     return response.headers['hue-application-id'];
   }
 
-  /// Whether the bridge still reports [areaId] as streaming: null when it
-  /// cannot tell (missing area, no status field).
-  Future<bool?> isEntertainmentActive(String areaId) async {
+  /// Whether [areaId] is being streamed to, and by which application (see
+  /// [fetchApplicationId]); null for what the bridge does not say.
+  Future<({bool? active, String? streamer})> fetchEntertainmentStatus(
+      String areaId) async {
     final response = await _client
         .get(
           Uri.https(
@@ -998,10 +1043,15 @@ class HueBridgeClient {
     final body = _decode(response);
     final configuration = body is Map ? _list(body['data']).firstOrNull : null;
     final status = configuration?['status'];
-    return status is String ? status == 'active' : null;
+    final streamer = _map(configuration?['active_streamer'])['rid'];
+    return (
+      active: status is String ? status == 'active' : null,
+      streamer: streamer is String ? streamer : null,
+    );
   }
 
-  /// Reserves [areaId] for streaming. Fails if another app is streaming.
+  /// Reserves [areaId] for streaming. An area another app streams to stays
+  /// that app's: see [fetchEntertainmentStatus].
   Future<void> startEntertainment(String areaId) =>
       _put('entertainment_configuration/$areaId', const {'action': 'start'});
 

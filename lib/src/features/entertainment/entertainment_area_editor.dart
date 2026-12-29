@@ -37,6 +37,10 @@ class _EntertainmentAreaEditorState extends State<EntertainmentAreaEditor> {
 
   /// Selected services and where they are, in selection order.
   final _placements = <String, HuePosition>{};
+
+  /// How they were in the area being edited: a gradient strip has its two
+  /// ends, which move together.
+  final _before = <String, HueServiceLocation>{};
   bool _saving = false;
   bool _pruned = false;
 
@@ -50,6 +54,7 @@ class _EntertainmentAreaEditorState extends State<EntertainmentAreaEditor> {
     for (final location in area?.locations ?? const <HueServiceLocation>[]) {
       if (location.positions.isNotEmpty) {
         _placements[location.serviceId] = _centroid(location.positions);
+        _before[location.serviceId] = location;
       }
     }
   }
@@ -115,11 +120,7 @@ class _EntertainmentAreaEditorState extends State<EntertainmentAreaEditor> {
       configurationType: _type,
       locations: [
         for (final MapEntry(key: id, value: position) in _placements.entries)
-          HueServiceLocation(
-            serviceId: id,
-            positions:
-                _streamPositions(position, services[id]?.maxStreams ?? 1),
-          ),
+          _locationOf(id, position, services[id]?.segments ?? 1),
       ],
     );
     setState(() => _saving = true);
@@ -266,8 +267,8 @@ class _EntertainmentAreaEditorState extends State<EntertainmentAreaEditor> {
               contentPadding: EdgeInsets.zero,
               value: _placements.containsKey(service.id),
               title: Text(_lightName(l10n, service)),
-              subtitle: service.maxStreams > 1
-                  ? Text(l10n.gradientSegments(service.maxStreams))
+              subtitle: service.segments > 1
+                  ? Text(l10n.gradientSegments(service.segments))
                   : null,
               secondary: _placements.containsKey(service.id)
                   ? _HeightPicker(
@@ -294,18 +295,38 @@ class _EntertainmentAreaEditorState extends State<EntertainmentAreaEditor> {
     return HuePosition(x / n, y / n, z / n);
   }
 
-  /// Gradient lights get one position per segment, in a short horizontal
-  /// line centred on where the user placed them. Near a wall the whole line
-  /// is shifted inwards, so segments never collapse onto the same point.
-  static List<HuePosition> _streamPositions(HuePosition center, int streams) {
-    if (streams <= 1) {
-      return [center];
+  /// The light [id] at [center]: as it was in the area, moved along with
+  /// it; a new gradient light a short way across.
+  HueServiceLocation _locationOf(String id, HuePosition center, int segments) {
+    if (_before[id] case final before?) {
+      return HueServiceLocation(
+        serviceId: id,
+        positions: _moved(before.positions, center),
+        equalizationFactor: before.equalizationFactor,
+      );
     }
-    const spacing = 0.15;
-    final halfSpan = (streams - 1) / 2 * spacing;
-    final start = (center.x - halfSpan).clamp(-1.0, 1.0 - 2 * halfSpan);
+    return HueServiceLocation(
+      serviceId: id,
+      positions: segments <= 1
+          ? [center]
+          : _moved(const [HuePosition(-0.2, 0), HuePosition(0.2, 0)], center),
+    );
+  }
+
+  /// [positions] with their middle at [center]. Near a wall they stop
+  /// together, so the ends never fall onto the same point.
+  static List<HuePosition> _moved(
+      List<HuePosition> positions, HuePosition center) {
+    final from = _centroid(positions);
+    double by(double Function(HuePosition) axis) {
+      final all = positions.map(axis);
+      return (axis(center) - axis(from))
+          .clamp(-1.0 - all.reduce(math.min), 1.0 - all.reduce(math.max));
+    }
+
+    final x = by((p) => p.x), y = by((p) => p.y), z = by((p) => p.z);
     return [
-      for (var i = 0; i < streams; i++) center.copyWith(x: start + i * spacing),
+      for (final p in positions) HuePosition(p.x + x, p.y + y, p.z + z),
     ];
   }
 }

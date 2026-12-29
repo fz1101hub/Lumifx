@@ -600,7 +600,7 @@ class HueEntertainmentService {
     required this.id,
     required this.lightIds,
     this.isRenderer = true,
-    this.maxStreams = 1,
+    this.segments = 1,
   });
 
   final String id;
@@ -612,21 +612,32 @@ class HueEntertainmentService {
   final bool isRenderer;
 
   /// Independently addressable segments (gradient lights have several).
-  final int maxStreams;
+  final int segments;
 }
 
 /// One member light of an area and where it is placed.
 class HueServiceLocation {
-  const HueServiceLocation({required this.serviceId, required this.positions});
+  const HueServiceLocation({
+    required this.serviceId,
+    required this.positions,
+    this.equalizationFactor,
+  });
 
   final String serviceId;
 
-  /// One position per stream; gradient lights may have several.
+  /// Where it is; both ends of a gradient light. The bridge takes no more
+  /// than two.
   final List<HuePosition> positions;
+
+  /// How much of its brightness it gives (0..1), when the Hue app or
+  /// another one has set it.
+  final num? equalizationFactor;
 
   Map<String, Object> toJson() => {
         'service': {'rid': serviceId, 'rtype': 'entertainment'},
         'positions': [for (final p in positions) p.toJson()],
+        if (equalizationFactor case final factor?)
+          'equalization_factor': factor,
       };
 }
 

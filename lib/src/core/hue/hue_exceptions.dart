@@ -62,6 +62,11 @@ class EmptyEntertainmentAreaException extends HueException {
 
 /// The bridge reported the area inactive while LumiFX was streaming to it:
 /// another app took it over, or the bridge restarted.
+class EntertainmentInUseException extends HueException {
+  const EntertainmentInUseException()
+      : super('Another app is streaming to this area.');
+}
+
 class EntertainmentStoppedException extends HueException {
   const EntertainmentStoppedException()
       : super('The bridge stopped the stream (another app may have taken over '

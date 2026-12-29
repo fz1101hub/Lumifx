@@ -107,6 +107,7 @@
   "errorNoResponse": "el Bridge no respondió.",
   "errorGeneric": "algo ha fallado.",
   "errorStreamTakenOver": "El Bridge detuvo el streaming (quizá otra app haya tomado el control del área).",
+  "errorAreaInUse": "Otra app ya está usando esta área. Detenla primero desde allí y vuelve a intentarlo.",
   "errorStreamingKeyRejected": "El Bridge no aceptó la clave de streaming. Inténtalo de nuevo; si sigue fallando, olvida el Bridge y vuelve a vincularlo.",
   "errorStreamingNoAnswer": "El Bridge no respondió al inicio del streaming.",
   "errorStreamingVerification": "No se pudo verificar la respuesta del Bridge. Inténtalo de nuevo; si sigue fallando, olvida el Bridge y vuelve a vincularlo.",

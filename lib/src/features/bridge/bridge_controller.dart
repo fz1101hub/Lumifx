@@ -208,6 +208,7 @@ class BridgeController extends ChangeNotifier {
     final pin = BridgeCertificatePin(host: bridge.host, bridgeId: bridge.id);
     final client = _clientFactory(pin, null);
     final deadline = DateTime.now().add(timeout);
+    var unanswered = 0;
 
     while (!_pairingCancelled && DateTime.now().isBefore(deadline)) {
       try {
@@ -237,8 +238,17 @@ class BridgeController extends ChangeNotifier {
         await refresh();
         return true;
       } on LinkButtonNotPressedException {
+        unanswered = 0;
         await Future<void>.delayed(interval);
       } on Object catch (error) {
+        // An answer lost on the way is no reason to give up while someone
+        // is walking to the bridge.
+        if (++unanswered < 3 &&
+            (error is BridgeBusyException ||
+                error is! TlsException && _isNetworkError(error, pin))) {
+          await Future<void>.delayed(interval);
+          continue;
+        }
         noteProblem('Pairing', error);
         _problem = _classify(error, pin);
         break;
@@ -379,11 +389,13 @@ class BridgeController extends ChangeNotifier {
           .discover(timeout: const Duration(seconds: 4))
           .cast<HueBridgeInfo?>()
           .firstWhere(
-            (bridge) => bridge?.id == credentials.bridge.id,
+            (bridge) =>
+                bridge?.id == credentials.bridge.id &&
+                bridge?.host != credentials.bridge.host,
             orElse: () => null,
           )
           .timeout(const Duration(seconds: 6), onTimeout: () => null);
-      if (found == null || found.host == credentials.bridge.host) {
+      if (found == null) {
         return false;
       }
       final moved = credentials.copyWith(

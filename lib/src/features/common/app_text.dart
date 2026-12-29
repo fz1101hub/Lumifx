@@ -43,6 +43,7 @@ String describeError(AppLocalizations l10n, Object error) => switch (error) {
       StreamingKeyMissingException() => l10n.errorStreamingNeedsPairing,
       EmptyEntertainmentAreaException() => l10n.errorAreaNoLights,
       EntertainmentStoppedException() => l10n.errorStreamTakenOver,
+      EntertainmentInUseException() => l10n.errorAreaInUse,
       HueException(:final message) => message,
       DtlsException(:final failure) => switch (failure) {
           DtlsFailure.connectionLost => l10n.errorStreamingConnectionLost,
