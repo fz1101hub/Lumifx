@@ -9,6 +9,20 @@ import 'package:lumifx/src/features/bedtime/dream_diary.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
 import 'package:lumifx/src/features/library/user_scene.dart';
 
+/// The phone's storage, which may not answer.
+class _Store extends InMemoryKeyValueStore {
+  bool reads = true;
+  bool writes = true;
+
+  @override
+  Future<String?> read(String key) =>
+      reads ? super.read(key) : Future.error(StateError('no answer'));
+
+  @override
+  Future<void> write(String key, String value) =>
+      writes ? super.write(key, value) : Future.error(StateError('full'));
+}
+
 void main() {
   late Directory temp;
   final made = DateTime(2026, 12, 26, 10, 30);
@@ -203,9 +217,48 @@ void main() {
     await preferences.load();
     await preferences.toggleFavorite('fireplace');
     final before = preferences.exportAll();
-    expect(() => preferences.restoreAll({'favorites': Object()}),
-        throwsA(anything));
+    await expectLater(
+        preferences.restoreAll({'favorites': Object()}), throwsA(anything));
     expect(preferences.exportAll(), before);
+  });
+
+  test('a backup the phone cannot keep changes nothing, and says so', () async {
+    final store = _Store();
+    final preferences = PreferencesController(store: store);
+    await preferences.load();
+    await preferences.toggleFavorite('fireplace');
+    final before = preferences.exportAll();
+    final kept = store.values[PreferencesController.storageKey];
+    store.writes = false;
+    await expectLater(
+        preferences.restoreAll(const {
+          'favorites': ['aurora'],
+        }),
+        throwsStateError);
+    expect(preferences.exportAll(), before);
+    expect(store.values[PreferencesController.storageKey], kept);
+
+    // And what is kept later is kept.
+    store.writes = true;
+    await preferences.toggleFavorite('ocean');
+    expect(store.values[PreferencesController.storageKey],
+        allOf(contains('fireplace'), contains('ocean')));
+  });
+
+  test('restored after a launch that could read nothing, it is there to stay',
+      () async {
+    final store = _Store()..reads = false;
+    final preferences = PreferencesController(store: store);
+    await preferences.load();
+    await preferences.toggleFavorite('fireplace');
+    expect(store.values, isEmpty, reason: 'nothing over what was not read');
+    await preferences.restoreAll(const {
+      'favorites': ['aurora'],
+    });
+    store.reads = true;
+    final next = PreferencesController(store: store);
+    await next.load();
+    expect(next.favorites, ['aurora']);
   });
 
   test('the recordings of a backup take the place of those here', () async {
@@ -220,12 +273,32 @@ void main() {
     File('${folder.path}/user_2/9.m4a')
       ..createSync(recursive: true)
       ..writeAsBytesSync([2]);
-    await voices.replaceAll(folder);
+    expect((await voices.newFolder())!.path, isNot(folder.path));
+    await expectLater(
+        voices.replaceAll(folder, and: () async => throw StateError('full')),
+        throwsStateError);
+    expect(File(voices.pathOf('user:1', 3)!).readAsBytesSync(), [1]);
+    var rest = false;
+    await voices.replaceAll(folder, and: () async => rest = true);
+    expect(rest, isTrue);
     expect(voices.pathOf('user:1', 3), isNull);
     expect(File(voices.pathOf('user:2', 9)!).readAsBytesSync(), [2]);
     expect([for (final f in temp.listSync()) f.uri.pathSegments.last],
         isNot(contains('voices.old')));
     expect(Directory('${temp.path}/voices.old').existsSync(), isFalse);
     expect(folder.existsSync(), isFalse);
+
+    // Closed halfway, the app finds those from before at its next launch,
+    // and leaves nothing behind.
+    Directory('${temp.path}/voices').renameSync('${temp.path}/voices.old');
+    Directory('${temp.path}/voices.new123').createSync();
+    final next =
+        FileVoiceRecordings(() async => Directory('${temp.path}/voices'));
+    await next.load();
+    expect(next.files.keys, ['user_2/9.m4a']);
+    expect(
+        temp.listSync().whereType<Directory>().where(
+            (d) => d.path.contains('voices.') || d.path.contains('voices.new')),
+        isEmpty);
   });
 }

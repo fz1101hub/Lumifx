@@ -8,30 +8,38 @@ import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
 import '../calm/breathing_screen.dart';
 import '../calm/feelings_screen.dart';
-import '../learn/farm_screen.dart';
 import '../common/app_text.dart';
+import '../common/cover.dart';
 import '../common/layout.dart';
-import '../effects/effect_palette.dart';
+import '../common/light_art.dart';
 import '../effects/playback_controller.dart';
+import '../fun/rhythm_screen.dart';
 import '../fun/simon_screen.dart';
-import '../library/effect_library.dart';
+import '../home/feature_art.dart';
 import '../learn/colour_mixing_screen.dart';
 import '../learn/colour_words_screen.dart';
 import '../learn/counting_screen.dart';
+import '../learn/farm_screen.dart';
+import '../library/effect_library.dart';
 import '../library/preferences_controller.dart';
+import '../listening/listening_story_screen.dart';
 import '../music_box/light_piano_screen.dart';
+import '../stickers/sticker_album_screen.dart';
 
 /// Games kids mode can offer besides the effects: nothing on them leads
 /// to the rest of the app.
 enum KidsActivity {
   piano(Icons.piano_outlined),
+  rhythm(Icons.music_note),
   counting(Icons.filter_9_plus_outlined),
   colours(Icons.translate),
   mixing(Icons.palette_outlined),
   simon(Icons.psychology_outlined),
   breathing(Icons.spa_outlined),
   feelings(Icons.mood),
-  farm(Icons.pets);
+  farm(Icons.pets),
+  listening(Icons.hearing),
+  stickers(Icons.auto_awesome_motion_outlined);
 
   const KidsActivity(this.icon);
 
@@ -39,6 +47,7 @@ enum KidsActivity {
 
   String title(AppLocalizations l10n) => switch (this) {
         piano => l10n.piano,
+        rhythm => l10n.rhythm,
         counting => l10n.countLights,
         colours => l10n.colourWords,
         mixing => l10n.colourMixing,
@@ -46,10 +55,34 @@ enum KidsActivity {
         breathing => l10n.breathe,
         feelings => l10n.feelings,
         farm => l10n.farm,
+        listening => l10n.listeningStories,
+        stickers => l10n.stickers,
+      };
+
+  /// Its picture on the button.
+  FeatureArt get art => switch (this) {
+        piano => featureArt['piano']!,
+        rhythm => featureArt['rhythm']!,
+        counting => featureArt['countLights']!,
+        colours => featureArt['colourWords']!,
+        mixing => featureArt['colourMixing']!,
+        simon => featureArt['gameSimon']!,
+        breathing => const (
+            motif: LightMotif.blossom,
+            lights: [Color(0xFF8FE0D0), Color(0xFFB9C8FF)],
+          ),
+        feelings => const (
+            motif: LightMotif.hearts,
+            lights: [Color(0xFFFF8FB0), Color(0xFFFFD36B)],
+          ),
+        farm => featureArt['farm']!,
+        listening => featureArt['listeningStories']!,
+        stickers => featureArt['stickers']!,
       };
 
   Widget screen() => switch (this) {
         piano => const LightPianoScreen(),
+        rhythm => const RhythmScreen(),
         counting => const CountingScreen(),
         colours => const ColourWordsScreen(),
         mixing => const ColourMixingScreen(),
@@ -57,6 +90,8 @@ enum KidsActivity {
         breathing => const BreathingScreen(),
         feelings => const FeelingsScreen(),
         farm => const FarmScreen(),
+        listening => const ListeningStoriesScreen(),
+        stickers => const StickerAlbumScreen(),
       };
 
   /// The games a grown-up kept (all of them until one chooses).
@@ -81,7 +116,9 @@ bool isKidsModeRoute(String? routeName) =>
 /// needs the microphone or the camera.
 bool kidsSafe(LightingEffect effect) =>
     !effect.hasRapidFlashes &&
-    (effect.kind == EffectKind.scene || effect.kind == EffectKind.story);
+    !effect.usesMicrophone &&
+    !effect.usesCamera &&
+    effect.kind != EffectKind.interactive;
 
 /// What kids mode offers before a grown-up chooses: the gentle scenes
 /// and stories, eight at most.
@@ -151,7 +188,11 @@ class KidsSetupScreen extends StatelessWidget {
           final chosen =
               (preferences.kidsEffects ?? defaultKidsEffects(library)).toSet();
           final candidates = [
-            for (final kind in const [EffectKind.story, EffectKind.scene])
+            for (final kind in const [
+              EffectKind.story,
+              EffectKind.scene,
+              EffectKind.show,
+            ])
               for (final effect in library.ofKind(kind))
                 if (!effect.isGenerated) effect,
           ];
@@ -290,7 +331,9 @@ class KidsModeScreen extends StatelessWidget {
                             padding: const EdgeInsets.only(right: 12),
                             child: FilledButton.tonalIcon(
                               style: FilledButton.styleFrom(
-                                  minimumSize: const Size(0, 56)),
+                                minimumSize: const Size(0, 60),
+                                padding: const EdgeInsets.fromLTRB(8, 8, 20, 8),
+                              ),
                               onPressed: () => Navigator.of(context).push(
                                 MaterialPageRoute<void>(
                                   settings: RouteSettings(
@@ -299,7 +342,7 @@ class KidsModeScreen extends StatelessWidget {
                                   builder: (_) => activity.screen(),
                                 ),
                               ),
-                              icon: Icon(activity.icon),
+                              icon: PictureThumb(activity.art, size: 44),
                               label: Text(activity.title(l10n)),
                             ),
                           ),
@@ -309,7 +352,8 @@ class KidsModeScreen extends StatelessWidget {
                 Expanded(
                   child: GridView.count(
                     padding: const EdgeInsets.all(16),
-                    crossAxisCount: context.isWide ? 4 : 2,
+                    crossAxisCount: context.pictureColumns,
+                    childAspectRatio: context.pictureColumns == 1 ? 1.8 : 1,
                     mainAxisSpacing: 16,
                     crossAxisSpacing: 16,
                     children: [
@@ -360,51 +404,17 @@ class _KidsTile extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = effectPalette(effect);
-    return Semantics(
-      button: true,
-      selected: playing,
-      child: Material(
-        borderRadius: BorderRadius.circular(28),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: playing,
+        child: EffectCover(
+          effect: effect,
+          selected: playing,
+          radius: 30,
+          style: Theme.of(context).textTheme.titleLarge,
           onTap: onTap,
-          child: Ink(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: colors.length >= 2
-                    ? colors
-                    : [colors.firstOrNull ?? Colors.indigo, Colors.black],
-              ),
-              border:
-                  playing ? Border.all(color: Colors.white, width: 6) : null,
-              borderRadius: BorderRadius.circular(28),
-            ),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Text(
-                  context.l10n.effectName(effect),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    shadows: const [
-                      Shadow(blurRadius: 8, color: Colors.black87),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
         ),
-      ),
-    );
-  }
+      );
 }
 
 /// A sum too hard for small children, to let a grown-up out (or confirm

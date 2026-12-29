@@ -29,13 +29,12 @@ class Countdown {
           .difference(DateTime.utc(today.year, today.month, today.day))
           .inDays;
 
-  Map<String, Object?> toJson() => {
-        'id': id,
-        'name': name,
-        'date': '${date.year.toString().padLeft(4, '0')}-'
-            '${date.month.toString().padLeft(2, '0')}-'
-            '${date.day.toString().padLeft(2, '0')}',
-      };
+  /// The date as it is kept, `2026-12-25`.
+  String get day => '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
+
+  Map<String, Object?> toJson() => {'id': id, 'name': name, 'date': day};
 
   /// Null when [json] is not a usable countdown.
   static Countdown? fromJson(Object? json) {

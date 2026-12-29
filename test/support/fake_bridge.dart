@@ -44,6 +44,7 @@ Future<BridgeController> connectedBridge(
   List<String>? sent,
   Stream<String> Function()? events,
   RemoteAccess? remote,
+  Duration Function()? takes,
 }) async {
   final data = resources ?? bridgeOfOneRoom();
   final bridge = BridgeController(
@@ -63,6 +64,9 @@ Future<BridgeController> connectedBridge(
               (events?.call() ?? const Stream<String>.empty())
                   .map((data) => utf8.encode('data: $data\n\n')),
               200);
+        }
+        if (takes?.call() case final time? when time > Duration.zero) {
+          await Future<void>.delayed(time);
         }
         if (request.method != 'GET') {
           sent?.add('${request.method} $path ${await body.bytesToString()}');

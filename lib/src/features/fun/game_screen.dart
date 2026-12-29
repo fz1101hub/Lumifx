@@ -5,9 +5,13 @@ import '../../core/color/light_color.dart';
 import '../../core/effects/effect.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../common/app_text.dart';
+import '../common/cover.dart';
 import '../common/layout.dart';
+import '../common/light_art.dart';
+import '../common/look.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
+import '../home/feature_art.dart';
 import 'light_games.dart';
 
 /// A light game: its rules and a start button, then the lights' calls in
@@ -98,6 +102,17 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
+  static IconData _iconOf(GameCue cue) => switch (cue) {
+        GameCue.go => Icons.directions_run,
+        GameCue.slowDown => Icons.hourglass_bottom,
+        GameCue.stop => Icons.front_hand,
+        GameCue.dance => Icons.music_note,
+        GameCue.freeze => Icons.accessibility_new,
+        GameCue.find => Icons.search,
+        GameCue.found => Icons.celebration,
+        GameCue.finish => Icons.emoji_events,
+      };
+
   Widget _intro(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
@@ -105,9 +120,7 @@ class _GameScreenState extends State<GameScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
-        Icon(GameScreen.iconOf(widget.game),
-            size: 72, color: theme.colorScheme.primary),
-        const SizedBox(height: 16),
+        FeatureBanner(widget.game.name, tall: true),
         Text(GameScreen.rulesOf(l10n, widget.game),
             style: theme.textTheme.bodyLarge),
         const SizedBox(height: 16),
@@ -141,9 +154,7 @@ class _GameScreenState extends State<GameScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.emoji_events_outlined,
-                size: 72, color: theme.colorScheme.primary),
-            const SizedBox(height: 16),
+            const PageBanner(LightMotif.trophy, Look.party, tall: true),
             Text(l10n.gameOver,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineSmall),
@@ -197,6 +208,21 @@ class _GameScreenState extends State<GameScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                Flexible(
+                  child: FittedBox(
+                    child: Container(
+                      width: 190,
+                      height: 190,
+                      margin: const EdgeInsets.only(bottom: 28),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: onColor.withValues(alpha: 0.14),
+                      ),
+                      child:
+                          Icon(_iconOf(phase.cue), size: 118, color: onColor),
+                    ),
+                  ),
+                ),
                 Semantics(
                   liveRegion: true,
                   child: Text(

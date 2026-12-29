@@ -57,6 +57,8 @@ import '../fun/simon_screen.dart';
 import '../learn/colour_mixing.dart';
 import '../learn/colour_mixing_screen.dart';
 import '../learn/colour_words.dart';
+import '../fun/rhythm.dart';
+import '../fun/rhythm_screen.dart';
 import '../learn/colour_words_screen.dart';
 import '../learn/counting.dart';
 import '../learn/counting_screen.dart';
@@ -65,6 +67,8 @@ import '../learn/morse_screen.dart';
 import '../music_box/light_piano.dart';
 import '../music_box/light_piano_screen.dart';
 import '../music_box/music_box_screen.dart';
+import '../listening/listening_story.dart';
+import '../listening/listening_story_screen.dart';
 import '../paths/path_story.dart';
 import '../paths/path_story_screen.dart';
 import '../routines/kid_routine.dart';
@@ -104,13 +108,17 @@ Route<void> routeForPlaying(LightingEffect effect) {
     screen = BirthdayScreen(playing: effect);
   } else if (PathStory.of(effect) case (final story, _)) {
     screen = PathStoryScreen(story: story, playing: effect);
+  } else if (ListeningStory.of(effect) case (final story, _)) {
+    screen = ListeningStoryScreen(story: story, playing: effect);
   } else if (Tale.of(effect) != null) {
     screen = TaleMakerScreen(playing: effect);
+  } else if (Rhythm.of(effect) != null) {
+    screen = const RhythmScreen();
   } else if (Advent.dayOf(effect) != null) {
     screen = const AdventScreen();
   } else if (Countdown.sleepsOf(effect) != null) {
     screen = const CountdownsScreen();
-  } else if (soundscapeOf(effect).melody case final melody?) {
+  } else if (soundscapeOf(effect).melody case final Melody melody) {
     screen = MusicBoxScreen(festive: melody.instrument == Instrument.bells);
   } else if (MonsterHunt.isHunting(effect) || MonsterHunt.isGuardian(effect)) {
     screen = MonsterSprayScreen(playing: effect);

@@ -111,6 +111,10 @@ class HueRemoteLink {
   }
 }
 
+/// A sign-in under way on the Hue page: what it must bring back, for which
+/// bridge, and until when it is waited for.
+typedef HueSignIn = ({String state, String bridgeId, DateTime until});
+
 /// The user took the permission back, or it ran out: they sign in again.
 class RemoteAccessEndedException extends HueException {
   const RemoteAccessEndedException() : super('Remote access has ended');

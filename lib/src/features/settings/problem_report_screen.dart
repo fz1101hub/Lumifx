@@ -127,7 +127,6 @@ class _ProblemReportScreenState extends State<ProblemReportScreen> {
               labelText: l10n.reportWords,
               helperText: l10n.reportWordsHint,
               helperMaxLines: 3,
-              border: const OutlineInputBorder(),
               alignLabelWithHint: true,
             ),
           ),

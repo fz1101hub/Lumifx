@@ -253,7 +253,6 @@ class _StoryEditorState extends State<StoryEditor> {
             decoration: InputDecoration(
               labelText: l10n.name,
               hintText: l10n.storyNameHint,
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
@@ -280,6 +279,7 @@ class _StoryEditorState extends State<StoryEditor> {
                 Semantics(
                   label: l10n.addColor,
                   button: true,
+                  onTap: () => _pickColor(null),
                   excludeSemantics: true,
                   child: InkResponse(
                     onTap: () => _pickColor(null),
@@ -535,6 +535,7 @@ class _MomentDialogState extends State<_MomentDialog> {
                 Semantics(
                   label: l10n.chooseColor,
                   button: true,
+                  onTap: _pickColor,
                   excludeSemantics: true,
                   child: InkResponse(
                     onTap: _pickColor,
@@ -563,7 +564,6 @@ class _MomentDialogState extends State<_MomentDialog> {
             decoration: InputDecoration(
               labelText: l10n.momentWords,
               hintText: l10n.momentWordsHint,
-              border: const OutlineInputBorder(),
             ),
           ),
         ],

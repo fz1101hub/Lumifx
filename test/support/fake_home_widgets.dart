@@ -17,4 +17,24 @@ class FakeHomeWidgets implements HomeWidgets {
     this.effects = effects;
     updates++;
   }
+
+  List<WidgetCountdown> countdowns = const [];
+  CountdownWords? words;
+  int countdownUpdates = 0;
+  bool pinnable = false;
+  int pins = 0;
+
+  @override
+  Future<void> updateCountdowns(
+      CountdownWords words, List<WidgetCountdown> countdowns) async {
+    this.words = words;
+    this.countdowns = countdowns;
+    countdownUpdates++;
+  }
+
+  @override
+  Future<bool> canPin() async => pinnable;
+
+  @override
+  Future<void> pinCountdown() async => pins++;
 }

@@ -79,7 +79,22 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
     super.dispose();
   }
 
+  /// A tap on "Record" is being answered: another one does nothing.
+  bool _starting = false;
+
   Future<void> _start(int at) async {
+    if (_starting || _recording == at) {
+      return;
+    }
+    _starting = true;
+    try {
+      await _record(at);
+    } finally {
+      _starting = false;
+    }
+  }
+
+  Future<void> _record(int at) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     if (_recording != null) {
@@ -98,6 +113,7 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
         return;
       }
       setState(() => _recording = at);
+      _limit?.cancel();
       _limit = Timer(VoiceRecordingScreen.maxLength, () => unawaited(_stop()));
     } on Object catch (error) {
       noteProblem('Recording', error);

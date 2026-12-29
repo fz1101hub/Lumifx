@@ -8,6 +8,7 @@ import '../../core/speech/speaker.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/playback_controller.dart';
+import '../home/feature_art.dart';
 import 'tooth_fairy.dart';
 
 /// The tooth fairy: plan her visit for tonight (a soft glow near dawn,
@@ -93,7 +94,9 @@ class _ToothFairyScreenState extends State<ToothFairyScreen> {
     final language =
         speechLanguage(Localizations.localeOf(context).languageCode);
     setState(() => _read = message);
-    preferences.earnStar(ToothFairy.starKey(visit.at), child: visit.child);
+    preferences
+      ..earnStar(ToothFairy.starKey(visit.at), child: visit.child)
+      ..earnSticker('toothFairy', child: visit.child);
     await preferences.setToothFairy(null);
     if (!mounted) {
       return;
@@ -140,6 +143,7 @@ class _ToothFairyScreenState extends State<ToothFairyScreen> {
           return ListView(
             padding: context.pageInsets(),
             children: [
+              const FeatureBanner('toothFairy', tall: true),
               Text(l10n.toothFairyDescription,
                   style: theme.textTheme.bodyMedium),
               const SizedBox(height: 16),

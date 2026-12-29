@@ -166,7 +166,6 @@ class _CalendarLightsScreenState extends State<CalendarLightsScreen> {
                                   .firstWhere((c) => c.hex == color)
                                   .word(Localizations.localeOf(context)
                                       .languageCode),
-                              excludeSemantics: true,
                               child: InkResponse(
                                 onTap: () => preferences.setCalendarLights(
                                     settings.copyWith(color: color)),

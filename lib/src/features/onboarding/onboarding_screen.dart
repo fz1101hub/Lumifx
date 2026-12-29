@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -6,6 +7,7 @@ import '../../app_scope.dart';
 import '../backup/backup_screen.dart';
 import '../bridge/bridge_setup_screen.dart';
 import '../common/app_text.dart';
+import '../common/light_art.dart';
 
 /// Three pages on the very first launch: what LumiFX does, connecting the
 /// Hue Bridge, and trying it without one. Skippable at any time.
@@ -56,7 +58,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final theme = Theme.of(context);
     final pages = [
       _Page(
-        icon: Icons.auto_awesome,
+        motif: LightMotif.castle,
+        lights: const [Color(0xFFFF9A5C), Color(0xFFB36BFF), Color(0xFFFFD27A)],
         title: l10n.onboardingWelcomeTitle,
         body: l10n.onboardingWelcomeBody,
         actions: [
@@ -71,7 +74,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ],
       ),
       _Page(
-        icon: Icons.lightbulb_outline,
+        motif: LightMotif.wall,
+        lights: const [Color(0xFFFFB03D), Color(0xFFFF4FA3), Color(0xFF35C9FF)],
         title: l10n.onboardingBridgeTitle,
         body: l10n.onboardingBridgeBody,
         actions: [
@@ -80,7 +84,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ],
       ),
       _Page(
-        icon: Icons.visibility_outlined,
+        motif: LightMotif.aurora,
+        lights: const [Color(0xFF2BF0A0), Color(0xFF3FC8FF), Color(0xFF9B6BFF)],
         title: l10n.onboardingPreviewTitle,
         body: l10n.onboardingPreviewBody,
         actions: [
@@ -138,13 +143,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
 class _Page extends StatelessWidget {
   const _Page({
-    required this.icon,
+    required this.motif,
+    required this.lights,
     required this.title,
     required this.body,
     required this.actions,
   });
 
-  final IconData icon;
+  final LightMotif motif;
+  final List<Color> lights;
   final String title;
   final String body;
   final List<Widget> actions;
@@ -152,35 +159,66 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final height = MediaQuery.sizeOf(context).height;
     return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 72, color: theme.colorScheme.primary),
-              const SizedBox(height: 24),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                body,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge,
-              ),
-              const SizedBox(height: 32),
-              for (final action in actions)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: SizedBox(width: double.infinity, child: action),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 528),
+        child: Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ExcludeSemantics(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(32),
+                          child: SizedBox(
+                            width: double.infinity,
+                            height: math.min(380, height * 0.40),
+                            child: CustomPaint(
+                              isComplex: true,
+                              painter: LightArtPainter(
+                                  motif: motif, lights: lights, seed: 3),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        body,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
                 ),
-            ],
-          ),
+              ),
+            ),
+            // In sight on a small phone too.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
+              child: Column(
+                children: [
+                  for (final action in actions)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: SizedBox(width: double.infinity, child: action),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -50,6 +50,7 @@ class RateLimitedLightOutput implements LightOutput {
     this.reserve = 2,
     this.maxInFlight = 4,
     this.closeTimeout = const Duration(seconds: 3),
+    this.lampDelay = const Duration(milliseconds: 40),
     this.onTrouble,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
@@ -99,15 +100,16 @@ class RateLimitedLightOutput implements LightOutput {
   /// How long the bridge takes to answer a command, averaged.
   Duration _roundTrip = const Duration(milliseconds: 60);
 
-  /// From the bridge to the lamp over Zigbee, after it has answered.
-  static const _lampDelay = Duration(milliseconds: 40);
+  /// From the answer to the light: from the Hue bridge to the lamp over
+  /// Zigbee, unless said otherwise.
+  final Duration lampDelay;
 
   /// A bridge slower than this is in trouble: aiming further ahead would
   /// put the light before its cause as soon as it recovers.
   static const _maxRoundTrip = Duration(milliseconds: 260);
 
   @override
-  Duration get latency => _roundTrip + _lampDelay;
+  Duration get latency => _roundTrip + lampDelay;
 
   /// Smallest change worth a command.
   static const _threshold = 0.01;

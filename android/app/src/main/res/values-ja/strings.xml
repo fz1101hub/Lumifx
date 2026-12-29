@@ -6,6 +6,11 @@
     <string name="widget_title">お気に入り</string>
     <string name="widget_empty">LumiFX で演出をお気に入りにすると、ここに表示されます。</string>
     <string name="widget_description">お気に入りの LumiFX の演出をワンタップで。</string>
+    <string name="widget_countdown_name">カウントダウン</string>
+    <string name="widget_countdown_description">つぎの楽しみな日まで、あと何回ねるかを絵といっしょに。</string>
+    <string name="widget_countdown_empty">LumiFXで特別な日を追加すると、ここに表示されます。</string>
+    <string name="widget_countdown_sleeps">回ねたら</string>
+    <string name="widget_countdown_sample">クリスマス</string>
     <string name="playback_channel">再生</string>
     <!-- Quick settings tiles. -->
     <string name="tile_stop">エフェクト停止</string>

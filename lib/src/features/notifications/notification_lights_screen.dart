@@ -190,7 +190,6 @@ class _NotificationLightsScreenState extends State<NotificationLightsScreen> {
                   initialValue: target?.id,
                   decoration: InputDecoration(
                     labelText: l10n.notificationLightsRoom,
-                    border: const OutlineInputBorder(),
                   ),
                   items: [
                     for (final group in home.groups)
@@ -324,7 +323,6 @@ class _AppPickerState extends State<_AppPicker> {
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
                 hintText: l10n.notificationLightsSearch,
-                border: const OutlineInputBorder(),
               ),
               onChanged: (value) => setState(() => _query = value),
             ),
@@ -367,6 +365,7 @@ class _ColorDot extends StatelessWidget {
       button: onTap != null,
       selected: selected,
       label: name ?? hex,
+      onTap: onTap,
       excludeSemantics: true,
       child: _dot(theme),
     );

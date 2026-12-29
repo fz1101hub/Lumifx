@@ -63,6 +63,23 @@ enum LumiFXEffect: String, AppEnum {
   case toyBox = "toy_box"
   case worldSavanna = "world_savanna"
   case worldStromboli = "world_stromboli"
+  case showMountainKing = "show_mountain_king"
+  case showCanCan = "show_can_can"
+  case showWilliamTell = "show_william_tell"
+  case showSpring = "show_spring"
+  case showOdeToJoy = "show_ode_to_joy"
+  case showBlueDanube = "show_blue_danube"
+  case showBumblebee = "show_bumblebee"
+  case showCanonInD = "show_canon_in_d"
+  case showGymnopedie = "show_gymnopedie"
+  case showNeon = "show_neon"
+  case showHappyBirthday = "show_happy_birthday"
+  case showRadetzkyMarch = "show_radetzky_march"
+  case showCarolOfTheBells = "show_carol_of_the_bells"
+  case showSugarPlumFairy = "show_sugar_plum_fairy"
+  case showRussianDance = "show_russian_dance"
+  case showToccata = "show_toccata"
+  case followSong = "follow_song"
 
   static var typeDisplayRepresentation: TypeDisplayRepresentation = "Effect"
 
@@ -124,6 +141,23 @@ enum LumiFXEffect: String, AppEnum {
     .toyBox: "The Toy Box at Midnight",
     .worldSavanna: "The savanna in Kenya",
     .worldStromboli: "The volcano of Stromboli",
+    .showMountainKing: "Hall of the Mountain King",
+    .showCanCan: "Can-can",
+    .showWilliamTell: "William Tell gallop",
+    .showSpring: "Vivaldi's Spring",
+    .showOdeToJoy: "Ode to Joy",
+    .showBlueDanube: "The Blue Danube",
+    .showBumblebee: "Flight of the Bumblebee",
+    .showCanonInD: "Canon in D",
+    .showGymnopedie: "Gymnopédie",
+    .showNeon: "Neon",
+    .showHappyBirthday: "Happy Birthday to You",
+    .showRadetzkyMarch: "Radetzky March",
+    .showCarolOfTheBells: "Carol of the Bells",
+    .showSugarPlumFairy: "Dance of the Sugar Plum Fairy",
+    .showRussianDance: "Nutcracker: Russian Dance",
+    .showToccata: "Toccata at midnight",
+    .followSong: "Follow the Song",
   ]
 }
 

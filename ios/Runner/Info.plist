@@ -5,18 +5,20 @@
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
 		<key>NSLocalNetworkUsageDescription</key>
-		<string>LumiFX finds and controls your Philips Hue Bridge on your local network, can show your guests a remote on the same Wi-Fi, and can keep your family's phones alike.</string>
+		<string>LumiFX finds and controls your Philips Hue Bridge and lamps of other makers on your local network, can show your guests a remote on the same Wi-Fi and the pictures of the stories on your television, and can keep your family's phones alike.</string>
 		<key>NSAppTransportSecurity</key>
 		<dict>
 			<key>NSAllowsLocalNetworking</key>
 			<true/>
 		</dict>
 		<key>NSCameraUsageDescription</key>
-		<string>TV Sync looks at your TV so your lights can take its colours, and a photo you take can become a scene. Pictures are analysed on your phone and never sent.</string>
+		<string>TV Sync looks at your TV so your lights can take its colours, and a photo you take can become a scene or a surprise in your countdown calendar. Pictures stay on your phone and are never sent.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Choose a photo and LumiFX makes a light scene from its colours. The photo is analysed on your phone and never sent.</string>
+		<string>Choose a photo and LumiFX makes a light scene from its colours, or hides it behind a day of your countdown calendar. The photo stays on your phone and is never sent.</string>
 		<key>NSMicrophoneUsageDescription</key>
-		<string>Music Sync listens to the music in the room so your lights can move with it, at a birthday party the microphone hears the candles being blown out, the noise light measures how loud the room is, sing and colour hears how high you sing, light alerts hear a smoke alarm, the doorbell or a baby crying, and you can record your own voice reading your stories or telling your dreams. Audio never leaves your phone.</string>
+		<string>Music Sync listens to the music in the room so your lights can move with it, at a birthday party the microphone hears the candles being blown out, the noise light measures how loud the room is, sing and colour hears how high you sing, stories that listen hear a breath, a clap or silence, light alerts hear a smoke alarm, the doorbell or a baby crying, and you can record your own voice reading your stories, telling your dreams or leaving a surprise in a calendar. Audio never leaves your phone; if you switch on song recognition, only a fingerprint of the music, which cannot be played back, goes to Apple.</string>
+		<key>NSAppleMusicUsageDescription</key>
+		<string>Follow the Song reads the title, the cover and the point reached of what the Music app plays, so your lights can go with it. Your library is not looked at.</string>
 		<key>NSCalendarsFullAccessUsageDescription</key>
 		<string>LumiFX can light a room softly a few minutes before your appointments. Only the times are handed to your Hue Bridge; titles stay on your phone.</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
@@ -34,6 +36,8 @@
 		<key>NSBonjourServices</key>
 		<array>
 			<string>_hue._tcp</string>
+			<string>_googlecast._tcp</string>
+			<string>_nanoleafapi._tcp</string>
 		</array>
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>

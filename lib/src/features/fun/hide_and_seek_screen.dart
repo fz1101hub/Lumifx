@@ -7,8 +7,12 @@ import '../../core/effects/engine/light_frame.dart';
 import '../../core/speech/speaker.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../common/live_stage.dart';
+import '../common/look.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
+import '../home/feature_art.dart';
+import 'game_art.dart';
 import 'hide_and_seek.dart';
 
 /// Hide and seek: the voice counts aloud, second by second, while the
@@ -42,6 +46,7 @@ class _HideAndSeekScreenState extends State<HideAndSeekScreen> {
   Future<void> _found() async {
     final l10n = context.l10n;
     final playback = AppScope.of(context).playback;
+    AppScope.of(context).preferences.earnSticker('hideSeek');
     _say(l10n.hideSeekWellDone);
     await playback.switchEffect(HideAndSeek.found(l10n.hideSeek),
         crossfade: PlaybackController.answer);
@@ -115,6 +120,7 @@ class _HideAndSeekScreenState extends State<HideAndSeekScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
+        const FeatureBanner('hideSeek', tall: true),
         Text(l10n.hideSeekDescription, style: theme.textTheme.bodyMedium),
         const SizedBox(height: 16),
         Text(l10n.hideSeekCount, style: theme.textTheme.titleSmall),
@@ -152,24 +158,29 @@ class _HideAndSeekScreenState extends State<HideAndSeekScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
-        const SizedBox(height: 24),
-        Center(
-          child: Container(
-            width: 200,
-            height: 200,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: frame?.toDisplayColor() ?? Colors.black,
-              border: Border.all(color: theme.colorScheme.outline),
+        if (counting)
+          Center(
+            child: CustomPaint(
+              painter: TurnPainter(
+                color: frame?.toDisplayColor() ?? Look.lamp,
+                left: 1 - player.position.inMilliseconds / 1000 / count,
+              ),
+              child: SizedBox.square(
+                dimension: 260,
+                child: Padding(
+                  padding: const EdgeInsets.all(56),
+                  child: FittedBox(
+                    child: Text('${seconds + 1}',
+                        style: theme.textTheme.displayLarge?.copyWith(
+                            color: Colors.white, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              ),
             ),
-            alignment: Alignment.center,
-            child: counting
-                ? Text('${seconds + 1}',
-                    style: theme.textTheme.displayLarge?.copyWith(
-                        color: Colors.white, fontWeight: FontWeight.w700))
-                : const Icon(Icons.search, size: 88, color: Colors.white),
-          ),
-        ),
+          )
+        else
+          LiveStage(
+              featureArt['hideSeek']!.motif, featureArt['hideSeek']!.lights),
         const SizedBox(height: 24),
         Semantics(
           liveRegion: true,

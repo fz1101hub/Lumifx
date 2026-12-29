@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:lumifx/src/app.dart';
+import 'package:lumifx/src/features/common/cover.dart';
 import 'package:lumifx/src/features/family/family_sync_screen.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:lumifx/src/features/guests/guest_remote_screen.dart';
@@ -62,8 +63,10 @@ import 'package:lumifx/src/features/bedtime/tooth_fairy_screen.dart';
 import 'package:lumifx/src/features/bedtime/moon_screen.dart';
 import 'package:lumifx/src/features/calm/feelings_screen.dart';
 import 'package:lumifx/src/features/timers/light_clock_screen.dart';
+import 'package:lumifx/src/features/home/home_sky.dart';
 import 'package:lumifx/src/features/home/home_screen.dart';
 import 'package:lumifx/src/features/fun/advent_screen.dart';
+import 'package:lumifx/src/features/fun/countdown.dart';
 import 'package:lumifx/src/features/fun/birthday_screen.dart';
 import 'package:lumifx/src/features/fun/countdowns_screen.dart';
 import 'package:lumifx/src/features/fun/game_screen.dart';
@@ -258,7 +261,7 @@ class _FakePhotoPicker implements PhotoPicker {
   final asked = <PhotoSource>[];
 
   @override
-  Future<Uint8List?> pick(PhotoSource source) async {
+  Future<Uint8List?> pick(PhotoSource source, {double side = 512}) async {
     asked.add(source);
     if (photo == null) {
       throw const PhotoUnavailable('denied');
@@ -349,13 +352,73 @@ void main() {
   _tabletTests();
   _auditTests();
 
-  testWidgets('home offers bridge setup and the three experience types',
+  testWidgets('home offers bridge setup and the kinds of experience',
       (tester) async {
     await _pumpApp(tester);
     expect(find.text('Connect your Hue Bridge'), findsOneWidget);
     expect(find.text('Scenes'), findsOneWidget);
     expect(find.text('Stories'), findsOneWidget);
+    expect(find.text('Light shows'), findsOneWidget);
     expect(find.text('Interactive'), findsOneWidget);
+  });
+
+  testWidgets('a light show plays with its music, and all in a concert',
+      (tester) async {
+    final sound = FakeSoundPlayer();
+    await _pumpApp(tester, sound: sound);
+    final preferences =
+        AppScope.of(tester.element(find.byType(HomeScreen))).preferences;
+    await preferences.setSoundOn(false);
+    await tester.ensureVisible(find.text('Light shows'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Light shows'));
+    await tester.pumpAndSettle();
+    // Without sounds a show is half a show: one switch away.
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(preferences.soundOn, isTrue);
+    expect(find.byType(Switch), findsNothing);
+
+    await tester.scrollUntilVisible(find.text('Can-can'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Can-can'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Can-can'));
+    await tester.pumpAndSettle();
+    expect(sound.prepared, ['tune can_can'], reason: 'ready before Play');
+    expect(find.text('Speed'), findsNothing, reason: 'the music sets the pace');
+    final playback =
+        AppScope.of(tester.element(find.byType(EffectPlayerScreen))).playback;
+    await tester.tap(find.text('Play'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(playback.isPlaying, isTrue);
+    expect(sound.playing!.melody!.id, 'can_can');
+    // At its end it stops by itself, without a word.
+    playback.player!.advance(playback.effect.cycleLength);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(seconds: 2));
+    expect(playback.isPlaying, isFalse);
+    expect(find.byType(SnackBar), findsNothing);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Concert'), -200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Concert'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Concert'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(playback.playlist?.name, 'Concert');
+    expect(playback.effect.id, 'show_mountain_king');
+    expect(find.textContaining('Concert'), findsWidgets);
+    await tester.tap(find.byTooltip('Next effect'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(playback.effect.id, 'show_gymnopedie');
+    await tester.runAsync(playback.stop);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('a story can be previewed without a bridge', (tester) async {
@@ -397,13 +460,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text(opening), findsOneWidget, reason: 'the story begins');
 
-    await tester.scrollUntilVisible(find.text('Read-along'), 200);
+    await _showInPlayer(tester, find.text('Read-along'));
     await tester.tap(find.text('Read-along'));
     await tester.pump();
-    expect(find.text(opening), findsNothing);
 
-    await tester.drag(find.text('Read-along'), const Offset(0, 600));
-    await tester.pump();
+    await tester.drag(find.text('Read-along'), const Offset(0, 1200));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Pause'), findsOneWidget, reason: 'back at the top');
+    expect(find.text(opening), findsNothing);
     await tester.tap(find.text('Pause'));
     await tester.pump();
     await tester.pageBack();
@@ -412,6 +476,8 @@ void main() {
 
   testWidgets('TV Sync explains itself and a missing camera', (tester) async {
     await _pumpApp(tester);
+    await tester.ensureVisible(find.text('Interactive'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Interactive'));
     await tester.pumpAndSettle();
     await tester.dragUntilVisible(
@@ -777,6 +843,9 @@ void main() {
     await tester.tap(find.text('Square breathing'));
     await tester.tap(find.text('1 min'));
     await tester.pump();
+    await tester.scrollUntilVisible(find.text('Start'), 100,
+        scrollable: find.byType(Scrollable).last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Start'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
@@ -898,13 +967,18 @@ void main() {
     await openFun(tester);
     await tester.scrollUntilVisible(find.text('Advent calendar'), 200,
         scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(find.text('Advent calendar'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Advent calendar'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Day 6'));
     await tester.pump();
     expect(
         find.textContaining('This door opens on December 6'), findsOneWidget);
+    // The message leaves the windows it covers.
+    await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.bySemanticsLabel('Day 5'));
     await tester.pump();
@@ -926,6 +1000,8 @@ void main() {
     await openFun(tester);
     await tester.scrollUntilVisible(find.text('How many sleeps?'), 200,
         scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(find.text('How many sleeps?'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('How many sleeps?'));
     await tester.pumpAndSettle();
     expect(find.textContaining('No countdowns yet'), findsOneWidget);
@@ -954,6 +1030,70 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(find.text('7 sleeps to Grandma!'), findsNothing);
+  });
+
+  testWidgets('the next countdown comes first, the past ones last',
+      (tester) async {
+    await _pumpApp(tester, clock: () => DateTime(2026, 10, 16, 9));
+    final preferences =
+        AppScope.of(tester.element(find.byType(HomeScreen))).preferences;
+    for (final (name, month, day) in const [
+      ('Recital', 10, 2),
+      ('Christmas', 12, 25),
+      ('Grandma', 10, 20),
+      ('First tooth', 10, 9),
+    ]) {
+      await preferences.saveCountdown(
+          Countdown(id: name, name: name, date: DateTime(2026, month, day)));
+    }
+    await openFun(tester);
+    await tester.ensureVisible(find.text('How many sleeps?'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('How many sleeps?'));
+    await tester.pumpAndSettle();
+    double height(Finder text) => tester.getSize(text).height;
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(
+        top('4 sleeps to Grandma!'), lessThan(top('70 sleeps to Christmas!')));
+    // The sleeps left, larger for the next one.
+    expect(height(find.text('4')), greaterThan(height(find.text('70'))));
+    await tester.scrollUntilVisible(find.text('Recital'), 200,
+        scrollable: find.byType(Scrollable).last);
+    expect(top('First tooth'), lessThan(top('Recital')));
+    // Only the days to come can be shown on the lights.
+    expect(
+        find.descendant(
+            of: find.ancestor(
+                of: find.text('Recital'), matching: find.byType(Card)),
+            matching: find.byTooltip('Show on the lights')),
+        findsNothing);
+  });
+
+  testWidgets('the advent calendar counts the nights to Christmas',
+      (tester) async {
+    for (final (month, day, words) in const [
+      (11, 30, '25 nights to Christmas'),
+      (12, 11, '14 nights to Christmas'),
+      (12, 24, '1 night to Christmas'),
+      (12, 25, null),
+    ]) {
+      await _pumpApp(tester, clock: () => DateTime(2026, month, day, 18));
+      unawaited(tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .push(MaterialPageRoute<void>(builder: (_) => const AdventScreen())));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('to Christmas'),
+          words == null ? findsNothing : findsOneWidget,
+          reason: '$month/$day');
+      if (words != null) {
+        expect(find.text(words), findsOneWidget);
+      }
+      for (var window = 1; window <= 24; window++) {
+        expect(find.bySemanticsLabel('Day $window'), findsOneWidget);
+      }
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    }
   });
 
   Future<void> answerGrownUpSum(WidgetTester tester,
@@ -1585,6 +1725,8 @@ void main() {
         MaterialPageRoute<void>(
             builder: (_) => const FamilyQuizScreen(seed: 3))));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Start the quiz'), 200,
+        scrollable: find.byType(Scrollable).last);
     await tester.tap(find.text('Start the quiz'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -2098,7 +2240,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     expect(playback.status, PlaybackStatus.idle);
 
-    await tester.scrollUntilVisible(find.text('Stop'), 200,
+    await tester.scrollUntilVisible(find.text('Stop'), -200,
         scrollable: find.byType(Scrollable).last);
     expect(find.text('Listening… the lights will tell you.'), findsOneWidget);
     await tester.tap(find.text('Stop'));
@@ -2627,11 +2769,11 @@ void main() {
     expect(preferences.activeChild?.name, 'Leo');
     preferences.earnStar('2026-10-18:morning');
     await tester.pump();
-    expect(find.text('1 star'), findsOneWidget);
+    expect(find.text('1 star', skipOffstage: false), findsOneWidget);
     await tester.tap(find.widgetWithText(ChoiceChip, 'Anna'));
     await tester.pumpAndSettle();
     expect(preferences.activeChild?.name, 'Anna');
-    expect(find.text('No stars yet'), findsOneWidget);
+    expect(find.text('No stars yet', skipOffstage: false), findsOneWidget);
 
     await tester.tap(find.byTooltip('Children'));
     await tester.pumpAndSettle();
@@ -2953,6 +3095,8 @@ void main() {
     expect(find.bySemanticsLabel('Pause'), findsOneWidget);
 
     // Another effect's player says what plays; Play cross-fades to it.
+    await tester.ensureVisible(find.text('Aurora'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Aurora'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Ocean is playing now'), findsOneWidget);
@@ -3762,9 +3906,11 @@ void main() {
       audioInput: input,
     ));
 
+    await tester.ensureVisible(find.text('Interactive'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Interactive'));
     await tester.pumpAndSettle();
-    expect(find.text('Spectrum'), findsOneWidget);
+    expect(find.text('Follow the Song'), findsOneWidget);
     await tester.tap(find.text('Beat Pulse'));
     await tester.pumpAndSettle();
     expect(find.text('Sensitivity'), findsOneWidget);
@@ -3816,6 +3962,8 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Interactive'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Interactive'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Beat Pulse'));
@@ -3855,7 +4003,13 @@ void main() {
       preferences: _warnedPreferences(),
       audioInput: FakeAudioInput(granted: false),
     ));
+    await tester.ensureVisible(find.text('Interactive'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Interactive'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Party Chase'), 200,
+        scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(find.text('Party Chase'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Party Chase'));
     await tester.pumpAndSettle();
@@ -4064,9 +4218,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Il Burlone di Smeraldo'));
     await tester.pumpAndSettle();
-    expect(find.text('Solo anteprima'), findsOneWidget);
     expect(find.text('Lampada 1'), findsOneWidget);
     expect(find.text('Riproduci'), findsOneWidget);
+    await _showInPlayer(tester, find.text('Solo anteprima'));
+    expect(find.text('Solo anteprima'), findsOneWidget);
     expect(find.text('Magia e fantasia'), findsNothing);
     // pageBack() looks for the English "Back" tooltip.
     await tester.tap(find.byType(BackButton));
@@ -4795,6 +4950,7 @@ void streamingTests() {
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await tester.pump();
+    await _showInPlayer(tester, find.text('Save as Hue scene'));
     await tester.tap(find.text('Save as Hue scene'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Blue hour');
@@ -4941,7 +5097,8 @@ void streamingTests() {
     await tester.scrollUntilVisible(find.text('Mia'), 200, scrollable: list);
     expect(find.textContaining('Amber from 7:30 PM, green at 6:45 AM'),
         findsOneWidget);
-    expect(find.text('New ok-to-wake light'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('New ok-to-wake light'), 100,
+        scrollable: list);
     await tester.scrollUntilVisible(find.text('Evening fire'), 200,
         scrollable: list);
     expect(find.text('Scheduled effects'), findsOneWidget);
@@ -5041,7 +5198,9 @@ void streamingTests() {
 
     // These credentials predate Entertainment support (no client key), so
     // areas are not offered and the player says why.
+    await _showInPlayer(tester, find.textContaining('pair again'));
     expect(find.textContaining('pair again'), findsOneWidget);
+    await _showInPlayer(tester, find.text('Preview only'));
     await tester.tap(find.text('Preview only'));
     await tester.pumpAndSettle();
     expect(find.text('TV area · streaming'), findsNothing);
@@ -5066,6 +5225,7 @@ void streamingTests() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Emerald Trickster'));
     await tester.pumpAndSettle();
+    await _showInPlayer(tester, find.text('Preview only'));
     expect(find.textContaining('pair again'), findsNothing);
 
     await tester.tap(find.text('Preview only'));
@@ -5077,6 +5237,20 @@ void streamingTests() {
   });
 }
 
+/// Scrolls the player down to [text], below its picture.
+Future<void> _showInPlayer(WidgetTester tester, Finder text) async {
+  final page = find
+      .descendant(
+          of: find.byType(CustomScrollView), matching: find.byType(Scrollable))
+      .first;
+  await tester.scrollUntilVisible(text, 150, scrollable: page);
+  if (tester.getCenter(text).dy < 100) {
+    // From under the bar.
+    await tester.drag(page, const Offset(0, 140));
+  }
+  await tester.pump(const Duration(milliseconds: 100));
+}
+
 /// The tablet layouts: a wide window, as on an iPad or a 10" tablet.
 Future<void> _pumpWideApp(WidgetTester tester) async {
   tester.view.physicalSize = const Size(2048, 2732);
@@ -5086,13 +5260,53 @@ Future<void> _pumpWideApp(WidgetTester tester) async {
 }
 
 void _tabletTests() {
+  testWidgets('the home greets by the hour', (tester) async {
+    for (final (hour, greeting) in [
+      (4, 'Good night'),
+      (5, 'Good morning'),
+      (12, 'Good afternoon'),
+      (18, 'Good evening'),
+      (22, 'Good night'),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await _pumpApp(tester, clock: () => DateTime(2026, 6, 15, hour));
+      expect(find.text(greeting), findsOneWidget, reason: '$hour');
+      expect(find.byType(HomeSky), findsOneWidget);
+    }
+  });
+
+  testWidgets('the player names the effect in its bar once scrolled away',
+      (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(find.text('Stories'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Emerald Trickster'));
+    await tester.pumpAndSettle();
+    Finder inBar() => find.descendant(
+        of: find.byType(SliverAppBar),
+        matching: find.text('Emerald Trickster'));
+    expect(inBar(), findsNothing);
+    expect(find.text('Emerald Trickster'), findsOneWidget);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(inBar(), findsOneWidget);
+  });
+
   testWidgets('on a tablet the home sections sit side by side', (tester) async {
     await _pumpWideApp(tester);
     final scenes = tester.getTopLeft(find.text('Scenes'));
     final stories = tester.getTopLeft(find.text('Stories'));
+    final shows = tester.getTopLeft(find.text('Light shows'));
     final interactive = tester.getTopLeft(find.text('Interactive'));
-    expect(stories.dy, scenes.dy);
-    expect(interactive.dy, scenes.dy);
+    double top(String title) => tester
+        .getTopLeft(find.ancestor(
+            of: find.text(title), matching: find.byType(PictureTile)))
+        .dy;
+    for (final other in ['Stories', 'Light shows', 'Interactive']) {
+      expect(top(other), top('Scenes'), reason: other);
+    }
+    expect(shows.dx, greaterThan(stories.dx));
+    expect(interactive.dx, greaterThan(shows.dx));
     expect(stories.dx, greaterThan(scenes.dx));
     expect(interactive.dx, greaterThan(stories.dx));
   });
@@ -5109,10 +5323,14 @@ void _tabletTests() {
 
     await tester.tap(find.text('Emerald Trickster'));
     await tester.pumpAndSettle();
-    // The target picker (setup pane) is left of the Play button (stage).
+    // The picture with the lamps is on the left; where it plays and the
+    // Play button are on the right.
+    final lamp = tester.getCenter(find.text('Lamp 1'));
     final target = tester.getCenter(find.text('Play on'));
     final play = tester.getCenter(find.text('Play'));
-    expect(play.dx, greaterThan(target.dx + 200));
+    expect(target.dx, greaterThan(lamp.dx + 200));
+    expect(play.dx, greaterThan(lamp.dx + 200));
+    expect(play.dy, greaterThan(target.dy));
     expect(find.text('Brightness'), findsOneWidget);
   });
 }

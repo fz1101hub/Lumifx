@@ -28,6 +28,7 @@ dependencies:
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.3
   wakelock_plus: ^1.8.1
+  yaml: ^3.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -42,6 +43,26 @@ flutter:
   assets:
     # Shown in Settings: the text the stores link to.
     - docs/PRIVACY_POLICY.md
+    # The fonts' licences, for the licence page.
+    - assets/fonts/OFL-Gabarito.txt
+    - assets/fonts/OFL-Figtree.txt
+  fonts:
+    # Titles.
+    - family: Gabarito
+      fonts:
+        - asset: assets/fonts/Gabarito-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Gabarito-Bold.ttf
+          weight: 700
+    # Everything else.
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/Figtree-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Figtree-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Figtree-SemiBold.ttf
+          weight: 600
 
 flutter_launcher_icons:
   image_path: assets/icon/icon.png

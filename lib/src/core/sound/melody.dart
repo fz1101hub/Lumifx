@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'synth.dart';
+import 'tune.dart';
 
 /// How a melody sounds.
 enum Instrument {
@@ -21,7 +22,7 @@ class Note {
 }
 
 /// A tune made of [notes] at [bpm] beats a minute.
-class Melody {
+class Melody implements Tune {
   const Melody({
     required this.id,
     required this.bpm,
@@ -29,6 +30,7 @@ class Melody {
     this.instrument = Instrument.musicBox,
   });
 
+  @override
   final String id;
   final int bpm;
   final List<Note> notes;
@@ -36,7 +38,7 @@ class Melody {
 
   Duration get beat => Duration(microseconds: 60000000 ~/ bpm);
 
-  /// Once through.
+  @override
   Duration get length => beat * notes.fold<double>(0, (t, n) => t + n.beats);
 
   /// The notes [times] times through, with when each starts and lasts.
@@ -63,6 +65,10 @@ class Melody {
     ];
     return (pitches.reduce(math.min), pitches.reduce(math.max));
   }
+
+  @override
+  Float32List synthesize({int times = 1}) =>
+      synthesizeMelody(this, times: times);
 }
 
 /// [melody] played [times] times through, as samples at [sampleRate],

@@ -1,18 +1,24 @@
 import 'package:lumifx/src/core/sound/melody.dart';
 import 'package:lumifx/src/core/sound/sound_player.dart';
 import 'package:lumifx/src/core/sound/soundscape.dart';
+import 'package:lumifx/src/core/sound/tune.dart';
 
 class FakeSoundPlayer implements SoundPlayer {
   final calls = <String>[];
   Soundscape? playing;
   double? volume;
 
+  /// Where the tune was to begin.
+  Duration from = Duration.zero;
+
   /// How many times the cues on top were stopped.
   int cueStops = 0;
 
   @override
-  Future<void> play(Soundscape soundscape, {required double volume}) async {
+  Future<void> play(Soundscape soundscape,
+      {required double volume, Duration from = Duration.zero}) async {
     playing = soundscape;
+    this.from = from;
     this.volume = volume;
     calls.add('play ${soundscape.ambiences.map((a) => a.name).join('+')}');
     await starting;
@@ -53,9 +59,13 @@ class FakeSoundPlayer implements SoundPlayer {
     Iterable<int> midis = const [],
     Instrument instrument = Instrument.musicBox,
     bool thunder = false,
+    Tune? tune,
   }) async =>
-      prepared
-          .addAll([for (final m in midis) 'note $m', if (thunder) 'thunder']);
+      prepared.addAll([
+        for (final m in midis) 'note $m',
+        if (thunder) 'thunder',
+        if (tune != null) 'tune ${tune.id}',
+      ]);
 
   @override
   Future<void> thunder({required double volume}) async => calls.add('thunder');

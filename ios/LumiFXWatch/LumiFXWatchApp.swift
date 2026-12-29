@@ -61,7 +61,7 @@ struct WatchView: View {
 }
 
 extension Color {
-  fileprivate init(argb: Int) {
+  fileprivate init(argb: Int64) {
     self.init(
       .sRGB,
       red: Double((argb >> 16) & 0xFF) / 255,

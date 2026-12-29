@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/effects/effect.dart';
 import '../../core/effects/effect_event.dart';
 import '../common/app_text.dart';
+import 'part_events.dart';
 
 /// A choice at the end of a part: two ways on, each to another part.
 class PathChoice {
@@ -112,57 +113,6 @@ class PathStory {
       [for (final (at, text) in part.lines) (at, text(l10n))];
 }
 
-EffectEvent _ambient(
-  int at,
-  int seconds,
-  List<String> palette, {
-  double low = 0.25,
-  double high = 0.6,
-  double speed = 0.04,
-}) =>
-    EffectEvent(
-      at: Duration(seconds: at),
-      duration: Duration(seconds: seconds),
-      type: EffectEventTypes.ambientPalette,
-      parameters: {
-        'palette': palette,
-        'brightnessMin': low,
-        'brightnessMax': high,
-        'speed': speed,
-      },
-    );
-
-EffectEvent _flash(int at, String color,
-        {String target = 'all', int ms = 1500}) =>
-    EffectEvent(
-      at: Duration(seconds: at),
-      duration: Duration(milliseconds: ms),
-      type: EffectEventTypes.magicFlash,
-      parameters: {'color': color, 'target': target, 'brightness': 0.9},
-    );
-
-EffectEvent _surprise(int at, int seconds, String color, {int count = 4}) =>
-    EffectEvent(
-      at: Duration(seconds: at),
-      duration: Duration(seconds: seconds),
-      type: EffectEventTypes.surprise,
-      parameters: {'color': color, 'count': count, 'brightness': 0.8},
-    );
-
-EffectEvent _travel(int at, int seconds, String color,
-        {String pattern = 'random_walk'}) =>
-    EffectEvent(
-      at: Duration(seconds: at),
-      duration: Duration(seconds: seconds),
-      type: EffectEventTypes.travel,
-      parameters: {
-        'color': color,
-        'pattern': pattern,
-        'stepDuration': 900,
-        'brightness': 0.9,
-      },
-    );
-
 const _night = ['#0B1033', '#1C2A6B', '#2E3F8F'];
 const _starlit = ['#0B1033', '#1C2A6B', '#FFE7A3'];
 const _forest = ['#0E3B1E', '#1F6B3A', '#3A8F4F'];
@@ -181,9 +131,9 @@ final lostStar = PathStory(
       seconds: 18,
       lines: [(0, (l) => l.pathLostStar1), (9, (l) => l.pathLostStar2)],
       events: [
-        _ambient(0, 18, _night, low: 0.12, high: 0.3),
-        _travel(1, 3, '#FFE7A3', pattern: 'sweep'),
-        _flash(4, '#FFE7A3', target: 'random_light'),
+        ambientPart(0, 18, _night, low: 0.12, high: 0.3),
+        travelPart(1, 3, '#FFE7A3', pattern: 'sweep'),
+        flashPart(4, '#FFE7A3', target: 'random_light'),
       ],
       choices: (
         PathChoice(
@@ -207,8 +157,8 @@ final lostStar = PathStory(
         0: [2]
       },
       events: [
-        _ambient(0, 18, _forest, low: 0.15, high: 0.35),
-        _surprise(2, 8, '#D4FF5C', count: 6),
+        ambientPart(0, 18, _forest, low: 0.15, high: 0.35),
+        surprisePart(2, 8, '#D4FF5C', count: 6),
       ],
       choices: (
         PathChoice(
@@ -229,11 +179,11 @@ final lostStar = PathStory(
         0: [5]
       },
       events: [
-        _ambient(0, 8, _forest, low: 0.2, high: 0.45),
-        _surprise(0, 5, '#D4FF5C', count: 6),
-        _flash(5, '#FFE7A3'),
-        _ambient(8, 8, _starlit, low: 0.15, high: 0.45),
-        _travel(9, 5, '#FFE7A3', pattern: 'sweep'),
+        ambientPart(0, 8, _forest, low: 0.2, high: 0.45),
+        surprisePart(0, 5, '#D4FF5C', count: 6),
+        flashPart(5, '#FFE7A3'),
+        ambientPart(8, 8, _starlit, low: 0.15, high: 0.45),
+        travelPart(9, 5, '#FFE7A3', pattern: 'sweep'),
       ],
     ),
     PathPart(
@@ -244,13 +194,13 @@ final lostStar = PathStory(
         0: [5]
       },
       events: [
-        _ambient(0, 8, const ['#06140B', '#0E3B1E'], low: 0.06, high: 0.15),
+        ambientPart(0, 8, const ['#06140B', '#0E3B1E'], low: 0.06, high: 0.15),
         // Two eyes, open and blinking.
-        _flash(1, '#FFD54F', target: 'random_lights', ms: 1500),
-        _flash(3, '#FFD54F', target: 'random_lights', ms: 1500),
-        _flash(5, '#FFE7A3', ms: 2500),
-        _ambient(8, 8, _starlit, low: 0.15, high: 0.45),
-        _travel(9, 5, '#FFE7A3', pattern: 'sweep'),
+        flashPart(1, '#FFD54F', target: 'random_lights', ms: 1500),
+        flashPart(3, '#FFD54F', target: 'random_lights', ms: 1500),
+        flashPart(5, '#FFE7A3', ms: 2500),
+        ambientPart(8, 8, _starlit, low: 0.15, high: 0.45),
+        travelPart(9, 5, '#FFE7A3', pattern: 'sweep'),
       ],
     ),
     PathPart(
@@ -258,8 +208,8 @@ final lostStar = PathStory(
       seconds: 18,
       lines: [(0, (l) => l.pathLostStarLake1), (9, (l) => l.pathLostStarLake2)],
       events: [
-        _ambient(0, 18, _lake, low: 0.2, high: 0.45, speed: 0.02),
-        _flash(9, '#FFE7A3', target: 'random_light'),
+        ambientPart(0, 18, _lake, low: 0.2, high: 0.45, speed: 0.02),
+        flashPart(9, '#FFE7A3', target: 'random_light'),
       ],
       choices: (
         PathChoice(
@@ -280,13 +230,13 @@ final lostStar = PathStory(
         0: [2, 4]
       },
       events: [
-        _ambient(0, 8, const ['#04223A', '#0B3C5D', '#1E6F9F'],
+        ambientPart(0, 8, const ['#04223A', '#0B3C5D', '#1E6F9F'],
             low: 0.1, high: 0.3),
-        _flash(0, '#C9E4F2', ms: 900),
-        _surprise(2, 2, '#C9E4F2', count: 3),
-        _flash(4, '#FFE7A3', ms: 3000),
-        _ambient(8, 8, _starlit, low: 0.15, high: 0.45),
-        _surprise(9, 5, '#FFE7A3', count: 5),
+        flashPart(0, '#C9E4F2', ms: 900),
+        surprisePart(2, 2, '#C9E4F2', count: 3),
+        flashPart(4, '#FFE7A3', ms: 3000),
+        ambientPart(8, 8, _starlit, low: 0.15, high: 0.45),
+        surprisePart(9, 5, '#FFE7A3', count: 5),
       ],
     ),
     PathPart(
@@ -297,12 +247,12 @@ final lostStar = PathStory(
         0: [4]
       },
       events: [
-        _ambient(0, 8, _lake, low: 0.2, high: 0.45),
-        _travel(0, 4, '#7CFF6B', pattern: 'ping_pong'),
-        _travel(4, 2, '#FFE7A3', pattern: 'sweep'),
-        _flash(6, '#FFE7A3'),
-        _ambient(8, 8, _starlit, low: 0.15, high: 0.45),
-        _surprise(8, 7, '#FFE7A3', count: 6),
+        ambientPart(0, 8, _lake, low: 0.2, high: 0.45),
+        travelPart(0, 4, '#7CFF6B', pattern: 'ping_pong'),
+        travelPart(4, 2, '#FFE7A3', pattern: 'sweep'),
+        flashPart(6, '#FFE7A3'),
+        ambientPart(8, 8, _starlit, low: 0.15, high: 0.45),
+        surprisePart(8, 7, '#FFE7A3', count: 6),
       ],
     ),
   ],
@@ -319,9 +269,9 @@ final dragonEgg = PathStory(
       seconds: 18,
       lines: [(0, (l) => l.pathDragonEgg1), (9, (l) => l.pathDragonEgg2)],
       events: [
-        _ambient(0, 18, _cave, low: 0.1, high: 0.3),
-        _flash(2, '#FFB347', target: 'random_light'),
-        _flash(9, '#FFB347', target: 'random_light'),
+        ambientPart(0, 18, _cave, low: 0.1, high: 0.3),
+        flashPart(2, '#FFB347', target: 'random_light'),
+        flashPart(9, '#FFB347', target: 'random_light'),
       ],
       choices: (
         PathChoice(
@@ -345,10 +295,10 @@ final dragonEgg = PathStory(
         0: [5]
       },
       events: [
-        _ambient(0, 16, _fire, low: 0.3, high: 0.7, speed: 0.06),
-        _flash(5, '#FFFFFF', ms: 800),
-        _flash(6, '#FFFFFF'),
-        _surprise(8, 6, '#FF7A1A', count: 6),
+        ambientPart(0, 16, _fire, low: 0.3, high: 0.7, speed: 0.06),
+        flashPart(5, '#FFFFFF', ms: 800),
+        flashPart(6, '#FFFFFF'),
+        surprisePart(8, 6, '#FF7A1A', count: 6),
       ],
     ),
     PathPart(
@@ -362,9 +312,9 @@ final dragonEgg = PathStory(
         0: [5]
       },
       events: [
-        _ambient(0, 8, _cave, low: 0.2, high: 0.45, speed: 0.08),
-        _flash(5, '#FFD27F'),
-        _ambient(8, 8, const ['#3A1D0A', '#5A2A0A'],
+        ambientPart(0, 8, _cave, low: 0.2, high: 0.45, speed: 0.08),
+        flashPart(5, '#FFD27F'),
+        ambientPart(8, 8, const ['#3A1D0A', '#5A2A0A'],
             low: 0.08, high: 0.15, speed: 0.01),
       ],
     ),

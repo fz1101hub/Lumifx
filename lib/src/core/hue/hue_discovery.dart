@@ -1,10 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:http/http.dart' as http;
-import 'package:nsd/nsd.dart' as nsd;
 
+import '../net/nsd_services.dart';
 import 'hue_models.dart';
 
 /// Finds Hue Bridges on the local network.
@@ -22,62 +21,21 @@ class MdnsBridgeDiscovery implements BridgeDiscovery {
   Stream<HueBridgeInfo> discover({
     Duration timeout = const Duration(seconds: 5),
   }) async* {
-    final nsd.Discovery discovery;
-    try {
-      discovery = await nsd.startDiscovery(
-        '_hue._tcp',
-        ipLookupType: nsd.IpLookupType.v4,
-      );
-    } on Object {
-      // NSD is unavailable (e.g. tests, unsupported platform): no results.
-      return;
-    }
-
-    final found = StreamController<HueBridgeInfo>();
     final seen = <String>{};
-    void onService(nsd.Service service, nsd.ServiceStatus status) {
-      if (status != nsd.ServiceStatus.found || found.isClosed) {
-        return;
+    await for (final service in servicesOf('_hue._tcp', timeout: timeout)) {
+      final bridge = _toBridge(service);
+      if (bridge != null && seen.add(bridge.id)) {
+        yield bridge;
       }
-      // Never throw inside the plugin's callback.
-      try {
-        final bridge = _toBridge(service);
-        if (bridge != null && seen.add(bridge.id)) {
-          found.add(bridge);
-        }
-      } on Object {
-        // A malformed advertisement is not a bridge.
-      }
-    }
-
-    discovery.addServiceListener(onService);
-    for (final service in discovery.services) {
-      onService(service, nsd.ServiceStatus.found);
-    }
-    final timer = Timer(timeout, found.close);
-    try {
-      yield* found.stream;
-    } finally {
-      timer.cancel();
-      discovery.removeServiceListener(onService);
-      await nsd.stopDiscovery(discovery);
     }
   }
 
-  static HueBridgeInfo? _toBridge(nsd.Service service) {
-    final address = service.addresses
-        ?.where((a) => a.type == InternetAddressType.IPv4)
-        .firstOrNull;
-    final host = address?.address ?? service.host;
-    final rawId = service.txt?['bridgeid'];
-    if (host == null || rawId == null) {
+  static HueBridgeInfo? _toBridge(NetworkService service) {
+    final id = service.about['bridgeid']?.trim().toLowerCase();
+    if (id == null || !HueBridgeInfo.isValidId(id)) {
       return null;
     }
-    final id = utf8.decode(rawId, allowMalformed: true).trim().toLowerCase();
-    if (!HueBridgeInfo.isValidId(id)) {
-      return null;
-    }
-    return HueBridgeInfo(id: id, host: host, name: service.name);
+    return HueBridgeInfo(id: id, host: service.host, name: service.name);
   }
 }
 

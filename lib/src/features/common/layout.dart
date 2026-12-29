@@ -13,6 +13,19 @@ extension LayoutContext on BuildContext {
   /// Whether the window is wide enough for the tablet layouts.
   bool get isWide => MediaQuery.sizeOf(this).width >= Breakpoints.wide;
 
+  /// Whether the text is so large that two columns of pictures on a phone
+  /// would break its words.
+  bool get hasLargeText => MediaQuery.textScalerOf(this).scale(10) > 15;
+
+  /// Pictures side by side: fewer when the text is large.
+  int get pictureColumns => isWide
+      ? hasLargeText
+          ? 3
+          : 4
+      : hasLargeText
+          ? 1
+          : 2;
+
   /// Padding for a scrolling page whose content should not stretch
   /// wider than [maxWidth]: the list still fills the window (so it
   /// scrolls from its edges), but the content sits centred.

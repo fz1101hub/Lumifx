@@ -69,7 +69,7 @@ class ProblemReport {
 
   @override
   String toString() => [
-        'LumiFX $appVersion (${appBuild ?? 'test build'})',
+        'LumiFX $appVersion (${appBuild ?? 'test build${testBuild == null ? '' : ' $testBuild'}'})',
         'Phone: $system, language $language',
         '',
         ..._bridgeLines,

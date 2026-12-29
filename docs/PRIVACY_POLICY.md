@@ -1,14 +1,15 @@
 # LumiFX Privacy Policy
 
-_Last updated: 26 December 2026_
+_Last updated: 29 December 2026_
 
 LumiFX is an app that plays lighting effects on Philips Hue lights. It is
 designed to work on your phone and your home network. We do not run
 servers, we do not have accounts, and we do not collect, store or sell any
-personal data. Only three things ever leave your home network, all
+personal data. Only five things ever leave your home network, all
 described below: the search for your Hue Bridge, which asks a Philips Hue
-service; "Weather lights"; and "Control from anywhere", the last two only
-if you use them.
+service; "Weather lights"; "Control from anywhere"; and, in "Follow the
+Song", looking for the words of a song and recognising it by its sound.
+The last four only if you use them.
 
 ## What the app does with data
 
@@ -30,7 +31,9 @@ bridge.
 for microphone access and analyses the sound in the room to detect beats and
 loudness. Audio is processed in real time on your phone and is never
 recorded, stored or transmitted. The microphone is used only while a Music
-Sync effect is playing and is switched off when you pause or stop it.
+Sync effect is playing and is switched off when you pause or stop it. The
+one exception, on iPhone and off until you switch it on, is "Recognise
+songs by ear", described under "Follow the Song".
 
 **Microphone (birthday party).** At a birthday party you can tap "Blow on
 the phone" so the candles go out when someone blows on the microphone. The
@@ -48,6 +51,12 @@ colour of the note sung. The app only works out how high and how loud the
 voice is, moment by moment, on your phone; nothing is recorded, stored or
 transmitted, and the microphone is switched off when you tap Stop or
 leave the screen.
+
+**Microphone (stories that listen).** These stories stop now and then for
+a breath, a clap, a roar or some silence. The app only measures how loud
+each moment is, on your phone; nothing is recorded, stored or transmitted,
+and the microphone is switched off when the story ends, or you leave it or
+the app. Without the microphone a tap does the same.
 
 **Microphone (light alerts for sounds).** While the light alerts screen
 is open and listening, the app looks at the sound in the room moment by
@@ -94,6 +103,12 @@ you choose a photo or take one. The app reads its main colours on your
 phone; the photo is not kept or sent anywhere. The temporary copies the
 system picker makes for the app are deleted as soon as its colours are
 read.
+
+**Surprises in a calendar.** Behind the days of the Advent calendar or of
+a countdown a grown-up can put words, a photo and a recorded voice. They
+are saved on your phone only, are never uploaded or shared (only a backup
+you save can hold them), and are deleted one by one, all together or with
+the countdown.
 
 **Reading stories aloud.** If you switch on "Read aloud", the words of the
 stories and game calls are read by your phone's own text-to-speech voice.
@@ -155,6 +170,28 @@ sound is analysed in real time in the same way as the microphone and is
 never recorded, stored or transmitted. Capture ends when you pause or stop
 the effect or dismiss it from the notification.
 
+**Follow the Song.** While this effect plays, LumiFX reads which song your
+phone is playing: title, artist, album, length, cover and the point
+reached. On Android this needs "notification access", because Android
+gives it only to apps that have it; the notifications themselves are not
+read (see "Notification lights" for what LumiFX does with that access). On
+iPhone it needs your permission to read the Music app; your library is not
+looked at. The colours of the cover are worked out on your phone. None of
+this is stored, and it leaves your phone only in these two cases, both off
+until you switch them on in the effect's page:
+
+- "Light up the words": the title, the artist and the length of each song
+  are sent to LRCLIB (lrclib.net), a free archive of song lyrics, to learn
+  when its words are sung. As with any website, LRCLIB also sees your
+  internet address; LumiFX sends its own name and version, and nothing
+  about you. The words are used on your phone to choose the lights and are
+  neither shown nor stored. LRCLIB is an independent service.
+- "Recognise songs by ear" (iPhone): a fingerprint of the music in the
+  room, made on your iPhone and from which the sound cannot be rebuilt, is
+  sent to Apple's Shazam service to learn the song, and the song's cover is
+  downloaded from Apple. Apple's privacy policy applies
+  (apple.com/legal/privacy).
+
 **Camera (TV Sync).** If you start TV Sync, the app asks for camera
 access and looks at your TV through the phone's camera so the lights can
 take its colours. A few thousand pixels of each frame are averaged on your
@@ -210,7 +247,8 @@ made; LumiFX sends it nowhere.
 
 **Backup.** If you save a backup, LumiFX writes what it keeps (the
 preferences below, the children's profiles, dreams, your scenes and
-stories and, if you leave the switch on, the voice recordings) into one
+stories and, if you leave the switch on, the voice recordings and the
+photos of your calendars) into one
 file and hands it to your phone's own file picker, which puts it where you
 choose: on the phone or in a cloud drive of yours, under that service's
 terms. With a password the file is encrypted and only those who know the
@@ -235,9 +273,9 @@ phone's secure storage. When your phone is not on your home network, the
 app's commands to the bridge, and what it reads from it (the names and
 state of your lights, rooms and scenes), pass over the internet through
 Philips Hue's servers, encrypted, under Philips Hue's own privacy policy.
-At home nothing goes that way. "Disconnect" or "Forget this bridge" erases
-the permission from your phone; to withdraw it, remove LumiFX from the apps
-in your Hue account.
+At home nothing goes that way, except while your bridge does not answer
+there. "Disconnect" or "Forget this bridge" erases the permission from your
+phone; to withdraw it, remove LumiFX from the apps in your Hue account.
 
 **On your watch.** If LumiFX is on your watch too, the phone hands it the
 names and colours of up to twelve favourite or recent effects, and the
@@ -268,6 +306,10 @@ share them, save a backup or sync your family's phones.
 - **geocoding-api.open-meteo.com** and **api.open-meteo.com**, only when
   you use Weather lights: the city name you search for and the
   coordinates of the place you choose, as described above.
+- **LRCLIB** (lrclib.net), only if you switch on "Light up the words" in
+  Follow the Song: title, artist and length of the songs you play.
+- **Apple's Shazam service** (iPhone), only if you switch on "Recognise
+  songs by ear": a fingerprint of the music in the room.
 - **api.meethue.com**, a service operated by Signify (Philips Hue), only
   if you use Control from anywhere: signing in, and the commands to your
   bridge while you are out.
@@ -276,6 +318,23 @@ share them, save a backup or sync your family's phones.
   local network, which works only with the code shown on your screen
   and offers only colours and calm effects. Nothing it receives is kept
   beyond the pick, and it stops when you leave that screen.
+- **The quiz players' phones on your Wi-Fi**, only while a quiz with
+  "Everyone on their own phone" is open: a page like the one for guests,
+  behind a code, where each player types a name and buzzes. The names stay
+  on your phone until you close the quiz, and on each player's own browser,
+  which offers the name again next time.
+- **Your television on your Wi-Fi**, only while "Stories on TV" is on: a
+  page behind a code, or Google Cast to the television you choose, shows
+  the pictures and the words of what plays and the colours of the lamps.
+  They go straight from your phone to the television. To list the
+  televisions the app looks for them on the local network when you turn it
+  on.
+- **Lamps of other makers on your Wi-Fi** (WiZ, LIFX, Nanoleaf), only if
+  you use them: when you open their page the app asks the devices on your
+  local network which of them are such lamps, and it sends the colours to the
+  ones you add. Their names, addresses and serial numbers stay on your phone
+  (and in a backup you make); the keys some of them want are in your phone's
+  secure storage and never in a backup. Nothing goes to their makers.
 - **Your family's other phone on your Wi-Fi**, only when you sync them:
   the two phones swap your own scenes, stories, playlists, favourites and
   the children's profiles (names, routines and stars) directly over the
@@ -292,7 +351,8 @@ LumiFX does not collect personal data from anyone, including children.
 The children's names you add to the routines stay on your phone, and on
 your family's other phone if you sync them.
 Weather lights send only a place name and its coordinates to Open-Meteo,
-never anything that identifies a person.
+and Follow the Song only what song is playing to LRCLIB or, as a
+fingerprint, to Apple: never anything that identifies a person.
 
 ## Changes
 
@@ -307,14 +367,16 @@ Questions about privacy: fz1101hub@gmail.com
 
 # Informativa sulla privacy di LumiFX
 
-_Ultimo aggiornamento: 26 dicembre 2026_
+_Ultimo aggiornamento: 29 dicembre 2026_
 
 LumiFX è un'app che riproduce effetti luminosi sulle luci Philips Hue.
 Funziona sul telefono e sulla rete di casa. Non abbiamo server, non
 esistono account e non raccogliamo, conserviamo né vendiamo alcun dato
-personale. Solo tre cose escono dalla rete di casa, descritte più sotto:
+personale. Solo cinque cose escono dalla rete di casa, descritte più sotto:
 la ricerca del Bridge Hue, che interroga un servizio di Philips Hue;
-"Meteo in luce"; e "Controllo da fuori casa", le ultime due solo se le usi.
+"Meteo in luce"; "Controllo da fuori casa"; e, in "Segui la canzone", la
+ricerca del testo di una canzone e il suo riconoscimento dal suono. Le
+ultime quattro solo se le usi.
 
 ## Che cosa fa l'app con i dati
 
@@ -335,7 +397,9 @@ informazioni restano sul telefono e sul Bridge.
 l'accesso al microfono e analizza il suono nella stanza per riconoscere beat
 e volume. L'audio è elaborato in tempo reale sul telefono e non viene mai
 registrato, salvato o trasmesso. Il microfono è attivo solo mentre un effetto
-Music Sync è in riproduzione e viene spento in pausa o allo stop.
+Music Sync è in riproduzione e viene spento in pausa o allo stop. L'unica
+eccezione, su iPhone e spenta finché non la attivi, è "Riconosci le canzoni
+a orecchio", descritta in "Segui la canzone".
 
 **Microfono (festa di compleanno).** Alla festa di compleanno puoi toccare
 "Soffia sul telefono" perché le candeline si spengano quando qualcuno soffia
@@ -352,6 +416,13 @@ microfono si spegne quando tocchi Stop o lasci la luce del rumore.
 della nota cantata. L'app calcola solo quanto è alta e forte la voce,
 istante per istante, sul telefono; nulla viene registrato, salvato o
 trasmesso, e il microfono si spegne quando tocchi Stop o lasci la schermata.
+
+**Microfono (storie che ascoltano).** Queste storie si fermano ogni tanto
+in attesa di un soffio, un battito di mani, un ruggito o un po' di silenzio.
+L'app misura solo quanto è forte il suono, istante per istante, sul
+telefono; nulla viene registrato, salvato o trasmesso, e il microfono si
+spegne quando la storia finisce o quando lasci la storia o l'app. Senza
+microfono basta un tocco.
 
 **Microfono (avvisi luminosi per i suoni).** Finché la schermata degli
 avvisi luminosi è aperta e in ascolto, l'app esamina il suono della stanza
@@ -466,6 +537,30 @@ mai lo schermo. Quel suono è analizzato in tempo reale come quello del
 microfono e non viene mai registrato, salvato o trasmesso. La cattura termina
 quando metti in pausa o fermi l'effetto o la chiudi dalla notifica.
 
+**Segui la canzone.** Mentre questo effetto è in riproduzione, LumiFX legge
+quale canzone suona il telefono: titolo, artista, album, durata, copertina
+e punto raggiunto. Su Android serve l'"accesso alle notifiche", perché
+Android dà queste informazioni solo alle app che lo hanno; le notifiche non
+vengono lette (vedi "Luci per le notifiche" per l'uso che LumiFX fa di
+quell'accesso). Su iPhone serve il tuo permesso di leggere l'app Musica; la
+tua libreria non viene guardata. I colori della copertina sono ricavati sul
+telefono. Nulla di tutto questo viene salvato, ed esce dal telefono solo in
+questi due casi, entrambi spenti finché non li attivi nella pagina
+dell'effetto:
+
+- "Accendi le parole": titolo, artista e durata di ogni canzone vengono
+  inviati a LRCLIB (lrclib.net), un archivio gratuito di testi di canzoni,
+  per sapere quando sono cantate le parole. Come ogni sito, LRCLIB vede
+  anche il tuo indirizzo internet; LumiFX invia il proprio nome e la
+  versione, e nulla su di te. Le parole servono sul telefono a scegliere le
+  luci e non vengono né mostrate né salvate. LRCLIB è un servizio
+  indipendente.
+- "Riconosci le canzoni a orecchio" (iPhone): un'impronta della musica nella
+  stanza, creata sull'iPhone e dalla quale il suono non si può ricostruire,
+  viene inviata al servizio Shazam di Apple per sapere quale canzone è, e la
+  copertina viene scaricata da Apple. Vale l'informativa di Apple
+  (apple.com/it/legal/privacy).
+
 **Fotocamera (TV Sync).** Se avvii TV Sync, l'app chiede l'accesso alla
 fotocamera e guarda la TV attraverso il telefono, così le luci ne prendono i
 colori. Di ogni fotogramma viene fatta la media di qualche migliaio di pixel
@@ -550,9 +645,10 @@ conservate nell'archivio sicuro del telefono. Quando il telefono non è
 sulla rete di casa, i comandi dell'app al bridge e ciò che legge da esso (i
 nomi e lo stato di luci, stanze e scene) passano su internet attraverso i
 server di Philips Hue, cifrati, secondo l'informativa sulla privacy di
-Philips Hue. In casa nulla passa di lì. "Scollega" o "Dimentica questo
-Bridge" cancella l'autorizzazione dal telefono; per revocarla, togli LumiFX
-dalle app del tuo account Hue.
+Philips Hue. In casa nulla passa di lì, tranne quando il bridge non
+risponde sulla rete di casa. "Scollega" o "Dimentica questo Bridge" cancella
+l'autorizzazione dal telefono; per revocarla, togli LumiFX dalle app del
+tuo account Hue.
 
 **Sull'orologio.** Se LumiFX è anche sul tuo orologio, il telefono gli
 passa i nomi e i colori di al massimo dodici effetti preferiti o recenti, e
@@ -584,6 +680,10 @@ famiglia.
 - **geocoding-api.open-meteo.com** e **api.open-meteo.com**, solo quando
   usi Meteo in luce: il nome della città cercata e le coordinate del luogo
   scelto, come descritto sopra.
+- **LRCLIB** (lrclib.net), solo se attivi "Accendi le parole" in Segui la
+  canzone: titolo, artista e durata delle canzoni che ascolti.
+- **Il servizio Shazam di Apple** (iPhone), solo se attivi "Riconosci le
+  canzoni a orecchio": un'impronta della musica nella stanza.
 - **api.meethue.com**, un servizio di Signify (Philips Hue), solo se usi il
   Controllo da fuori casa: l'accesso, e i comandi al bridge mentre sei
   fuori.
@@ -593,6 +693,23 @@ famiglia.
   sullo schermo e offre solo colori ed effetti tranquilli. Di ciò che
   riceve non tiene nulla oltre alla scelta, e si ferma quando lasci quella
   schermata.
+- **I telefoni dei giocatori del quiz sul tuo Wi-Fi**, solo mentre è
+  aperto un quiz con "Ognuno col proprio telefono": una pagina come quella
+  per gli ospiti, protetta da un codice, dove ogni giocatore scrive un nome
+  e si prenota. I nomi restano sul tuo telefono finché chiudi il quiz, e nel
+  browser di ciascun giocatore, che lo ripropone la volta dopo.
+- **Il televisore sul tuo Wi-Fi**, solo mentre "Storie in TV" è acceso:
+  una pagina protetta da un codice, oppure Google Cast verso il televisore
+  che scegli, mostra le immagini e le parole di ciò che è in riproduzione e
+  i colori delle lampade. Vanno direttamente dal telefono al televisore. Per
+  elencare i televisori l'app li cerca sulla rete locale quando lo accendi.
+- **Le lampade di altre marche sul tuo Wi-Fi** (WiZ, LIFX, Nanoleaf), solo
+  se le usi: quando apri la loro pagina l'app chiede ai dispositivi della
+  rete locale quali sono lampade di questo tipo, e invia i colori a quelle
+  che aggiungi. Nomi, indirizzi e numeri di serie restano sul tuo telefono
+  (e in un backup che fai tu); le chiavi che alcune richiedono sono
+  nell'archivio sicuro del telefono e mai in un backup. Ai produttori non
+  arriva nulla.
 - **L'altro telefono della famiglia sul tuo Wi-Fi**, solo quando li
   sincronizzi: i due telefoni si scambiano direttamente sulla rete locale
   le tue scene, storie, playlist, preferiti e i profili dei bambini (nomi,
@@ -607,8 +724,9 @@ segnalazione automatica di crash né alcuna forma di tracciamento.
 
 LumiFX non raccoglie dati personali da nessuno, minori compresi. I nomi
 dei bambini che aggiungi alle routine restano sul telefono, e sull'altro
-telefono della famiglia se li sincronizzi. Meteo in luce invia a Open-Meteo solo il nome di un luogo e le sue coordinate, mai
-qualcosa che identifichi una persona.
+telefono della famiglia se li sincronizzi. Meteo in luce invia a Open-Meteo solo il nome di un luogo e le sue
+coordinate, e Segui la canzone solo quale canzone suona, a LRCLIB o, come
+impronta, ad Apple: mai qualcosa che identifichi una persona.
 
 ## Modifiche
 

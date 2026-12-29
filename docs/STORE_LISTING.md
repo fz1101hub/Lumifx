@@ -65,17 +65,20 @@ artifact, see RELEASE.md § 1b).
 > mode for anyone sensitive to flashing light.
 >
 > YOUR OWN SCENES AND PLAYLISTS
-> Pick two to five colours and a motion to make a scene of your own.
-> Line effects up in a playlist for a whole evening, in order or
-> shuffled, with the lights fading from one to the next. Effects keep
-> playing while you browse, with a mini-player on every screen. Save
-> what the lights show as a Hue scene, and start effects from Siri
-> Shortcuts or Android automations with lumifx:// links.
+> Pick two to five colours and a motion to make a scene of your own. Line
+> effects up in a playlist for a whole evening, the lights fading from one
+> to the next. Effects keep playing while you browse, with a mini-player
+> on every screen. Save what the lights show as a Hue scene.
+>
+> LIGHT SHOWS
+> Sixteen pieces, from the Mountain King and Vivaldi's Spring to Carol of
+> the Bells, Happy Birthday and a club night: your phone plays the music
+> and the lamps dance in time.
 >
 > MUSIC SYNC
-> Beat Pulse, Party Chase, Spectrum and Mood Glow listen to the music in
-> the room and move the lights with it. Audio is analysed on your phone
-> and never recorded.
+> Follow the Song takes the cover's colours and lights up the words sung;
+> Beat Pulse, Party Chase, Spectrum and Mood Glow move to the music. Sound
+> is never recorded.
 >
 > FAMILY TIME
 > Bedtime in one tap, or the whole bedtime ritual (evening routine,
@@ -86,14 +89,13 @@ artifact, see RELEASE.md § 1b).
 > children choose the way, picture routines with stars for each child to
 > spend in a star shop, an ok-to-wake light, light timers for brushing
 > teeth, calm breathing, a birthday party where the candles glow on your
-> lamps until you blow them out, games led by the lights (red light,
-> green light; statues; colour hunt; light memory; hot and cold), a light
-> piano that teaches songs, secret messages in Morse, a Halloween party
-> set off by a Hue motion sensor, learning games (count the lights,
-> colours in another language), a Christmas light show with carols, an
-> advent calendar and countdowns to big days, a locked kids mode with big
-> buttons, the weather outside in light, and scenes made from your own
-> photos.
+> lamps until you blow them out, games led by the lights (red light, green
+> light; statues; colour hunt; light memory; hot and cold), a light piano
+> that teaches songs, secret messages in Morse, a Halloween party set off
+> by a Hue motion sensor, learning games (count the lights, colours in
+> another language), an advent calendar and countdowns to big days, a
+> locked kids mode with big buttons, the weather outside in light, and
+> scenes made from your own photos.
 >
 > AROUND THE HOUSE
 > An away mode that makes the house look lived-in, a night path on a Hue
@@ -132,9 +134,9 @@ artifact, see RELEASE.md § 1b).
 **What's new (1.0.0)**
 
 > First release: 12 scenes with colour variants, 40 stories including
-> Halloween, Christmas and holidays, 4 Music Sync effects, Entertainment
-> streaming with an area editor, your own scenes, playlists, Hue scenes,
-> links, NFC stickers and quick settings tiles, family time (a bedtime
+> Halloween, Christmas and holidays, 16 light shows to music, 5 Music Sync
+> effects, Entertainment streaming with an area editor, your own scenes,
+> playlists, Hue scenes, links and NFC stickers, family time (a bedtime
 > ritual, a story maker, lullabies, a profile and stars for each child, a
 > star shop, games, a light piano, kids mode), cinema mode, notification
 > lights on Android, Siri on iPhone, and eight languages.
@@ -175,16 +177,19 @@ artifact, see RELEASE.md § 1b).
 >
 > LE TUE SCENE E LE PLAYLIST
 > Scegli da due a cinque colori e un movimento per creare una scena tua.
-> Metti in fila gli effetti in una playlist per tutta la serata, in ordine
-> o a caso, con le luci che sfumano da uno all'altro. Gli effetti
-> continuano mentre navighi. Salva ciò che mostrano le luci come scena Hue
-> e avvia gli effetti dai Comandi rapidi di Siri o dalle automazioni
-> Android con i link lumifx://.
+> Metti in fila gli effetti in una playlist per tutta la serata, con le
+> luci che sfumano da uno all'altro. Gli effetti continuano mentre
+> navighi. Salva ciò che mostrano le luci come scena Hue.
+>
+> SPETTACOLI DI LUCI
+> Sedici brani, dal re della montagna alla Primavera di Vivaldi, da Tanti
+> auguri a una notte in discoteca: il telefono suona la musica e le
+> lampade ballano a tempo.
 >
 > MUSIC SYNC
-> Beat Pulse, Party Chase, Spectrum e Mood Glow ascoltano la musica nella
-> stanza e muovono le luci a tempo. L'audio è analizzato sul telefono e non
-> viene mai registrato.
+> Segui la canzone prende i colori della copertina e accende le parole
+> cantate; Beat Pulse, Party Chase, Spectrum e Mood Glow vanno a ritmo.
+> L'audio non viene mai registrato.
 >
 > IN FAMIGLIA
 > La nanna con un tocco, o il rituale della nanna (routine della sera,
@@ -192,17 +197,17 @@ artifact, see RELEASE.md § 1b).
 > una luce guardiana), storie lette ad alta voce (anche con la tua voce
 > registrata), una storia nuova inventata ogni sera, ninne nanne su un
 > carillon che accendono le lampade nota per nota, storie in cui i bambini
-> scelgono la strada, routine illustrate con le stelline di ogni bambino da
-> spendere nel negozio delle stelle, un semaforo della sveglia, timer di
-> luce per lavarsi i denti, respiro calmo, una festa di compleanno con le
-> candeline sulle lampade da spegnere con un soffio, giochi guidati dalle
-> luci (semaforo, statue, caccia al colore, memoria di luce, acqua o
+> scelgono la strada, routine illustrate con le stelline di ogni bambino
+> da spendere nel negozio delle stelle, un semaforo della sveglia, timer
+> di luce per lavarsi i denti, respiro calmo, una festa di compleanno con
+> le candeline sulle lampade da spegnere con un soffio, giochi guidati
+> dalle luci (semaforo, statue, caccia al colore, memoria di luce, acqua o
 > fuoco), un pianoforte luminoso che insegna le canzoni, messaggi segreti
 > in Morse, una festa di Halloween col sensore di movimento Hue, giochi
-> per imparare (contare le luci, i colori in un'altra lingua), uno
-> spettacolo di luci di Natale con i canti, il calendario dell'Avvento e i
-> conti alla rovescia, una modalità bambini bloccata con pulsanti grandi,
-> il meteo di fuori in luce e scene create dalle tue foto.
+> per imparare (contare le luci, i colori in un'altra lingua), il
+> calendario dell'Avvento e i conti alla rovescia, una modalità bambini
+> bloccata con pulsanti grandi, il meteo di fuori in luce e scene create
+> dalle tue foto.
 >
 > PER LA CASA
 > Una modalità vacanza che fa sembrare la casa abitata, un percorso
@@ -241,18 +246,18 @@ artifact, see RELEASE.md § 1b).
 **Novità (1.0.0)**
 
 > Prima versione: 12 scene con varianti di colore, 40 storie (Halloween,
-> Natale, feste), 4 effetti Music Sync, streaming Entertainment ed editor
-> delle aree, scene tue, playlist, link, adesivi NFC e riquadri delle
-> impostazioni rapide, in famiglia (rituale della nanna, storie inventate,
+> Natale, feste), 16 spettacoli di luci con la musica, 5 effetti Music
+> Sync, streaming Entertainment ed editor delle aree, scene tue, playlist,
+> link e adesivi NFC, in famiglia (rituale della nanna, storie inventate,
 > ninne nanne, profili dei bambini con le stelline, negozio delle stelle,
-> giochi, pianoforte luminoso, modalità bambini), modalità cinema, luci per
-> le notifiche su Android, Siri su iPhone, otto lingue.
+> giochi, pianoforte luminoso, modalità bambini), modalità cinema, luci
+> per le notifiche su Android, Siri su iPhone, otto lingue.
 
 ## Google Play: Data safety form
 
 - Does your app collect or share any of the required user data types?
-  **Yes**, one, because of Weather lights (everything else stays on the
-  device):
+  **Yes**, two, because of Weather lights and Follow the Song (everything
+  else stays on the device):
   - **Location › Approximate location: collected, not shared.** The city
     the user types, and the coordinates of the place they pick, are sent
     to Open-Meteo to get the weather. Collection is **optional** (only if
@@ -262,6 +267,13 @@ artifact, see RELEASE.md § 1b).
     cannot promise how long it keeps it. It is not "shared" in Play's
     sense: the
     transfer is initiated by the user to get exactly that weather.
+  - **App activity › Other actions: collected, not shared.** With "Light
+    up the words" on (off by default, Interactive › Follow the Song), the
+    title, artist and length of the song that plays are sent to LRCLIB to
+    learn when its words are sung. **Optional**, purpose **App
+    functionality**, not "processed ephemerally" for the same reason as
+    above, not "shared" because the user switches it on for exactly that.
+    The songs are not stored by LumiFX.
   - **Precise location for "Leaving and coming home" is not collected:**
     the app reads the phone's location once, on the device, to set home,
     and the system's own geofencing (a proximity alert on Android, region
@@ -285,7 +297,7 @@ artifact, see RELEASE.md § 1b).
   - If Play insists on a "shared" answer, declare it shared with purpose
     App functionality; nothing else changes.
 - Is all of the user data collected by your app encrypted in transit?
-  **Yes** (HTTPS to Open-Meteo).
+  **Yes** (HTTPS to Open-Meteo and LRCLIB).
 - Do you provide a way for users to request that their data is deleted?
   **No**: LumiFX keeps nothing on any server; the chosen place lives on
   the phone and goes with "Change" or uninstalling. (Bridge credentials
@@ -315,10 +327,12 @@ artifact, see RELEASE.md § 1b).
   (every camera feature is marked not required, like the microphone and
   the GPS) and the storage permissions the camera plugin brings are
   removed from the manifest.
-- Notification listener (Notification lights): a
+- Notification listener (Notification lights, Follow the Song): a
   `NotificationListenerService`, active only after the user allows
   notification access in Android's settings. **No data collected or
-  shared.** It looks only at the package name of the app that posted a
+  shared** through it. For Follow the Song it does nothing: Android asks
+  for it before letting LumiFX read the media session of the player
+  (title, artist, cover, position). For Notification lights it looks only at the package name of the app that posted a
   notification, on the device, to decide whether to flash the lights; it
   never reads the title, text or any other content, keeps nothing and
   sends nothing except a light command to the user's own Hue Bridge on
@@ -397,17 +411,21 @@ answer that it is designed for adults who play with their families.
 
 ## App Store Connect: App Privacy
 
-- Data collection: **Coarse Location** only, because of Weather lights:
-  not linked to the user's identity, not used for tracking, purpose **App
-  Functionality**. (The place the user types is sent to Open-Meteo.
+- Data collection: **Coarse Location**, because of Weather lights, and
+  **Other Usage Data**, because of Follow the Song: not linked to the
+  user's identity, not used for tracking, purpose **App Functionality**.
+  (The place the user types is sent to Open-Meteo; with "Light up the
+  words" on, the title, artist and length of the song that plays to
+  LRCLIB; with "Recognise songs by ear" on, ShazamKit sends Apple a
+  fingerprint of the music, from which the sound cannot be rebuilt.
   Microphone audio, photos, camera frames and calendar times are processed
   on device and not stored on any server; the key of the home network's
   bridge never leaves the device.) This matches
   `NSPrivacyCollectedDataTypes` in `ios/Runner/PrivacyInfo.xcprivacy`.
 - Tracking: **No.**
 - Privacy manifest: `ios/Runner/PrivacyInfo.xcprivacy` (no tracking, no
-  collected data except coarse location for Weather lights, UserDefaults
-  reason CA92.1).
+  collected data except coarse location for Weather lights and other usage
+  data for Follow the Song, UserDefaults reason CA92.1).
 - Nothing new to declare for the lock screen Live Activity, background
   audio, the story maker or the learning games: they run on the device
   and send nothing (the Live Activity uses no push token). Notification
@@ -441,104 +459,121 @@ warning before they first play, with a "Soften flashes" choice that is also
 a switch in Settings (it limits how fast brightness may change). Mention it
 in the review notes if a reviewer asks about flashing content.
 
-## Review notes (both stores)
+## Review notes
 
-Paste this in "Notes for review":
+### App Store ("Notes", at most 4,000 bytes)
 
-> LumiFX controls Philips Hue lights on the reviewer's local Wi-Fi network.
-> No account or login is needed. Without a Hue Bridge the app still works
-> in preview mode: open Scenes, Stories or Interactive, choose any effect
-> and press Play to see it animate on the virtual lamps on screen. "Play
-> on" stays on "Preview only" when no bridge is paired.
+> LumiFX controls Philips Hue lights on the local Wi-Fi network. No account
+> or login is needed; "Control from anywhere", optional, signs in on
+> Philips Hue's own page. Without a Hue Bridge the app works in preview mode:
+> open Scenes, Stories, Interactive or Light shows, choose an effect and
+> press Play to see it on the virtual lamps on screen.
 >
-> Local-network permission (iOS) is needed to discover and talk to the Hue
-> Bridge. Microphone permission is requested only when a Music Sync effect
-> is started; audio is analysed in real time on the device and never
-> recorded or transmitted. On Android 10+, Settings offers "This phone's
-> audio" as the Music Sync source: it uses Android's playback capture
-> (media projection consent and a foreground-service notification) to
-> receive the sound of other apps, never the screen. Camera permission is
-> requested only when TV Sync (Interactive › TV Sync) is started: the
-> camera looks at the TV and a few pixels of each frame are averaged on the
-> device to colour the lights; nothing is recorded or transmitted.
-> Calendar access is requested only when "Lights before appointments"
-> (Home › Your home) is switched on: the start times of the next day's
-> appointments become schedules on the user's own Hue Bridge so a room
-> glows a few minutes before; titles never leave the phone.
+> Local network: to find and talk to the Hue Bridge.
+>
+> Microphone, only after the user starts one of these; the sound is
+> analysed on the device, never recorded or sent: Music Sync and Follow
+> the Song (Interactive; with "Recognise songs by ear", off by default,
+> ShazamKit gets a fingerprint of the music); Light alerts
+> for sounds (Home › More: smoke alarm, doorbell, baby crying); in Parties
+> and games, Birthday party (blowing out the candles), Noise light, Sing
+> and colour. Only the recordings the user makes on purpose (their voice
+> for a story, a dream in the Dream diary) are kept, on the device.
+>
+> Camera: only in TV Sync (Interactive › TV Sync), to average the colours
+> of the TV on the device; nothing is recorded or sent.
+>
+> Photos: only after "From a photo" in the scene editor, to take the
+> colours of one photo on the device.
+>
+> Calendar: only when "Lights before appointments" (Home › Your home) is
+> switched on: start times become schedules on the user's Hue Bridge;
+> titles never leave the phone.
+>
+> Location, also in the background: only for "Leaving and coming home"
+> (Home › Your home), switched on by the user. It is read once to set
+> home, then region monitoring watches a circle around it, so the lights
+> go off when the last person leaves and the hall lights up on coming home
+> after dark, also with the app closed. The location never leaves the
+> phone; the Hue Bridge is told only "home" or "away".
+>
+> Apple Music access: only in Follow the Song, to read the title, cover
+> and position of what the Music app plays; the library is not read. With
+> "Light up the words", off by default, the title and artist go to
+> lrclib.net to time the lights; lyrics are never shown or stored.
+>
+> Weather lights send the city the user types to Open-Meteo.
+>
 > The remote for guests (Home › More) serves a small page on the local
-> network only while that screen is open, protected by a code shown on
-> the screen; it offers colours and calm effects.
-> Light alerts for sounds (Home › More) listen with the microphone only
-> while that screen is open, for a smoke alarm, a doorbell or a baby
-> crying, recognised on the device; the lights flash, nothing is recorded.
-> Siri phrases (iOS) and Google Assistant App Actions only open LumiFX's
-> own links; no speech is handled by the app itself.
-> Photo library access is used only when the user taps "From a photo" in
-> the scene editor, to take the colours of one photo on the device. At a
-> birthday party (Parties and games › Birthday party) the microphone is
-> used only after tapping "Blow on the phone", to hear the candles being
-> blown out; nothing is recorded. The noise light (Parties and games ›
-> Noise light) uses the microphone only after tapping "Start listening",
-> to measure how loud the room is; nothing is recorded. Sing and colour
-> (Parties and games › Sing and colour) uses it only after tapping "Start
-> singing", to work out the pitch of the voice; nothing is recorded.
-> Weather lights (home › Weather lights)
-> send the city the user types to Open-Meteo (open-meteo.com) to show the
-> weather. The device location is requested only for "Leaving and coming
-> home" (home › Your home), switched on by the user: the location is read
-> once to set home, then iOS's region monitoring watches a circle around
-> it so the lights go off when the last one leaves and the hall lights up
-> on coming home after dark, also with the app closed; the location never
-> leaves the phone, only "home" or "away" reaches the Hue Bridge.
+> network only while that screen is open, protected by a code shown there.
 >
-> Notification lights (Android only; home › Your home › Notification
-> lights, shown once a Hue Bridge is paired) are a core feature the user
-> sets up: they pick apps and a colour for each, and when one of those
-> apps posts a notification their Hue lights flash in that colour, also
-> with LumiFX closed. The screen says before asking: "LumiFX only sees
-> which app posted a notification, never what it says, and keeps
-> nothing." Tapping "Allow" opens Android's notification access page for
-> LumiFX; nothing happens until the user allows it there. The
-> notification listener reads only the package name of the posting app,
-> never the title, text or other content, stores nothing, and sends
-> nothing except the flash command to the user's own Hue Bridge on the
-> local network. Access can be revoked at any time in Android's
-> settings.
+> Siri phrases only open LumiFX's own links.
 >
-> NFC (Android) is used only when the user taps "Write on a sticker"
-> (home › More › NFC stickers) to write a lumifx:// link on an NFC
-> sticker; touching the sticker later opens that link in LumiFX. NFC
-> hardware is not required.
+> Background audio: effects have audible sounds (fire, waves, rain, a
+> music box with lullabies and carols, the music of the light shows).
+> Those sounds, and the lights that go with them, continue when the iPhone
+> is locked, for instance a lullaby at bedtime; effects without sound
+> stop. It can be turned off in Settings › Keep playing with the screen
+> off. To try it without a bridge: Home › For the family › Lullabies ›
+> Brahms's Lullaby, then lock the phone; the music box plays to its end.
 >
-> iOS background audio: LumiFX plays audible sounds with its effects
-> (crackling fire, waves, rain and thunder, and lullabies and carols on
-> a synthesised music box). The audio background mode lets those sounds,
-> and the lights that go with them, continue when the iPhone is locked,
-> for instance a lullaby at bedtime; effects without sound stop when the
-> app leaves the screen. It can be turned off in Settings › Keep playing
-> with the screen off. To try it without a bridge: home › For the family
-> › Lullabies › Brahms's Lullaby, then lock the phone; the music box goes
-> on.
+> Live Activities: while an effect plays on Hue lights, the lock screen
+> and the Dynamic Island show its name, room and colours, with a Stop
+> button that opens the app. No push notifications are used.
 >
-> Live Activities (iOS 16.1+): while an effect plays on Hue lights, the
-> lock screen and the Dynamic Island show its name, room and colours with
-> a Stop button that opens the app, which stops the effect. No push
-> notifications are used.
+> Apple Watch: the watch app shows the favourites, Stop and Bedtime, and
+> asks the paired iPhone, nearby and with LumiFX open, to do what is
+> tapped.
 >
-> Wear OS / Apple Watch: the watch app shows the favourites, Stop and
-> Bedtime, and asks the paired phone to do what is tapped. It needs the
-> phone with LumiFX nearby; with LumiFX open on the phone, a favourite
-> tapped on the watch plays there.
->
-> The app is not affiliated with Signify / Philips Hue.
+> Not affiliated with Signify / Philips Hue.
 
 Leave out the watch paragraph where the watch app is not in the build
-(`docs/WATCH.md`), and the Live Activities paragraph until the widget extension ships
-in the build (`docs/IOS_WIDGET.md`): without it nothing is drawn on the
-lock screen. The Android-only paragraphs can stay in the App Store notes
-or be dropped there, and the iOS ones in Play's. A Play reviewer without
-a bridge cannot open Notification lights: if Play asks, send a short
-video of the notification access flow (`docs/QA_CHECKLIST.md`).
+(`docs/WATCH.md`), and the Live Activities paragraph until the widget
+extension ships in it (`docs/IOS_WIDGET.md`): without it nothing is drawn
+on the lock screen. Leave out "Control from anywhere" in a build made
+without the Hue registration (`docs/REMOTE.md`), which does not show it.
+
+### Google Play
+
+The first paragraphs above, up to the remote for guests, are true on
+Android too, except for the location ("iOS's region monitoring" is
+Android's geofencing). Add, where Play asks about these permissions:
+
+> Music Sync can also follow "This phone's audio" (Settings): it uses
+> Android's playback capture (media projection consent and a
+> foreground-service notification) to receive the sound of other apps,
+> never the screen.
+>
+> Notification lights (home › Your home › Notification lights, shown once
+> a Hue Bridge is paired) are a core feature the user sets up: they pick
+> apps and a colour for each, and when one of those apps posts a
+> notification their Hue lights flash in that colour, also with LumiFX
+> closed. The screen says before asking: "LumiFX only sees which app
+> posted a notification, never what it says, and keeps nothing." Tapping
+> "Allow" opens Android's notification access page for LumiFX; nothing
+> happens until the user allows it there. The notification listener reads
+> only the package name of the posting app, never the title, text or other
+> content, stores nothing, and sends nothing except the flash command to
+> the user's own Hue Bridge on the local network. Access can be revoked at
+> any time in Android's settings.
+>
+> Follow the Song (Interactive) needs the same access, because Android
+> gives the title, artist, cover and position of the music playing only to
+> apps that have it. Its card says before asking: "Only the title, artist,
+> cover and position of the music are read, never your notifications."
+>
+> NFC is used only when the user taps "Write on a sticker" (home › More ›
+> NFC stickers) to write a lumifx:// link on an NFC sticker; touching the
+> sticker later opens that link in LumiFX. NFC hardware is not required.
+>
+> Google Assistant App Actions only open LumiFX's own links.
+>
+> Wear OS: the watch app shows the favourites, Stop and Bedtime, and asks
+> the paired phone, nearby, to do what is tapped.
+
+A Play reviewer without a bridge cannot open Notification lights: if Play
+asks, send a short video of the notification access flow
+(`docs/QA_CHECKLIST.md`).
 
 ## Screenshots
 
@@ -592,33 +627,36 @@ preview mode works for the player shots):
 >
 > EIGENE SZENEN UND PLAYLISTS
 > Wähle zwei bis fünf Farben und eine Bewegung für deine eigene Szene.
-> Reihe Effekte in einer Playlist für den ganzen Abend auf, der Reihe nach
-> oder zufällig, mit sanften Übergängen. Effekte laufen weiter, während du
-> dich in der App bewegst, mit einem Mini-Player auf jedem Bildschirm.
-> Speichere das aktuelle Licht als Hue-Szene und starte Effekte über
-> Siri-Kurzbefehle oder Android-Automationen mit lumifx://-Links.
+> Reihe Effekte in einer Playlist für den ganzen Abend auf, mit sanften
+> Übergängen. Effekte laufen weiter, während du dich in der App bewegst,
+> mit einem Mini-Player auf jedem Bildschirm. Speichere das aktuelle Licht
+> als Hue-Szene.
+>
+> LICHTSHOWS
+> Sechzehn Stücke, vom Bergkönig und Vivaldis Frühling bis zum
+> Geburtstagslied und einer Clubnacht: Dein Telefon spielt die Musik, und
+> die Lampen tanzen im Takt.
 >
 > MUSIC SYNC
-> Beat Pulse, Party Chase, Spectrum und Mood Glow hören auf die Musik im Raum
-> und bewegen die Lampen dazu. Der Ton wird auf deinem Telefon analysiert und
-> nie aufgenommen.
+> „Folge dem Lied“ nimmt die Farben des Covers und lässt gesungene Worte
+> leuchten; Beat Pulse, Party Chase, Spectrum und Mood Glow gehen im Takt.
+> Ton wird nie aufgenommen.
 >
 > FÜR DIE FAMILIE
 > Schlafenszeit mit einem Tipp oder das ganze Gute-Nacht-Ritual
 > (Abendroutine, Monsterspray, eine Geschichte, in der dein Kind die
-> Hauptrolle spielt, ein Schlaflied und ein Wächterlicht), Geschichten, die
-> vorgelesen werden, während das Licht sie erzählt, ein Geschichtenerfinder
-> mit einer neuen Gutenachtgeschichte für jeden Abend, Schlaflieder auf
-> einer Spieluhr, die die Lampen Ton für Ton aufleuchten lassen,
-> Bilder-Checklisten für morgens und abends mit Sternen für jedes Kind, die
-> es im Sternenladen gegen Belohnungen eintauscht, ein Aufwachlicht, das
-> morgens grün wird, Licht-Timer fürs Zähneputzen, eine Geburtstagsparty
-> mit Kerzen auf den Lampen, Spiele mit Licht (auch Heiß oder kalt), ein
-> Lichtklavier, das Lieder beibringt, Geheimbotschaften im Morsecode, eine
-> Halloween-Party, bei der ein Hue-Bewegungsmelder die Schreckmomente
-> auslöst, Lernspiele (Lichter zählen, Farben in einer anderen Sprache),
-> eine weihnachtliche Lichtshow mit Liedern und ein gesperrter Kindermodus
-> mit großen Tasten.
+> Hauptrolle spielt, ein Schlaflied und ein Wächterlicht), Geschichten,
+> die vorgelesen werden, während das Licht sie erzählt, ein
+> Geschichtenerfinder mit einer neuen Gutenachtgeschichte für jeden Abend,
+> Schlaflieder auf einer Spieluhr, die die Lampen Ton für Ton aufleuchten
+> lassen, Bilder-Checklisten für morgens und abends mit Sternen für jedes
+> Kind, die es im Sternenladen gegen Belohnungen eintauscht, ein
+> Aufwachlicht, das morgens grün wird, Licht-Timer fürs Zähneputzen, eine
+> Geburtstagsparty mit Kerzen auf den Lampen, Spiele mit Licht (auch Heiß
+> oder kalt), ein Lichtklavier, das Lieder beibringt, Geheimbotschaften im
+> Morsecode, eine Halloween-Party, bei der ein Hue-Bewegungsmelder die
+> Schreckmomente auslöst, Lernspiele (Lichter zählen, Farben in einer
+> anderen Sprache) und ein gesperrter Kindermodus mit großen Tasten.
 >
 > JEDEN TAG
 > Ein Kinomodus, der das Licht für den Film dimmt und am Ende zurückbringt;
@@ -691,16 +729,19 @@ preview mode works for the player shots):
 > VOS SCÈNES ET VOS PLAYLISTS
 > Choisissez de deux à cinq couleurs et un mouvement pour créer votre
 > propre scène. Enchaînez des effets dans une playlist pour toute la
-> soirée, dans l'ordre ou au hasard, avec des fondus de l'un à l'autre.
-> Les effets continuent pendant que vous naviguez, avec un mini-lecteur sur
-> chaque écran. Enregistrez l'éclairage du moment comme scène Hue et lancez
-> des effets depuis les Raccourcis Siri ou les automatisations Android avec
-> des liens lumifx://.
+> soirée, avec des fondus de l'un à l'autre. Les effets continuent pendant
+> que vous naviguez, avec un mini-lecteur sur chaque écran. Enregistrez
+> l'éclairage du moment comme scène Hue.
+>
+> SPECTACLES DE LUMIÈRE
+> Seize morceaux, du roi de la montagne et du Printemps de Vivaldi à
+> Joyeux anniversaire et à une nuit en boîte : le téléphone joue la
+> musique et les lampes dansent en rythme.
 >
 > MUSIC SYNC
-> Beat Pulse, Party Chase, Spectrum et Mood Glow écoutent la musique dans la
-> pièce et font bouger les lampes avec elle. Le son est analysé sur votre
-> téléphone et jamais enregistré.
+> « Suivre la chanson » prend les couleurs de la pochette et illumine les
+> mots chantés ; Beat Pulse, Party Chase, Spectrum et Mood Glow vont en
+> rythme. Le son n'est jamais enregistré.
 >
 > POUR LA FAMILLE
 > L'heure du dodo en un geste, ou tout le rituel du coucher (routine du
@@ -708,16 +749,16 @@ preview mode works for the player shots):
 > rôle, une berceuse, une lumière gardienne), des histoires lues à voix
 > haute pendant que les lumières les racontent, une nouvelle histoire
 > inventée chaque soir avec l'app, des berceuses sur une boîte à musique
-> qui allument les lampes note après note, des listes en images du matin et
-> du soir avec des étoiles pour chaque enfant, à dépenser dans la boutique
-> des étoiles, une lumière qui passe au vert quand on peut se lever, des
-> minuteurs lumineux pour se brosser les dents, une fête d'anniversaire
-> avec les bougies sur les lampes, des jeux de lumière (dont chaud ou
-> froid), un piano lumineux qui apprend des chansons, des messages secrets
-> en morse, une fête d'Halloween où un détecteur de mouvement Hue déclenche
-> les frayeurs, des jeux pour apprendre (compter les lumières, les couleurs
-> dans une autre langue), un spectacle de lumières de Noël avec des chants
-> et un mode enfants verrouillé aux gros boutons.
+> qui allument les lampes note après note, des listes en images du matin
+> et du soir avec des étoiles pour chaque enfant, à dépenser dans la
+> boutique des étoiles, une lumière qui passe au vert quand on peut se
+> lever, des minuteurs lumineux pour se brosser les dents, une fête
+> d'anniversaire avec les bougies sur les lampes, des jeux de lumière
+> (dont chaud ou froid), un piano lumineux qui apprend des chansons, des
+> messages secrets en morse, une fête d'Halloween où un détecteur de
+> mouvement Hue déclenche les frayeurs, des jeux pour apprendre (compter
+> les lumières, les couleurs dans une autre langue) et un mode enfants
+> verrouillé aux gros boutons.
 >
 > AU QUOTIDIEN
 > Un mode cinéma qui baisse les lumières pour le film et les rallume à la
@@ -790,34 +831,37 @@ preview mode works for the player shots):
 > historia es un poco distinta.
 >
 > TUS ESCENAS Y LISTAS
-> Elige de dos a cinco colores y un movimiento para crear tu propia escena.
-> Encadena efectos en una lista para toda la noche, en orden o al azar, con
-> fundidos de uno a otro. Los efectos siguen sonando mientras navegas, con
-> un minirreproductor en cada pantalla. Guarda lo que muestran las luces
-> como escena Hue e inicia efectos desde los Atajos de Siri o las
-> automatizaciones de Android con enlaces lumifx://.
+> Elige de dos a cinco colores y un movimiento para crear tu propia
+> escena. Encadena efectos en una lista para toda la noche, con fundidos
+> de uno a otro. Los efectos siguen sonando mientras navegas, con un
+> minirreproductor en cada pantalla. Guarda lo que muestran las luces como
+> escena Hue.
+>
+> ESPECTÁCULOS DE LUCES
+> Dieciséis piezas, del rey de la montaña y la primavera de Vivaldi al
+> Cumpleaños feliz y una noche de discoteca: el teléfono pone la música y
+> las lámparas bailan a ritmo.
 >
 > MUSIC SYNC
-> Beat Pulse, Party Chase, Spectrum y Mood Glow escuchan la música de la
-> habitación y mueven las luces con ella. El audio se analiza en tu teléfono
-> y nunca se graba.
+> «Sigue la canción» toma los colores de la portada e ilumina lo que canta;
+> Beat Pulse, Party Chase, Spectrum y Mood Glow van a ritmo. El audio nunca
+> se graba.
 >
 > PARA LA FAMILIA
-> La hora de dormir con un toque, o todo el ritual de buenas noches (rutina
-> de la noche, espray antimonstruos, un cuento protagonizado por tu peque,
-> una canción de cuna, una luz guardiana), historias leídas en voz alta
-> mientras las luces las cuentan, un cuento nuevo cada noche inventado con
-> la app, canciones de cuna en una caja de música que encienden las
-> lámparas nota a nota, listas con dibujos de mañana y noche con estrellas
-> para cada niño, que se canjean en la tienda de estrellas, una luz que se
-> pone verde cuando ya es hora de levantarse, temporizadores de luz para
-> lavarse los dientes, una fiesta de cumpleaños con las velas en las
-> lámparas, juegos de luz (como frío o caliente), un piano de luz que
-> enseña canciones, mensajes secretos en morse, una fiesta de Halloween en
-> la que un sensor de movimiento Hue dispara los sustos, juegos para
-> aprender (contar las luces, los colores en otro idioma), un espectáculo
-> de luces navideño con villancicos y un modo niños bloqueado con botones
-> grandes.
+> La hora de dormir con un toque, o todo el ritual de buenas noches
+> (rutina de la noche, espray antimonstruos, un cuento protagonizado por
+> tu peque, una canción de cuna, una luz guardiana), historias leídas en
+> voz alta mientras las luces las cuentan, un cuento nuevo cada noche
+> inventado con la app, canciones de cuna en una caja de música que
+> encienden las lámparas nota a nota, listas con dibujos de mañana y noche
+> con estrellas para cada niño, que se canjean en la tienda de estrellas,
+> una luz que se pone verde cuando ya es hora de levantarse,
+> temporizadores de luz para lavarse los dientes, una fiesta de cumpleaños
+> con las velas en las lámparas, juegos de luz (como frío o caliente), un
+> piano de luz que enseña canciones, mensajes secretos en morse, una
+> fiesta de Halloween en la que un sensor de movimiento Hue dispara los
+> sustos, juegos para aprender (contar las luces, los colores en otro
+> idioma) y un modo niños bloqueado con botones grandes.
 >
 > CADA DÍA
 > Un modo cine que baja las luces para la película y las devuelve al final;
@@ -892,13 +936,17 @@ preview mode works for the player shots):
 > effecten in een afspeellijst voor de hele avond, op volgorde of
 > willekeurig, met zachte overgangen. Effecten blijven spelen terwijl je
 > door de app bladert, met een minispeler op elk scherm. Sla het licht van
-> dat moment op als Hue-scène en start effecten vanuit Siri-opdrachten of
-> Android-automatiseringen met lumifx://-links.
+> dat moment op als Hue-scène.
+>
+> LICHTSHOWS
+> Zestien stukken, van de bergkoning en de Lente van Vivaldi tot het
+> verjaardagslied en een clubnacht: je telefoon speelt de muziek en de
+> lampen dansen in de maat.
 >
 > MUSIC SYNC
-> Beat Pulse, Party Chase, Spectrum en Mood Glow luisteren naar de muziek in
-> de kamer en laten de lampen meebewegen. Het geluid wordt op je telefoon
-> geanalyseerd en nooit opgenomen.
+> Volg het liedje neemt de kleuren van de hoes over en laat gezongen woorden
+> oplichten; Beat Pulse, Party Chase, Spectrum en Mood Glow gaan mee in de
+> maat. Geluid wordt nooit opgenomen.
 >
 > VOOR HET GEZIN
 > Bedtijd met één tik, of het hele slaapritueel (avondroutine,
@@ -913,8 +961,7 @@ preview mode works for the player shots):
 > of koud), een lichtpiano die liedjes aanleert, geheime berichten in
 > morse, een halloweenfeest waarbij een Hue-bewegingssensor voor de
 > schrikmomenten zorgt, leerspelletjes (tel de lichtjes, kleuren in een
-> andere taal), een kerstlichtshow met kerstliedjes en een vergrendelde
-> kindermodus met grote knoppen.
+> andere taal) en een vergrendelde kindermodus met grote knoppen.
 >
 > ELKE DAG
 > Een bioscoopmodus die het licht dimt voor de film en aan het eind
@@ -992,25 +1039,31 @@ preview mode works for the player shots):
 > Hue, use um timer para dormir e comece efeitos pelos Atalhos da Siri ou
 > automações do Android com links lumifx://.
 >
+> SHOWS DE LUZES
+> Dezesseis músicas, do rei da montanha e da Primavera de Vivaldi ao
+> Parabéns pra você e a uma noite na balada: o celular toca a música e as
+> lâmpadas dançam no ritmo.
+>
 > MUSIC SYNC
-> Pulso da Batida, Corrida da Festa, Espectro e Brilho Ambiente ouvem a
-> música do ambiente (ou, no Android, o próprio áudio do celular) e movem
-> as luzes junto. O som é analisado no celular e nunca é gravado.
+> Siga a música pega as cores da capa e ilumina as palavras cantadas; Pulso
+> da Batida, Corrida da Festa, Espectro e Brilho Ambiente ouvem a música do
+> ambiente e movem as luzes junto. O som é analisado no celular e nunca é
+> gravado.
 >
 > PARA A FAMÍLIA
 > Hora de dormir com um toque, ou todo o ritual da hora de dormir (rotina
 > da noite, spray antimonstros, uma história com a criança como
 > protagonista, uma canção de ninar, uma luz guardiã), histórias lidas em
 > voz alta enquanto as luzes as contam, uma história nova toda noite
-> inventada com o app, canções de ninar numa caixinha de música que acendem
-> as lâmpadas nota por nota, listas com figuras de manhã e de noite com
-> estrelinhas para cada criança trocar na loja de estrelas, timers de luz
-> para escovar os dentes, uma festa de aniversário com as velinhas nas
-> lâmpadas, jogos de luz (como quente ou frio), um piano de luz que ensina
-> músicas, mensagens secretas em código Morse, uma festa de Halloween em
-> que um sensor de movimento Hue dispara os sustos, jogos para aprender
-> (contar as luzes, as cores em outra língua), um show de luzes de Natal
-> com canções e um modo infantil bloqueado com botões grandes.
+> inventada com o app, canções de ninar numa caixinha de música que
+> acendem as lâmpadas nota por nota, listas com figuras de manhã e de
+> noite com estrelinhas para cada criança trocar na loja de estrelas,
+> timers de luz para escovar os dentes, uma festa de aniversário com as
+> velinhas nas lâmpadas, jogos de luz (como quente ou frio), um piano de
+> luz que ensina músicas, mensagens secretas em código Morse, uma festa de
+> Halloween em que um sensor de movimento Hue dispara os sustos, jogos
+> para aprender (contar as luzes, as cores em outra língua) e um modo
+> infantil bloqueado com botões grandes.
 >
 > NO DIA A DIA
 > Um modo cinema que diminui as luzes para o filme e as traz de volta no
@@ -1039,9 +1092,9 @@ preview mode works for the player shots):
 
 **Novidades (1.0.0)**
 
-> Primeira versão: 12 cenas com variações de cor, 40 histórias, 4 efeitos
-> Music Sync, streaming Entertainment, cenas suas, playlists, links para
-> automações, adesivos NFC e blocos de configurações rápidas, momentos em
+> Primeira versão: 12 cenas com variações de cor, 40 histórias, 16 shows
+> de luzes com música, 5 efeitos Music Sync, streaming Entertainment,
+> cenas suas, playlists, links para automações e adesivos NFC, momentos em
 > família (ritual da hora de dormir, histórias inventadas, canções de
 > ninar, perfis e estrelinhas para cada criança, loja de estrelas, jogos,
 > piano de luz, modo infantil), modo cinema, luzes de notificação no
@@ -1080,21 +1133,25 @@ preview mode works for the player shots):
 > 保存したり、スリープタイマーを使ったり、lumifx:// リンクで Siri のショートカット
 > や Android のオートメーションから演出を始めたりできます。
 >
+> ライトショー
+> 山の魔王やヴィヴァルディの「春」から、ハッピーバースデー、クラブの夜まで16曲。
+> スマートフォンが音楽を奏で、ランプがリズムに合わせて踊ります。
+>
 > MUSIC SYNC
-> ビートパルス、パーティーチェイス、スペクトラム、ムードグローが部屋の音楽
-> （Android ではスマートフォン自体の音声も）を聴き取り、照明を動かします。音声は
-> スマートフォン上で解析され、録音されることはありません。
+> 「曲にあわせて」はジャケットの色を取り込み、歌詞に出てくるものを光で表します
+> 。ビートパルス、パーティーチェイス、スペクトラム、ムードグローは部屋の音楽に
+> 合わせて照明を動かします。音声が録音されることはありません。
 >
 > 家族で
-> ワンタップのおやすみモードと、夜のしたく、モンスターよけスプレー、お子さんが主人
-> 公の今夜のお話、子守歌、見守りライトを順に進めるおやすみの儀式、光に合わせて読み
-> 上げるストーリー、毎晩新しいお話ができるおはなしづくり、音符ごとにランプが灯るオ
-> ルゴールの子守歌、子どもごとに星がもらえる朝と夜のしたくの絵チェックリストと、星
-> をごほうびと交換できる星のおみせ、歯みがき用のライトタイマー、ランプにろうそくが
-> ともる誕生日パーティー、光のゲーム（あったか・つめたい など）、曲をおぼえられる
-> ひかりのピアノ、モールス信号のひみつのメッセージ、人感センサーでおどかすハロウィ
-> ンパーティー、学べるゲーム（光をかぞえよう、ほかの言葉で色をおぼえよう）、歌に合
-> わせたクリスマスのライトショー、大きなボタンのロック付きキッズモード。
+> ワンタップのおやすみモードと、夜のしたく、モンスターよけスプレー、お子さんが
+> 主人公の今夜のお話、子守歌、見守りライトを順に進めるおやすみの儀式、光に合わ
+> せて読み上げるストーリー、毎晩新しいお話ができるおはなしづくり、音符ごとにラ
+> ンプが灯るオルゴールの子守歌、子どもごとに星がもらえる朝と夜のしたくの絵チェ
+> ックリストと、星をごほうびと交換できる星のおみせ、歯みがき用のライトタイマー、
+> ランプにろうそくがともる誕生日パーティー、光のゲーム（あったか・つめたい な
+> ど）、曲をおぼえられるひかりのピアノ、モールス信号のひみつのメッセージ、人感
+> センサーでおどかすハロウィンパーティー、学べるゲーム（光をかぞえよう、ほかの
+> 言葉で色をおぼえよう）、大きなボタンのロック付きキッズモード。
 >
 > 毎日
 > 映画に合わせて照明を落とし、終わると元に戻すシアターモード。スマートフォンを
@@ -1122,9 +1179,10 @@ preview mode works for the player shots):
 
 **新機能（1.0.0）**
 
-> 最初のリリース：色のバリエーション付きシーン 12 種、ストーリー 40 種、Music Sync
-> 演出 4 種、エンターテインメント ストリーミング、オリジナルシーン、プレイリスト、
-> オートメーション用リンクと NFC シール、Android のクイック設定タイル、家族で楽しむ
-> 機能（おやすみモードとおやすみの儀式、おはなしづくり、子守歌、子どもごとの星がも
-> らえるしたくリストと星のおみせ、ゲームと学べるゲーム、ひかりのピアノ、キッズモー
-> ド）、シアターモード、Android の通知ライト、iPhone の Siri、8 言語に対応。
+> 最初のリリース：色のバリエーション付きシーン 12 種、ストーリー 40 種、音楽に
+> 合わせたライトショー 16 種、Music Sync 演出 5 種、エンターテインメント ストリー
+> ミング、オリジナルシーン、プレイリスト、オートメーション用リンクと NFC シー
+> ル、Android のクイック設定タイル、家族で楽しむ機能（おやすみモードとおやすみ
+> の儀式、おはなしづくり、子守歌、子どもごとの星がもらえるしたくリストと星のお
+> みせ、ゲームと学べるゲーム、ひかりのピアノ、キッズモード）、シアターモード、
+> Android の通知ライト、iPhone の Siri、8 言語に対応。

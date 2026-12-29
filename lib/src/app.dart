@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -9,22 +10,32 @@ import 'core/home_away_platform.dart';
 import 'core/audio/audio_input.dart';
 import 'core/background_playback.dart';
 import 'core/hue/hue_contact.dart';
+import 'core/cast/cast.dart';
 import 'core/hue/hue_discovery.dart';
+import 'core/lamps/lamp_finder.dart';
 import 'core/screen_wake.dart';
 import 'core/sound/sound_player.dart';
 import 'features/tv/camera_input.dart';
+import 'features/bridge/credential_store.dart';
 import 'features/buttons/hue_button_listener.dart';
 import 'features/effects/read_aloud.dart';
+import 'features/lamps/lamps_controller.dart';
+import 'features/stickers/sticker_album_screen.dart';
+import 'features/stickers/sticker_watch.dart';
 import 'core/phone_files.dart';
 import 'core/photos/photo_picker.dart';
 import 'core/live_activity.dart';
 import 'core/nfc/nfc_writer.dart';
 import 'core/notification_lights_platform.dart';
+import 'core/song/lyrics_source.dart';
+import 'core/song/now_playing_source.dart';
+import 'core/song/song_ear.dart';
 import 'core/speech/speaker.dart';
 import 'core/speech/voice_recordings.dart';
 import 'core/weather/weather.dart';
 import 'features/bridge/bridge_controller.dart';
 import 'features/common/app_text.dart';
+import 'features/common/look.dart';
 import 'features/effects/catalog/effect_catalog.dart';
 import 'features/effects/effect_palette.dart';
 import 'features/effects/mini_player.dart';
@@ -44,6 +55,7 @@ import 'features/links/link_handler.dart';
 import 'features/library/preferences_controller.dart';
 import 'features/shortcuts/app_shortcuts.dart';
 import 'features/shortcuts/home_widgets.dart';
+import 'features/story_tv/story_tv.dart';
 import 'features/shortcuts/shortcuts_bridge.dart';
 
 class LumiFxApp extends StatefulWidget {
@@ -55,6 +67,10 @@ class LumiFxApp extends StatefulWidget {
     this.phoneAudioInput,
     this.shortcuts = const NoShortcuts(),
     this.widgets = const NoHomeWidgets(),
+    this.castDiscovery = const NoCastDiscovery(),
+    this.tvAddress,
+    this.lampFinder = const NoLampFinder(),
+    this.lampKeys,
     this.screenWake = const WakelockScreenWake(),
     this.background = const NoBackgroundPlayback(),
     this.clock = DateTime.now,
@@ -71,6 +87,9 @@ class LumiFxApp extends StatefulWidget {
     this.liveActivity = const NoLiveActivity(),
     this.calendar = const NoCalendar(),
     this.homeAway = const NoHomeAway(),
+    this.nowPlaying = const NoNowPlaying(),
+    this.lyrics = const NoLyrics(),
+    this.songRecogniser = const NoSongRecogniser(),
     this.files = const NoPhoneFiles(),
     this.locale,
     @visibleForTesting this.fontFallback,
@@ -88,8 +107,22 @@ class LumiFxApp extends StatefulWidget {
   /// Home-screen shortcuts to the favourite effects.
   final AppShortcuts shortcuts;
 
-  /// The home-screen widget of the favourite effects.
+  /// The home-screen widgets of the favourite effects and of the days
+  /// waited for.
   final HomeWidgets widgets;
+
+  /// The televisions with Google Cast on the Wi-Fi.
+  final CastDiscovery castDiscovery;
+
+  /// Where to serve the stories' pictures instead of the phone's address
+  /// on the Wi-Fi (tests).
+  final InternetAddress? tvAddress;
+
+  /// Looks for the lamps of other makers on the Wi-Fi.
+  final LampFinder lampFinder;
+
+  /// Keeps their keys; null keeps them only while the app is open (tests).
+  final CredentialStore? lampKeys;
 
   /// Keeps the screen on while an effect plays.
   final ScreenWake screenWake;
@@ -133,6 +166,11 @@ class LumiFxApp extends StatefulWidget {
   /// The phone's own geofencing, for leaving and coming home.
   final HomeAwayPlatform homeAway;
 
+  /// For the effect that follows the song playing.
+  final NowPlayingSource nowPlaying;
+  final LyricsSource lyrics;
+  final SongRecogniser songRecogniser;
+
   /// The system's file picker, for backups.
   final PhoneFiles files;
   final VoiceRecorder voiceRecorder;
@@ -155,12 +193,15 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
   final _routes = RouteTracker();
   late final EffectLibrary _library = EffectLibrary(widget.preferences);
+  late final LampsController _lamps;
   late final PlaybackController _playback;
   late final VoiceRecordings _voices = widget.voices ?? NoVoiceRecordings();
   late final LinkHandler _links;
   late final HueButtonListener _buttons;
   late final DoorWatch _doors;
   late final ReadAloud _readAloud;
+  late final StickerWatch _stickers;
+  late final StoryTv _storyTv;
   late final NotificationLightsSync _notificationLights;
   late final CalendarLightsSync _calendarLights;
   late final HomeAwaySync _homeAway;
@@ -170,6 +211,11 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _lamps = LampsController(
+      preferences: widget.preferences,
+      secrets: widget.lampKeys ?? InMemoryCredentialStore(),
+      finder: widget.lampFinder,
+    );
     _playback = PlaybackController(
       effect: effectCatalog.first,
       bridge: widget.bridge,
@@ -180,6 +226,10 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       resolveEffect: _library.byId,
       sound: widget.sound,
       camera: widget.camera,
+      nowPlaying: widget.nowPlaying,
+      lyrics: widget.lyrics,
+      songRecogniser: widget.songRecogniser,
+      lamps: _lamps,
     );
     _notices = _playback.notices.listen(_showNotice);
     unawaited(_voices.load());
@@ -216,6 +266,10 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       clock: widget.clock,
       onLeftOpen: _showLeftOpen,
     )..start();
+    _stickers =
+        StickerWatch(playback: _playback, preferences: widget.preferences)
+          ..start();
+    widget.preferences.onStickerPacket = _showSticker;
     _readAloud = ReadAloud(
       playback: _playback,
       preferences: widget.preferences,
@@ -223,13 +277,15 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       speaker: widget.speaker,
       voices: _voices,
       voicePlayer: widget.voicePlayer,
-      locale: () {
-        final context = _navigatorKey.currentContext;
-        return context == null
-            ? WidgetsBinding.instance.platformDispatcher.locale
-            : Localizations.localeOf(context);
-      },
+      locale: _shownLocale,
     )..start();
+    _storyTv = StoryTv(
+      playback: _playback,
+      preferences: widget.preferences,
+      library: _library,
+      locale: _shownLocale,
+      address: widget.tvAddress,
+    );
     _notificationLights = NotificationLightsSync(
       platform: widget.notificationLights,
       preferences: widget.preferences,
@@ -274,6 +330,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     playback.keepPlayingInBackground =
         (background.isSupported && preferences.keepPlayingScreenOff) ||
             iosAudio;
+    playback.keepMusicInBackground = iosAudio;
     _syncLiveActivity();
     final context = _navigatorKey.currentContext;
     final wanted = playback.keepPlayingInBackground &&
@@ -439,10 +496,58 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     if (context == null || messenger == null) {
       return;
     }
+    final blocked = notice.kind == PlaybackNoticeKind.phoneAudioBlocked;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(describePlaybackNotice(context.l10n, notice)),
+        duration: Duration(seconds: blocked ? 12 : 4),
+        action: blocked
+            ? SnackBarAction(
+                label: context.l10n.useMicrophone,
+                onPressed: () => unawaited(
+                    widget.preferences.setMusicSource(MusicSource.microphone)),
+              )
+            : null,
+      ));
+  }
+
+  /// A packet for the album: told where there are children, or to who
+  /// looked at the album before.
+  void _showSticker(String child) {
+    final context = _navigatorKey.currentContext;
+    final messenger = _messengerKey.currentState;
+    final preferences = widget.preferences;
+    if (context == null ||
+        messenger == null ||
+        !(preferences.children.isNotEmpty ||
+            preferences.kidsLocked ||
+            preferences.stickersSeen)) {
+      return;
+    }
+    final l10n = context.l10n;
+    final name = preferences.children
+        .where((c) => c.id == child)
+        .firstOrNull
+        ?.name
+        .trim();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(name == null || name.isEmpty
+            ? l10n.stickerEarnedYou
+            : l10n.stickerEarned(name)),
+        duration: const Duration(seconds: 6),
+        action: SnackBarAction(
+          label: l10n.stickerOpen,
+          onPressed: () {
+            final navigator = _navigatorKey.currentState;
+            if (navigator != null) {
+              unawaited(
+                  openStickerAlbum(navigator, kids: preferences.kidsLocked));
+            }
+          },
+        ),
       ));
   }
 
@@ -519,6 +624,9 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     _buttons.dispose();
     _doors.dispose();
     _readAloud.dispose();
+    _storyTv.dispose();
+    _stickers.dispose();
+    widget.preferences.onStickerPacket = null;
     _notificationLights.dispose();
     _calendarLights.dispose();
     _homeAway.dispose();
@@ -532,6 +640,14 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     if (navigator != null) {
       unawaited(navigator.push(routeForPlaying(_playback.effect)));
     }
+  }
+
+  /// The language on the screen.
+  Locale _shownLocale() {
+    final context = _navigatorKey.currentContext;
+    return context == null
+        ? WidgetsBinding.instance.platformDispatcher.locale
+        : Localizations.localeOf(context);
   }
 
   static Route<void> _homeRoute() => MaterialPageRoute<void>(
@@ -565,6 +681,10 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       doors: _doors,
       homeAway: widget.homeAway,
       files: widget.files,
+      widgets: widget.widgets,
+      castDiscovery: widget.castDiscovery,
+      storyTv: _storyTv,
+      lamps: _lamps,
       child: MaterialApp(
         navigatorKey: _navigatorKey,
         scaffoldMessengerKey: _messengerKey,
@@ -574,15 +694,11 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
         locale: widget.locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        theme: ThemeData(
-          brightness: Brightness.dark,
-          colorSchemeSeed: const Color(0xFF7CFF6B),
-          useMaterial3: true,
-          fontFamilyFallback: widget.fontFallback,
-        ),
+        theme: Look.theme(fontFallback: widget.fontFallback),
         builder: (context, child) => ShortcutsBridge(
           shortcuts: widget.shortcuts,
           widgets: widget.widgets,
+          clock: widget.clock,
           preferences: widget.preferences,
           library: _library,
           navigatorKey: _navigatorKey,

@@ -6,8 +6,11 @@ import '../../core/sound/melodies.dart';
 import '../../core/sound/melody.dart';
 import '../../core/sound/soundscape.dart';
 import '../common/app_text.dart';
+import '../common/cover.dart';
 import '../common/layout.dart';
+import '../common/light_art.dart';
 import '../effects/playback_controller.dart';
+import '../home/feature_art.dart';
 import 'melody_lights.dart';
 
 /// Lullabies on a music box, or a Christmas light show with carols: the
@@ -30,6 +33,46 @@ class MusicBoxScreen extends StatefulWidget {
         'hot_cross_buns' => l10n.melodyHotCrossBuns,
         'ode_to_joy' => l10n.melodyOdeToJoy,
         _ => l10n.melodyMerryChristmas,
+      };
+
+  /// The picture of a melody.
+  static FeatureArt artOf(Melody melody) => switch (melody.id) {
+        'jingle_bells' => const (
+            motif: LightMotif.snowyVillage,
+            lights: [Color(0xFFFFD36B), Color(0xFFFF7A6B), Color(0xFF8FC8FF)],
+          ),
+        'silent_night' => const (
+            motif: LightMotif.candles,
+            lights: [Color(0xFFFFB86B), Color(0xFF8C9BFF)],
+          ),
+        'merry_christmas' => const (
+            motif: LightMotif.tree,
+            lights: [Color(0xFFFF6B5C), Color(0xFF57D98A), Color(0xFFFFD36B)],
+          ),
+        'twinkle' => const (
+            motif: LightMotif.space,
+            lights: [Color(0xFF9B8CFF), Color(0xFFFFE08A)],
+          ),
+        'frere_jacques' => const (
+            motif: LightMotif.castle,
+            lights: [Color(0xFFFFB86B), Color(0xFFB98CFF)],
+          ),
+        'au_clair' => const (
+            motif: LightMotif.sea,
+            lights: [Color(0xFFDCE6FF), Color(0xFF7A8CFF)],
+          ),
+        'mary_lamb' => const (
+            motif: LightMotif.sheep,
+            lights: [Color(0xFFCFE0FF), Color(0xFFB9A8FF)],
+          ),
+        'hot_cross_buns' => const (
+            motif: LightMotif.hearth,
+            lights: [Color(0xFFFF9A4D), Color(0xFFFFD36B)],
+          ),
+        _ => const (
+            motif: LightMotif.window,
+            lights: [Color(0xFFFFD39A), Color(0xFF7A8CFF)],
+          ),
       };
 
   @override
@@ -80,6 +123,17 @@ class _MusicBoxScreenState extends State<MusicBoxScreen> {
           return ListView(
             padding: context.pageInsets(),
             children: [
+              PageBanner(
+                tall: widget.festive,
+                widget.festive ? LightMotif.tree : LightMotif.candles,
+                widget.festive
+                    ? const [
+                        Color(0xFFFF4D4D),
+                        Color(0xFF4DD97A),
+                        Color(0xFFFFD36B)
+                      ]
+                    : const [Color(0xFFFFB86B), Color(0xFFB98CFF)],
+              ),
               Text(
                 widget.festive
                     ? l10n.christmasShowDescription
@@ -125,9 +179,8 @@ class _MusicBoxScreenState extends State<MusicBoxScreen> {
               for (final melody in _melodies)
                 Card(
                   child: ListTile(
-                    leading: Icon(widget.festive
-                        ? Icons.celebration_outlined
-                        : Icons.music_note_outlined),
+                    minVerticalPadding: 12,
+                    leading: PictureThumb(MusicBoxScreen.artOf(melody)),
                     title: Text(MusicBoxScreen.nameOf(l10n, melody)),
                     subtitle: Text(_minutes(l10n, melody)),
                     selected: playing == melody.id,

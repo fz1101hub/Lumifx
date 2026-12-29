@@ -79,5 +79,15 @@ class FarmQuiz {
     _choices = [_target!, ...wrong.take(2)]..shuffle(_random);
   }
 
-  bool answer(FarmAnimal animal) => animal == _target;
+  /// How many were found.
+  int get score => _score;
+  var _score = 0;
+
+  bool answer(FarmAnimal animal) {
+    if (animal != _target) {
+      return false;
+    }
+    _score++;
+    return true;
+  }
 }

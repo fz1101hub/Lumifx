@@ -8,6 +8,7 @@ import '../../core/effects/engine/light_frame.dart';
 import '../../core/speech/speaker.dart';
 import '../../core/speech/voice_recordings.dart';
 import '../common/app_text.dart';
+import '../languages/two_languages.dart';
 import '../library/effect_library.dart';
 import '../library/preferences_controller.dart';
 import 'playback_controller.dart';
@@ -64,6 +65,16 @@ class ReadAloud {
   LightingEffect? _effect;
   List<(int, String)> _lines = const [];
 
+  /// The same lines in the second language (null where there is none), and
+  /// its speech tag.
+  List<String?> _others = const [];
+  String? _otherLanguage;
+
+  /// A voice for the second language that never starts is not waited for
+  /// again; the first one is.
+  bool _tellingOther = false;
+  bool _otherReports = true;
+
   /// The last line said, and on which pass of the story.
   (int, int)? _spoken;
   bool _started = false;
@@ -100,9 +111,27 @@ class ReadAloud {
     _quiet();
   }
 
-  String get _language => speechLanguage(_supported(locale()).languageCode);
+  String get _supportedCode => _supported(locale()).languageCode;
+  String get _language => speechLanguage(_supportedCode);
+  String? _secondCode;
+
+  void _translate() {
+    final effect = _effect;
+    final second = _secondCode;
+    _otherLanguage = second == null ? null : speechLanguage(second);
+    _others = effect == null
+        ? const []
+        : TwoLanguages.of(effect, _lines, second, library, spoken: true);
+  }
 
   void _update() {
+    final second = TwoLanguages.chosen(preferences, _supportedCode);
+    if (second != _secondCode) {
+      _secondCode = second;
+      _otherReports = true;
+      // The lines of the story being told, in the new language.
+      _translate();
+    }
     if (_language case final language when language != _prepared) {
       _prepared = language;
       unawaited(speaker.prepare(language));
@@ -137,6 +166,7 @@ class ReadAloud {
       _spoken = null;
       final l10n = lookupAppLocalizations(_supported(locale()));
       _lines = spokenLinesOf(effect, narrationOf(effect, l10n, library));
+      _translate();
     }
     if (_lines.isEmpty) {
       _quiet();
@@ -188,12 +218,16 @@ class ReadAloud {
     _spoken = (pass, index);
     final (at, text) = _lines[index];
     final recorded = voices.pathOf(effect.id, at);
-    if (recorded == null && !preferences.readAloud) {
+    // An empty line only waits for the one before it to be over.
+    if (text.isEmpty || (recorded == null && !preferences.readAloud)) {
       _release();
       return;
     }
     final line = ++_line;
     _heard = false;
+    _tellingOther = false;
+    // What is left of the last line's lights gives way to this one's.
+    player.clearOver();
     _patience = recorded == null ? _longestLine : _longestRecording;
     if (waits) {
       _telling = Stopwatch()..start();
@@ -221,10 +255,14 @@ class ReadAloud {
     }
 
     void onDone() {
-      if (line == _line) {
-        _telling = null;
-        _release();
+      if (line != _line) {
+        return;
       }
+      if (waits && _tellOther(player, effect, index, line)) {
+        return;
+      }
+      _telling = null;
+      _release();
     }
 
     if (recorded != null) {
@@ -238,6 +276,64 @@ class ReadAloud {
         onDone: onDone,
       ));
     }
+  }
+
+  /// Says line [index] again in the second language, its lights with it;
+  /// false when it has none.
+  bool _tellOther(
+      EffectPlayer player, LightingEffect effect, int index, int line) {
+    final text = _others.elementAtOrNull(index);
+    final language = _otherLanguage;
+    if (text == null ||
+        language == null ||
+        !_otherReports ||
+        !preferences.readAloud) {
+      return false;
+    }
+    // The next line waits for this one too; the lights of this one go on.
+    _telling = Stopwatch()..start();
+    _tellingOther = true;
+    _heard = false;
+    _patience = _longestLine;
+    void onStart() {
+      if (line != _line || _heard) {
+        return;
+      }
+      _heard = true;
+      final echo = TwoLanguages.echo(
+        effect,
+        at: _lines[index].$1,
+        until: _lines.elementAtOrNull(index + 1)?.$1 ??
+            effect.cycleLength.inSeconds,
+        now: effect.isLooping && effect.cycleLength > Duration.zero
+            ? Duration(
+                microseconds: player.position.inMicroseconds %
+                    effect.cycleLength.inMicroseconds)
+            : player.position,
+      );
+      if (echo != null) {
+        player.showOver(
+          echo,
+          length: echo.cycleLength,
+          attack: const Duration(milliseconds: 60),
+          release: TwoLanguages.echoTail,
+        );
+      }
+    }
+
+    unawaited(speaker.speak(
+      text,
+      language,
+      style: SpeechStyle.story,
+      onStart: onStart,
+      onDone: () {
+        if (line == _line) {
+          _telling = null;
+          _release();
+        }
+      },
+    ));
+    return true;
   }
 
   /// Whether the next line is one the user recorded.
@@ -262,7 +358,11 @@ class ReadAloud {
       return;
     }
     if (!_heard && telling.elapsed > _longestStart) {
-      _reports = false;
+      if (_tellingOther) {
+        _otherReports = false;
+      } else {
+        _reports = false;
+      }
       _telling = null;
       _release();
     } else if (telling.elapsed > _patience) {

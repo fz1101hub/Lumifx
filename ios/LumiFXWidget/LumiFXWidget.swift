@@ -126,12 +126,14 @@ struct LumiFXWidget: Widget {
   }
 }
 
-/// The favourites widget and, from iOS 16.1, the effect playing on the
+/// The favourites widget, the sleeps to the next big day
+/// (CountdownWidget.swift) and, from iOS 16.1, the effect playing on the
 /// lock screen (PlayingLiveActivity.swift).
 @main
 struct LumiFXWidgets: WidgetBundle {
   var body: some Widget {
     LumiFXWidget()
+    CountdownWidget()
     if #available(iOS 16.1, *) {
       PlayingLiveActivity()
     }

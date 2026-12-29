@@ -7,6 +7,26 @@ import 'package:lumifx/src/core/speech/voice_recordings.dart';
 class MemoryVoices extends VoiceRecordings {
   final recorded = <(String, int)>{};
 
+  /// The photos kept, as the test gave their files.
+  final photos = <(String, int), String>{};
+  final photoBytes = <Uint8List>[];
+
+  @override
+  String? photoOf(String storyId, int at) => photos[(storyId, at)];
+
+  @override
+  Future<void> savePhoto(String storyId, int at, Uint8List photo) async {
+    photoBytes.add(photo);
+    photos[(storyId, at)] = '/voices/$storyId/$at.jpg';
+    notifyListeners();
+  }
+
+  @override
+  Future<void> deletePhoto(String storyId, int at) async {
+    photos.remove((storyId, at));
+    notifyListeners();
+  }
+
   @override
   Future<void> load() async {}
 
@@ -17,7 +37,9 @@ class MemoryVoices extends VoiceRecordings {
   Future<Directory?> newFolder() async => null;
 
   @override
-  Future<void> replaceAll(Directory folder) async {}
+  Future<void> replaceAll(Directory folder,
+          {required Future<void> Function() and}) =>
+      and();
 
   @override
   String? pathOf(String storyId, int at) =>
@@ -57,6 +79,7 @@ class MemoryVoices extends VoiceRecordings {
   @override
   Future<void> deleteStory(String storyId) async {
     recorded.removeWhere((r) => r.$1 == storyId);
+    photos.removeWhere((key, _) => key.$1 == storyId);
     notifyListeners();
   }
 }

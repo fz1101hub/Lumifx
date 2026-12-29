@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/lamps/lamp.dart';
 import '../../core/audio/audio_input.dart';
 import '../../core/effects/engine/effect_renderer.dart';
 import '../../core/problems.dart';
@@ -12,8 +13,11 @@ import '../../core/weather/weather.dart';
 import '../bedtime/dream_diary.dart';
 import '../bedtime/ritual.dart';
 import '../fun/countdown.dart';
+import '../fun/surprises.dart';
+import '../stickers/stickers.dart';
 import '../house/calendar_lights.dart';
 import '../house/door_rule.dart';
+import '../home/what_now.dart';
 import '../house/home_away.dart';
 import '../music_box/my_tune.dart';
 import '../notifications/notification_lights.dart';
@@ -78,6 +82,8 @@ class PreferencesController extends ChangeNotifier {
   Map<String, String> _variants = const {};
   Map<String, List<String>> _excludedLights = const {};
   MusicSource _musicSource = MusicSource.microphone;
+  bool _songWords = false;
+  bool _songListen = false;
   List<Playlist> _playlists = const [];
   List<UserScene> _userScenes = const [];
   List<UserStory> _userStories = const [];
@@ -109,6 +115,14 @@ class PreferencesController extends ChangeNotifier {
   /// the platform can capture it (the player falls back to the
   /// microphone elsewhere).
   MusicSource get musicSource => _musicSource;
+
+  /// Whether the title and artist of the song that plays may be sent to
+  /// look for when its words are sung. Off until someone says yes.
+  bool get songWords => _songWords;
+
+  /// Whether songs may be recognised by their sound in the room: a
+  /// fingerprint of it is sent. Off until someone says yes.
+  bool get songListen => _songListen;
 
   /// The user's playlists, in the order they were created.
   List<Playlist> get playlists => _playlists;
@@ -151,6 +165,16 @@ class PreferencesController extends ChangeNotifier {
 
   /// The phone reads a story's words aloud as they appear.
   bool get readAloud => _readAloud;
+
+  /// The language stories are told in after the app's own, sentence by
+  /// sentence (`en`); null for none.
+  String? get secondLanguage => _secondLanguage;
+  String? _secondLanguage;
+
+  Future<void> setSecondLanguage(String? value) {
+    _secondLanguage = value;
+    return _changed();
+  }
 
   Future<void> setReadAloud(bool value) {
     _readAloud = value;
@@ -215,6 +239,16 @@ class PreferencesController extends ChangeNotifier {
     return _changed();
   }
 
+  var _lamps = <Lamp>[];
+
+  /// The lamps of other makers the user has added.
+  List<Lamp> get lamps => List.unmodifiable(_lamps);
+
+  Future<void> setLamps(List<Lamp> lamps) {
+    _lamps = [...lamps];
+    return _changed();
+  }
+
   var _adventOpened = <String>[];
 
   /// Whether door [day] of the advent calendar of the season of [today]
@@ -265,6 +299,49 @@ class PreferencesController extends ChangeNotifier {
       for (final c in _countdowns)
         if (c.id != id) c,
     ];
+    _surprises = {..._surprises}..remove(id);
+    return _changed();
+  }
+
+  var _surprises = <String, SurpriseCalendar>{};
+
+  /// What is hidden behind the days of the advent calendar or of a
+  /// countdown; null when nobody made one.
+  SurpriseCalendar? surprisesOf(String id) => _surprises[id];
+
+  Iterable<String> get surpriseCalendars => _surprises.keys;
+
+  Future<void> _setSurprises(String id, SurpriseCalendar calendar) {
+    _surprises = {..._surprises, id: calendar};
+    return _changed();
+  }
+
+  Future<void> setSurpriseDays(String id, int days) => _setSurprises(
+      id, (_surprises[id] ?? const SurpriseCalendar()).copyWith(days: days));
+
+  /// Keeps [words] behind [day]; null takes the day's surprise away.
+  Future<void> setSurpriseNote(String id, int day, String? words) {
+    final calendar = _surprises[id] ?? const SurpriseCalendar();
+    return _setSurprises(
+      id,
+      calendar.copyWith(notes: {
+        for (final MapEntry(:key, :value) in calendar.notes.entries)
+          if (key != day) key: value,
+        if (words != null) day: SurpriseCalendar.cut(words),
+      }),
+    );
+  }
+
+  Future<void> openSurprise(String id, int day) {
+    final calendar = _surprises[id] ?? const SurpriseCalendar();
+    return calendar.opened.contains(day)
+        ? Future.value()
+        : _setSurprises(
+            id, calendar.copyWith(opened: {...calendar.opened, day}));
+  }
+
+  Future<void> deleteSurprises(String id) {
+    _surprises = {..._surprises}..remove(id);
     return _changed();
   }
 
@@ -316,8 +393,8 @@ class PreferencesController extends ChangeNotifier {
     }
   }
 
-  /// Removes a child with their stars, routine steps, bedtimes, dreams
-  /// and spent stars.
+  /// Removes a child with their stars, routine steps, bedtimes, dreams,
+  /// stickers and spent stars.
   Future<void> removeChild(String id) {
     _children = [
       for (final c in _children)
@@ -340,6 +417,14 @@ class PreferencesController extends ChangeNotifier {
         if (d.child != id) d
     ];
     _starsSpent = {..._starsSpent}..remove(id);
+    _stickers = {
+      for (final MapEntry(:key, :value) in _stickers.entries)
+        if (!_belongsTo(key, id)) key: value,
+    };
+    _stickerPackets = {
+      for (final key in _stickerPackets)
+        if (!_belongsTo(key, id)) key,
+    };
     if (_activeChild == id) {
       _activeChild = _children.firstOrNull?.id ?? '';
     }
@@ -456,6 +541,94 @@ class PreferencesController extends ChangeNotifier {
   }
 
   static const _maxStars = 800 * Child.maxChildren;
+
+  /// How often each child won each sticker, and the packets they have not
+  /// opened yet: a new sticker, or one that turned golden.
+  var _stickers = <String, int>{};
+  var _stickerPackets = <String>{};
+
+  /// The stickers of [child], by id, with how often each was won.
+  Map<String, int> stickersOf(String child) => {
+        for (final MapEntry(:key, :value) in _stickers.entries)
+          if (_belongsTo(key, child)) _stripped(key, child): value,
+      };
+
+  /// The stickers [child] won and has not unwrapped yet.
+  Set<String> stickerPacketsOf(String child) => {
+        for (final key in _stickerPackets)
+          if (_belongsTo(key, child)) _stripped(key, child),
+      };
+
+  static String _stripped(String key, String child) =>
+      child.isEmpty ? key : key.substring(child.length + 1);
+
+  /// Told when a packet arrives, with the child it is for.
+  void Function(String child)? onStickerPacket;
+
+  /// Gives sticker [id] to the active child (or [child]).
+  void earnSticker(String id, {String? child}) {
+    final to = child ?? activeChildId;
+    final key = _ofChild(to, id);
+    final times = (_stickers[key] ?? 0) + 1;
+    if (times > _maxTimes) {
+      return;
+    }
+    _stickers = {..._stickers, key: times};
+    final packet = times == 1 || times == Sticker.golden;
+    if (packet) {
+      _stickerPackets = {..._stickerPackets, key};
+    }
+    unawaited(_changed());
+    if (packet) {
+      onStickerPacket?.call(to);
+    }
+  }
+
+  static const _maxTimes = 999;
+  static const _maxStickers = 400 * Child.maxChildren;
+
+  Future<void> openStickerPacket(String id, {required String child}) {
+    _stickerPackets = {..._stickerPackets}..remove(_ofChild(child, id));
+    return _changed();
+  }
+
+  var _rhythmBest = <String, int>{};
+  String? _rhythmLevel;
+
+  /// The best game of each piece at each level (`level:piece`), in per
+  /// cent; 0 when never played.
+  int rhythmBest(String key) => _rhythmBest[key] ?? 0;
+
+  /// Keeps [percent] if it beats the best; true when it does.
+  bool recordRhythm(String key, int percent) {
+    if (percent <= rhythmBest(key)) {
+      return false;
+    }
+    _rhythmBest = {..._rhythmBest, key: percent};
+    unawaited(_changed());
+    return true;
+  }
+
+  /// The level last played at, by name.
+  String? get rhythmLevel => _rhythmLevel;
+
+  Future<void> setRhythmLevel(String level) {
+    _rhythmLevel = level;
+    return _changed();
+  }
+
+  var _stickersSeen = false;
+
+  /// Whether anyone ever looked at the album.
+  bool get stickersSeen => _stickersSeen;
+
+  Future<void> setStickersSeen() {
+    if (_stickersSeen) {
+      return Future.value();
+    }
+    _stickersSeen = true;
+    return _changed();
+  }
 
   var _ritual = const RitualSettings();
 
@@ -801,6 +974,16 @@ class PreferencesController extends ChangeNotifier {
     return _changed();
   }
 
+  String? _whatNow;
+
+  /// What was asked last of "What shall we do now?".
+  WhatNowChoice get whatNow => WhatNowChoice.decode(_whatNow);
+
+  Future<void> setWhatNow(WhatNowChoice choice) {
+    _whatNow = choice.encode();
+    return _changed();
+  }
+
   int? _napMinutes;
 
   /// The rest chosen last for the nap light.
@@ -1082,6 +1265,12 @@ class PreferencesController extends ChangeNotifier {
     _recents = _strings(json['recents']);
     final target = json['lastTarget'];
     _lastTarget = target is String ? target : null;
+    final lamps = json['lamps'];
+    _lamps = [
+      if (lamps is List)
+        for (final item in lamps)
+          if (Lamp.fromJson(item) case final lamp?) lamp,
+    ];
     _restoreLights = _flag(json['restoreLights'], or: true);
     _softFlashes = _flag(json['softFlashes'], or: false);
     _flashWarningShown = _flag(json['flashWarningShown'], or: false);
@@ -1097,6 +1286,8 @@ class PreferencesController extends ChangeNotifier {
     };
     _readAlong = _flag(json['readAlong'], or: true);
     _readAloud = json['readAloud'] == true;
+    final second = json['secondLanguage'];
+    _secondLanguage = second is String ? second : null;
     _weatherPlace = WeatherPlace.fromJson(json['weatherPlace']);
     _adventOpened = _strings(json['adventOpened']).take(60).toList();
     _homePinned = _featureIds(json['homePinned']).take(maxPinned).toList();
@@ -1107,6 +1298,15 @@ class PreferencesController extends ChangeNotifier {
         for (final item in countdowns.take(Countdown.maxCountdowns))
           if (Countdown.fromJson(item) case final countdown?) countdown,
     ]..sort((a, b) => a.date.compareTo(b.date));
+    final surprises = json['surprises'];
+    _surprises = {
+      if (surprises is Map)
+        for (final MapEntry(:key, :value)
+            in surprises.entries.take(Countdown.maxCountdowns + 1))
+          if (key is String && key.length <= 40)
+            if (SurpriseCalendar.fromJson(value) case final calendar?)
+              key: calendar,
+    };
     final routines = json['routineSteps'];
     _routineSteps = {
       if (routines is Map)
@@ -1142,6 +1342,30 @@ class PreferencesController extends ChangeNotifier {
         for (final MapEntry(:key, :value) in spent.entries)
           if (key is String && value is int && value >= 0) key: value,
     };
+    final stickers = json['stickers'];
+    _stickers = {
+      if (stickers is Map)
+        for (final MapEntry(:key, :value)
+            in stickers.entries.take(_maxStickers))
+          if (key is String && value is int && value > 0)
+            key: math.min(value, _maxTimes),
+    };
+    final packets = json['stickerPackets'];
+    _stickerPackets = {
+      if (packets is List)
+        for (final key in packets)
+          if (key is String && _stickers.containsKey(key)) key,
+    };
+    _stickersSeen = json['stickersSeen'] == true;
+    final rhythm = json['rhythmBest'];
+    _rhythmBest = {
+      if (rhythm is Map)
+        for (final MapEntry(:key, :value) in rhythm.entries.take(200))
+          if (key is String && value is int && value > 0)
+            key: math.min(value, 100),
+    };
+    final rhythmLevel = json['rhythmLevel'];
+    _rhythmLevel = rhythmLevel is String ? rhythmLevel : null;
     _notificationLights =
         NotificationLightsSettings.fromJson(json['notificationLights']);
     final activities = json['kidsActivities'];
@@ -1159,6 +1383,8 @@ class PreferencesController extends ChangeNotifier {
         counting is int && counting > 0 && counting < 10000 ? counting : 0;
     final learn = json['learnLanguage'];
     _learnLanguage = learn is String && learn.length <= 5 ? learn : null;
+    final whatNow = json['whatNow'];
+    _whatNow = whatNow is String && whatNow.length <= 40 ? whatNow : null;
     final nap = json['napMinutes'];
     _napMinutes = nap is int && nap > 0 && nap <= 240 ? nap : null;
     final noise = json['noiseLimit'];
@@ -1247,6 +1473,8 @@ class PreferencesController extends ChangeNotifier {
       }
       _bedtimeBrightness = _unit(bedtime['brightness'], 0.6).clamp(0.1, 1.0);
     }
+    _songWords = json['songWords'] == true;
+    _songListen = json['songListen'] == true;
     _musicSource = MusicSource.values.asNameMap()[json['musicSource']] ??
         MusicSource.microphone;
     final scenes = json['userScenes'];
@@ -1313,8 +1541,8 @@ class PreferencesController extends ChangeNotifier {
       };
 
   /// Puts back what [exportAll] gave, in place of everything here; throws,
-  /// changing nothing, when it cannot be read.
-  Future<void> restoreAll(Map<String, Object?> backup) {
+  /// changing nothing, when it cannot be read, or kept on this phone.
+  Future<void> restoreAll(Map<String, Object?> backup) async {
     // As it would be read from the disk: lists and maps of plain values.
     Map<String, Object?> plain(Object? value) =>
         (jsonDecode(jsonEncode(value)) as Map).cast<String, Object?>();
@@ -1328,12 +1556,30 @@ class PreferencesController extends ChangeNotifier {
       _apply(before);
       rethrow;
     }
+    final seen = _familySeen;
+    final unread = _unread;
+    final firstRun = _firstRun;
     _nameFirstChild();
     _changedWhileLoading = false;
     // Restored, not changed now: another phone's later version still wins.
     _familySeen = _familyNow();
     _firstRun = false;
-    return _changed();
+    // What could not be read at launch is given up for the backup.
+    _unread = false;
+    notifyListeners();
+    final snapshot = jsonEncode(_snapshot());
+    final written = _writes.then((_) => _store.write(_key, snapshot));
+    _writes = written.catchError((Object _) {});
+    try {
+      await written;
+    } on Object {
+      _apply(before);
+      _familySeen = seen;
+      _unread = unread;
+      _firstRun = firstRun;
+      notifyListeners();
+      rethrow;
+    }
   }
 
   Future<void> toggleFavorite(String effectId) {
@@ -1557,6 +1803,16 @@ class PreferencesController extends ChangeNotifier {
     return _changed();
   }
 
+  Future<void> setSongWords(bool value) {
+    _songWords = value;
+    return _changed();
+  }
+
+  Future<void> setSongListen(bool value) {
+    _songListen = value;
+    return _changed();
+  }
+
   Future<void> setLightExcluded(
     String groupId,
     String lightId,
@@ -1615,6 +1871,8 @@ class PreferencesController extends ChangeNotifier {
         'favorites': _favorites,
         'recents': _recents,
         'lastTarget': _lastTarget,
+        if (_lamps.isNotEmpty)
+          'lamps': [for (final lamp in _lamps) lamp.toJson()],
         'restoreLights': _restoreLights,
         'softFlashes': _softFlashes,
         'flashWarningShown': _flashWarningShown,
@@ -1626,12 +1884,14 @@ class PreferencesController extends ChangeNotifier {
         'soundDelay': _soundDelay.inMilliseconds,
         'readAlong': _readAlong,
         'readAloud': _readAloud,
+        'secondLanguage': _secondLanguage,
         'weatherPlace': _weatherPlace?.toJson(),
         'simonBest': _simonBest,
         'pianoEchoBest': _pianoEchoBest,
         'countingBest': _countingBest,
         'learnLanguage': _learnLanguage,
         'napMinutes': _napMinutes,
+        'whatNow': _whatNow,
         'speechVoices': _speechVoices,
         'goalTeam': _goalTeam,
         'toothFairy': _toothFairy,
@@ -1654,6 +1914,11 @@ class PreferencesController extends ChangeNotifier {
         'children': [for (final c in _children) c.toJson()],
         'activeChild': _activeChild,
         'starsSpent': _starsSpent,
+        'stickers': _stickers,
+        'stickerPackets': [..._stickerPackets],
+        'stickersSeen': _stickersSeen,
+        'rhythmBest': _rhythmBest,
+        'rhythmLevel': _rhythmLevel,
         'rewards': [for (final r in _rewards) r.toJson()],
         'ritual': _ritual.toJson(),
         'customSteps': [for (final s in _customSteps) s.toJson()],
@@ -1663,6 +1928,10 @@ class PreferencesController extends ChangeNotifier {
         'homePinned': _homePinned,
         'homeHidden': [..._homeHidden],
         'countdowns': [for (final c in _countdowns) c.toJson()],
+        'surprises': {
+          for (final MapEntry(:key, :value) in _surprises.entries)
+            key: value.toJson(),
+        },
         'buttonActions': _buttonActions,
         'doorRules': {
           for (final MapEntry(:key, :value) in _doorRules.entries)
@@ -1675,6 +1944,8 @@ class PreferencesController extends ChangeNotifier {
           'brightness': _bedtimeBrightness,
         },
         'musicSource': _musicSource.name,
+        'songWords': _songWords,
+        'songListen': _songListen,
         'playlists': [for (final p in _playlists) p.toJson()],
         'userScenes': [for (final s in _userScenes) s.toJson()],
         'userStories': [for (final s in _userStories) s.toJson()],

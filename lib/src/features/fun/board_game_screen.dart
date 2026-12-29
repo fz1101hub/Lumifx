@@ -12,7 +12,9 @@ import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
+import '../home/feature_art.dart';
 import 'board_game.dart';
+import 'game_art.dart';
 
 /// The board game referee: how many players and how long a turn lasts,
 /// then the room shows whose turn it is, a light die and the turn timer.
@@ -130,6 +132,7 @@ class _BoardGameScreenState extends State<BoardGameScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
+        const FeatureBanner('boardGame'),
         Text(l10n.boardGameDescription, style: theme.textTheme.bodyMedium),
         const SizedBox(height: 16),
         Text(l10n.boardPlayers, style: theme.textTheme.titleSmall),
@@ -215,35 +218,43 @@ class _BoardGameScreenState extends State<BoardGameScreen> {
         ),
         const SizedBox(height: 16),
         Center(
-          child: Container(
-            width: 200,
-            height: 200,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: player.currentFrames.firstOrNull?.toDisplayColor() ??
-                  colour.toColor(),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              over
-                  ? l10n.boardTimeUp
-                  : left != null
-                      ? '${left.inSeconds + 1}'
-                      : _rolled == null
-                          ? ''
-                          : '$_rolled',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.displayMedium
-                  ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+          child: Semantics(
+            label: _rolled == null ? null : '$_rolled',
+            child: CustomPaint(
+              painter: TurnPainter(
+                color: player.currentFrames.firstOrNull?.toDisplayColor() ??
+                    colour.toColor(),
+                left: left == null
+                    ? null
+                    : left.inMilliseconds / 1000 / game.seconds,
+                rolled: _rolled,
+              ),
+              child: SizedBox.square(
+                dimension: 260,
+                child: Padding(
+                  // Above the die, when there is one.
+                  padding: EdgeInsets.fromLTRB(
+                      44, 44, 44, _rolled == null ? 44 : 96),
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        over
+                            ? l10n.boardTimeUp
+                            : left != null
+                                ? '${left.inSeconds + 1}'
+                                : '',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.displayLarge?.copyWith(
+                            color: Colors.white, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
-        if (left != null && _rolled != null) ...[
-          const SizedBox(height: 8),
-          Text('🎲 $_rolled',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineSmall),
-        ],
         const SizedBox(height: 24),
         FilledButton.icon(
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(64)),

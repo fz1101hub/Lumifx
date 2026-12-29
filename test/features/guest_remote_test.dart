@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lumifx/src/core/net/home_page_server.dart';
 import 'package:lumifx/src/features/guests/guest_remote.dart';
 
 const _text = GuestPageText(
@@ -83,7 +84,7 @@ void main() {
   });
 
   test('a phone that keeps trying codes is not listened to', () async {
-    for (var i = 0; i < GuestRemote.maxWrongCodes; i++) {
+    for (var i = 0; i < HomePageServer.maxWrongCodes; i++) {
       final (status, _) = await send('GET', at('/', {'c': 'wrong$i'}));
       expect(status, HttpStatus.forbidden);
     }
@@ -98,7 +99,7 @@ void main() {
   });
 
   test('only home network addresses are offered', () {
-    bool private(String a) => GuestRemote.isPrivate(InternetAddress(a));
+    bool private(String a) => HomePageServer.isPrivate(InternetAddress(a));
     expect(private('192.168.1.20'), isTrue);
     expect(private('10.0.0.5'), isTrue);
     expect(private('172.20.1.1'), isTrue);
@@ -109,7 +110,7 @@ void main() {
 
   test('the Wi-Fi address comes before any other, mobile ones never', () {
     List<String> order(List<String> names) =>
-        GuestRemote.byWifiFirst(names, (n) => n);
+        HomePageServer.byWifiFirst(names, (n) => n);
     expect(order(['rmnet_data0', 'tun0', 'eth0', 'wlan0']), ['wlan0', 'eth0']);
     expect(order(['lo0', 'pdp_ip0', 'en0', 'utun3', 'en1']),
         ['en0', 'lo0', 'en1']);

@@ -7,9 +7,13 @@ import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/effects/effect.dart';
 import '../common/app_text.dart';
+import '../common/cover.dart';
 import '../common/layout.dart';
+import '../common/light_art.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
+import '../home/feature_art.dart';
+import 'monster_art.dart';
 import 'monster_spray.dart';
 
 enum _Stage { intro, hunting, safe }
@@ -102,6 +106,7 @@ class _MonsterSprayScreenState extends State<MonsterSprayScreen> {
       return;
     }
     setState(() => _stage = _Stage.safe);
+    scope.preferences.earnSticker('monsterSpray');
     scope.playback.flash(const LightColor(1, 0.9, 0.6),
         length: const Duration(milliseconds: 1200));
     await Future<void>.delayed(const Duration(milliseconds: 1500));
@@ -140,14 +145,7 @@ class _MonsterSprayScreenState extends State<MonsterSprayScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          children: [
-            for (final color in _colors) _Monster(color: color, gone: false),
-          ],
-        ),
-        const SizedBox(height: 16),
+        const FeatureBanner('monsterSpray', tall: true),
         Text(l10n.monsterSprayDescription, style: theme.textTheme.bodyLarge),
         const SizedBox(height: 24),
         FilledButton.icon(
@@ -184,6 +182,7 @@ class _MonsterSprayScreenState extends State<MonsterSprayScreen> {
               for (var i = 0; i < _hunt.count; i++)
                 _Monster(
                   color: _colors[i % _colors.length],
+                  eyes: const [2, 1, 3][i % 3],
                   // The first ones go first.
                   gone: i < _hunt.count - _hunt.left,
                 ),
@@ -225,9 +224,9 @@ class _MonsterSprayScreenState extends State<MonsterSprayScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
-        Icon(Icons.shield_moon_outlined,
-            size: 72, color: Colors.amber.shade300),
-        const SizedBox(height: 16),
+        const PageBanner(
+            LightMotif.window, [Color(0xFFFFD36B), Color(0xFF7A8CFF)],
+            tall: true),
         Semantics(
           liveRegion: true,
           child: Text(
@@ -277,9 +276,10 @@ class _MonsterSprayScreenState extends State<MonsterSprayScreen> {
 
 /// A round little monster with big eyes, who shrinks away when sprayed.
 class _Monster extends StatelessWidget {
-  const _Monster({required this.color, required this.gone});
+  const _Monster({required this.color, required this.gone, required this.eyes});
 
   final Color color;
+  final int eyes;
   final bool gone;
 
   @override
@@ -287,19 +287,6 @@ class _Monster extends StatelessWidget {
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 450);
-    Widget eye() => Container(
-          width: 16,
-          height: 16,
-          alignment: Alignment.center,
-          decoration:
-              const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-          child: Container(
-            width: 7,
-            height: 7,
-            decoration: const BoxDecoration(
-                color: Colors.black87, shape: BoxShape.circle),
-          ),
-        );
     return ExcludeSemantics(
       child: AnimatedOpacity(
         duration: duration,
@@ -307,34 +294,9 @@ class _Monster extends StatelessWidget {
         child: AnimatedScale(
           duration: duration,
           scale: gone ? 0.2 : 1,
-          child: Container(
-            width: 56,
-            height: 60,
-            padding: const EdgeInsets.only(top: 14),
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(28),
-                bottom: Radius.circular(10),
-              ),
-            ),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [eye(), const SizedBox(width: 4), eye()],
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  width: 18,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: Colors.black54,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-              ],
-            ),
+          child: CustomPaint(
+            size: const Size(78, 97),
+            painter: MonsterPainter(color, eyes: eyes, horns: eyes != 1),
           ),
         ),
       ),

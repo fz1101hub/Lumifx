@@ -43,6 +43,12 @@ import WidgetKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LumiFXFiles") {
       FilesBridge.register(with: registrar)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LumiFXNowPlaying") {
+      NowPlayingBridge.register(with: registrar)
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LumiFXSongEar") {
+      SongEarBridge.register(with: registrar)
+    }
   }
 }
 
@@ -61,7 +67,18 @@ class WidgetData: NSObject, FlutterPlugin {
   }
 
   func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
-    guard call.method == "update" else {
+    switch call.method {
+    case "update":
+      break
+    case "updateCountdowns":
+      saveCountdowns(call.arguments as? [String: Any])
+      result(nil)
+      return
+    case "canPin":
+      // On iPhone only the user adds a widget.
+      result(false)
+      return
+    default:
       result(FlutterMethodNotImplemented)
       return
     }
@@ -72,10 +89,32 @@ class WidgetData: NSObject, FlutterPlugin {
       WatchBridge.shared.send(json)
       if let defaults = UserDefaults(suiteName: WidgetData.appGroup) {
         defaults.set(json, forKey: "content")
-        WidgetCenter.shared.reloadAllTimelines()
+        WidgetCenter.shared.reloadTimelines(ofKind: "LumiFXFavorites")
       }
     }
     result(nil)
+  }
+
+  /// The days waited for and their pictures, for CountdownWidget.swift.
+  private func saveCountdowns(_ arguments: [String: Any]?) {
+    let files = FileManager.default
+    guard
+      let content = arguments?["content"] as? String,
+      let defaults = UserDefaults(suiteName: WidgetData.appGroup),
+      let group = files.containerURL(
+        forSecurityApplicationGroupIdentifier: WidgetData.appGroup)
+    else { return }
+    let folder = group.appendingPathComponent("countdowns", isDirectory: true)
+    // Those of days no longer waited for go, too.
+    try? files.removeItem(at: folder)
+    try? files.createDirectory(at: folder, withIntermediateDirectories: true)
+    for (id, png) in arguments?["pictures"] as? [String: FlutterStandardTypedData] ?? [:] {
+      let safe = String(
+        id.map { $0.isASCII && ($0.isLetter || $0.isNumber) || $0 == "-" ? $0 : "_" })
+      try? png.data.write(to: folder.appendingPathComponent("\(safe).png"), options: .atomic)
+    }
+    defaults.set(content, forKey: "countdowns")
+    WidgetCenter.shared.reloadTimelines(ofKind: "LumiFXCountdown")
   }
 }
 

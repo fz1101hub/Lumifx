@@ -237,7 +237,11 @@ class _LightPianoScreenState extends State<LightPianoScreen> {
       return;
     }
     if (result == EchoPress.done) {
-      AppScope.of(context).preferences.recordPianoEcho(_echo.keys.length);
+      final preferences = AppScope.of(context).preferences;
+      preferences.recordPianoEcho(_echo.keys.length);
+      if (_echo.keys.length == 5) {
+        preferences.earnSticker('piano');
+      }
     }
     final generation = ++_generation;
     setState(
@@ -330,6 +334,9 @@ class _LightPianoScreenState extends State<LightPianoScreen> {
         length: const Duration(milliseconds: 900),
         at: index / (pianoKeys.length - 1));
     if (lesson != null && lesson.isFinished && !_missed) {
+      if (mounted) {
+        AppScope.of(context).preferences.earnSticker('piano');
+      }
       unawaited(HapticFeedback.heavyImpact());
     }
     await Future<void>.delayed(const Duration(milliseconds: 250));
@@ -376,6 +383,7 @@ class _LightPianoScreenState extends State<LightPianoScreen> {
                       (_Mode.echo, Icons.hearing_outlined, l10n.pianoEcho),
                     ])
                       ChoiceChip(
+                        showCheckmark: false,
                         avatar: Icon(icon),
                         label: Text(label),
                         selected: _mode == mode,
@@ -587,6 +595,7 @@ class _Key extends StatelessWidget {
       button: true,
       label: label,
       selected: glowing,
+      onTap: onTap,
       excludeSemantics: true,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),

@@ -9,6 +9,7 @@ import 'package:lumifx/src/features/effects/read_along.dart';
 import 'package:lumifx/src/features/library/effect_library.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
 import 'package:lumifx/src/features/library/user_story.dart';
+import 'package:lumifx/src/features/listening/listening_story.dart';
 import 'package:lumifx/src/features/paths/path_story.dart';
 import 'package:lumifx/src/features/tales/tale.dart';
 
@@ -22,6 +23,9 @@ void main() {
         for (final id in storyNarration.keys)
           (effectById(id)!, storyBeats[id] ?? const {}),
         for (final story in pathStories)
+          for (final part in story.parts)
+            (story.effectOf(part, l10n), part.beats),
+        for (final story in listeningStories)
           for (final part in story.parts)
             (story.effectOf(part, l10n), part.beats),
         for (final quest in TaleQuest.values)

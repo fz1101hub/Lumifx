@@ -14,6 +14,9 @@ void main() {
       }
     }
     expect(effectCatalog.where(kidsSafe), isNotEmpty);
+    expect(effectCatalog.where((e) => e.kind == EffectKind.show),
+        everyElement(predicate<LightingEffect>(kidsSafe)),
+        reason: 'the light shows are for everyone');
     expect(
         effectCatalog.where((e) => e.hasRapidFlashes).where(kidsSafe), isEmpty);
   });

@@ -10,6 +10,7 @@ import 'package:lumifx/src/core/effects/engine/light_output.dart';
 import 'package:lumifx/src/core/sound/melodies.dart';
 import 'package:lumifx/src/features/effects/catalog/effect_catalog.dart';
 import 'package:lumifx/src/features/music_box/melody_lights.dart';
+import 'package:lumifx/src/features/listening/listening_story.dart';
 import 'package:lumifx/src/features/paths/path_story.dart';
 
 import '../support/flash_count.dart';
@@ -72,6 +73,8 @@ void main() {
       for (final melody in [...lullabies, ...carols])
         melodyEffect(melody, times: 1, name: melody.id),
       for (final story in pathStories)
+        for (final part in story.parts) story.effectOf(part, l10n),
+      for (final story in listeningStories)
         for (final part in story.parts) story.effectOf(part, l10n),
     ]) {
       for (final lamps in [1, 4]) {

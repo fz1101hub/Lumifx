@@ -2,6 +2,7 @@ package com.lumifx.lumifx
 
 import android.app.Activity
 import android.content.Intent
+import android.media.AudioManager
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Handler
@@ -22,6 +23,7 @@ import io.flutter.plugin.common.MethodChannel
  *    the next `start`, and can be used once)
  *  - `start`: starts [PhoneAudioCaptureService] with that consent
  *  - `stop`: stops it
+ *  - `isMusicActive` -> Boolean: some app plays sound now, captured or not
  *
  * Event channel `com.lumifx/phone_audio/pcm`: 16-bit mono PCM chunks at
  * 44.1 kHz while the service captures; the stream ends when capture
@@ -54,6 +56,9 @@ class PhoneAudioCapture(
             "isSupported" -> result.success(supported)
             "requestConsent" -> requestConsent(result)
             "start" -> start(result)
+            "isMusicActive" -> result.success(
+                activity.getSystemService(AudioManager::class.java).isMusicActive,
+            )
             "stop" -> {
                 PhoneAudioCaptureService.stop(activity)
                 result.success(null)

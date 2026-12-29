@@ -1,4 +1,5 @@
-/// Effects played one after the other, each for [each], in a loop.
+/// Effects played one after the other, each for [each], in a loop. A light
+/// show plays to its end instead, and only once before the next.
 class Playlist {
   const Playlist({
     required this.id,
@@ -6,6 +7,7 @@ class Playlist {
     required this.effectIds,
     this.each = const Duration(minutes: 10),
     this.shuffle = false,
+    this.once = false,
   });
 
   final String id;
@@ -16,6 +18,10 @@ class Playlist {
   /// Picks the next effect at random (never the same twice in a row)
   /// instead of going in order.
   final bool shuffle;
+
+  /// Ends after its last effect instead of starting again: a concert of
+  /// light shows. Never saved.
+  final bool once;
 
   /// The durations offered in the editor, in minutes.
   static const durations = [1, 5, 10, 15, 30, 60];
@@ -34,6 +40,7 @@ class Playlist {
         effectIds: effectIds ?? this.effectIds,
         each: each ?? this.each,
         shuffle: shuffle ?? this.shuffle,
+        once: once,
       );
 
   Map<String, Object?> toJson() => {

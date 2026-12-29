@@ -9,8 +9,11 @@ import '../../core/color/light_color.dart';
 import '../../core/problems.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../common/live_stage.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
+import '../home/feature_art.dart';
+import 'game_art.dart';
 import 'noise_light.dart';
 
 /// The noise light: the lamps stay green while the room is calm, turn
@@ -221,6 +224,7 @@ class _NoiseLightScreenState extends State<NoiseLightScreen>
       body: ListView(
         padding: context.pageInsets(),
         children: [
+          if (watch == null) const FeatureBanner('noiseLight', tall: true),
           Text(l10n.noiseDescription, style: theme.textTheme.bodyMedium),
           const SizedBox(height: 16),
           SegmentedButton<NoiseLimit>(
@@ -251,22 +255,13 @@ class _NoiseLightScreenState extends State<NoiseLightScreen>
           ),
           const SizedBox(height: 24),
           if (watch != null) ...[
-            Center(
-              child: Container(
-                width: 180,
-                height: 180,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: LightColor.fromHex(watch.zone.color).toColor(),
-                ),
-                child: Icon(
-                  switch (watch.zone) {
-                    NoiseZone.calm => Icons.sentiment_satisfied_alt,
-                    NoiseZone.loud => Icons.sentiment_neutral,
-                    NoiseZone.tooLoud => Icons.volume_up,
-                  },
-                  size: 88,
-                  color: Colors.white,
+            ExcludeSemantics(
+              child: CustomPaint(
+                size: Size.fromHeight(LiveStage.heightOf(context) * 0.8),
+                painter: GaugePainter(
+                  level: watch.level,
+                  colorAt: (level) =>
+                      LightColor.fromHex(_limit.zoneOf(level).color).toColor(),
                 ),
               ),
             ),
@@ -281,17 +276,6 @@ class _NoiseLightScreenState extends State<NoiseLightScreen>
                 },
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineSmall,
-              ),
-            ),
-            const SizedBox(height: 12),
-            ExcludeSemantics(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: LinearProgressIndicator(
-                  value: watch.level,
-                  minHeight: 12,
-                  color: LightColor.fromHex(watch.zone.color).toColor(),
-                ),
               ),
             ),
             const SizedBox(height: 8),

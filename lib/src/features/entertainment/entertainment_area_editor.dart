@@ -217,7 +217,6 @@ class _EntertainmentAreaEditorState extends State<EntertainmentAreaEditor> {
             controller: _name,
             decoration: InputDecoration(
               labelText: l10n.name,
-              border: const OutlineInputBorder(),
             ),
             onChanged: (_) => setState(() {}),
           ),

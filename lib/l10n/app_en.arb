@@ -473,7 +473,7 @@
   "@musicSourcePhoneAudio": {
     "description": "Source option: the audio the phone itself plays (Android 10+)"
   },
-  "musicSourcePhoneAudioDescription": "Follows what the phone plays (Spotify, YouTube, games). Android asks to allow screen capture: only the sound is used, nothing is recorded or saved. Apps that protect their audio stay silent to LumiFX.",
+  "musicSourcePhoneAudioDescription": "Follows what the phone plays (YouTube, games, music files). Android asks to allow screen capture: only the sound is used, nothing is recorded or saved. Several music services, Spotify among them, may keep their sound to themselves: with those, use the microphone.",
   "@musicSourcePhoneAudioDescription": {
     "description": "Subtitle of the phone audio option, including Android's capture consent"
   },
@@ -7321,11 +7321,11 @@
   "@backupLeavesOut": {
     "description": "Backup screen: what it does not hold"
   },
-  "backupRecordings": "With the voice recordings",
+  "backupRecordings": "With the voice recordings and photos",
   "@backupRecordings": {
     "description": "Switch: also put the recorded voices in the backup"
   },
-  "backupRecordingsSize": "{count, plural, =1{1 recording} other{{count} recordings}}, about {megabytes} MB",
+  "backupRecordingsSize": "{count, plural, =1{1 file} other{{count} files}}, about {megabytes} MB",
   "@backupRecordingsSize": {
     "description": "How many recordings and how large",
     "placeholders": {
@@ -7735,7 +7735,7 @@
   "@remoteWhatNot": {
     "description": "What does not work from away"
   },
-  "remotePrivacy": "From away, commands go over the internet through Philips Hue. At home everything stays on your network, as always.",
+  "remotePrivacy": "From away, commands go over the internet through Philips Hue. At home, as long as your bridge answers, everything stays on your network.",
   "@remotePrivacy": {
     "description": "Where commands go from away"
   },
@@ -7790,5 +7790,1166 @@
   "noticeAwayFromHome": "You are out of home: effects need your home's Wi-Fi. Rooms, lights and scenes work from here too.",
   "@noticeAwayFromHome": {
     "description": "Notice: an effect was asked for from away"
+  },
+  "lightShows": "Light shows",
+  "@lightShows": {
+    "description": "Section and screen: pieces of music with lights made for them"
+  },
+  "lightShowsSubtitle": "Music from this phone, with the lights in time.",
+  "@lightShowsSubtitle": {
+    "description": "Home: line under Light shows"
+  },
+  "concert": "Concert",
+  "@concert": {
+    "description": "Button and playlist name: every light show one after the other"
+  },
+  "concertSubtitle": "{count} shows one after the other, about {minutes} min",
+  "@concertSubtitle": {
+    "description": "Under Concert: how many shows and how long they take",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionClassics": "Classical music",
+  "@collectionClassics": {
+    "description": "Collection of light shows on classical pieces"
+  },
+  "collectionChristmasShows": "Christmas music",
+  "@collectionChristmasShows": {
+    "description": "Collection of light shows for Christmas"
+  },
+  "effectNameShowMountainKing": "Hall of the Mountain King",
+  "@effectNameShowMountainKing": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowMountainKing": "On tiptoe in the dark, then faster and faster: the whole mountain is after you.",
+  "@effectDescriptionShowMountainKing": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowCanCan": "Can-can",
+  "@effectNameShowCanCan": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowCanCan": "Offenbach's galop: everyone in a row, legs in the air.",
+  "@effectDescriptionShowCanCan": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowWilliamTell": "William Tell gallop",
+  "@effectNameShowWilliamTell": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowWilliamTell": "Rossini's famous gallop, with horses running round the room.",
+  "@effectDescriptionShowWilliamTell": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowSpring": "Vivaldi's Spring",
+  "@effectNameShowSpring": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowSpring": "Spring arrives with its birds, a storm breaks and passes, and the sun is back.",
+  "@effectDescriptionShowSpring": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowOdeToJoy": "Ode to Joy",
+  "@effectNameShowOdeToJoy": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowOdeToJoy": "One voice in the dark, then more and more, until everyone sings together.",
+  "@effectDescriptionShowOdeToJoy": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowBlueDanube": "The Blue Danube",
+  "@effectNameShowBlueDanube": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowBlueDanube": "Round and round the ballroom, in all the blues of the river.",
+  "@effectDescriptionShowBlueDanube": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowBumblebee": "Flight of the Bumblebee",
+  "@effectNameShowBumblebee": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowBumblebee": "One very busy light zigzags through the room. Can you follow it?",
+  "@effectDescriptionShowBumblebee": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowCanonInD": "Canon in D",
+  "@effectNameShowCanonInD": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowCanonInD": "Pachelbel's melody chases itself, one voice after the other, ever warmer.",
+  "@effectDescriptionShowCanonInD": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowGymnopedie": "Gymnopédie",
+  "@effectNameShowGymnopedie": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowGymnopedie": "Satie at dusk: a slow piano, one soft light at a time.",
+  "@effectDescriptionShowGymnopedie": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowNeon": "Neon",
+  "@effectNameShowNeon": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowNeon": "A night at the club: it builds, it holds its breath, and it drops.",
+  "@effectDescriptionShowNeon": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowHappyBirthday": "Happy Birthday to You",
+  "@effectNameShowHappyBirthday": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowHappyBirthday": "Candles one by one, then the whole room sings along. Bring in the cake!",
+  "@effectDescriptionShowHappyBirthday": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowRadetzkyMarch": "Radetzky March",
+  "@effectNameShowRadetzkyMarch": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowRadetzkyMarch": "How Vienna greets the new year: clap along with the lights.",
+  "@effectDescriptionShowRadetzkyMarch": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowCarolOfTheBells": "Carol of the Bells",
+  "@effectNameShowCarolOfTheBells": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowCarolOfTheBells": "Bells answer bells, one more voice every time round.",
+  "@effectDescriptionShowCarolOfTheBells": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowSugarPlumFairy": "Dance of the Sugar Plum Fairy",
+  "@effectNameShowSugarPlumFairy": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowSugarPlumFairy": "Tiny steps on glass bells, sparkling like icing sugar.",
+  "@effectDescriptionShowSugarPlumFairy": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowRussianDance": "Nutcracker: Russian Dance",
+  "@effectNameShowRussianDance": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowRussianDance": "Boots, jumps and tambourines, faster at every turn.",
+  "@effectDescriptionShowRussianDance": {
+    "description": "Description of a light show"
+  },
+  "effectNameShowToccata": "Toccata at midnight",
+  "@effectNameShowToccata": {
+    "description": "Name of a light show (a piece of music)"
+  },
+  "effectDescriptionShowToccata": "A great organ in an empty castle. Who is playing?",
+  "@effectDescriptionShowToccata": {
+    "description": "Description of a light show"
+  },
+  "soundDescriptionShow": "The music plays from this phone or the speaker connected to it, and the lights keep time with it.",
+  "@soundDescriptionShow": {
+    "description": "Under the Sound switch in the player of a light show"
+  },
+  "remoteNotErased": "This phone could not erase the permission. Try again.",
+  "@remoteNotErased": {
+    "description": "Reaching the bridge from anywhere: the phone could not erase the permission given (its secure storage did not answer)"
+  },
+  "effectNameFollowSong": "Follow the Song",
+  "@effectNameFollowSong": {
+    "description": "Name of the effect that follows the song playing"
+  },
+  "effectDescriptionFollowSong": "Knows which song plays: takes the colours of its cover and its rhythm, and lights up the words it sings.",
+  "@effectDescriptionFollowSong": {
+    "description": "Description of the effect that follows the song playing"
+  },
+  "songHint": "Play music in any app, then press Play here: the lights follow the song.",
+  "@songHint": {
+    "description": "Player hint before Follow the Song starts, on Android"
+  },
+  "songHintApple": "Play a song in the Music app, then press Play here. Songs from other apps can be recognised by their sound.",
+  "@songHintApple": {
+    "description": "Player hint before Follow the Song starts, on an iPhone"
+  },
+  "songWaiting": "Waiting for a song…",
+  "@songWaiting": {
+    "description": "Player card while no song is known yet"
+  },
+  "songAccess": "To know which song plays, Android asks you to give LumiFX access to notifications. Only the title, artist, cover and position of the music are read, never your notifications.",
+  "@songAccess": {
+    "description": "Why Follow the Song needs notification access, on Android"
+  },
+  "songAccessApple": "Allow LumiFX to read the song the Music app plays: title, artist, cover and position.",
+  "@songAccessApple": {
+    "description": "Why Follow the Song needs access to Apple Music, on an iPhone"
+  },
+  "songAllow": "Allow",
+  "@songAllow": {
+    "description": "Button that asks for access to the song playing"
+  },
+  "songWordsTitle": "Light up the words",
+  "@songWordsTitle": {
+    "description": "Switch: look for the words of the song"
+  },
+  "songWordsSubtitle": "The title, artist and length of each song are sent to lrclib.net, a free archive, to learn when its words are sung. The words are neither shown nor kept.",
+  "@songWordsSubtitle": {
+    "description": "Explains the switch to look for the words of the song"
+  },
+  "songWordsLooking": "Looking for the words…",
+  "@songWordsLooking": {
+    "description": "Player card: the words are being looked for"
+  },
+  "songWordsFound": "{count, plural, =0{Verses and chorus followed; no word to light up} =1{1 word to light up} other{{count} words to light up}}",
+  "@songWordsFound": {
+    "description": "Player card: how many words become lights",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "songWordsNone": "No timed words for this song: rhythm and colours only.",
+  "@songWordsNone": {
+    "description": "Player card: no timed words exist for this song"
+  },
+  "songWordsUnavailable": "The words cannot be looked for right now.",
+  "@songWordsUnavailable": {
+    "description": "Player card: the words cannot be looked for now"
+  },
+  "songListenTitle": "Recognise songs by ear",
+  "@songListenTitle": {
+    "description": "Switch: recognise songs by their sound (iPhone)"
+  },
+  "songListenSubtitle": "For music from other apps or a speaker. Apple's Shazam receives a fingerprint of the music, never the sound itself.",
+  "@songListenSubtitle": {
+    "description": "Explains the switch to recognise songs by their sound (iPhone)"
+  },
+  "songListenUnavailable": "Song recognition is not answering right now.",
+  "@songListenUnavailable": {
+    "description": "Song recognition does not work here (iPhone)"
+  },
+  "songNoRhythm": "The rhythm cannot be heard: the lights follow the colours and the words.",
+  "@songNoRhythm": {
+    "description": "Player card: the rhythm cannot be heard"
+  },
+  "songTiming": "If the words come early or late",
+  "@songTiming": {
+    "description": "Label of the two buttons that bring the words forward or back"
+  },
+  "songSooner": "Sooner",
+  "@songSooner": {
+    "description": "Button: show the words of the song sooner"
+  },
+  "songLater": "Later",
+  "@songLater": {
+    "description": "Button: show the words of the song later"
+  },
+  "useMicrophone": "Use the microphone",
+  "@useMicrophone": {
+    "description": "Button: have Music Sync listen with the microphone"
+  },
+  "noticePhoneAudioBlocked": "The app that plays does not let others hear its sound. Use the microphone to follow the music.",
+  "@noticePhoneAudioBlocked": {
+    "description": "Shown when the app that plays keeps its sound from being captured"
+  },
+  "songFeels": "{feeling, select, joy{Sounds cheerful} sorrow{Sounds sad} love{Sounds romantic} other{Sounds energetic}}",
+  "@songFeels": {
+    "description": "Player card, after the number of words: how the part of the song being sung feels",
+    "placeholders": {
+      "feeling": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMorning": "Good morning",
+  "@homeMorning": {
+    "description": "Greeting on the home, from 5 to 12"
+  },
+  "homeAfternoon": "Good afternoon",
+  "@homeAfternoon": {
+    "description": "Greeting on the home, from 12 to 18"
+  },
+  "homeEvening": "Good evening",
+  "@homeEvening": {
+    "description": "Greeting on the home, from 18 to 22"
+  },
+  "homeNight": "Good night",
+  "@homeNight": {
+    "description": "Greeting on the home, from 22 to 5: a quiet room at night, not a goodbye"
+  },
+  "adventNights": "{count, plural, =1{1 night to Christmas} other{{count} nights to Christmas}}",
+  "@adventNights": {
+    "description": "Above the advent calendar: how long until Christmas Day.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whatNow": "What shall we do now?",
+  "@whatNow": {
+    "description": "Feature: it suggests three things to do with the lights"
+  },
+  "whatNowSubtitle": "Three ideas for who is here and the time you have",
+  "@whatNowSubtitle": {
+    "description": "Line under \"What shall we do now?\""
+  },
+  "whatNowWho": "Who is here?",
+  "@whatNowWho": {
+    "description": "Question above the choices of who is in the room"
+  },
+  "whatNowLittle": "Little ones",
+  "@whatNowLittle": {
+    "description": "Choice of who is here: children under about five"
+  },
+  "whatNowKids": "Children",
+  "@whatNowKids": {
+    "description": "Choice of who is here: children"
+  },
+  "whatNowFamily": "The whole family",
+  "@whatNowFamily": {
+    "description": "Choice of who is here: everyone"
+  },
+  "whatNowGrownUps": "Just grown-ups",
+  "@whatNowGrownUps": {
+    "description": "Choice of who is here: adults only"
+  },
+  "whatNowTime": "How much time do you have?",
+  "@whatNowTime": {
+    "description": "Question above the choices of how many minutes"
+  },
+  "whatNowMood": "What do you feel like?",
+  "@whatNowMood": {
+    "description": "Question above the choices of the mood"
+  },
+  "whatNowCalm": "Calm",
+  "@whatNowCalm": {
+    "description": "Choice of mood: something quiet"
+  },
+  "whatNowPlay": "A game",
+  "@whatNowPlay": {
+    "description": "Choice of mood: a game"
+  },
+  "whatNowParty": "A party",
+  "@whatNowParty": {
+    "description": "Choice of mood: a party"
+  },
+  "whatNowIdeas": "How about…",
+  "@whatNowIdeas": {
+    "description": "Title above the three suggestions"
+  },
+  "whatNowMore": "Other ideas",
+  "@whatNowMore": {
+    "description": "Button: suggest three other things"
+  },
+  "whatNowMinutes": "from {minutes} min",
+  "@whatNowMinutes": {
+    "description": "On a suggestion: how long it takes at the least",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "surprises": "Surprises",
+  "@surprises": {
+    "description": "Button and title: what the family hides behind the days of a calendar"
+  },
+  "surprisesPrepare": "Prepare the surprises",
+  "@surprisesPrepare": {
+    "description": "Button and title of the page where a grown-up prepares the surprises"
+  },
+  "surprisesDescription": "Behind each day put a few words, a photo or a voice: the grandparents', perhaps. They come out with the lights when the day is opened. Everything stays on this phone.",
+  "@surprisesDescription": {
+    "description": "Top of the page where the surprises are prepared"
+  },
+  "surprisesIntro": "A box to open every day until the big day. Each one lights a golden spark for every sleep left, and hides whatever someone has put inside.",
+  "@surprisesIntro": {
+    "description": "On the page of a countdown's boxes, for the child"
+  },
+  "surpriseNights": "{count, plural, =0{The big day} =1{1 sleep to go} other{{count} sleeps to go}}",
+  "@surpriseNights": {
+    "description": "Name of a box: how many nights are left on its day",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "surpriseWait": "This box opens on {date}. Patience!",
+  "@surpriseWait": {
+    "description": "A box that may not be opened yet was tapped",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "surpriseHowMany": "From how many sleeps before?",
+  "@surpriseHowMany": {
+    "description": "Question above the choices of how many days before there is a box"
+  },
+  "surpriseNothing": "Nothing yet: only the lights",
+  "@surpriseNothing": {
+    "description": "On a day with no words, photo or voice"
+  },
+  "surpriseWords": "Words",
+  "@surpriseWords": {
+    "description": "Field: the words behind a day"
+  },
+  "surpriseWordsHint": "Tonight we bake cookies together!",
+  "@surpriseWordsHint": {
+    "description": "Example in the field of the words behind a day"
+  },
+  "surprisePhoto": "Photo",
+  "@surprisePhoto": {
+    "description": "The photo behind a day"
+  },
+  "surprisePhotoRemove": "Remove the photo",
+  "@surprisePhotoRemove": {
+    "description": "Button: take the photo out of a day"
+  },
+  "surpriseVoice": "Voice",
+  "@surpriseVoice": {
+    "description": "The voice behind a day"
+  },
+  "surpriseRecord": "Record a voice",
+  "@surpriseRecord": {
+    "description": "Button: record a voice for a day"
+  },
+  "surpriseForYou": "For you!",
+  "@surpriseForYou": {
+    "description": "Title of what comes out of an opened day"
+  },
+  "surprisesDelete": "Delete all the surprises",
+  "@surprisesDelete": {
+    "description": "Button: take away every surprise of a calendar"
+  },
+  "surprisesDeleteText": "The words, photos and voices of every day go. This can't be undone.",
+  "@surprisesDeleteText": {
+    "description": "Asked before taking away every surprise of a calendar"
+  },
+  "backupPhotos": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "@backupPhotos": {
+    "description": "What a backup holds: the photos behind the days of the calendars",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stickers": "Sticker album",
+  "@stickers": {
+    "description": "The album of the stickers a child wins"
+  },
+  "stickersSubtitle": "One for every story, game and routine finished",
+  "@stickersSubtitle": {
+    "description": "Under the sticker album in the list of features"
+  },
+  "stickersDescription": "Follow a story to its end, win a game or finish a routine, and a packet arrives with a drawn sticker. Every child has their own album, and no two are alike.",
+  "@stickersDescription": {
+    "description": "Top of the sticker album"
+  },
+  "stickersEveryDay": "Every day",
+  "@stickersEveryDay": {
+    "description": "Page of the sticker album: what is done every day"
+  },
+  "stickersCount": "{count} of {total}",
+  "@stickersCount": {
+    "description": "How many stickers a child has, of all",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stickerPackets": "{count, plural, =1{A packet to open!} other{{count} packets to open!}}",
+  "@stickerPackets": {
+    "description": "Packets of stickers waiting to be opened",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stickerOpen": "Open",
+  "@stickerOpen": {
+    "description": "Button: open a packet of stickers"
+  },
+  "stickerTear": "Tap the packet to tear it open",
+  "@stickerTear": {
+    "description": "On a sealed packet of stickers"
+  },
+  "stickerNew": "A new sticker!",
+  "@stickerNew": {
+    "description": "A sticker came out of its packet"
+  },
+  "stickerGolden": "It turned golden!",
+  "@stickerGolden": {
+    "description": "A sticker won three times came out golden"
+  },
+  "stickerEarned": "A sticker for {name}!",
+  "@stickerEarned": {
+    "description": "Message: the child won a sticker",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stickerEarnedYou": "A sticker for the album!",
+  "@stickerEarnedYou": {
+    "description": "Message: a sticker was won, by a family without child profiles"
+  },
+  "stickerTimes": "{count, plural, =1{Won once} other{Won {count} times}}",
+  "@stickerTimes": {
+    "description": "How often a sticker was won",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stickerGoldIn": "{count, plural, =1{Once more and it turns golden.} other{{count} more times and it turns golden.}}",
+  "@stickerGoldIn": {
+    "description": "How many more times until a sticker turns golden",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stickerMissing": "Not in the album yet",
+  "@stickerMissing": {
+    "description": "A sticker not won yet"
+  },
+  "stickerHowStory": "Follow this story to its end to win its sticker.",
+  "@stickerHowStory": {
+    "description": "How to win the sticker of a story"
+  },
+  "stickerHowShow": "Watch this show to its end to win its sticker.",
+  "@stickerHowShow": {
+    "description": "How to win the sticker of a light show"
+  },
+  "stickerHowGame": "Play this game to the end to win its sticker.",
+  "@stickerHowGame": {
+    "description": "How to win the sticker of a game"
+  },
+  "stickerHowEveryDay": "Do this to the end to win its sticker.",
+  "@stickerHowEveryDay": {
+    "description": "How to win the sticker of something done every day"
+  },
+  "stickerGo": "Let's go",
+  "@stickerGo": {
+    "description": "Button: go to the story or game of a sticker"
+  },
+  "rhythm": "In time with the music",
+  "@rhythm": {
+    "description": "A game: tap in time with the music"
+  },
+  "rhythmSubtitle": "Tap to the beat, the lamps reward you",
+  "@rhythmSubtitle": {
+    "description": "Under the rhythm game in the list"
+  },
+  "rhythmRules": "Lanterns come down the road of light: tap anywhere as each one reaches the ring. In time, the lamps light up; many in a row, the whole room does.",
+  "@rhythmRules": {
+    "description": "How the rhythm game goes"
+  },
+  "rhythmBeat": "Big beats",
+  "@rhythmBeat": {
+    "description": "Easiest level of the rhythm game"
+  },
+  "rhythmRhythm": "Every beat",
+  "@rhythmRhythm": {
+    "description": "Middle level of the rhythm game"
+  },
+  "rhythmMelody": "The melody",
+  "@rhythmMelody": {
+    "description": "Hardest level of the rhythm game"
+  },
+  "rhythmTap": "Tap in time",
+  "@rhythmTap": {
+    "description": "On the playing page of the rhythm game: what to do"
+  },
+  "rhythmPerfect": "Perfect!",
+  "@rhythmPerfect": {
+    "description": "A tap right on the note"
+  },
+  "rhythmGood": "Good!",
+  "@rhythmGood": {
+    "description": "A tap near the note"
+  },
+  "rhythmMissed": "Missed",
+  "@rhythmMissed": {
+    "description": "A note went by without a tap"
+  },
+  "rhythmStars3": "What rhythm! The lamps danced for you.",
+  "@rhythmStars3": {
+    "description": "Result of the rhythm game: three stars"
+  },
+  "rhythmStars2": "Well played, the music is in you!",
+  "@rhythmStars2": {
+    "description": "Result of the rhythm game: two stars"
+  },
+  "rhythmStars1": "Well done, you kept up to the end!",
+  "@rhythmStars1": {
+    "description": "Result of the rhythm game: one star"
+  },
+  "rhythmStars0": "Listen to the beat and try again: it gets easier!",
+  "@rhythmStars0": {
+    "description": "Result of the rhythm game: no star yet"
+  },
+  "rhythmResult": "{percent}% in time · {streak} in a row",
+  "@rhythmResult": {
+    "description": "How the rhythm game went",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "rhythmOther": "Another piece",
+  "@rhythmOther": {
+    "description": "Button: choose another piece"
+  },
+  "rhythmSoundOn": "Turn the sound on to play",
+  "@rhythmSoundOn": {
+    "description": "Button: the rhythm game needs the sounds, which are off"
+  },
+  "listeningStories": "Stories that listen",
+  "@listeningStories": {
+    "description": "Stories that stop and listen to the child"
+  },
+  "listeningStoriesSubtitle": "Blow, clap or whisper: story and lights answer",
+  "@listeningStoriesSubtitle": {
+    "description": "Under the title in lists"
+  },
+  "listeningStoriesDescription": "Now and then the story stops and needs help: a breath, three claps, a roar, a bit of silence. The phone listens, the lamps answer at once and the story goes on.",
+  "@listeningStoriesDescription": {
+    "description": "On the page of the stories that listen"
+  },
+  "listeningMicNote": "The microphone listens only while the story is told. Nothing is recorded or sent.",
+  "@listeningMicNote": {
+    "description": "Next to a microphone icon, before a story that listens starts"
+  },
+  "listeningOrTap": "Or tap the circle",
+  "@listeningOrTap": {
+    "description": "Under what the story asks for: a tap works too"
+  },
+  "listeningTapInstead": "The microphone is off: do it out loud, then tap the circle",
+  "@listeningTapInstead": {
+    "description": "Under what the story asks for, when the microphone may not be used"
+  },
+  "listeningAgain": "Tell it again",
+  "@listeningAgain": {
+    "description": "Button at the end of a story: tell it again"
+  },
+  "askBlow": "Blow!",
+  "@askBlow": {
+    "description": "What the story asks: blow"
+  },
+  "askClap": "Clap three times!",
+  "@askClap": {
+    "description": "What the story asks: clap three times"
+  },
+  "askHush": "Hush, not a sound…",
+  "@askHush": {
+    "description": "What the story asks: keep quiet"
+  },
+  "askRoar": "Roar!",
+  "@askRoar": {
+    "description": "What the story asks: roar"
+  },
+  "askSing": "Sing a long note!",
+  "@askSing": {
+    "description": "What the story asks: sing one long note"
+  },
+  "askWhisper": "Whisper: good night…",
+  "@askWhisper": {
+    "description": "What the story asks: whisper good night"
+  },
+  "earsDragon": "The dragon with a cold",
+  "@earsDragon": {
+    "description": "Title of a story that listens"
+  },
+  "earsDragonDescription": "A little dragon has sneezed out his fire. Will you help him light it again?",
+  "@earsDragonDescription": {
+    "description": "What the story is about"
+  },
+  "earsDragon1": "In a cold, dark cave lives Ember, a little dragon with a cold. He sneezed so much that his fire went out: only one tiny red spark is left.",
+  "@earsDragon1": {
+    "description": "Story, part 1"
+  },
+  "earsDragon1Ask": "You can help him: blow on the spark, slow and long!",
+  "@earsDragon1Ask": {
+    "description": "The story asks to blow"
+  },
+  "earsDragon2": "The spark becomes a flame, and then a lovely fire! But the torches of the cave are still dark.",
+  "@earsDragon2": {
+    "description": "Story, part 2: the fire is lit"
+  },
+  "earsDragon2Ask": "Clap your hands three times: one torch lights up at each clap!",
+  "@earsDragon2Ask": {
+    "description": "The story asks for three claps"
+  },
+  "earsDragon3": "One, two, three torches! So much light! But up there, hanging from the ceiling, the bats are asleep.",
+  "@earsDragon3": {
+    "description": "Story, part 3: the torches are lit"
+  },
+  "earsDragon3Ask": "Shhh… let us be very quiet, so they do not wake up.",
+  "@earsDragon3Ask": {
+    "description": "The story asks for silence"
+  },
+  "earsDragon4": "Not one wing has moved. Ember is well again and wants to try out his roar, but he is too shy to do it alone.",
+  "@earsDragon4": {
+    "description": "Story, part 4: the bats did not wake"
+  },
+  "earsDragon4Ask": "Roar with him, as loud as you can!",
+  "@earsDragon4Ask": {
+    "description": "The story asks to roar"
+  },
+  "earsDragon5": "ROAR! A golden flame fills the whole cave, and all the valley lights up.",
+  "@earsDragon5": {
+    "description": "Story, part 5: a great flame"
+  },
+  "earsDragon5End": "Ember says thank you, curls up by the fire and falls asleep, nice and warm. Good night, little dragon.",
+  "@earsDragon5End": {
+    "description": "Story, the end"
+  },
+  "earsBoat": "The paper boat",
+  "@earsBoat": {
+    "description": "Title of a story that listens"
+  },
+  "earsBoatDescription": "A little boat dreams of the open sea, and you are the wind.",
+  "@earsBoatDescription": {
+    "description": "What the story is about"
+  },
+  "earsBoat1": "In the harbour there is a paper boat that dreams of the open sea. But tonight there is not a breath of wind.",
+  "@earsBoat1": {
+    "description": "Story, part 1"
+  },
+  "earsBoat1Ask": "You be the wind: blow into its sail!",
+  "@earsBoat1Ask": {
+    "description": "The story asks to blow"
+  },
+  "earsBoat2": "The sail fills and off it glides across the water! The sea is big and dark, and the lighthouse is asleep.",
+  "@earsBoat2": {
+    "description": "Story, part 2: the boat sails"
+  },
+  "earsBoat2Ask": "Clap your hands three times to wake it up!",
+  "@earsBoat2Ask": {
+    "description": "The story asks for three claps"
+  },
+  "earsBoat3": "The lighthouse wakes up, and its light goes round and round over the waves. Just below, a whale is rocking her baby to sleep.",
+  "@earsBoat3": {
+    "description": "Story, part 3: the lighthouse is lit"
+  },
+  "earsBoat3Ask": "Let us sail past without a sound…",
+  "@earsBoat3Ask": {
+    "description": "The story asks for silence"
+  },
+  "earsBoat4": "The whales did not notice a thing. But now clouds cover the stars, and the little boat cannot find its way.",
+  "@earsBoat4": {
+    "description": "Story, part 4: nobody woke up"
+  },
+  "earsBoat4Ask": "Sing one long note: the stars will come to listen!",
+  "@earsBoat4Ask": {
+    "description": "The story asks for one long note"
+  },
+  "earsBoat5": "One after another the stars peep out, and draw the way home across the sky.",
+  "@earsBoat5": {
+    "description": "Story, part 5: the stars come out"
+  },
+  "earsBoat5End": "The little boat comes back to the harbour, happy. The water rocks it gently, and it is already dreaming of the next trip.",
+  "@earsBoat5End": {
+    "description": "Story, the end"
+  },
+  "earsWood": "Night in the wood",
+  "@earsWood": {
+    "description": "Title of a story that listens"
+  },
+  "earsWoodDescription": "Call the fireflies, wake the moon and whisper good night to a fawn.",
+  "@earsWoodDescription": {
+    "description": "What the story is about"
+  },
+  "earsWood1": "It is night in the wood, and the meadow is all dark. The fireflies are waiting for a signal to light up.",
+  "@earsWood1": {
+    "description": "Story, part 1"
+  },
+  "earsWood1Ask": "Clap your hands three times to call them!",
+  "@earsWood1Ask": {
+    "description": "The story asks for three claps"
+  },
+  "earsWood2": "Here they are! They dance among the branches, green and gold. But the moon is still behind the hill.",
+  "@earsWood2": {
+    "description": "Story, part 2: the fireflies come"
+  },
+  "earsWood2Ask": "Howl like a wolf, ah-woooo: the moon will hear you!",
+  "@earsWood2Ask": {
+    "description": "The story asks for a howl"
+  },
+  "earsWood3": "Up comes the moon, round and silver. The stream sparkles, but a heap of leaves covers the hedgehog's door.",
+  "@earsWood3": {
+    "description": "Story, part 3: the moon rises"
+  },
+  "earsWood3Ask": "Blow the leaves away!",
+  "@earsWood3Ask": {
+    "description": "The story asks to blow"
+  },
+  "earsWood4": "The leaves fly off, and the hedgehog waves a tiny paw. Beside him, a fawn can hardly keep its eyes open.",
+  "@earsWood4": {
+    "description": "Story, part 4: the leaves fly"
+  },
+  "earsWood4Ask": "Whisper to it softly: good night.",
+  "@earsWood4Ask": {
+    "description": "The story asks for a whisper"
+  },
+  "earsWood5": "The fawn sighs and falls asleep. One by one, the fireflies put out their little lights too.",
+  "@earsWood5": {
+    "description": "Story, part 5: the wood falls asleep"
+  },
+  "earsWood5End": "The whole wood is asleep. And now, good night to you too.",
+  "@earsWood5End": {
+    "description": "Story, the end"
+  },
+  "twoLanguages": "Stories in two languages",
+  "@twoLanguages": {
+    "description": "Stories told in two languages"
+  },
+  "twoLanguagesSubtitle": "Each sentence in your language, then in another",
+  "@twoLanguagesSubtitle": {
+    "description": "Under the title in lists"
+  },
+  "twoLanguagesDescription": "Choose a second language: the storyteller says each sentence in yours, then in the other, and the lamps show it again as the new words are said. Both are written on the screen too.",
+  "@twoLanguagesDescription": {
+    "description": "On the page where the second language is chosen"
+  },
+  "twoLanguagesOff": "Only one language",
+  "@twoLanguagesOff": {
+    "description": "Choice: no second language"
+  },
+  "twoLanguagesNeedsVoice": "Stories are not read aloud: you will only see the words.",
+  "@twoLanguagesNeedsVoice": {
+    "description": "A second language is chosen but stories are not read aloud"
+  },
+  "turnOn": "Turn on",
+  "@turnOn": {
+    "description": "Button: turn on what the text beside it says is off"
+  },
+  "twoLanguagesNoVoice": "This phone has no voice for {language} yet: download one in its text-to-speech settings.",
+  "@twoLanguagesNoVoice": {
+    "description": "The phone has no voice for the second language",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "twoLanguagesTry": "Hear how it sounds",
+  "@twoLanguagesTry": {
+    "description": "Button: hear a line in both languages"
+  },
+  "twoLanguagesStories": "Choose a story",
+  "@twoLanguagesStories": {
+    "description": "Button: go to the stories"
+  },
+  "widgetSleepOne": "sleep",
+  "@widgetSleepOne": {
+    "description": "Beside a large figure 1 on the phone's home screen"
+  },
+  "widgetSleepsOther": "sleeps",
+  "@widgetSleepsOther": {
+    "description": "Beside a large figure (2 and more) on the phone's home screen"
+  },
+  "widgetSleepsToday": "Today!",
+  "@widgetSleepsToday": {
+    "description": "On the phone's home screen, on the day itself"
+  },
+  "widgetCountdownEmpty": "Add a special day in LumiFX to count the sleeps here.",
+  "@widgetCountdownEmpty": {
+    "description": "On the phone's home screen, when nothing is being waited for"
+  },
+  "countdownOnHome": "Put it on the home screen",
+  "@countdownOnHome": {
+    "description": "Button: put the countdown on the phone's home screen"
+  },
+  "countdownOnHomeHint": "The next day you are waiting for, with its picture, without opening the app.",
+  "@countdownOnHomeHint": {
+    "description": "Under the button"
+  },
+  "quizPhones": "Everyone on their own phone",
+  "@quizPhones": {
+    "description": "Switch: each player buzzes from a phone of their own"
+  },
+  "quizPhonesHint": "Nothing to install: up to 8 players scan a code on the home Wi-Fi and buzz from there.",
+  "@quizPhonesHint": {
+    "description": "Under the switch"
+  },
+  "quizLobby": "Scan the code with your camera, then type your name",
+  "@quizLobby": {
+    "description": "Over the QR code the players scan"
+  },
+  "quizLobbyEmpty": "Waiting for the players…",
+  "@quizLobbyEmpty": {
+    "description": "Nobody has joined yet"
+  },
+  "quizNoWifi": "Connect this phone to the home Wi-Fi: the other phones reach it from there.",
+  "@quizNoWifi": {
+    "description": "The phone is not on the home Wi-Fi"
+  },
+  "quizRemovePlayer": "Remove {name}",
+  "@quizRemovePlayer": {
+    "description": "Tooltip: take a player out before the quiz starts",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quizPlayerAway": "{name} (disconnected)",
+  "@quizPlayerAway": {
+    "description": "A player whose phone lost the connection",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quizWinnerName": "{name} wins!",
+  "@quizWinnerName": {
+    "description": "A player has won",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quizPageName": "What's your name?",
+  "@quizPageName": {
+    "description": "On a player's phone: the field for the name"
+  },
+  "quizPageJoin": "I'm in!",
+  "@quizPageJoin": {
+    "description": "On a player's phone: button"
+  },
+  "quizPageWait": "You're in! We start soon",
+  "@quizPageWait": {
+    "description": "On a player's phone, before the quiz starts"
+  },
+  "quizPageBuzz": "I know it!",
+  "@quizPageBuzz": {
+    "description": "On a player's phone: the large button to answer first"
+  },
+  "quizPageYou": "Your turn: say it out loud!",
+  "@quizPageYou": {
+    "description": "On the phone of the player who answers"
+  },
+  "quizPageOther": "{name} is answering",
+  "@quizPageOther": {
+    "description": "On the other players' phones",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quizPageOut": "Next time! Wait for the next question",
+  "@quizPageOut": {
+    "description": "On the phone of a player who got it wrong"
+  },
+  "quizPageFull": "The quiz is full: 8 players at most.",
+  "@quizPageFull": {
+    "description": "On the phone of someone who comes too late"
+  },
+  "quizPageLost": "Connection lost: trying again…",
+  "@quizPageLost": {
+    "description": "On a player's phone, while it tries to come back"
+  },
+  "storyTv": "Stories on TV",
+  "@storyTv": {
+    "description": "A feature: the pictures of the stories on the television"
+  },
+  "storyTvSubtitle": "The pictures on the television, while the lights go along",
+  "@storyTvSubtitle": {
+    "description": "Under it"
+  },
+  "storyTvAbout": "Every line of a story gets a picture and its words on the television. The voice and the sounds stay on this phone. The television and the phone must be on the same Wi-Fi.",
+  "@storyTvAbout": {
+    "description": "On its page"
+  },
+  "storyTvStart": "Show on TV",
+  "@storyTvStart": {
+    "description": "Button"
+  },
+  "storyTvStop": "Turn off the TV pictures",
+  "@storyTvStop": {
+    "description": "Button: nothing on the television any more"
+  },
+  "storyTvCastSearching": "Looking for televisions…",
+  "@storyTvCastSearching": {
+    "description": "Looking on the Wi-Fi for televisions with Google Cast"
+  },
+  "storyTvCastNone": "No Chromecast or Google TV found. It must be on, and on the same Wi-Fi.",
+  "@storyTvCastNone": {
+    "description": "None was found"
+  },
+  "storyTvCastFailed": "{name} did not answer. Try again.",
+  "@storyTvCastFailed": {
+    "description": "A television did not answer",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storyTvBrowser": "Any TV with a browser",
+  "@storyTvBrowser": {
+    "description": "Title: the way for every other television"
+  },
+  "storyTvAddress": "Open the browser on the television and type",
+  "@storyTvAddress": {
+    "description": "Over the address to type"
+  },
+  "storyTvCode": "then the code",
+  "@storyTvCode": {
+    "description": "Over the six digits to type next"
+  },
+  "storyTvConnected": "The television is ready",
+  "@storyTvConnected": {
+    "description": "The television shows the page"
+  },
+  "storyTvChoose": "Choose a story",
+  "@storyTvChoose": {
+    "description": "Button: to the list of stories"
+  },
+  "storyTvWaiting": "Choose a story on the phone",
+  "@storyTvWaiting": {
+    "description": "On the television, before a story starts"
+  },
+  "storyTvTypeCode": "Type the code shown on the phone",
+  "@storyTvTypeCode": {
+    "description": "On the television"
+  },
+  "storyTvWrongCode": "That is not the code. Try again.",
+  "@storyTvWrongCode": {
+    "description": "On the television"
+  },
+  "storyTvNoWifi": "Connect this phone to the home Wi-Fi: the television reaches it from there.",
+  "@storyTvNoWifi": {
+    "description": "The phone is not on the home Wi-Fi"
+  },
+  "otherLamps": "Other brands' lamps",
+  "@otherLamps": {
+    "description": "A feature: lamps of other makers than Philips Hue"
+  },
+  "otherLampsSubtitle": "WiZ, LIFX and Nanoleaf, with or without a Hue Bridge",
+  "@otherLampsSubtitle": {
+    "description": "Under it: names of makers"
+  },
+  "otherLampsAbout": "Stories, scenes and music play on these lamps too: together with the Hue lights of the same room, or on their own.",
+  "@otherLampsAbout": {
+    "description": "On its page"
+  },
+  "otherLampsMine": "Your lamps",
+  "@otherLampsMine": {
+    "description": "Title: the lamps the user has added"
+  },
+  "otherLampsFound": "Found on the Wi-Fi",
+  "@otherLampsFound": {
+    "description": "Title: the lamps found and not added yet"
+  },
+  "otherLampsSearching": "Looking for lamps…",
+  "@otherLampsSearching": {
+    "description": "Looking on the Wi-Fi for lamps"
+  },
+  "otherLampsNone": "No new lamp found. It must be on, and on the same Wi-Fi as this phone. For WiZ, local communication must be allowed in the WiZ app.",
+  "@otherLampsNone": {
+    "description": "None was found"
+  },
+  "otherLampsBlink": "Make it blink",
+  "@otherLampsBlink": {
+    "description": "Button: the lamp shines twice, to tell which one it is"
+  },
+  "otherLampsSilent": "{name} does not answer. Is it on?",
+  "@otherLampsSilent": {
+    "description": "A lamp did not answer",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "otherLampsRoom": "Plays with the Hue room",
+  "@otherLampsRoom": {
+    "description": "Label: the Hue room a lamp plays with"
+  },
+  "otherLampsNoRoom": "None: on its own",
+  "@otherLampsNoRoom": {
+    "description": "No room chosen there"
+  },
+  "otherLampsConnect": "Connect {name}",
+  "@otherLampsConnect": {
+    "description": "Title: joining the panels called {name}",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "otherLampsHold": "Hold the power button on the panels for 5 to 7 seconds, until its light flashes.",
+  "@otherLampsHold": {
+    "description": "What to do for Nanoleaf panels to let the app in"
+  },
+  "otherLampsHoldFailed": "The panels did not answer in time. Try again.",
+  "@otherLampsHoldFailed": {
+    "description": "The panels did not let the app in, in time"
+  },
+  "otherLampsKeyTitle": "This lamp wants a key",
+  "@otherLampsKeyTitle": {
+    "description": "Title: a lamp that only takes commands with a key"
+  },
+  "otherLampsKeyAbout": "WiZ lamps with the newest software take commands from other apps only with a key. The WiZ app gives it when you export the data for local integrations: it is called udp_signing_key.",
+  "@otherLampsKeyAbout": {
+    "description": "What the key is and where it is; udp_signing_key is its name there"
+  },
+  "otherLampsKey": "Key",
+  "@otherLampsKey": {
+    "description": "Label of the field for it"
+  },
+  "otherLampsKeyWrong": "The lamp does not accept this key.",
+  "@otherLampsKeyWrong": {
+    "description": "The lamp refused it, or it is not one"
+  },
+  "otherLampsTarget": "Other brands' lamps ({count})",
+  "@otherLampsTarget": {
+    "description": "Where an effect plays: all those lamps, {count} of them",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "otherLampsAlso": "Also playing: {names}",
+  "@otherLampsAlso": {
+    "description": "Under the room chosen: lamps of other makers that play with it",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeLampsSilent": "The lamps do not answer. Are they on, and is this phone on the home Wi-Fi?",
+  "@noticeLampsSilent": {
+    "description": "None of the lamps of other makers answered"
   }
 }

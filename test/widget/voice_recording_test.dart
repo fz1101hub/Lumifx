@@ -147,6 +147,25 @@ void main() {
     expect(voices.recorded, {('story:7', 0), ('story:7', 12)});
   });
 
+  testWidgets('a double tap on Record is one recording', (tester) async {
+    final recorder = FakeVoiceRecorder();
+    await _open(tester, MemoryVoices(), recorder, FakeVoicePlayer());
+    await tester.tap(find.text('Record').first);
+    await tester.tap(find.text('Record').first);
+    await tester.pumpAndSettle();
+    expect(recorder.started, hasLength(1));
+    // The next one has its thirty seconds.
+    await tester.pump(const Duration(seconds: 20));
+    await tester.tap(find.text('Stop'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Record').last);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 20));
+    expect(recorder.stops, 1);
+    await tester.pump(const Duration(seconds: 11));
+    expect(recorder.stops, 2);
+  });
+
   testWidgets('a line stops by itself after 30 seconds', (tester) async {
     final voices = MemoryVoices();
     final recorder = FakeVoiceRecorder();

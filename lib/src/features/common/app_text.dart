@@ -70,6 +70,7 @@ String describePlaybackNotice(AppLocalizations l10n, PlaybackNotice notice) =>
       PlaybackNoticeKind.onOffOnlyLights =>
         l10n.noticeOnOffOnlyLights(notice.name ?? ''),
       PlaybackNoticeKind.targetGone => l10n.noticeTargetGone,
+      PlaybackNoticeKind.lampsSilent => l10n.noticeLampsSilent,
       PlaybackNoticeKind.startFailed =>
         l10n.noticeCouldNotStart(describeError(l10n, notice.error ?? '')),
       PlaybackNoticeKind.microphoneDenied => l10n.noticeMicrophoneDenied,
@@ -80,6 +81,7 @@ String describePlaybackNotice(AppLocalizations l10n, PlaybackNotice notice) =>
       PlaybackNoticeKind.phoneAudioDenied => l10n.noticePhoneAudioDenied,
       PlaybackNoticeKind.phoneAudioFailed => l10n.noticePhoneAudioFailed,
       PlaybackNoticeKind.phoneAudioStopped => l10n.noticePhoneAudioStopped,
+      PlaybackNoticeKind.phoneAudioBlocked => l10n.noticePhoneAudioBlocked,
       PlaybackNoticeKind.streamEnded => switch (notice.error) {
           HueException() ||
           DtlsException() =>
@@ -138,6 +140,7 @@ extension EffectText on AppLocalizations {
         'meteor_shower' => effectNameMeteorShower,
         'dinosaur_valley' => effectNameDinosaurValley,
         'deep_sea_glow' => effectNameDeepSeaGlow,
+        LightingEffect.songEffectId => effectNameFollowSong,
         'beat_pulse' => effectNameBeatPulse,
         'party_chase' => effectNamePartyChase,
         'spectrum' => effectNameSpectrum,
@@ -157,6 +160,22 @@ extension EffectText on AppLocalizations {
         'festival_of_lights' => effectNameFestivalOfLights,
         'eight_little_lights' => effectNameEightLittleLights,
         'lunar_new_year' => effectNameLunarNewYear,
+        'show_mountain_king' => effectNameShowMountainKing,
+        'show_can_can' => effectNameShowCanCan,
+        'show_william_tell' => effectNameShowWilliamTell,
+        'show_spring' => effectNameShowSpring,
+        'show_ode_to_joy' => effectNameShowOdeToJoy,
+        'show_blue_danube' => effectNameShowBlueDanube,
+        'show_bumblebee' => effectNameShowBumblebee,
+        'show_canon_in_d' => effectNameShowCanonInD,
+        'show_gymnopedie' => effectNameShowGymnopedie,
+        'show_neon' => effectNameShowNeon,
+        'show_happy_birthday' => effectNameShowHappyBirthday,
+        'show_radetzky_march' => effectNameShowRadetzkyMarch,
+        'show_carol_of_the_bells' => effectNameShowCarolOfTheBells,
+        'show_sugar_plum_fairy' => effectNameShowSugarPlumFairy,
+        'show_russian_dance' => effectNameShowRussianDance,
+        'show_toccata' => effectNameShowToccata,
         _ => effect.name,
       };
 
@@ -199,6 +218,7 @@ extension EffectText on AppLocalizations {
         'meteor_shower' => effectDescriptionMeteorShower,
         'dinosaur_valley' => effectDescriptionDinosaurValley,
         'deep_sea_glow' => effectDescriptionDeepSeaGlow,
+        LightingEffect.songEffectId => effectDescriptionFollowSong,
         'beat_pulse' => effectDescriptionBeatPulse,
         'party_chase' => effectDescriptionPartyChase,
         'spectrum' => effectDescriptionSpectrum,
@@ -218,6 +238,22 @@ extension EffectText on AppLocalizations {
         'festival_of_lights' => effectDescriptionFestivalOfLights,
         'eight_little_lights' => effectDescriptionEightLittleLights,
         'lunar_new_year' => effectDescriptionLunarNewYear,
+        'show_mountain_king' => effectDescriptionShowMountainKing,
+        'show_can_can' => effectDescriptionShowCanCan,
+        'show_william_tell' => effectDescriptionShowWilliamTell,
+        'show_spring' => effectDescriptionShowSpring,
+        'show_ode_to_joy' => effectDescriptionShowOdeToJoy,
+        'show_blue_danube' => effectDescriptionShowBlueDanube,
+        'show_bumblebee' => effectDescriptionShowBumblebee,
+        'show_canon_in_d' => effectDescriptionShowCanonInD,
+        'show_gymnopedie' => effectDescriptionShowGymnopedie,
+        'show_neon' => effectDescriptionShowNeon,
+        'show_happy_birthday' => effectDescriptionShowHappyBirthday,
+        'show_radetzky_march' => effectDescriptionShowRadetzkyMarch,
+        'show_carol_of_the_bells' => effectDescriptionShowCarolOfTheBells,
+        'show_sugar_plum_fairy' => effectDescriptionShowSugarPlumFairy,
+        'show_russian_dance' => effectDescriptionShowRussianDance,
+        'show_toccata' => effectDescriptionShowToccata,
         _ => effect.description,
       };
 
@@ -263,6 +299,8 @@ extension EffectText on AppLocalizations {
         'Diwali' => collectionDiwali,
         'Hanukkah' => collectionHanukkah,
         'Lunar New Year' => collectionLunarNewYear,
+        'Classics' => collectionClassics,
+        'Christmas Shows' => collectionChristmasShows,
         final other => other,
       };
 }

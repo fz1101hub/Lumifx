@@ -42,6 +42,52 @@ The engine should eventually support:
 
 ## Implementation notes
 
+### Look (`lib/src/features/common/look.dart`, `light_art.dart`, `cover.dart`)
+
+The app looks like a room lit by its lamps: night blue all around, one
+warm accent (the light of a lamp) for what can be tapped or is on, and,
+for the rest of the colour, the effects themselves.
+
+- `Look` holds the colours, the radii and the whole `ThemeData`. Screens
+  take colours and text styles from the theme; only what stands for a
+  real light (a game's colours, a lamp's frame) has its own. `LitPages`
+  puts the same background, with a glow from above, under every page:
+  scaffolds are transparent. A page with a pinned `SliverAppBar` gives it
+  (and the scaffold) `Look.night`, or its content would show through.
+- Gabarito for titles, Figtree for text, both under the SIL Open Font
+  License: the files and their licences are in `assets/fonts`, and
+  `registerFontLicences` adds them to the licence page. They cover the
+  seven European languages; Japanese falls back to the phone's font.
+- `LightArt` is the picture of an effect: a `LightMotif` (a forest, a
+  castle, a wall, a stage…) painted by code and lit with the effect's
+  own colours (`lightsOf` picks them from its palette: no dark ones, no
+  two alike). A built-in effect gets its motif in `LightMotif._ofEffect`;
+  one without an entry, or made by the user, gets one for its kind. A
+  picture is always the same for the same effect (its seed is the id) and
+  is decoration for screen readers. `EffectCover`, `EffectThumb`,
+  `PictureTile` and `PageBanner` put it on tiles, rows and pages.
+- The parties and the games have pictures of their own (the motifs of
+  `light_art_play.dart`): `featureArt` gives one to each by the id of its
+  feature, for the "Parties and games" tiles, the top of its page
+  (`FeatureBanner`) and kids mode, and `LightMotif._ofPlay` gives the
+  same one to what it plays, for the mini-player. A new game needs an
+  entry in both; `occasion_art_test.dart` tells when the first is missing.
+- Some pages are a scene rather than a page with a picture: the advent
+  calendar is a house with 24 windows (`advent_art.dart`), the birthday a
+  cake whose candles light up with the lamps (`birthday_stage.dart`), the
+  moon a sky over the roofs. A countdown gets its picture from the words
+  in its name (`countdownArt`). `LiveStage` is a picture with the lamps of
+  the room before it. What moves in them follows the player's frames and
+  its position, never a ticker of its own: it stops when the lights do,
+  and tests can wait for it.
+- In the player the lamps stand before the picture: `LampRowPainter`
+  lights the wall and the floor with the very frames sent to the lamps.
+- `HomeSky` paints the sky over the home for the hour, a quarter at a
+  time; the greeting follows the same clock.
+- `test/features/look_test.dart` checks that every text of the theme has
+  a contrast of at least 4.5 on its background, and that every effect's
+  picture is lit at every size.
+
 ### Hue integration (`lib/src/core/hue`)
 
 - **Discovery** combines native Bonjour/NSD (`_hue._tcp`, via the `nsd`
@@ -175,6 +221,83 @@ stream (`max_streams`), spread around the chosen point.
   mid-effect when the preference changes. The Dart side is tested against
   a mocked channel (`test/core/audio/phone_audio_input_test.dart`); the
   native capture needs a real device (`docs/QA_CHECKLIST.md`).
+- An app that keeps its audio from being captured gives nothing but zeros.
+  `MusicSyncController.isMute` is true after five seconds of them;
+  `PlaybackController` then asks Android whether something plays at all
+  (`SoundCheck`, `AudioManager.isMusicActive`) and, if so, sends the
+  `phoneAudioBlocked` notice, whose button switches to the microphone.
+
+### Follow the Song (`lib/src/core/song`, `lib/src/features/song`)
+
+- **What plays** (`NowPlayingSource`): on Android `NowPlayingChannel.kt`
+  reads the active media sessions, the same title, artist, length, cover
+  and position every music app gives the lock screen; Android requires
+  notification access for it, through the listener that Notification
+  lights already have. On iOS `NowPlayingBridge` (Songs.swift) reads the
+  system music player, that is Apple's Music app alone. Nothing is read
+  while no one listens to the stream. `NowPlaying.positionAt` goes on by
+  itself between two messages.
+- **By ear** (`SongEar`, iOS, off by default): the microphone's PCM, which
+  Music Sync captures anyway, also goes to ShazamKit (`SongEarBridge`) for
+  up to 12 s at a time: until a song is known, then every 20 s, and more
+  and more seldom when nothing is recognised. Two failures in a row mean
+  "not here": it is tried again every two minutes.
+- **The words** (`LrclibLyrics`, off by default): title, artist and length
+  go to lrclib.net, exactly first, then as a search. `tidySong` drops what
+  video sites and labels add ("Official Video", "Remastered", "feat."); a
+  record counts only with the same title and artist and a length within
+  3 s, so a live version never drives the studio one. Records timed word
+  by word win. The body is parsed in an isolate straight into a `SongMap`:
+  the words themselves go no further. Results are remembered until the
+  app closes, a song is looked for only after 0.9 s (not while skipping),
+  and a busy service is asked again after its `Retry-After`, three times.
+- **`SongMap`**: moments (a `SongThing` at a time), parts and feelings.
+  `readLine` looks for 80 things (fire, storm, sea, footsteps, a bell,
+  ten colours…) in the word lists of `song/words/`, one file for each of
+  the eight languages, chosen by `languagesOf` (small words tell the
+  language) and by what the record says. A list holds whole words, word
+  beginnings (`danc*`) and ways of saying, the longest first; words that
+  mean something else as often are left out or listed under `other`.
+  Without a time for each word, it is where its letters fall in the line,
+  at the pace of that song.
+- **What is denied does not light up**: `not` words hold for the words that
+  follow, until a comma or a word that turns the sentence (`turn`: "but");
+  `notAfter` ones look back (German "nicht", French "pas"), `undo` ones
+  take the denial away ("don't stop dancing"), and a question ("don't you
+  wanna dance?") denies nothing. Japanese denies at the end of the verb
+  and has rules of its own (`readJapanese`).
+- **How often**: things weigh from 1 (heart, home) to 4 (fireworks); the
+  more they say, the sooner they may come back (5 s after another moment
+  for the telling ones, up to 12 s for the common ones, 30 s for the same
+  common one, half a second between colours). A chorus is two lines or
+  more that come back after 20 s; 8 s without words are instrumental.
+- **Feelings** (`SongFeeling`: joy, sorrow, love, energy): each verse adds
+  up its words of feeling and part of what its things suggest; the whole
+  song and the verses beside it count a little, every chorus feels the
+  same, and a feeling holds for 10 s at least, so the room never flips
+  back and forth. It is an estimate from words alone: too few of them, and
+  there is none.
+- **`SongFollower`** ticks every 50 ms: it dresses the player in
+  `songLook` (calm, plain, verse, chorus, instrumental; with or without
+  the rhythm; a feeling mixes two colours of its own with the cover's and
+  changes speed, brightness and how long a beat stays) and lays
+  `thingLook` over it with `EffectPlayer.showOver`, ahead by the lamps'
+  latency; sudden things (`isSudden`) come in at once, the others softly. A jump of the position never makes up for
+  the moments skipped. The lead does not count the speaker's delay for a
+  song heard in the room, which is late already.
+- **A cover of one colour** (`isOneColour`: its hues within a fifth of the
+  wheel, or none at all) is only how the song starts. `openPalette` adds
+  the colours beside its own after 20 s, the opposite one after 45 s and
+  the rest of the wheel after 75 s, each step sliding in over 4 s; a
+  chorus brings them all at once, 12 s after the start at the soonest. The
+  time counts from where the song was found, so one joined halfway starts
+  from its cover too, and its own colours are always among the others. A
+  cover of several colours stays as it is. `songLook` slows down as the
+  colours grow, so that each lasts as long.
+- `LightingEffect.followsSong` makes the microphone optional: refused, the
+  effect goes on with colours and words.
+- Tests: `test/core/song`, `test/features/song_follower_test.dart`,
+  `test/widget/song_card_test.dart`. The native sides need real phones.
 
 ### TV Sync (`lib/src/core/camera`, `lib/src/features/tv`)
 
@@ -378,6 +501,57 @@ is the second a line comes at: an update that moves a line of a story must
   at stop, pause and when sounds are switched off, apart from `stop`,
   which a new soundscape calls too.
 - Tested in `test/core/sound/melody_test.dart`.
+
+### Light shows (`lib/src/core/sound/score*.dart`, `show_music.dart`, `lib/src/features/shows`)
+
+- A `Score` is a piece for several voices. Its `Passage`s have a tempo and
+  a loudness (which may change evenly to `bpmTo` and `loudTo`), the `tune`
+  the lights follow, the lines that accompany it and drum patterns. Lines
+  are text: `c4 d4:.5 e4+g4:2 | r |` is a note, a shorter one, a chord, a
+  bar line and a rest; a length holds until the next one, a line shorter
+  than its passage goes round again, and a bar line in the wrong place
+  throws (`show_music_test.dart` reads every line of every piece). Both
+  `Melody` and `Score` are `Tune`s, all that the sound player needs.
+- `synthesizeScore` plays it with additive and filtered-noise voices, in a
+  hall whose size the piece chooses. The tune has a buffer of its own: in
+  each passage it is brought at least level with the rest as a phone's
+  loudspeaker plays them (without the low bass), then the loudness is
+  evened out so that a quiet beginning is still heard, and a soft limit
+  keeps it from breaking up. A minute and a half of music takes well under
+  a second on a computer; the player makes it in an isolate, keeps it as
+  a WAV in the temporary folder (`SoundFiles`, until the app is updated)
+  and
+  `PlaybackController.prepareShow` asks for it ahead (when the player
+  opens, and for the next show of a concert).
+- The pieces (`show_music.dart`) are by composers long in the public
+  domain, arranged here, plus one track of our own; nothing is recorded or
+  taken from an existing arrangement.
+- `LightShow` (`light_show.dart`) works its events out from the score the
+  first time they are asked for. A `Look` per passage has the background,
+  the colours of the notes and the moves, which take turns every four
+  bars: `tune` (the lamp at the pitch of each note), `pulse`, `halves`,
+  `steps`, `follow` (a spot along a fast run) and `wave`. When notes come
+  faster than lights may change, the strongest are kept: first beat of
+  the bar, then the middle one, the other beats, the notes of the tune.
+  Whole-room moments are at least 0.42 s apart and notes that pass from
+  lamp to lamp 0.21 s, so the `FlashGuard`, which keeps every show within
+  three flashes a second, has little to hold back (at most a frame in
+  twenty, `light_show_test.dart`). Cymbals light
+  the whole room, and so does the last note, which rings out.
+- Two event types serve them: `notes` (moments in milliseconds, and where
+  each one shines) and `follow` (a path of points); `ambient_palette`
+  takes a `swell`, how much brighter it is at its end.
+- `EffectKind.show` is a kind of its own: it does not loop, has no speed
+  slider, is synchronised to the music like the melodies (`followsTune`)
+  and stops without a notice. In a playlist it plays to its end whatever
+  the playlist's minutes say; `Playlist.once` (the concert, never saved)
+  stops after the last one. With a sleep timer set, a show or a concert
+  begins again until it is time to switch the lights off. `concertShows` picks the programme: Christmas
+  pieces only in season, Happy Birthday never.
+- To add one: write the score, run `show_music_test.dart`, add its
+  `LightShow` with a `Look` per passage, its name and description in the
+  eight ARB files and in `app_text.dart`, and run
+  `tool/gen_ios_intents.py`.
 
 ### Story maker (`lib/src/features/tales`)
 
@@ -975,9 +1149,45 @@ iOS lists the languages in `CFBundleLocalizations`.
   are a smoke alarm, two notes a third to a fifth apart a doorbell, three
   bursts in 12 s a baby crying; each sound rests 30 s after it is told.
   The alert effect flashes at most twice a second.
-- Remote for guests (`lib/src/features/guests/`): `GuestRemote` is a
-  `dart:io` HttpServer bound to the phone's private IPv4 address while the
-  screen is open; every request carries the six-digit code, picks are
+- Pages on the home Wi-Fi (`lib/src/core/net/home_page_server.dart`):
+  `HomePageServer` is a `dart:io` HttpServer bound to the phone's private
+  IPv4 address while a screen is open; every request carries the six-digit
+  code, a phone that gets it wrong 20 times is not listened to any more,
+  and a content security policy lets nothing in from elsewhere.
+- Quiz on everyone's phone (`lib/src/features/fun/quiz_phones.dart`): each
+  player's browser keeps a web socket open and only draws what it is told
+  (`QuizView`), so the rules and the words stay in the app. Round trips are
+  measured every 2 s: a buzz counts from when it left the phone, and the
+  decision waits (80 ms at most) as long as a further phone's could still be
+  on its way. A phone that drops comes back by a key of its own.
+- Stories on TV (`lib/src/features/story_tv/`): `StoryTv` belongs to the
+  app, not to its page, so it stays on while a story is chosen, and turns
+  itself off after half an hour with nothing playing. It serves a page
+  written for televisions ten years old (ES5, no modern CSS), which gets
+  over a web socket the line being told, the name of its picture and, eight
+  times a second, what the lamps show. `StoryPictures` picks the picture of
+  each line (`LightMotif`), lit with the colours of the events under it, and
+  draws it as a PNG when a television asks for it. Google Cast
+  (`lib/src/core/cast/`) is spoken without a plugin: TLS to port 8009,
+  length-prefixed protocol buffers, the default media receiver; since that
+  only shows pictures, the words are drawn on them. A device's certificate
+  is its own and cannot be checked: only addresses of pictures go through.
+- Lamps of other makers (`lib/src/core/lamps/`, `lib/src/features/lamps/`):
+  a `LampLink` for each maker's local protocol, with no cloud and no plugin.
+  WiZ: JSON over UDP 38899; its newest firmware takes only commands signed
+  with a key from the WiZ app (HMAC-SHA256). LIFX: its binary packets over
+  UDP 56700. Nanoleaf: HTTP on 16021 for the key, the layout and the state,
+  then colours streamed over UDP 60222. `NetworkLampFinder` asks every
+  address of the phone's /24 (iOS lets an app broadcast only with an
+  entitlement) and looks for Nanoleaf by Bonjour. A `LampSession` is open
+  while an effect plays: it reads each lamp's own light, sends to each at the
+  pace it can take, looks for one that went silent (its address may have
+  changed) and puts everything back. To the effect engine a lamp is one more
+  slot (`lamp:<maker>:<serial>`, `#n` for each part of a set of panels), and
+  `JoinedLightOutput` sends the bridge only what is the bridge's. The keys
+  are in the secure storage and never in a backup.
+- Remote for guests (`lib/src/features/guests/`): `GuestRemote` is such a
+  page; picks are
   checked against the safe list (scenes without rapid flashes, the colour
   words' colours) and spaced 1.5 s apart.
 - Family in sync (`lib/src/features/family/`): the bridge has no room for
@@ -1037,7 +1247,11 @@ iOS lists the languages in `CFBundleLocalizations`.
   a password each entry is ChaCha20-Poly1305, its number the nonce, the key
   from PBKDF2-HMAC-SHA256 with the file's own salt (AES-GCM in pure Dart
   manages about 1 MB/s, this 25). Recordings are unpacked beside the
-  others and take their place in one rename. Files go in and out through
+  others and take their place in one rename, undone if the preferences
+  that go with them cannot be written (`VoiceRecordings.replaceAll`,
+  `PreferencesController.restoreAll`): all is back, or nothing changed.
+  An app closed halfway is put right at its next launch. Files go in and
+  out through
   `PhoneFiles` (`com.lumifx/files`: FilesChannel.kt, `FilesBridge` in
   AppDelegate.swift), the system's own picker, so no storage permission.
 

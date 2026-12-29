@@ -12,6 +12,9 @@ import java.util.concurrent.Executors
  * Only the posting app's package name is looked at, never the
  * notification's title or text; nothing is stored or sent anywhere but
  * the flash to the user's own bridge.
+ *
+ * It is also what Android asks of an app that wants to know the song the
+ * phone plays: see [NowPlayingChannel].
  */
 class NotificationLightsService : NotificationListenerService() {
     private var worker: ExecutorService? = null

@@ -6,6 +6,11 @@
     <string name="widget_title">Preferiti</string>
     <string name="widget_empty">Aggiungi effetti ai preferiti in LumiFX per vederli qui.</string>
     <string name="widget_description">I tuoi effetti LumiFX preferiti, a un tocco.</string>
+    <string name="widget_countdown_name">Conto alla rovescia</string>
+    <string name="widget_countdown_description">Quante nanne mancano al prossimo giorno speciale, con la sua immagine.</string>
+    <string name="widget_countdown_empty">Aggiungi un giorno speciale in LumiFX per contare qui le nanne.</string>
+    <string name="widget_countdown_sleeps">nanne</string>
+    <string name="widget_countdown_sample">Natale</string>
     <string name="playback_channel">Riproduzione</string>
     <!-- Quick settings tiles. -->
     <string name="tile_stop">Ferma effetto</string>

@@ -10,6 +10,8 @@ LumiFX is designed around three kinds of lighting experiences:
 - **Stories** — narrative lighting sequences with surprises, movement and timed events.
 - **Interactive** — experiences that can react to user input, audio or other triggers.
 
+The app itself looks like a lit room: every effect has a picture painted by the app with the very colours it plays, and while it plays the lamps on the screen light that picture as the real ones light the wall. The parties and games are small painted scenes: a house with 24 windows for Advent, a birthday cake whose candles light up with the lamps, a stadium for the goals.
+
 The project is intentionally built around an original effects engine and original content rather than reproducing proprietary assets or effects from other apps.
 
 ## Target platforms
@@ -44,23 +46,39 @@ Also done ahead of schedule:
 - **Music Sync**: on-device beat and spectrum analysis of the microphone,
   driving four Interactive effects (Beat Pulse, Party Chase, Spectrum,
   Mood Glow).
+- **Follow the Song**: knows which song plays (any app on Android, the
+  Music app on an iPhone, or its sound with ShazamKit), takes the colours
+  of the cover and the rhythm, tells verses from chorus and, when the user
+  allows looking for them, lights up the words as they are sung: 80
+  things in eight languages, from fire and storms to footsteps and
+  colours, but not what is denied ("ain't no sunshine"). Each verse's
+  feeling, estimated on the phone, sets colours and speed. A cover of one
+  colour is only the start: more colours come as the song goes on. Not yet
+  tried on a real phone.
 - **Everyday use**: the scenes saved in the Hue app can be recalled from
   Rooms & zones; a sleep timer fades an effect out and switches the lights
   off; a one-time warning and a "soften flashes" mode for photosensitive
   users; lights can be left out of an effect per room; favourites as
   home-screen shortcuts; eight languages (English, Italian, German, French,
   Spanish, Dutch, Brazilian Portuguese, Japanese).
+- **Light shows**: sixteen pieces (Mountain King, Can-can, William Tell,
+  Vivaldi's Spring, Ode to Joy, the Blue Danube, the Bumblebee, a Toccata,
+  Canon in D, a Gymnopédie, Happy Birthday, Radetzky, Carol of the Bells,
+  two dances from the Nutcracker and a club track of our own) played by
+  the phone, with lights made for each of them note by note: one at a
+  time, or all in a concert.
 - **Continuous playback**: effects keep playing while you browse, with a
   mini-player on every screen; changing effect cross-fades the lights.
-- **Playlists** of effects, in order or shuffled, each for 1 to 60 minutes.
+- **Playlists** of effects, in order or shuffled, each for 1 to 60 minutes
+  (a light show plays to its end).
 - **Scenes of your own**: two to five colours and a motion, with a live
   preview.
 - **Save as Hue scene**: what the lights show, stored on the bridge for the
   Hue app, switches and voice assistants.
 - **lumifx:// links** for Siri Shortcuts, Android routines, Tasker and NFC
   tags (Settings › Shortcuts and automations).
-- **Home-screen widget** of the favourites on Android; on iOS the widget is
-  written and needs one Xcode step with your App Group
+- **Home-screen widgets**: the favourites, and the countdown to a day (a
+  birthday, a trip) with its picture; on iOS they are written and need one Xcode step with your App Group
   ([docs/IOS_WIDGET.md](docs/IOS_WIDGET.md)).
 - **Screen off on Android**: effects keep playing when the phone locks,
   with a notification to stop them (foreground service).
@@ -81,8 +99,9 @@ Also done ahead of schedule:
 - **Music Sync from the phone's own audio** (Android 10+): Settings ›
   Music Sync source › This phone's audio follows what the phone plays
   through Android's playback capture, with the system consent dialog and
-  a foreground-service notification; apps that protect their audio stay
-  silent to it. Not yet verified on a real device.
+  a foreground-service notification. Several music apps keep their audio
+  to themselves: LumiFX notices and offers the microphone. Not yet
+  verified on a real device.
 - **Gentle start**: effects fade in from what the lights show.
 - **Sounds** for stories and scenes (crackling fire, waves, rain and
   thunder that answers the lightning), generated on the phone.
@@ -324,6 +343,12 @@ Also done ahead of schedule:
   home like a room.
 - **Light alerts for sounds**: a smoke alarm, the doorbell or a baby
   crying flashes the lights in its colour, recognised on the phone.
+- **Stories on TV**: every line of a story gets a picture and its words on
+  the television, while the lamps go along: on a Chromecast or Google TV
+  found on the Wi-Fi, or in the browser of any TV, behind a code.
+- **Lamps of other makers**: WiZ, LIFX and Nanoleaf lamps found on the Wi-Fi
+  play every effect too, with the Hue lights of their room or on their own,
+  even without a bridge, and get their own light back at the end.
 - **Remote for guests**: a QR code opens a page on the home Wi-Fi where
   guests pick a colour or a calm effect, behind a code.
 - **Family in sync**: two phones swap their scenes, stories, playlists,
@@ -368,9 +393,12 @@ lib/src/
 │   ├── camera/         TV Sync: colours of a camera frame, zone by zone
 │   ├── color/          LightColor and RGB → CIE xy conversion
 │   ├── effects/        effect model, renderer, player, outputs
+│   ├── song/           the song playing, its timed words, what they speak of
+│   ├── sound/          ambient sounds, tunes and scores, made on the phone
 │   └── hue/            discovery, pairing, CLIP v2 client, TLS pinning,
 │       └── entertainment/  DTLS client, HueStream encoding, streaming session
 └── features/
+    ├── common/         the look: theme, lit pictures of the effects, tiles
     ├── bridge/         onboarding, credentials, connection state
     ├── effects/        catalog, effect list, player screen
     ├── entertainment/  entertainment area list and editor
@@ -379,6 +407,8 @@ lib/src/
     ├── music/          Music Sync controller
     ├── rooms/          room and zone controls
     ├── settings/
+    ├── shows/          light shows: choreography, catalog, concert
+    ├── song/           Follow the Song: looks, follower, player card
     └── tv/             TV Sync: camera input and controller
 ```
 

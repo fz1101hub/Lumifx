@@ -5,12 +5,15 @@ import '../../core/effects/engine/effect_player.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../../core/sound/soundscape.dart';
 import '../../core/speech/speaker.dart';
+import '../../app_scope.dart';
 import '../common/app_text.dart';
 import '../calm/breathing.dart';
 import '../fun/advent.dart';
 import '../fun/birthday.dart';
 import '../fun/countdown.dart';
 import '../fun/light_games.dart';
+import '../languages/two_languages.dart';
+import '../listening/listening_story.dart';
 import '../paths/path_story.dart';
 import '../tales/tale.dart';
 import '../timers/pomodoro.dart';
@@ -562,6 +565,7 @@ List<(int, String)> spokenLinesOf(
 ) {
   final beats = storyBeats[effect.id] ??
       PathStory.of(effect)?.$2.beats ??
+      ListeningStory.of(effect)?.$2.beats ??
       Tale.of(effect)?.beats;
   if (beats == null) {
     return lines;
@@ -605,6 +609,9 @@ List<(int, String)> narrationOf(
   if (PathStory.of(effect) case (_, final part)) {
     return PathStory.narrationOf(part, l10n);
   }
+  if (ListeningStory.of(effect) case (_, final part)) {
+    return ListeningStory.narrationOf(part, l10n);
+  }
   if (Tale.of(effect) case final tale?) {
     return tale.narration(l10n);
   }
@@ -623,7 +630,7 @@ List<(int, String)> narrationOf(
 /// theirs, the voice only calling out.
 bool narrationLeads(LightingEffect effect) =>
     !effect.keepsRealTime &&
-    !effect.id.startsWith(melodyEffectPrefix) &&
+    !followsTune(effect) &&
     Birthday.of(effect) == null &&
     GamePlan.of(effect) == null &&
     BreathingPattern.of(effect) == null &&
@@ -694,6 +701,14 @@ class ReadAlongCaption extends StatelessWidget {
     }
     final theme = Theme.of(context);
     final text = lines[index].$2;
+    final scope = AppScope.of(context);
+    final other = TwoLanguages.of(
+      effect,
+      lines,
+      TwoLanguages.chosen(
+          scope.preferences, Localizations.localeOf(context).languageCode),
+      scope.library,
+    ).elementAtOrNull(index);
     return Card(
       margin: EdgeInsets.zero,
       color: theme.colorScheme.secondaryContainer,
@@ -718,19 +733,57 @@ class ReadAlongCaption extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     children: [...previous, if (current != null) current],
                   ),
-                  child: Text(
-                    text,
+                  child: Column(
                     key: ValueKey(index),
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: theme.colorScheme.onSecondaryContainer,
-                      height: 1.3,
-                    ),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        text,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: theme.colorScheme.onSecondaryContainer,
+                          height: 1.3,
+                        ),
+                      ),
+                      if (other != null) ...[
+                        const SizedBox(height: 8),
+                        SecondLanguageText(
+                          other,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// A line in the second language, under the first.
+class SecondLanguageText extends StatelessWidget {
+  const SecondLanguageText(this.text, {this.style, this.textAlign, super.key});
+
+  final String text;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) {
+    final second = TwoLanguages.chosen(AppScope.of(context).preferences,
+        Localizations.localeOf(context).languageCode);
+    return Text(
+      text,
+      textAlign: textAlign,
+      // Screen readers say it with that language's voice.
+      locale: second == null ? null : Locale(second),
+      style: style?.copyWith(
+        color: Theme.of(context).colorScheme.primary,
+        fontWeight: FontWeight.w500,
+        height: 1.3,
       ),
     );
   }

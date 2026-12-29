@@ -68,6 +68,11 @@ class DoorWatch extends ChangeNotifier {
   Timer? _retryTimer;
   Timer? _due;
   int _failures = 0;
+
+  /// When the connection now open was made, and how long one lasts to
+  /// count as good.
+  DateTime _since = DateTime(2000);
+  static const _lasted = Duration(minutes: 1);
   int _looking = 0;
   bool _started = false;
   bool _paused = false;
@@ -145,7 +150,7 @@ class DoorWatch extends ChangeNotifier {
     }
     if (identical(client, _watching)) {
       // A rule may have changed.
-      _checkOpen();
+      _checkOpen(fresh: !client.isRemote);
       return;
     }
     _close();
@@ -163,6 +168,7 @@ class DoorWatch extends ChangeNotifier {
 
   Future<void> _watch(HueBridgeClient client) async {
     _watching = client;
+    _since = clock();
     // Listening first: nothing that happens while asking is missed. (Over
     // the internet there is nothing to listen to.)
     _events = client.isRemote
@@ -182,7 +188,6 @@ class DoorWatch extends ChangeNotifier {
         ..clear()
         ..addAll({for (final door in doors) door.id: door});
       _known = true;
-      _failures = 0;
       _checkOpen();
       _tell();
       if (doors.isEmpty) {
@@ -208,6 +213,9 @@ class DoorWatch extends ChangeNotifier {
     }
     unawaited(_events?.cancel());
     _events = null;
+    if (clock().difference(_since) > _lasted) {
+      _failures = 0; // it had been well for a while
+    }
     _failures++;
     _retryTimer?.cancel();
     _retryTimer = Timer(retry * math.min(_failures, 12), () {
@@ -259,8 +267,35 @@ class DoorWatch extends ChangeNotifier {
     }
   }
 
-  /// Finds the doors open too long, and when to look again.
-  void _checkOpen() {
+  /// Time to look at the doors again. Over the internet nothing says that
+  /// one has closed: the bridge is asked first.
+  Future<void> _look() async {
+    final client = _watching;
+    if (client != null && client.isRemote) {
+      try {
+        final doors = await client.fetchContactSensors();
+        if (!identical(client, _watching)) {
+          return;
+        }
+        _doors
+          ..clear()
+          ..addAll({for (final door in doors) door.id: door});
+      } on Object catch (error) {
+        noteProblem('Doors', error);
+        if (identical(client, _watching)) {
+          _due?.cancel();
+          _due = Timer(const Duration(minutes: 1), _look);
+        }
+        return;
+      }
+      _tell();
+    }
+    _checkOpen();
+  }
+
+  /// Finds the doors open too long, and when to look again; at once when
+  /// what is known of them is not [fresh].
+  void _checkOpen({bool fresh = true}) {
     _due?.cancel();
     final now = clock();
     Duration? next;
@@ -280,12 +315,14 @@ class DoorWatch extends ChangeNotifier {
       if (left > Duration.zero) {
         _leftOpen.remove(door.id);
         next = next == null || left < next ? left : next;
+      } else if (!fresh && !_leftOpen.contains(door.id)) {
+        next = Duration.zero;
       } else if (_leftOpen.add(door.id) && !_hushed.contains(door.id)) {
         tooLong.add(door);
       }
     }
     if (next != null) {
-      _due = Timer(next + const Duration(milliseconds: 100), _checkOpen);
+      _due = Timer(next + const Duration(milliseconds: 100), _look);
     }
     if (tooLong.isNotEmpty) {
       _tell();

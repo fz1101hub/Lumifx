@@ -78,6 +78,52 @@ build before every store release.
 - [ ] Pause while streaming: lights hold the last frame and the stream
       stays open; Play resumes.
 
+## Follow the Song (not yet tried on a real phone)
+
+- [ ] Android: Interactive › Follow the Song › Play with Spotify playing:
+      the card asks for access; Allow opens Android's page; back in LumiFX
+      the title, artist and cover appear within 2 s and the lights take the
+      cover's colours. The same with Apple Music, YouTube Music, Deezer,
+      Amazon Music and a podcast app.
+- [ ] Switch "Light up the words" on: "N words to light up" appears. With
+      "Have You Ever Seen the Rain", "Thunder" or "Nel blu dipinto di blu"
+      the light comes on the word, not before or after; Sooner and Later
+      move it. With a Bluetooth speaker, after setting its delay in
+      Settings, too.
+- [ ] Pause the song: the lights calm down; resume: they go on from there.
+      Drag the song forward and back: nothing sung in between lights up,
+      and what comes after does. Skip three songs quickly: only the last is
+      looked for.
+- [ ] An Italian, a German and a Japanese song: words are found. An
+      instrumental piece: "No timed words", rhythm and colours only.
+- [ ] Denied words stay dark: "Ain't No Sunshine" does not light the sun at
+      "ain't no sunshine"; what is sung for real does.
+- [ ] The card says how the song sounds ("Sounds cheerful", "sad",
+      "romantic", "energetic") and the lights follow: warm and quick, blue
+      and slow, rose and soft, red-violet and fast, always with the
+      cover's colours among them. A sad verse before a lively chorus
+      changes within a second or so, without a jump. It is an estimate:
+      note the songs where it is plainly wrong.
+- [ ] A song whose cover is all of one colour, or black and white: the
+      lights start with it, then take on more colours little by little, all
+      of them at the first chorus (or after 1:15 without words), and the
+      dots on the card grow with them. A colourful cover keeps its own.
+- [ ] Refuse the microphone: the lights follow the colours and the words,
+      the card says the rhythm cannot be heard.
+- [ ] Aeroplane mode: "cannot be looked for right now"; back online, the
+      next song is found.
+- [ ] Turning notification access on for this does not make any lamp flash
+      for notifications (Notification lights stay off until chosen).
+- [ ] iPhone, Music app: the permission text is in the phone's language;
+      title, cover and position follow, also after moving in the song.
+- [ ] iPhone, Spotify playing on the iPhone or a speaker, "Recognise songs
+      by ear" on: the song appears within about 10 s and the words are in
+      time within a second; the next song is recognised within about 30 s.
+      Without the ShazamKit service on the App ID: "not answering".
+- [ ] iPhone: starting the effect leaves the music where it plays (phone
+      speaker, Bluetooth speaker, AirPlay), at the same volume, never in
+      the earpiece.
+
 ## Music Sync
 
 - [ ] First start asks for microphone permission with the explanatory text.
@@ -109,9 +155,10 @@ build before every store release.
       notification and the lights follow YouTube / a local music file /
       a game played on the phone, with the phone speaker, wired and
       Bluetooth headphones.
-- [ ] Spotify and other apps that block capture: the lights stay at the
-      dim floor (expected: Android does not let LumiFX hear them); the
-      microphone source works for them.
+- [ ] An app that blocks capture (try Spotify, Apple Music, Deezer, Amazon
+      Music, YouTube Music and note which do): within about 10 s a message
+      says so, and "Use the microphone" makes the lights follow at once.
+      With the music paused, no message.
 - [ ] Pause and Stop remove the notification; ending it from the system
       (the cast/record chip in the status bar) shows the "capture stopped"
       message, and Stop then Play asks for consent again.
@@ -737,6 +784,28 @@ build before every store release.
       the page lists colours and calm effects; a pick plays at once and
       is listed on the host; an old link (screen closed and opened again)
       says it no longer works.
+- [ ] Stories on TV, in a TV's browser (Samsung, LG, Fire TV): type the
+      address, then the code; a wrong code asks again. Choose a story: its
+      pictures change with the lines, the glow at the bottom follows the
+      lamps, nothing stutters. Lock the phone: on Android it goes on; on
+      iPhone the TV says the connection is lost and comes back with the app.
+- [ ] Stories on TV, on a Chromecast or Google TV: it is listed by its
+      name, a Nest speaker is not; the pictures arrive with the words on
+      them; opening Netflix on the TV frees it, "Stop" goes back home.
+- [ ] Lamps of other makers (Settings > Other brands' lamps), with real
+      ones: a WiZ bulb, a LIFX bulb and Nanoleaf panels are each found within
+      five seconds; the button beside each blinks the right one. Panels: hold
+      their power button, they are added. A WiZ bulb with the newest firmware
+      asks for its key and takes it.
+- [ ] The same, playing: Thunderstorm on them alone, then with the Hue lights
+      of their room: the flashes come together (note any maker that lags).
+      Stop: each goes back to the light it had, one that was off is off.
+      Switch a lamp off at the wall while an effect plays and on again: it
+      joins in. On iPhone, the question about the local network is asked once.
+- [ ] Family quiz with everyone's phone: three phones scan the code (one
+      iPhone, one Android, one tablet); names and colours
+      match; press together: the first one wins; lock a phone and open it
+      again: it finds its place.
 - [ ] Family in sync: phone A shares, phone B scans the code with its
       camera and confirms: both have each other's scenes, stories,
       playlists, favourites and children's profiles; syncing again says
@@ -1002,7 +1071,13 @@ build before every store release.
       back connected. With Wi-Fi off the home says "Out of home", rooms and
       scenes answer, an effect says it needs home. Leave home while an
       effect plays: it stops and the lamps go back. Wi-Fi on: the app is on
-      the local network again after coming back to it.
+      the local network again after coming back to it. Android, "Don't keep
+      activities" and no background processes in the developer options:
+      signing in still ends connected.
+- [ ] Backup over an older backup of the same name, on the phone and in a
+      cloud drive: it opens; in flight mode, saving over one in the cloud
+      fails and the older one is still good. While a restore is under way
+      Back does nothing.
 
 - [ ] Wear OS watch with both apps (same signature): the favourites show in
       the phone's language and follow a change within seconds. With LumiFX
@@ -1016,10 +1091,41 @@ build before every store release.
       favourites show, a tap plays one, and the lock screen shows the effect
       playing with Stop.
 
+## This round: light shows
+
+- [ ] Home › Light shows › Hall of the Mountain King on an Entertainment
+      area: the lamps change exactly with the notes, get faster with the
+      music and all light up at the crashes; after the last note rings out
+      the lights go back to how they were.
+- [ ] The same on a room (no Entertainment area): fewer changes, but those
+      that come fall on the beat.
+- [ ] Listen to all sixteen on the phone's own loudspeaker: the tune is
+      always clear, none much louder than the others, no crackling. Then
+      on a Bluetooth speaker with "Lights and sound together" adjusted.
+- [ ] Flight of the Bumblebee, Neon and William Tell, lights off in the
+      room: lively but never a strobe.
+- [ ] Concert: the shows follow one another with no gap to speak of; Next
+      skips one; lock the phone (Android, and iPhone with "Keep playing"):
+      it goes on to the next piece; after Ode to Joy it stops by itself.
+- [ ] Concert with a 15 min sleep timer: after the last piece it begins
+      again, and at fifteen minutes music and lights fade and stay off.
+- [ ] Concert, then another room, or a lamp left out: it goes on from the
+      same piece.
+- [ ] Pause in the middle of a show and go on: music and lights together.
+      The same switching the sounds off and on again. Pause, Next, Play:
+      the next piece plays to its end.
+- [ ] iPhone without a bridge: Brahms's Lullaby, lock the phone: the music
+      box plays to its end (App Review tries this). Ocean stops instead.
+- [ ] Put a show between two scenes in a playlist of one minute each: the
+      show plays to its end.
+- [ ] Sounds off: the list offers to switch them on.
+- [ ] Kids mode › choose a show: it plays from its big button.
+- [ ] "Play Can-can in LumiFX" with Siri, and as a favourite on the watch.
+
 ## iPad and tablets
 
 - [ ] On an iPad (or a 10" Android tablet) in portrait: the home shows
-      the three experience tiles side by side, Stories is a grid of two
+      the four experience tiles two by two (four in a row in landscape), Stories is a grid of two
       or three columns, and the player has the setup on the left and the
       lamps, buttons and sliders on the right.
 - [ ] Rotate to landscape and back: nothing overflows, the selected
@@ -1028,6 +1134,34 @@ build before every store release.
       back and remain usable.
 - [ ] Largest accessibility font size: the home tiles and the effect
       grid grow with the text and nothing is cut off.
+
+## The look
+
+- [ ] The home greets by the hour (morning, afternoon, evening, night) and
+      its sky changes with it; scrolling it is smooth, also on an old phone.
+- [ ] Long lists of scenes and stories scroll without stutter while their
+      pictures are painted.
+- [ ] The player: the lamps on the screen light the picture with the
+      colours of the real ones, in time with them; playing for ten minutes
+      does not warm the phone.
+- [ ] Advent calendar in December: the 24 windows fit a small phone and
+      a tablet, today's glows, opened ones show their little picture;
+      while a surprise plays it snows and the lights along the roof take
+      the colours of the lamps.
+- [ ] Birthday: the candles on the cake light up together with the sparks
+      on the lamps, go out when blown, and confetti falls during the party.
+- [ ] How many sleeps: "Nonna's birthday" gets a cake, "Summer holidays"
+      an island, "Christmas" a tree (in the language of the phone too);
+      the next day comes first and larger.
+- [ ] Parties and games, farm, feelings, moon, star shop, monsters, noise
+      light: the pictures are clear also at the lowest brightness, and
+      nothing stutters on an old phone.
+- [ ] With "Reduce motion" on, no snow or confetti falls.
+- [ ] Chosen chips, switches and sliders are easy to tell apart in full
+      daylight and at the lowest brightness.
+- [ ] Android's back gesture (swipe and hold) shows the page behind; on
+      iPhone the swipe from the edge does too.
+- [ ] Settings › licences lists Gabarito and Figtree.
 
 ## Store builds
 

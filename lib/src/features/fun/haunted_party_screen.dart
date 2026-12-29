@@ -10,7 +10,9 @@ import '../../core/hue/hue_buttons.dart';
 import '../../core/hue/hue_house.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../common/live_stage.dart';
 import '../effects/playback_controller.dart';
+import '../home/feature_art.dart';
 import 'haunted_party.dart';
 
 /// A Halloween party: the room glows spooky, and when someone walks past
@@ -163,8 +165,18 @@ class _HauntedPartyScreenState extends State<HauntedPartyScreen> {
       body: ListView(
         padding: context.pageInsets(),
         children: [
-          Text(l10n.hauntedDescription, style: theme.textTheme.bodyMedium),
+          LiveStage(
+            featureArt['haunted']!.motif,
+            featureArt['haunted']!.lights,
+            child: _armed
+                ? CustomPaint(painter: _LurkingEyes(open: _scares))
+                : null,
+          ),
           const SizedBox(height: 16),
+          if (!_armed) ...[
+            Text(l10n.hauntedDescription, style: theme.textTheme.bodyMedium),
+            const SizedBox(height: 16),
+          ],
           if (sensors == null)
             const Center(child: CircularProgressIndicator())
           else if (sensors.isEmpty)
@@ -180,7 +192,6 @@ class _HauntedPartyScreenState extends State<HauntedPartyScreen> {
               initialValue: _sensor,
               decoration: InputDecoration(
                 labelText: l10n.hauntedSensor,
-                border: const OutlineInputBorder(),
               ),
               items: [
                 for (final sensor in sensors)
@@ -212,8 +223,8 @@ class _HauntedPartyScreenState extends State<HauntedPartyScreen> {
             const SizedBox(height: 24),
             FilledButton.icon(
               style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(72),
-                backgroundColor: const Color(0xFF3A1D5C),
+                minimumSize: const Size.fromHeight(96),
+                backgroundColor: const Color(0xFF7A3FD0),
                 foregroundColor: Colors.white,
                 textStyle: theme.textTheme.titleLarge,
               ),
@@ -238,5 +249,38 @@ class _HauntedPartyScreenState extends State<HauntedPartyScreen> {
         ],
       ),
     );
+  }
+}
+
+/// Eyes in the dark around the manor, others after every scare.
+class _LurkingEyes extends CustomPainter {
+  const _LurkingEyes({required this.open});
+
+  /// How many scares so far.
+  final int open;
+
+  @override
+  bool shouldRepaint(_LurkingEyes old) => old.open != open;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final random = math.Random(open);
+    for (var i = 0; i < 3 + math.min(open, 3); i++) {
+      // Among the trees on either side.
+      final x = 0.05 + 0.105 * (i ~/ 2) + 0.02 * random.nextDouble();
+      final at = Offset(size.width * (i.isEven ? x : 1 - x),
+          size.height * (0.74 + 0.10 * random.nextDouble()));
+      final r = 3.2 + 2.6 * random.nextDouble();
+      for (final side in const [-1.0, 1.0]) {
+        final eye = at + Offset(side * r * 1.7, 0);
+        canvas
+          ..drawOval(
+              Rect.fromCenter(center: eye, width: r * 2.4, height: r * 2.8),
+              Paint()..color = const Color(0xFFFFE27A))
+          ..drawOval(
+              Rect.fromCenter(center: eye, width: r * 0.8, height: r * 2.2),
+              Paint()..color = const Color(0xFF14091F));
+      }
+    }
   }
 }

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
 import '../common/app_text.dart';
+import '../common/cover.dart';
 import '../common/layout.dart';
-import '../effects/effect_palette.dart';
 import '../library/sharing.dart';
 import 'playlist.dart';
 
@@ -148,7 +148,6 @@ class _PlaylistEditorState extends State<PlaylistEditor> {
             decoration: InputDecoration(
               labelText: l10n.name,
               hintText: l10n.playlistNameHint,
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 20),
@@ -195,7 +194,7 @@ class _PlaylistEditorState extends State<PlaylistEditor> {
               ListTile(
                 key: ValueKey('$index-$id'),
                 contentPadding: EdgeInsets.zero,
-                leading: _Swatch(effect),
+                leading: EffectThumb(effect, size: 40),
                 title: Text(l10n.effectName(effect)),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -227,27 +226,6 @@ class _PlaylistEditorState extends State<PlaylistEditor> {
   }
 }
 
-class _Swatch extends StatelessWidget {
-  const _Swatch(this.effect);
-
-  final LightingEffect effect;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = effectPalette(effect);
-    return Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        gradient: LinearGradient(
-          colors: colors.length > 1 ? colors : [...colors, ...colors],
-        ),
-      ),
-    );
-  }
-}
-
 /// Every effect, grouped by kind, with a tick box each.
 class _EffectPicker extends StatefulWidget {
   const _EffectPicker({required this.initial});
@@ -271,6 +249,7 @@ class _EffectPickerState extends State<_EffectPicker> {
       (l10n.scenes, library.ofKind(EffectKind.scene, builtInOnly: true)),
       (l10n.myStories, library.userStories),
       (l10n.stories, library.ofKind(EffectKind.story, builtInOnly: true)),
+      (l10n.lightShows, library.ofKind(EffectKind.show)),
       (l10n.interactive, library.ofKind(EffectKind.interactive)),
     ];
     return DraggableScrollableSheet(
@@ -291,7 +270,7 @@ class _EffectPickerState extends State<_EffectPicker> {
                     ),
                     for (final effect in effects)
                       CheckboxListTile(
-                        secondary: _Swatch(effect),
+                        secondary: EffectThumb(effect, size: 40),
                         title: Text(l10n.effectName(effect)),
                         value: _chosen.contains(effect.id),
                         onChanged: (value) => setState(() {

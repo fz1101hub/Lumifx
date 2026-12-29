@@ -7,9 +7,15 @@ import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
 import '../../core/speech/speaker.dart';
 import '../common/app_text.dart';
+import '../common/cover.dart';
 import '../common/layout.dart';
+import '../common/light_art.dart';
+import '../common/live_stage.dart';
+import '../common/look.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
+import '../home/feature_art.dart';
+import 'game_art.dart';
 import 'hot_cold.dart';
 
 /// Hot and cold: a grown-up taps Warmer or Colder as the child looks for
@@ -68,6 +74,7 @@ class _HotColdScreenState extends State<HotColdScreen> {
     final playback = AppScope.of(context).playback;
     unawaited(HapticFeedback.heavyImpact());
     setState(() => _found = true);
+    AppScope.of(context).preferences.earnSticker('hotCold');
     _say(l10n.hotColdFound);
     await _play(playback, HotCold.found(l10n.hotCold));
   }
@@ -83,9 +90,7 @@ class _HotColdScreenState extends State<HotColdScreen> {
           ? ListView(
               padding: context.pageInsets(),
               children: [
-                Icon(Icons.thermostat,
-                    size: 72, color: theme.colorScheme.primary),
-                const SizedBox(height: 16),
+                const FeatureBanner('hotCold', tall: true),
                 Text(l10n.hotColdRules, style: theme.textTheme.bodyLarge),
                 const SizedBox(height: 24),
                 FilledButton.icon(
@@ -110,7 +115,28 @@ class _HotColdScreenState extends State<HotColdScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  _Thermometer(level: level),
+                  ExcludeSemantics(
+                    child: SizedBox(
+                      height: LiveStage.heightOf(context),
+                      child: _found
+                          ? const PageBanner(LightMotif.trophy, Look.party,
+                              tall: true)
+                          : TweenAnimationBuilder<double>(
+                              tween: Tween(end: level / HotCold.hottest),
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 500),
+                              curve: Curves.easeOut,
+                              builder: (context, heat, _) => CustomPaint(
+                                size: Size.infinite,
+                                painter: ThermometerPainter(
+                                  heat: heat,
+                                  color: HotCold.colorOf(level).toColor(),
+                                ),
+                              ),
+                            ),
+                    ),
+                  ),
                   const SizedBox(height: 24),
                   Row(
                     children: [
@@ -124,7 +150,7 @@ class _HotColdScreenState extends State<HotColdScreen> {
                           ),
                           onPressed: level > 0 ? () => _set(level - 1) : null,
                           icon: const Icon(Icons.ac_unit, size: 32),
-                          label: Text(l10n.hotColdColder),
+                          label: FittedBox(child: Text(l10n.hotColdColder)),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -142,7 +168,7 @@ class _HotColdScreenState extends State<HotColdScreen> {
                               : null,
                           icon: const Icon(Icons.local_fire_department_outlined,
                               size: 32),
-                          label: Text(l10n.hotColdWarmer),
+                          label: FittedBox(child: Text(l10n.hotColdWarmer)),
                         ),
                       ),
                     ],
@@ -167,44 +193,6 @@ class _HotColdScreenState extends State<HotColdScreen> {
                 ],
               ),
             ),
-    );
-  }
-}
-
-/// How hot it is, from icy blue to red.
-class _Thermometer extends StatelessWidget {
-  const _Thermometer({required this.level});
-
-  final int level;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ExcludeSemantics(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: SizedBox(
-          height: 32,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              ColoredBox(color: theme.colorScheme.surfaceContainerHighest),
-              FractionallySizedBox(
-                alignment: Alignment.centerLeft,
-                widthFactor: (level + 1) / (HotCold.hottest + 1),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [
-                      HotCold.colorOf(0).toColor(),
-                      HotCold.colorOf(level).toColor(),
-                    ]),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

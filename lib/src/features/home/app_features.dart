@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/lamps/lamp.dart';
+import '../lamps/lamps_screen.dart';
 import '../../app_scope.dart';
 import '../bridge/remote_screen.dart';
 import '../alerts/sound_alerts_screen.dart';
@@ -32,6 +34,7 @@ import '../fun/hide_and_seek_screen.dart';
 import '../fun/hot_cold_screen.dart';
 import '../fun/light_games.dart';
 import '../fun/noise_light_screen.dart';
+import '../fun/rhythm_screen.dart';
 import '../fun/simon_screen.dart';
 import '../fun/treasure_hunt_screen.dart';
 import '../guests/guest_remote_screen.dart';
@@ -48,7 +51,10 @@ import '../learn/counting_screen.dart';
 import '../learn/farm_screen.dart';
 import '../learn/morse_screen.dart';
 import '../library/family_voices_screen.dart';
+import '../languages/two_languages_screen.dart';
+import '../story_tv/story_tv_screen.dart';
 import '../links/links_screen.dart';
+import '../listening/listening_story_screen.dart';
 import '../links/nfc_stickers_screen.dart';
 import '../music/sing_colour_screen.dart';
 import '../music_box/light_piano_screen.dart';
@@ -62,12 +68,14 @@ import '../routines/weekly_report_screen.dart';
 import '../settings/problem_report_screen.dart';
 import '../settings/settings_screen.dart';
 import '../settings/sound_timing_screen.dart';
+import '../stickers/sticker_album_screen.dart';
 import '../tales/tale_maker_screen.dart';
 import '../timers/interval_training_screen.dart';
 import '../timers/light_clock_screen.dart';
 import '../timers/timers_screen.dart';
 import '../weather/weather_screen.dart';
 import 'wall_panel_screen.dart';
+import 'what_now_screen.dart';
 
 /// Where a feature is listed; those [elsewhere] (in the settings, inside
 /// another screen) are only found by the search.
@@ -109,6 +117,8 @@ bool _connected(AppScope scope) => scope.bridge.isConnected;
 
 /// Every feature, in the order the lists show them.
 final List<AppFeature> appFeatures = [
+  AppFeature('whatNow', FeatureGroup.family, Icons.lightbulb_outline,
+      (l) => l.whatNow, (l) => l.whatNowSubtitle, () => const WhatNowScreen()),
   AppFeature(
       'ritual',
       FeatureGroup.family,
@@ -156,6 +166,22 @@ final List<AppFeature> appFeatures = [
       (l) => l.lullabiesSubtitle,
       () => const MusicBoxScreen(festive: false)),
   AppFeature(
+      'listeningStories',
+      FeatureGroup.family,
+      Icons.hearing,
+      (l) => l.listeningStories,
+      (l) => l.listeningStoriesSubtitle,
+      () => const ListeningStoriesScreen()),
+  AppFeature(
+      'twoLanguages',
+      FeatureGroup.family,
+      Icons.translate,
+      (l) => l.twoLanguages,
+      (l) => l.twoLanguagesSubtitle,
+      () => const TwoLanguagesScreen()),
+  AppFeature('storyTv', FeatureGroup.family, Icons.connected_tv,
+      (l) => l.storyTv, (l) => l.storyTvSubtitle, () => const StoryTvScreen()),
+  AppFeature(
       'storyMaker',
       FeatureGroup.family,
       Icons.auto_stories_outlined,
@@ -187,6 +213,13 @@ final List<AppFeature> appFeatures = [
       (l) => l.kidRoutines,
       (l) => l.kidRoutinesSubtitle,
       () => const RoutinesScreen()),
+  AppFeature(
+      'stickers',
+      FeatureGroup.family,
+      Icons.auto_awesome_motion_outlined,
+      (l) => l.stickers,
+      (l) => l.stickersSubtitle,
+      () => const StickerAlbumScreen()),
   AppFeature(
       'weeklyReport',
       FeatureGroup.family,
@@ -301,6 +334,15 @@ final List<AppFeature> appFeatures = [
       () => const LightBoardScreen(),
       needs: _connected),
   AppFeature(
+      'otherLamps',
+      FeatureGroup.house,
+      Icons.light_outlined,
+      (l) => l.otherLamps,
+      (l) => l.otherLampsSubtitle,
+      () => const LampsScreen(),
+      // Names of makers: the same in every language.
+      contents: (l) => [for (final brand in LampBrand.values) brand.label]),
+  AppFeature(
       'lightHealth',
       FeatureGroup.house,
       Icons.health_and_safety_outlined,
@@ -384,6 +426,8 @@ final List<AppFeature> appFeatures = [
               LightGame.colourHunt => l.gameColourHuntSubtitle,
             },
         () => GameScreen(game: game)),
+  AppFeature('rhythm', FeatureGroup.games, Icons.music_note, (l) => l.rhythm,
+      (l) => l.rhythmSubtitle, () => const RhythmScreen()),
   AppFeature('piano', FeatureGroup.games, Icons.piano_outlined, (l) => l.piano,
       (l) => l.pianoSubtitle, () => const LightPianoScreen()),
   AppFeature('hotCold', FeatureGroup.games, Icons.thermostat, (l) => l.hotCold,

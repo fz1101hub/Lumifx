@@ -1,13 +1,24 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/app.dart';
+import 'package:lumifx/src/core/audio/audio_input.dart';
+import 'package:lumifx/src/core/cast/cast.dart';
 import 'package:lumifx/src/core/hue/hue_discovery.dart';
 import 'package:lumifx/src/core/hue/hue_models.dart';
+import 'package:lumifx/src/core/lamps/lamp_finder.dart';
 import 'package:lumifx/src/core/phone_files.dart';
+import 'package:lumifx/src/core/song/lyrics_source.dart';
+import 'package:lumifx/src/core/song/now_playing_source.dart';
+import 'package:lumifx/src/core/song/song_ear.dart';
+import 'package:lumifx/src/core/photos/photo_picker.dart';
 import 'package:lumifx/src/core/sound/sound_player.dart';
+import 'package:lumifx/src/core/speech/voice_recordings.dart';
 import 'package:lumifx/src/features/bridge/bridge_controller.dart';
 import 'package:lumifx/src/features/bridge/credential_store.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
+import 'package:lumifx/src/features/shortcuts/home_widgets.dart';
 
 import 'fake_audio_input.dart';
 
@@ -18,6 +29,20 @@ Future<PreferencesController> pumpLumiFx(
   BridgeController? bridge,
   PhoneFiles files = const NoPhoneFiles(),
   SoundPlayer sound = const NoSoundPlayer(),
+  AudioInput? microphone,
+  AudioInput? phoneAudio,
+  NowPlayingSource nowPlaying = const NoNowPlaying(),
+  LyricsSource lyrics = const NoLyrics(),
+  SongRecogniser songRecogniser = const NoSongRecogniser(),
+  VoiceRecordings? voices,
+  VoiceRecorder voiceRecorder = const NoVoiceRecorder(),
+  VoicePlayer voicePlayer = const NoVoicePlayer(),
+  PhotoPicker photos = const NoPhotoPicker(),
+  HomeWidgets widgets = const NoHomeWidgets(),
+  CastDiscovery castDiscovery = const NoCastDiscovery(),
+  InternetAddress? tvAddress,
+  LampFinder lampFinder = const NoLampFinder(),
+  DateTime? now,
 }) async {
   final controller =
       bridge ?? BridgeController(store: InMemoryCredentialStore());
@@ -33,10 +58,22 @@ Future<PreferencesController> pumpLumiFx(
     bridge: controller,
     discovery: const NoDiscovery(),
     preferences: preferences,
-    audioInput: FakeAudioInput(),
+    audioInput: microphone ?? FakeAudioInput(),
+    phoneAudioInput: phoneAudio,
     files: files,
     sound: sound,
-    clock: () => DateTime(2026, 6, 15, 12),
+    nowPlaying: nowPlaying,
+    lyrics: lyrics,
+    songRecogniser: songRecogniser,
+    voices: voices,
+    voiceRecorder: voiceRecorder,
+    voicePlayer: voicePlayer,
+    photos: photos,
+    widgets: widgets,
+    castDiscovery: castDiscovery,
+    tvAddress: tvAddress,
+    lampFinder: lampFinder,
+    clock: () => now ?? DateTime(2026, 6, 15, 12),
   ));
   await tester.pumpAndSettle();
   return preferences;

@@ -84,9 +84,10 @@ class ProblemLog {
 final problemLog = ProblemLog();
 
 /// An error the app went on after: printed for a developer, and kept for
-/// the report.
+/// the report. In the app people use, the phone's log gets no more than the
+/// report: an address in an error may hold the bridge's key.
 void noteProblem(String area, Object error, [StackTrace? stack]) {
-  debugPrint('$area: $error');
+  debugPrint('$area: ${kReleaseMode ? ProblemLog.kindOf(error) : error}');
   problemLog.add(area, error, stack);
 }
 
@@ -99,7 +100,7 @@ void watchForProblems() {
   };
   PlatformDispatcher.instance.onError = (error, stack) {
     problemLog.add('App', error, stack);
-    // Not dealt with: printed as usual.
-    return false;
+    // Not dealt with: printed as usual, except in the app people use.
+    return kReleaseMode;
   };
 }

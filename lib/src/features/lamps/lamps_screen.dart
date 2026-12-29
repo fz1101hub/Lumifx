@@ -1,0 +1,569 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../app_scope.dart';
+import '../../core/lamps/lamp.dart';
+import '../../core/lamps/wiz.dart';
+import '../../core/problems.dart';
+import '../common/app_text.dart';
+import '../common/layout.dart';
+import '../effects/playback_controller.dart';
+import '../home/feature_art.dart';
+import 'lamps_controller.dart';
+
+/// The lamps of other makers: finds them on the Wi-Fi, adds them, tells
+/// which one is which, and says which Hue room each plays with.
+class LampsScreen extends StatefulWidget {
+  const LampsScreen({super.key});
+
+  @override
+  State<LampsScreen> createState() => _LampsScreenState();
+}
+
+class _LampsScreenState extends State<LampsScreen> {
+  final _found = <Lamp>[];
+  final _busy = <String>{};
+  var _searching = false;
+  StreamSubscription<Lamp>? _search;
+
+  LampsController get _lamps => AppScope.of(context).lamps!;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_search == null) {
+      _look();
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_search?.cancel());
+    super.dispose();
+  }
+
+  void _look() {
+    unawaited(_search?.cancel());
+    _found.clear();
+    _searching = true;
+    _search = _lamps.find().listen(
+          (lamp) => setState(() => _found.add(lamp)),
+          onError: (Object _) {},
+          onDone: () => setState(() => _searching = false),
+        );
+  }
+
+  void _say(String text) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+
+  /// Does [work] with [lamp], its row showing that it is at it.
+  Future<void> _with(Lamp lamp, Future<void> Function() work) async {
+    if (!_busy.add(lamp.id)) {
+      return;
+    }
+    setState(() {});
+    try {
+      await work();
+    } on Object catch (error, stack) {
+      noteProblem('Lamps, ${lamp.brand.label}', error, stack);
+      if (mounted) {
+        _say(context.l10n.otherLampsSilent(lamp.name));
+      }
+    } finally {
+      _busy.remove(lamp.id);
+      if (mounted) {
+        setState(() {});
+      }
+    }
+  }
+
+  Future<void> _blink(Lamp lamp) => _with(lamp, () async {
+        try {
+          await _lamps.blink(lamp);
+        } on LampRefused {
+          // Its key is gone, with a new phone or a reset: once more.
+          if (mounted && await _letIn(lamp) != null) {
+            await _lamps.blink(lamp);
+          }
+        }
+      });
+
+  /// Shows what the user has to do for [lamp] to take commands; null when
+  /// they gave up.
+  Future<Lamp?> _letIn(Lamp lamp) => showDialog<Lamp>(
+        context: context,
+        builder: (_) => lamp.brand == LampBrand.nanoleaf
+            ? _HoldDialog(lamps: _lamps, lamp: lamp)
+            : _KeyDialog(lamps: _lamps, lamp: lamp),
+      );
+
+  Future<void> _add(Lamp lamp) => _with(lamp, () async {
+        final playback = AppScope.of(context).playback;
+        Lamp? added;
+        if (lamp.brand == LampBrand.nanoleaf) {
+          added = await _letIn(lamp);
+        } else {
+          try {
+            added = await _lamps.add(lamp);
+          } on LampRefused {
+            added = mounted ? await _letIn(lamp) : null;
+          }
+        }
+        if (added == null) {
+          return;
+        }
+        // With nothing else to play on, the effects play here.
+        if (playback.selectedTarget == null) {
+          unawaited(playback.changeTarget(PlaybackController.lampsKey));
+        }
+        if (!mounted) {
+          return;
+        }
+        setState(() => _found.removeWhere(lamp.isSame));
+        await _edit(added);
+      });
+
+  Future<void> _edit(Lamp lamp) => showDialog<void>(
+        context: context,
+        builder: (_) => _LampDialog(lamps: _lamps, lamp: lamp),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scope = AppScope.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.otherLamps)),
+      body: ListenableBuilder(
+        listenable: Listenable.merge([scope.preferences, scope.playback]),
+        builder: (context, _) {
+          final mine = _lamps.lamps;
+          final rooms = {for (final g in scope.playback.groups) g.id: g.name};
+          return ListView(
+            padding: context.pageInsets(),
+            children: [
+              const FeatureBanner('otherLamps'),
+              Text(l10n.otherLampsAbout, style: theme.textTheme.bodyLarge),
+              const SizedBox(height: 20),
+              if (mine.isNotEmpty) ...[
+                Semantics(
+                  header: true,
+                  child: Text(l10n.otherLampsMine,
+                      style: theme.textTheme.titleMedium),
+                ),
+                const SizedBox(height: 4),
+                for (final lamp in mine)
+                  Card(
+                    child: ListTile(
+                      leading: Icon(_iconOf(lamp)),
+                      title: Text(lamp.name),
+                      subtitle: Text([
+                        lamp.brand.label,
+                        if (rooms[lamp.room] case final room?) room,
+                      ].join(' · ')),
+                      trailing: _BlinkButton(
+                        busy: _busy.contains(lamp.id),
+                        onPressed:
+                            _lamps.isPlaying(lamp) ? null : () => _blink(lamp),
+                      ),
+                      onTap: () => _edit(lamp),
+                    ),
+                  ),
+                const SizedBox(height: 20),
+              ],
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(l10n.otherLampsFound,
+                          style: theme.textTheme.titleMedium),
+                    ),
+                  ),
+                  if (!_searching)
+                    IconButton(
+                      tooltip: l10n.searchAgain,
+                      onPressed: () => setState(_look),
+                      icon: const Icon(Icons.refresh),
+                    ),
+                ],
+              ),
+              for (final lamp in _found)
+                Card(
+                  child: ListTile(
+                    leading: Icon(_iconOf(lamp)),
+                    title: Text(lamp.name),
+                    subtitle: Text(lamp.brand.label),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // The panels do nothing before they are joined.
+                        if (lamp.brand != LampBrand.nanoleaf)
+                          _BlinkButton(
+                            busy: _busy.contains(lamp.id),
+                            onPressed: () => _blink(lamp),
+                          ),
+                        _AddButton(
+                          onPressed:
+                              _busy.contains(lamp.id) ? null : () => _add(lamp),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (_searching)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Row(
+                    children: [
+                      const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2.5),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(l10n.otherLampsSearching)),
+                    ],
+                  ),
+                )
+              else if (_found.isEmpty)
+                Text(l10n.otherLampsNone,
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  static IconData _iconOf(Lamp lamp) => switch (lamp.brand) {
+        LampBrand.nanoleaf => Icons.hexagon_outlined,
+        _ => Icons.lightbulb_outline,
+      };
+}
+
+/// A plus alone where the letters are large: the word would leave no room
+/// for the lamp's name.
+class _AddButton extends StatelessWidget {
+  const _AddButton({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final add = context.l10n.add;
+    return MediaQuery.textScalerOf(context).scale(10) > 13
+        ? IconButton.filledTonal(
+            tooltip: add,
+            onPressed: onPressed,
+            icon: const Icon(Icons.add),
+          )
+        : FilledButton.tonal(onPressed: onPressed, child: Text(add));
+  }
+}
+
+class _BlinkButton extends StatelessWidget {
+  const _BlinkButton({required this.busy, required this.onPressed});
+
+  final bool busy;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => busy
+      ? const Padding(
+          padding: EdgeInsets.all(12),
+          child: SizedBox.square(
+            dimension: 24,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          ),
+        )
+      : IconButton(
+          tooltip: context.l10n.otherLampsBlink,
+          onPressed: onPressed,
+          icon: const Icon(Icons.flare),
+        );
+}
+
+/// Waits for the user to hold the panels' power button.
+class _HoldDialog extends StatefulWidget {
+  const _HoldDialog({required this.lamps, required this.lamp});
+
+  final LampsController lamps;
+  final Lamp lamp;
+
+  @override
+  State<_HoldDialog> createState() => _HoldDialogState();
+}
+
+class _HoldDialogState extends State<_HoldDialog> {
+  /// Asked every other second, for a minute.
+  static const _tries = 30;
+  var _tried = 0;
+  Timer? _next;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_try());
+  }
+
+  @override
+  void dispose() {
+    _next?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _try() async {
+    Lamp? added;
+    try {
+      added = await widget.lamps.add(widget.lamp);
+    } on LampRefused {
+      // Not held yet.
+    } on LampSilent {
+      // Perhaps a packet lost: once more.
+    } on Object catch (error, stack) {
+      noteProblem('Lamps, Nanoleaf', error, stack);
+    }
+    if (!mounted) {
+      return;
+    }
+    if (added != null) {
+      Navigator.of(context).pop(added);
+      return;
+    }
+    setState(() => _tried++);
+    if (_tried < _tries) {
+      _next = Timer(const Duration(seconds: 2), _try);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final over = _tried >= _tries;
+    return AlertDialog(
+      title: Text(l10n.otherLampsConnect(widget.lamp.name)),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.touch_app_outlined, size: 56),
+          const SizedBox(height: 16),
+          Text(over ? l10n.otherLampsHoldFailed : l10n.otherLampsHold),
+          if (!over) ...[
+            const SizedBox(height: 16),
+            LinearProgressIndicator(value: 1 - _tried / _tries),
+          ],
+        ],
+      ),
+      scrollable: true,
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        if (over)
+          FilledButton(
+            onPressed: () {
+              setState(() => _tried = 0);
+              unawaited(_try());
+            },
+            child: Text(l10n.retry),
+          ),
+      ],
+    );
+  }
+}
+
+/// Asks for the key of a WiZ lamp that only takes signed commands.
+class _KeyDialog extends StatefulWidget {
+  const _KeyDialog({required this.lamps, required this.lamp});
+
+  final LampsController lamps;
+  final Lamp lamp;
+
+  @override
+  State<_KeyDialog> createState() => _KeyDialogState();
+}
+
+class _KeyDialogState extends State<_KeyDialog> {
+  final _key = TextEditingController();
+  var _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _key.dispose();
+    super.dispose();
+  }
+
+  Future<void> _use() async {
+    final l10n = context.l10n;
+    final key = _key.text.trim();
+    if (Wiz.bytesOfKey(key) == null) {
+      setState(() => _error = l10n.otherLampsKeyWrong);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    String? error;
+    try {
+      final added = await widget.lamps.add(widget.lamp, key: key);
+      if (mounted) {
+        Navigator.of(context).pop(added);
+      }
+      return;
+    } on LampRefused {
+      error = l10n.otherLampsKeyWrong;
+    } on Object {
+      error = l10n.otherLampsSilent(widget.lamp.name);
+    }
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _error = error;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.otherLampsKeyTitle),
+      scrollable: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.otherLampsKeyAbout),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _key,
+            enabled: !_busy,
+            autocorrect: false,
+            enableSuggestions: false,
+            onSubmitted: (_) => _use(),
+            decoration: InputDecoration(
+              labelText: l10n.otherLampsKey,
+              errorText: _error,
+              errorMaxLines: 3,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: _busy ? null : _use,
+          child: Text(l10n.add),
+        ),
+      ],
+    );
+  }
+}
+
+/// The name of a lamp and the room it plays with; takes it away too.
+class _LampDialog extends StatefulWidget {
+  const _LampDialog({required this.lamps, required this.lamp});
+
+  final LampsController lamps;
+  final Lamp lamp;
+
+  @override
+  State<_LampDialog> createState() => _LampDialogState();
+}
+
+class _LampDialogState extends State<_LampDialog> {
+  late final _name = TextEditingController(text: widget.lamp.name);
+  late String? _room = widget.lamp.room;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final navigator = Navigator.of(context);
+    final name = _name.text.trim();
+    final lamps = widget.lamps;
+    if (name.isNotEmpty) {
+      await lamps.rename(widget.lamp, name);
+    }
+    if (lamps.byId(widget.lamp.id) case final lamp?) {
+      await lamps.setRoom(lamp, _room);
+    }
+    if (mounted) {
+      navigator.pop();
+    }
+  }
+
+  Future<void> _remove() async {
+    final navigator = Navigator.of(context);
+    await widget.lamps.remove(widget.lamp);
+    if (mounted) {
+      navigator.pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final rooms = AppScope.of(context).playback.groups;
+    // A room taken off the bridge since is as good as none.
+    final room = rooms.any((g) => g.id == _room) ? _room : null;
+    return AlertDialog(
+      title: Text(widget.lamp.brand.label),
+      scrollable: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 4),
+          TextField(
+            controller: _name,
+            maxLength: 32,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(labelText: l10n.name),
+          ),
+          if (rooms.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String?>(
+              initialValue: room,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: l10n.otherLampsRoom),
+              items: [
+                DropdownMenuItem(
+                  value: null,
+                  child: Text(l10n.otherLampsNoRoom,
+                      overflow: TextOverflow.ellipsis),
+                ),
+                for (final group in rooms)
+                  DropdownMenuItem(
+                    value: group.id,
+                    child: Text(group.name, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: (value) => _room = value,
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _remove,
+          style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error),
+          child: Text(l10n.remove),
+        ),
+        FilledButton(onPressed: _save, child: Text(l10n.save)),
+      ],
+    );
+  }
+}

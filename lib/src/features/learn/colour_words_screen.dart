@@ -114,6 +114,9 @@ class _ColourWordsScreenState extends State<ColourWordsScreen> {
       return;
     }
     unawaited(HapticFeedback.selectionClick());
+    if (_quiz.score % 5 == 0) {
+      AppScope.of(context).preferences.earnSticker('colourWords');
+    }
     final generation = ++_generation;
     setState(() {
       _right = true;
@@ -354,6 +357,7 @@ class _Swatch extends StatelessWidget {
       button: true,
       selected: selected,
       label: label,
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: color,

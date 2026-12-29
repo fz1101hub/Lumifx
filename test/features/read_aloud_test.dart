@@ -12,9 +12,11 @@ import 'package:lumifx/src/features/effects/catalog/builtin_stories.dart';
 import 'package:lumifx/src/features/effects/catalog/effect_catalog.dart';
 import 'package:lumifx/src/features/effects/playback_controller.dart';
 import 'package:lumifx/src/features/effects/read_aloud.dart';
+import 'package:lumifx/src/features/effects/read_along.dart';
 import 'package:lumifx/src/features/library/effect_library.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
 import 'package:lumifx/src/features/library/user_story.dart';
+import 'package:lumifx/src/features/listening/listening_story.dart';
 
 import '../support/fake_audio_input.dart';
 import '../support/fake_camera_input.dart';
@@ -314,6 +316,94 @@ void main() {
       speaker.starts!();
       player.advance(const Duration(milliseconds: 10));
       expect(player.position, greaterThanOrEqualTo(const Duration(seconds: 8)));
+    });
+
+    test('and for the question of a story that listens', () async {
+      final l10n = lookupAppLocalizations(const Locale('it'));
+      final part = sneezyDragon.parts.first;
+      speaker.prompt = false;
+      await playback.switchEffect(sneezyDragon.effectOf(part, l10n));
+      await playback.start();
+      await _wait();
+      for (final (at, text) in spokenLinesOf(
+          playback.effect, ListeningStory.narrationOf(part, l10n))) {
+        if (text.isEmpty) {
+          break;
+        }
+        playback.player!
+            .advance(Duration(seconds: at) - playback.player!.position);
+        await _wait();
+        expect(speaker.said.last.$1, text);
+        speaker.starts!();
+        if (at < 11) {
+          speaker.ends!();
+        }
+      }
+      // Still asking: the listening does not begin.
+      playback.player!.advance(const Duration(milliseconds: 4700));
+      await _wait();
+      playback.player!.advance(const Duration(seconds: 9));
+      await _wait();
+      expect(
+          playback.player!.position, lessThan(Duration(seconds: part.seconds)));
+      final said = speaker.said.length;
+      speaker.ends!();
+      playback.player!.advance(const Duration(seconds: 2));
+      await _wait();
+      expect(playback.player!.position,
+          greaterThanOrEqualTo(Duration(seconds: part.seconds)));
+      expect(speaker.said, hasLength(said));
+    });
+
+    test('in two languages, the light comes again with its word', () async {
+      await preferences.setSecondLanguage('en');
+      speaker.prompt = false;
+      final story = effectById('haunted_manor')!;
+      final italian = lookupAppLocalizations(const Locale('it'));
+      final english = lookupAppLocalizations(const Locale('en'));
+      await playback.switchEffect(story);
+      await playback.start();
+      await _wait();
+      final player = playback.player!;
+      expect(speaker.said.last, (italian.narrationHauntedManor1, 'it-IT'));
+      speaker.starts!();
+      speaker.ends!();
+      expect(speaker.said.last, (english.narrationHauntedManor1, 'en-US'));
+      // Nothing of its own to show again: only the opening background.
+      speaker.starts!();
+      expect(player.over, isNull);
+      // The next line waits for the second language too.
+      player.advance(const Duration(milliseconds: 4700));
+      await _wait();
+      player.advance(const Duration(seconds: 3));
+      await _wait();
+      expect(player.position, lessThan(const Duration(seconds: 5)));
+      expect(speaker.said, hasLength(2));
+      speaker.ends!();
+      await _wait(100);
+      expect(speaker.said.last.$2, 'it-IT');
+      speaker.starts!();
+      speaker.ends!();
+      expect(speaker.said.last.$2, 'en-US');
+      expect(player.over, isNull);
+      speaker.starts!();
+      expect(player.over, isNotNull, reason: 'the lights of the second line');
+      expect(player.over!.id, contains('echo:haunted_manor:5'));
+
+      // A second voice that never comes is not waited for for ever.
+      final waits = Stopwatch()..start();
+      speaker.ends!();
+      player.advance(const Duration(seconds: 5));
+      await _wait(100);
+      speaker.starts!();
+      speaker.ends!();
+      expect(speaker.said.last.$2, 'en-US');
+      while (player.position < const Duration(seconds: 12) &&
+          waits.elapsed < const Duration(seconds: 6)) {
+        await _wait(100);
+        player.advance(const Duration(milliseconds: 300));
+      }
+      expect(player.position, greaterThan(const Duration(seconds: 11)));
     });
 
     test('paused in the middle of a line, it does not stay stuck', () async {

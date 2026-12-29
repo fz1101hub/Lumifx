@@ -144,7 +144,6 @@ class _ButtonRow extends StatelessWidget {
         decoration: InputDecoration(
           labelText:
               single ? l10n.hueButtons : l10n.hueButtonNumber(button.number),
-          border: const OutlineInputBorder(),
         ),
         items: [
           DropdownMenuItem(value: null, child: Text(l10n.buttonActionNone)),

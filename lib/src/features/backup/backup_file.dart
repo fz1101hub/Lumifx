@@ -34,6 +34,7 @@ class BackupContents {
     required this.made,
     required this.preferences,
     required this.recordings,
+    this.photos = 0,
   });
 
   final DateTime made;
@@ -41,6 +42,7 @@ class BackupContents {
   /// As `PreferencesController.exportAll` gave them.
   final Map<String, Object?> preferences;
   final int recordings;
+  final int photos;
 }
 
 /// A backup as one file:
@@ -74,7 +76,7 @@ abstract final class BackupFile {
   static const _main = 'lumifx.json';
   static const _end = 'end';
   static final _voice =
-      RegExp(r'^voice/([A-Za-z0-9_-]{1,200})/(\d{1,6})\.m4a$');
+      RegExp(r'^voice/([A-Za-z0-9_-]{1,200})/(\d{1,6})\.(m4a|jpg)$');
 
   /// Writes [preferences] and [recordings] (their places and files) to
   /// [path]; sealed with [password] unless it is null.
@@ -172,6 +174,7 @@ abstract final class BackupFile {
       DateTime? made;
       Map<String, Object?>? preferences;
       var recordings = 0;
+      var photos = 0;
       for (var index = 0; index <= _maxEntries + 1; index++) {
         final length = _readLength(file);
         final raw = file.readSync(length);
@@ -199,14 +202,17 @@ abstract final class BackupFile {
             break;
           }
           return BackupContents(
-              made: made!, preferences: preferences, recordings: recordings);
+              made: made!,
+              preferences: preferences,
+              recordings: recordings,
+              photos: photos);
         } else if (_voice.firstMatch(name) case final match?) {
           if (folder != null) {
             Directory('$folder/${match[1]}').createSync(recursive: true);
-            File('$folder/${match[1]}/${match[2]}.m4a')
+            File('$folder/${match[1]}/${match[2]}.${match[3]}')
                 .writeAsBytesSync(content);
           }
-          recordings++;
+          match[3] == 'jpg' ? photos++ : recordings++;
         }
         // Anything else comes from a later version: not for this one.
       }

@@ -384,7 +384,8 @@ class HueBridgeClient {
       if (identical(_live, live)) {
         _live = null;
       }
-      if (error != null) {
+      // Whoever listened may be gone before the connection was made.
+      if (error != null && !live.isClosed) {
         live.addError(error, stack);
       }
       unawaited(source?.cancel());

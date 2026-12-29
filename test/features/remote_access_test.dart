@@ -14,6 +14,8 @@ import 'package:lumifx/src/features/bridge/remote_access.dart';
 import 'package:lumifx/src/features/effects/catalog/builtin_scenes.dart';
 import 'package:lumifx/src/features/effects/catalog/effect_catalog.dart';
 import 'package:lumifx/src/features/effects/playback_controller.dart';
+import 'package:lumifx/src/features/house/door_rule.dart';
+import 'package:lumifx/src/features/house/door_watch.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
 import 'package:lumifx/src/features/links/app_link.dart';
 
@@ -26,6 +28,22 @@ const _credentials = HueCredentials(
   bridge: HueBridgeInfo(id: _id, host: '10.0.0.2'),
   applicationKey: 'near-key',
 );
+
+/// Secure storage that does not answer while [locked].
+class _LockedStore extends InMemoryCredentialStore {
+  _LockedStore(super.credentials);
+
+  bool locked = false;
+
+  @override
+  Future<List<HueRemoteLink>> loadRemote() =>
+      locked ? Future.error(StateError('keychain locked')) : super.loadRemote();
+
+  @override
+  Future<void> saveRemote(List<HueRemoteLink> links) => locked
+      ? Future.error(StateError('keychain locked'))
+      : super.saveRemote(links);
+}
 
 void main() {
   late FakeHueCloud cloud;
@@ -152,6 +170,81 @@ void main() {
     });
   });
 
+  test('begun before the phone closed the app, it is finished by the next one',
+      () async {
+    await remote.connect(_id);
+    final answer = {
+      'code': 'good',
+      'state': pages.last.queryParameters['state']!,
+    };
+    expect(await access().finish({...answer, 'state': 'x'}), isFalse);
+    final next = access();
+    expect(await next.finish(answer), isTrue);
+    expect(next.resumed, isTrue);
+    expect(next.reaches(_id), isTrue);
+    expect(await next.finish(answer), isFalse);
+    expect(next.resumed, isFalse);
+    expect(await access().finish(answer), isFalse, reason: 'one time only');
+
+    await next.connect(_id);
+    now = now.add(const Duration(hours: 2));
+    expect(
+        await access().finish({
+          'code': 'good',
+          'state': pages.last.queryParameters['state']!,
+        }),
+        isFalse,
+        reason: 'too long ago');
+  });
+
+  test('forgotten while it is being given, the permission is not kept',
+      () async {
+    cloud.takes = const Duration(milliseconds: 5);
+    final finishing = signIn();
+    while (remote.step != RemoteStep.finishing) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    await remote.disconnect(_id);
+    expect(await finishing, isFalse);
+    expect(remote.reaches(_id), isFalse);
+    expect(remote.step, RemoteStep.idle);
+    expect(remote.problem, isNull);
+    expect(await store.loadRemote(), isEmpty);
+  });
+
+  test('a permission the phone cannot erase is still there, and says so',
+      () async {
+    final locked = store = _LockedStore(_credentials);
+    remote = access();
+    await signIn();
+    locked.locked = true;
+    await remote.disconnect(_id);
+    expect(remote.reaches(_id), isTrue);
+    expect(remote.problem, RemoteProblem.notErased);
+    locked.locked = false;
+    await remote.disconnect(_id);
+    expect(remote.reaches(_id), isFalse);
+    expect(remote.problem, isNull);
+    expect(await store.loadRemote(), isEmpty);
+
+    // Unread at launch, it is asked for again.
+    await signIn();
+    locked.locked = true;
+    final later = access();
+    await later.load();
+    expect(later.reaches(_id), isFalse);
+    locked.locked = false;
+    await later.load();
+    expect(later.reaches(_id), isTrue);
+
+    // Its bridge forgotten meanwhile, it goes at the next launch.
+    await store.clear();
+    final next = access();
+    await BridgeController(store: store, remote: next).initialize();
+    expect(next.reaches(_id), isFalse);
+    expect(await store.loadRemote(), isEmpty);
+  });
+
   group('the permission', () {
     test('is renewed once for all who wait, before it runs out', () async {
       await signIn();
@@ -173,6 +266,20 @@ void main() {
       final client = remote.clientFor(_id)!;
       expect((await client.fetchHome()).rooms, hasLength(1));
       expect(cloud.renewals, 1);
+    });
+
+    test('forgotten while it is being renewed, it does not come back',
+        () async {
+      await signIn();
+      final client = remote.clientFor(_id)!;
+      now = now.add(const Duration(days: 7));
+      final asking =
+          client.fetchHome().then<void>((_) {}, onError: (Object _) {});
+      await remote.disconnect(_id);
+      await asking;
+      expect(cloud.renewals, 1);
+      expect(remote.reaches(_id), isFalse);
+      expect(await store.loadRemote(), isEmpty);
     });
 
     test('goes to Philips Hue only', () async {
@@ -197,11 +304,13 @@ void main() {
 
   group('the bridge', () {
     var atHome = true;
+    var homeTakes = Duration.zero;
     late int askedAtHome;
     late BridgeController bridge;
 
     Future<void> connect({BridgeDiscovery? discovery}) async {
       atHome = true;
+      homeTakes = Duration.zero;
       askedAtHome = 0;
       bridge = BridgeController(
         store: store,
@@ -214,6 +323,9 @@ void main() {
           client: MockClient((request) async {
             if (request.url.path.endsWith('/light')) {
               askedAtHome++;
+            }
+            if (homeTakes > Duration.zero) {
+              await Future<void>.delayed(homeTakes);
             }
             if (!atHome && pin.host == '10.0.0.2') {
               throw http.ClientException('no route');
@@ -257,6 +369,115 @@ void main() {
       await bridge.refresh(lookHome: true);
       expect(bridge.isAway, isFalse);
       expect(bridge.client!.isRemote, isFalse);
+    });
+
+    testWidgets('slow at home, it is at home as soon as it answers',
+        (tester) async {
+      await signIn();
+      await connect();
+      homeTakes = const Duration(seconds: 4);
+      cloud.asked.clear();
+      unawaited(bridge.refresh());
+      await tester.pump(const Duration(milliseconds: 3100));
+      expect(bridge.isAway, isTrue);
+      await tester.pump(const Duration(seconds: 1));
+      expect(bridge.isAway, isFalse);
+
+      // While an effect plays nobody has gone out: it is only busy.
+      cloud.asked.clear();
+      bridge.patient = true;
+      unawaited(bridge.refresh());
+      await tester.pump(const Duration(seconds: 5));
+      expect(bridge.isConnected, isTrue);
+      expect(cloud.asked, isEmpty);
+    });
+
+    testWidgets('home again, an answer from away that comes late is ignored',
+        (tester) async {
+      await signIn();
+      await connect();
+      atHome = false;
+      await bridge.refresh();
+      expect(bridge.isAway, isTrue);
+      atHome = true;
+      homeTakes = const Duration(milliseconds: 200);
+      cloud.takes = const Duration(seconds: 1);
+      unawaited(bridge.refresh(lookHome: true));
+      unawaited(bridge.refresh());
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(bridge.isAway, isFalse);
+      await tester.pump(const Duration(seconds: 2));
+      expect(bridge.isAway, isFalse);
+    });
+
+    test('from away, a door is asked about before it is said to be open',
+        () async {
+      Map<String, Object> door({required bool open}) => {
+            'id': 'c1',
+            'owner': {'rid': 'd1', 'rtype': 'device'},
+            'enabled': true,
+            'contact_report': {
+              'changed': now
+                  .subtract(const Duration(minutes: 10))
+                  .add(const Duration(milliseconds: 100))
+                  .toUtc()
+                  .toIso8601String(),
+              'state': open ? 'no_contact' : 'contact',
+            },
+          };
+      final resources = {
+        ...bridgeOfOneRoom(),
+        'device': [
+          {
+            'id': 'd1',
+            'metadata': {'name': 'Front door'},
+          },
+        ],
+      };
+      for (final closed in [true, false]) {
+        resources['contact'] = [door(open: true)];
+        cloud = FakeHueCloud(resources: resources);
+        store = InMemoryCredentialStore(_credentials);
+        remote = access();
+        await signIn();
+        await connect();
+        atHome = false;
+        await bridge.refresh();
+        expect(bridge.isAway, isTrue);
+        final preferences =
+            PreferencesController(store: InMemoryKeyValueStore());
+        await preferences.setDoorRule(
+            'c1', const DoorRule(warnAfter: Duration(minutes: 10)));
+        final playback = PlaybackController(
+          effect: ocean,
+          bridge: bridge,
+          preferences: preferences,
+          audioInput: FakeAudioInput(),
+          resolveEffect: effectById,
+        );
+        final told = <String>[];
+        final watch = DoorWatch(
+          bridge: bridge,
+          preferences: preferences,
+          playback: playback,
+          clock: () => now,
+          onLeftOpen: (door) => told.add(door.name),
+        )..start();
+        await pumpEventQueue();
+        expect(watch.doors.single.isOpen, isTrue);
+        if (closed) {
+          resources['contact'] = [door(open: false)];
+        }
+        final before = now;
+        now = now.add(const Duration(seconds: 1));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        await pumpEventQueue();
+        expect(told, closed ? isEmpty : ['Front door']);
+        expect(watch.doors.single.isOpen, !closed);
+        now = before;
+        watch.dispose();
+        playback.dispose();
+      }
     });
 
     test('at home with a new address is found there', () async {

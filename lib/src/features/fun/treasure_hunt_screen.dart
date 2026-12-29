@@ -11,7 +11,10 @@ import '../../core/hue/hue_models.dart';
 import '../../core/problems.dart';
 import '../../core/speech/speaker.dart';
 import '../common/app_text.dart';
+import '../common/cover.dart';
 import '../common/layout.dart';
+import '../common/light_art.dart';
+import '../common/look.dart';
 import '../effects/playback_controller.dart';
 import 'treasure_hunt.dart';
 
@@ -206,6 +209,7 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
     scope.preferences.earnStar('${today.year.toString().padLeft(4, '0')}-'
         '${today.month.toString().padLeft(2, '0')}-'
         '${today.day.toString().padLeft(2, '0')}:treasure');
+    scope.preferences.earnSticker('treasureHunt');
     final playback = scope.playback;
     playback.setSleepTimer(null);
     await playback.switchEffect(TreasureHunt.treasure(l10n.treasureHunt),
@@ -241,6 +245,8 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
+        const PageBanner(LightMotif.island,
+            [Color(0xFFFFC46B), Color(0xFF3FD0C9), Color(0xFFFF8A5C)]),
         Text(l10n.treasureHuntDescription, style: theme.textTheme.bodyMedium),
         const SizedBox(height: 16),
         Text(l10n.treasureRooms, style: theme.textTheme.titleSmall),
@@ -278,7 +284,6 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
               labelText: l10n.treasureChest,
               helperText: l10n.treasureChestHint,
               helperMaxLines: 3,
-              border: const OutlineInputBorder(),
             ),
             items: [
               DropdownMenuItem(child: Text(l10n.treasureChestNone)),
@@ -312,7 +317,7 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
       padding: context.pageInsets(),
       children: [
         if (_atChest)
-          const Icon(Icons.inventory_2_outlined, size: 64, color: Colors.amber)
+          const PageBanner(LightMotif.chest, Look.party, tall: true)
         else
           Text(l10n.treasureStep(step + 1, _chosen.length),
               textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
@@ -363,9 +368,7 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
-        const SizedBox(height: 32),
-        const Icon(Icons.diamond_outlined, size: 96, color: Colors.amber),
-        const SizedBox(height: 16),
+        const PageBanner(LightMotif.treasure, Look.party, tall: true),
         Semantics(
           liveRegion: true,
           child: Text(l10n.treasureTreasure,

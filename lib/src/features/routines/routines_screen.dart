@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/effects/effect.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -18,6 +20,7 @@ import '../timers/timers_screen.dart';
 import 'child_picker.dart';
 import 'custom_step.dart';
 import 'kid_routine.dart';
+import '../stickers/stickers.dart';
 import 'star_shop_screen.dart';
 
 /// The steps of [routine] a grown-up kept, in order: the built-in ones,
@@ -56,6 +59,8 @@ class RoutinesScreen extends StatelessWidget {
           return ListView(
             padding: context.pageInsets(),
             children: [
+              const PageBanner(LightMotif.village,
+                  [Color(0xFFFFB08A), Color(0xFF7FA8E8), Color(0xFFFFE0A8)]),
               Text(l10n.kidRoutinesDescription,
                   style: theme.textTheme.bodyMedium),
               const SizedBox(height: 12),
@@ -482,6 +487,9 @@ class _RoutineScreenState extends State<RoutineScreen> {
     if (_done.length == _steps.length) {
       final earned = scope.preferences
           .earnStar(routineDayKey(widget.routine, scope.clock()));
+      if (earned) {
+        scope.preferences.earnSticker(Sticker.routine(widget.routine));
+      }
       setState(() => _newStar = earned);
       await _play(scope.playback,
           widget.routine.doneEffect(widget.routine.title(l10n)));

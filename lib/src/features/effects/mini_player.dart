@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../common/app_text.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
+import '../common/look.dart';
 import '../fun/noise_light.dart';
 import '../kids/kids_mode.dart';
 import 'effect_palette.dart';
@@ -26,7 +29,7 @@ class MiniPlayer extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final effect = c.effect;
-    final colors = effectPalette(c.effectToPlay);
+    final light = lightsOf(effectPalette(c.effectToPlay)).first;
     final where = c.targetName ?? l10n.previewOnly;
     final playlist = c.playlist;
     final subtitle = [
@@ -34,66 +37,70 @@ class MiniPlayer extends StatelessWidget {
       where,
       if (c.isFadingOut) l10n.sleepTimerFading,
     ].join(' · ');
-    return Material(
-      color: theme.colorScheme.surfaceContainerHigh,
-      elevation: 3,
+    return ColoredBox(
+      color: Look.night,
       child: SafeArea(
         top: false,
-        child: InkWell(
-          onTap: onOpen,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    gradient: LinearGradient(
-                      colors:
-                          colors.length > 1 ? colors : [...colors, ...colors],
+        minimum: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+        child: Material(
+          color: Look.shelf,
+          clipBehavior: Clip.antiAlias,
+          borderRadius: BorderRadius.circular(24),
+          child: Ink(
+            // Lit by what plays.
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [
+                light.withValues(alpha: 0.30),
+                light.withValues(alpha: 0.05),
+              ]),
+            ),
+            child: InkWell(
+              onTap: onOpen,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(9, 9, 4, 9),
+                child: Row(
+                  children: [
+                    EffectThumb(c.effectToPlay, size: 46),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.effectName(effect),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall,
+                          ),
+                          Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.effectName(effect),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall,
+                    if (playlist != null)
+                      _BarButton(
+                        label: l10n.nextEffect,
+                        icon: Icons.skip_next,
+                        onPressed: c.isBusy ? null : c.nextInPlaylist,
                       ),
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
+                    _BarButton(
+                      label: c.isPlaying ? l10n.pause : l10n.play,
+                      icon: c.isPlaying ? Icons.pause : Icons.play_arrow,
+                      onPressed: c.isBusy ? null : c.toggle,
+                    ),
+                    _BarButton(
+                      label: l10n.stop,
+                      icon: Icons.stop,
+                      onPressed: c.stop,
+                    ),
+                  ],
                 ),
-                if (playlist != null)
-                  _BarButton(
-                    label: l10n.nextEffect,
-                    icon: Icons.skip_next,
-                    onPressed: c.isBusy ? null : c.nextInPlaylist,
-                  ),
-                _BarButton(
-                  label: c.isPlaying ? l10n.pause : l10n.play,
-                  icon: c.isPlaying ? Icons.pause : Icons.play_arrow,
-                  onPressed: c.isBusy ? null : c.toggle,
-                ),
-                _BarButton(
-                  label: l10n.stop,
-                  icon: Icons.stop,
-                  onPressed: c.stop,
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -119,6 +126,7 @@ class _BarButton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         label: label,
         button: true,
+        onTap: onPressed,
         excludeSemantics: true,
         child: IconButton(icon: Icon(icon), onPressed: onPressed),
       );

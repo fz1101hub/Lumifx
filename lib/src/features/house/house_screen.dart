@@ -689,7 +689,6 @@ class _NightPathEditorState extends State<NightPathEditor> {
             isExpanded: true,
             decoration: InputDecoration(
               labelText: l10n.nightPathSensor,
-              border: const OutlineInputBorder(),
             ),
             items: [
               for (final sensor in widget.sensors)
@@ -703,7 +702,6 @@ class _NightPathEditorState extends State<NightPathEditor> {
             isExpanded: true,
             decoration: InputDecoration(
               labelText: l10n.okToWakeRoom,
-              border: const OutlineInputBorder(),
             ),
             items: [
               for (final group in groups)

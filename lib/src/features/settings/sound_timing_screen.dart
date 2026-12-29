@@ -80,7 +80,14 @@ class _SoundTimingScreenState extends State<SoundTimingScreen> {
     if (_playback.status != PlaybackStatus.idle) {
       await _playback.stop();
     }
+    // The bridge may take its time, and the user leave meanwhile.
+    if (!mounted || _stage != stage) {
+      return;
+    }
     await _playback.switchEffect(effect);
+    if (!mounted || _stage != stage) {
+      return;
+    }
     await _playback.start();
     if (mounted && _stage == stage) {
       setState(() => _started = true);

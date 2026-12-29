@@ -7,8 +7,11 @@ import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../common/light_art.dart';
+import '../common/live_stage.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
+import 'game_art.dart';
 import 'goal.dart';
 
 /// Goal! Pick a team (or make one from up to three colours), then the big
@@ -61,6 +64,7 @@ class _GoalScreenState extends State<GoalScreen> {
           child: SizedBox.square(
             dimension: 18,
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final c in colors)
                   Expanded(
@@ -75,26 +79,20 @@ class _GoalScreenState extends State<GoalScreen> {
       body: ListView(
         padding: context.pageInsets(),
         children: [
-          Text(l10n.goalDescription, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 16),
-          SizedBox(
-            height: 120,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24)),
-              ),
-              onPressed: () {
-                unawaited(HapticFeedback.heavyImpact());
-                unawaited(GoalScreen.celebrate(
-                    scope.playback, l10n.goal, preferences.goalTeam));
-              },
-              child: Text(l10n.goalButton,
-                  style: theme.textTheme.displaySmall?.copyWith(
-                      color: theme.colorScheme.onPrimary,
-                      fontWeight: FontWeight.w800)),
-            ),
+          _Pitch(
+            colors: [
+              for (final color in Goal.colorsOfChoice(choice))
+                LightColor.fromHex(color).toColor(),
+            ],
+            label: l10n.goalButton,
+            onTap: () {
+              unawaited(HapticFeedback.heavyImpact());
+              unawaited(GoalScreen.celebrate(
+                  scope.playback, l10n.goal, preferences.goalTeam));
+            },
           ),
+          const SizedBox(height: 16),
+          Text(l10n.goalDescription, style: theme.textTheme.bodyMedium),
           const SizedBox(height: 16),
           Wrap(
             spacing: 8,
@@ -131,7 +129,6 @@ class _GoalScreenState extends State<GoalScreen> {
                     button: true,
                     selected: own.contains(color),
                     label: l10n.sceneSwatch(i + 1),
-                    excludeSemantics: true,
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: () {
@@ -166,6 +163,71 @@ class _GoalScreenState extends State<GoalScreen> {
           const SizedBox(height: 24),
           Text(l10n.goalLinkHint, style: theme.textTheme.bodySmall),
         ],
+      ),
+    );
+  }
+}
+
+/// The stadium in the colours of the team, and the ball to tap when they
+/// score.
+class _Pitch extends StatelessWidget {
+  const _Pitch({
+    required this.colors,
+    required this.label,
+    required this.onTap,
+  });
+
+  final List<Color> colors;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = LiveStage.heightOf(context) * 1.18;
+    final ball = height * 0.42;
+    return LiveStage(
+      LightMotif.stadium,
+      // One colour after the other along the stands.
+      colors,
+      height: height,
+      child: Semantics(
+        button: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        style:
+                            Theme.of(context).textTheme.displayMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                          shadows: const [
+                            Shadow(color: Color(0xE6080C19), blurRadius: 18),
+                            Shadow(color: Color(0xB3080C19), blurRadius: 6),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  CustomPaint(
+                    size: Size.square(ball),
+                    painter: BallPainter(colors),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

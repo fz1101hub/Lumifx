@@ -27,6 +27,15 @@ enum LightTimer {
   /// How long the ending lasts after the time is up.
   static const ending = Duration(seconds: 6);
 
+  /// The timer of [effect], or null for any other effect.
+  static LightTimer? of(LightingEffect effect) {
+    const prefix = '${LightingEffect.generatedPrefix}timer:';
+    return effect.id.startsWith(prefix)
+        ? values.asNameMap()[
+            effect.id.substring(prefix.length).replaceAll(timerTuneSuffix, '')]
+        : null;
+  }
+
   /// The effect that counts [length] down under [name]; it plays once and
   /// the player stops it at its end. With [tune], a music box plays
   /// through the time (see `soundscapeOf`).

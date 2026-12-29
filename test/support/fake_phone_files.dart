@@ -21,6 +21,9 @@ class FakePhoneFiles implements PhoneFiles {
       Directory('${folder.path}/work')..createSync();
 
   @override
+  Future<void> tidy() async {}
+
+  @override
   Future<FileOutcome> save(String path) async {
     savedName = path.split('/').last;
     File(path).copySync(_kept.path);

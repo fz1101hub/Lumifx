@@ -139,10 +139,15 @@ enum AppScreen {
   ritual('ritual'),
   routines('routines'),
   starShop('star-shop'),
+  stickers('stickers'),
   storyMaker('story-maker'),
+  twoLanguages('two-languages'),
+  storyTv('story-tv'),
+  listeningStories('listening-stories'),
   lullabies('lullabies'),
   monsterSpray('monster-spray'),
   piano('piano'),
+  rhythm('rhythm'),
   games('games'),
   cinema('cinema'),
   timers('timers'),
@@ -171,7 +176,9 @@ enum AppScreen {
   familyQuiz('family-quiz'),
   dreamDiary('dream-diary'),
   soundAlerts('sound-alerts'),
-  familySync('family-sync');
+  familySync('family-sync'),
+  whatNow('what-now'),
+  countdowns('countdowns');
 
   const AppScreen(this.slug);
 

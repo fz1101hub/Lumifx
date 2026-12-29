@@ -77,11 +77,48 @@ Gradle, watchOS needs an Xcode step like the iOS widget).
 
 | # | Feature | Status |
 |---|---------|--------|
-| 31 | A home of your own: features kept first or hidden, and a search that finds features too | done |
-| 32 | Full backup to a file: profiles, stars, routines, settings, stories and recordings | done |
-| 33 | Guided timing of light and sound: tap when they come together, the delay sets itself | done |
-| 34 | Report a problem: a technical summary without names or keys, sent only if the user wants | done |
-| 35 | The family's voice in the built-in stories too, with the lights following it | done |
-| 36 | Hue door and window sensors: a welcome light, a window left open, the treasure chest | done |
-| 37 | Control from outside the home (Hue remote API) | done; needs the registration (REMOTE.md) |
-| 38 | A real watch app (Wear OS, Apple Watch) and the iPhone widget | done; the stores need a Wear OS track and two Apple profiles (WATCH.md, IOS_WIDGET.md) |
+| 31 | A home of your own: features kept first or hidden, and a search that finds features too | done (#30) |
+| 32 | Full backup to a file: profiles, stars, routines, settings, stories and recordings | done (#30) |
+| 33 | Guided timing of light and sound: tap when they come together, the delay sets itself | done (#30) |
+| 34 | Report a problem: a technical summary without names or keys, sent only if the user wants | done (#30) |
+| 35 | The family's voice in the built-in stories too, with the lights following it | done (#30) |
+| 36 | Hue door and window sensors: a welcome light, a window left open, the treasure chest | done (#30) |
+| 37 | Control from outside the home (Hue remote API) | done (#30); needs the registration (REMOTE.md) |
+| 38 | A real watch app (Wear OS, Apple Watch) and the iPhone widget | done (#30); the stores need a Wear OS track and two Apple profiles (WATCH.md, IOS_WIDGET.md) |
+
+## Round 16: light shows
+
+| # | Feature | Status |
+|---|---------|--------|
+| 39 | Light shows with music made on the phone: sixteen pieces, each with its own choreography, and a concert of them all | done |
+
+## Round 17: the song that plays
+
+| # | Feature | Status |
+|---|---------|--------|
+| 40 | Follow the Song: cover colours, rhythm, verses and chorus, and the words it sings turned into lights, on Android and iPhone | done; to try on real phones (QA_CHECKLIST.md); recognising by ear needs the ShazamKit service on the Apple App ID (RELEASE.md) |
+| 41 | A notice, with a switch to the microphone, when an app keeps its audio from being captured | done |
+| 42 | Follow the Song understands more: 80 things in eight languages, denied words stay dark, and each verse's feeling (cheerful, sad, romantic, energetic) sets colours and speed, all on the phone | done; to try on real phones (QA_CHECKLIST.md) |
+
+## Round 18: a new look
+
+| # | Feature | Status |
+|---|---------|--------|
+| 43 | A new look for the whole app, "the lit room": night blue and lamp light, two new typefaces, a picture for every effect painted with its own colours, a home whose sky follows the hour, a player where the lamps light the picture, pictures on the family pages | done; to look at on real phones (QA_CHECKLIST.md) |
+| 44 | Follow the Song: a cover of one colour is only the start; more colours come as the song goes on, all of them at the first chorus | done; to try on real phones (QA_CHECKLIST.md) |
+| 45 | Parties, games and children's pages as painted scenes: a house with 24 windows for Advent, a cake that lights up with the lamps, a picture for each countdown, a stadium with a ball to tap, the manor, animals, feelings, monsters, the moon over the roofs, a jar of stars, and a wall of pictures for "Parties and games" | done; to look at on real phones (QA_CHECKLIST.md) |
+
+## Round 19: ten new ideas
+
+| # | Feature | Status |
+|---|---------|--------|
+| 46 | "What shall we do now?": who is here, how much time there is and what they feel like, then three ideas among the app's games, stories and shows | done |
+| 47 | The family's own surprises (words, a photo, a voice) behind the days of the Advent calendar and of the other countdowns | done |
+| 48 | Sticker album: a sticker for every story, game and routine, an album for each child, golden when won three times | done |
+| 49 | Play along: a rhythm game on ten of the shows' pieces, at three levels, with the lamps | done; to try on real phones (QA_CHECKLIST.md) |
+| 50 | Stories that listen: three stories that wait for a breath, claps, a roar, a song or some quiet, and answer | done; to try on real phones (QA_CHECKLIST.md) |
+| 51 | Stories in two languages, each sentence told in one and then the other | done; to try on real phones (QA_CHECKLIST.md) |
+| 52 | The sleeps left to the next day waited for, on the phone's home screen | done; to try on real phones (QA_CHECKLIST.md); the iPhone widget needs its signing profile (IOS_WIDGET.md) |
+| 53 | The family quiz with up to eight players, each buzzing from their own phone | done; to try on real phones (QA_CHECKLIST.md) |
+| 54 | Stories on TV: a picture and the words of every line, in any television's browser or on a Chromecast or Google TV | done; to try on real televisions (QA_CHECKLIST.md) |
+| 55 | Lamps of other makers: WiZ, LIFX and Nanoleaf, with the Hue lights or without a bridge | done; to try on real lamps (QA_CHECKLIST.md) |

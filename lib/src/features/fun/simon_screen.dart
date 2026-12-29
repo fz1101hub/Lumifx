@@ -10,6 +10,7 @@ import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
+import '../home/feature_art.dart';
 import 'simon.dart';
 
 enum _Stage { intro, watch, yourTurn, over }
@@ -123,6 +124,9 @@ class _SimonScreenState extends State<SimonScreen> {
         _stage = _Stage.over;
         _newBest = preferences.recordSimonScore(game.score);
       });
+      if (game.score >= 4) {
+        preferences.earnSticker('gameSimon');
+      }
       unawaited(HapticFeedback.heavyImpact());
       _playback.flash(const LightColor(1, 1, 1),
           length: const Duration(milliseconds: 1200));
@@ -153,9 +157,7 @@ class _SimonScreenState extends State<SimonScreen> {
           ? ListView(
               padding: context.pageInsets(),
               children: [
-                Icon(Icons.psychology_outlined,
-                    size: 72, color: theme.colorScheme.primary),
-                const SizedBox(height: 16),
+                const FeatureBanner('gameSimon', tall: true),
                 Text(l10n.gameSimonRules, style: theme.textTheme.bodyLarge),
                 if (best > 0) ...[
                   const SizedBox(height: 12),
@@ -264,6 +266,7 @@ class _ColorPad extends StatelessWidget {
       button: true,
       enabled: enabled,
       label: label,
+      onTap: enabled ? onTap : null,
       excludeSemantics: true,
       child: Material(
         color: lit ? base : Color.lerp(base, Colors.black, 0.55),
@@ -275,6 +278,15 @@ class _ColorPad extends StatelessWidget {
             duration: const Duration(milliseconds: 120),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
+              // Lit from within.
+              gradient: RadialGradient(
+                colors: lit
+                    ? [Color.lerp(base, Colors.white, 0.75)!, base]
+                    : [
+                        Color.lerp(base, Colors.black, 0.35)!,
+                        Color.lerp(base, Colors.black, 0.62)!,
+                      ],
+              ),
               boxShadow: lit
                   ? [BoxShadow(color: base, blurRadius: 24, spreadRadius: 2)]
                   : null,

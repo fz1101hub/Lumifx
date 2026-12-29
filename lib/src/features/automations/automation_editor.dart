@@ -130,6 +130,7 @@ class _AutomationEditorState extends State<AutomationEditor> {
             children: [
               for (final kind in HueAutomationKind.values)
                 ChoiceChip(
+                  showCheckmark: false,
                   avatar: Icon(kind == HueAutomationKind.wakeUp
                       ? Icons.wb_twilight
                       : Icons.bedtime_outlined),
@@ -153,7 +154,6 @@ class _AutomationEditorState extends State<AutomationEditor> {
             onChanged: (_) => _nameEdited = true,
             decoration: InputDecoration(
               labelText: l10n.name,
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 8),

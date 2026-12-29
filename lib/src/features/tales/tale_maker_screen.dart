@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
 import '../../core/effects/engine/light_frame.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/playback_controller.dart';
@@ -148,10 +150,13 @@ class _TaleMakerScreenState extends State<TaleMakerScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
+        const PageBanner(LightMotif.castle,
+            [Color(0xFFFF9A5C), Color(0xFFB36BFF), Color(0xFFFFD27A)]),
         Text(l10n.storyMakerDescription, style: theme.textTheme.bodyMedium),
         section(l10n.storyMakerHero, [
           for (final hero in TaleHero.values)
             ChoiceChip(
+              showCheckmark: false,
               avatar: Icon(hero.icon),
               label: Text(hero.label(l10n)),
               selected: _tale.hero == hero,
@@ -165,7 +170,6 @@ class _TaleMakerScreenState extends State<TaleMakerScreen> {
           textCapitalization: TextCapitalization.words,
           decoration: InputDecoration(
             labelText: l10n.storyMakerName,
-            border: const OutlineInputBorder(),
           ),
         ),
         // The children's names, to make them the heroes.
@@ -185,6 +189,7 @@ class _TaleMakerScreenState extends State<TaleMakerScreen> {
         section(l10n.storyMakerPlace, [
           for (final place in TalePlace.values)
             ChoiceChip(
+              showCheckmark: false,
               avatar: Icon(place.icon),
               label: Text(place.label(l10n)),
               selected: _tale.place == place,
@@ -194,6 +199,7 @@ class _TaleMakerScreenState extends State<TaleMakerScreen> {
         section(l10n.storyMakerQuest, [
           for (final quest in TaleQuest.values)
             ChoiceChip(
+              showCheckmark: false,
               avatar: Icon(quest.icon),
               label: Text(quest.label(l10n)),
               selected: _tale.quest == quest,

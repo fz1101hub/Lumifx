@@ -4,6 +4,9 @@ enum EffectKind {
   scene,
   story,
   interactive,
+
+  /// A light show: a piece of music with lights that follow it.
+  show,
 }
 
 /// An alternative colour set for an effect: the same timeline with every
@@ -83,6 +86,12 @@ class LightingEffect {
   /// Needs live audio: the player listens to the microphone while it plays.
   bool get usesMicrophone =>
       events.any((event) => event.type == EffectEventTypes.music);
+
+  /// Follows the song playing (see SongFollower): its looks and moments are
+  /// made as it plays. The microphone gives it the rhythm, and it does
+  /// without when it has to.
+  bool get followsSong => id == songEffectId;
+  static const songEffectId = 'follow_song';
 
   /// Needs the camera: the player follows the colours of the TV.
   bool get usesCamera =>

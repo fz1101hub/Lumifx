@@ -121,7 +121,7 @@ class EffectRenderer {
 
     final background = _backgroundAt(local);
     if (background != null) {
-      _renderAmbient(background, frames, seconds);
+      _renderAmbient(background, frames, seconds, local);
     }
 
     for (var i = 0; i < effect.events.length; i++) {
@@ -168,6 +168,10 @@ class EffectRenderer {
           _renderRamp(context, frames);
         case EffectEventTypes.progress:
           _renderProgress(context, frames);
+        case EffectEventTypes.notes:
+          _renderNotes(context, frames);
+        case EffectEventTypes.follow:
+          _renderFollow(context, frames);
         case EffectEventTypes.screen:
           if (screen != null && screen.zones > 0) {
             _renderScreen(context, frames, screen);
@@ -208,9 +212,20 @@ class EffectRenderer {
     EffectEvent event,
     List<LightFrame> frames,
     double seconds,
+    Duration local,
   ) {
     final p = event.parameters;
     final palette = _palette(p);
+    // `swell`: how much brighter (or, below 1, darker) it is at the end of
+    // the event than at its start.
+    final swell = _number(p, 'swell', 1);
+    final risen = swell == 1 || event.duration <= Duration.zero
+        ? 1.0
+        : 1 +
+            (swell - 1) *
+                ((local - event.at).inMicroseconds /
+                        event.duration.inMicroseconds)
+                    .clamp(0.0, 1.0);
     final minBrightness = _number(p, 'brightnessMin', 0.3);
     final maxBrightness = _number(p, 'brightnessMax', 0.8);
     final speed = _number(p, 'speed', 0.05);
@@ -236,7 +251,7 @@ class EffectRenderer {
       if (flicker > 0) {
         brightness += flicker * amplitude * _noise(slot, seconds * 6);
       }
-      frames[slot] = LightFrame(color, brightness.clamp(0.0, 1.0));
+      frames[slot] = LightFrame(color, (brightness * risen).clamp(0.0, 1.0));
     }
   }
 
@@ -527,6 +542,7 @@ class EffectRenderer {
     final p = context.event.parameters;
     final palette = _palette(p);
     final floor = _number(p, 'brightnessMin', 0.04);
+    final peak = _number(p, 'brightness', 1);
     final decay = _number(p, 'decay', 0.25).clamp(0.05, 2.0);
     final intensity = controls.intensity.clamp(0.0, 1.0);
     final beat = audio.beatCount;
@@ -552,7 +568,10 @@ class EffectRenderer {
           frame = LightFrame(
             colorAt(beat - distance),
             floor +
-                (1 - floor) * tail * math.max(kick, 0.35) * (0.4 + 0.6 * level),
+                (peak - floor) *
+                    tail *
+                    math.max(kick, 0.35) *
+                    (0.4 + 0.6 * level),
           );
         case 'spectrum':
           final energy = position < 0.5
@@ -562,7 +581,7 @@ class EffectRenderer {
           final index = shade.floor();
           frame = LightFrame(
             LightColor.lerp(colorAt(index), colorAt(index + 1), shade - index),
-            floor + (1 - floor) * (0.75 * energy + 0.25 * kick),
+            floor + (peak - floor) * (0.75 * energy + 0.25 * kick),
           );
         case 'energy':
           // Bright, airy mixes shift towards the end of the palette.
@@ -572,17 +591,147 @@ class EffectRenderer {
           final index = shade.floor();
           frame = LightFrame(
             LightColor.lerp(colorAt(index), colorAt(index + 1), shade - index),
-            floor + (1 - floor) * (0.8 * level + 0.2 * kick),
+            floor + (peak - floor) * (0.8 * level + 0.2 * kick),
           );
         case 'pulse':
         default:
           frame = LightFrame(
             colorAt(beat + (slot.isEven ? 0 : 1) * (slotCount > 2 ? 1 : 0)),
-            floor + (1 - floor) * math.max(kick, 0.3 * bass),
+            floor + (peak - floor) * math.max(kick, 0.3 * bass),
           );
       }
       frames[slot] = frames[slot].blend(frame, intensity);
     }
+  }
+
+  /// Notes closer than this hand the light over instead of flashing.
+  static const _dieAway = 0.42;
+
+  /// How long the light takes to pass from one note's lamps to the next's.
+  static const _handOver = 0.07;
+
+  void _renderNotes(_EventContext context, List<LightFrame> frames) {
+    final p = context.event.parameters;
+    final at = _numbers(p, 'at');
+    final now = context.local.inMicroseconds / 1e6;
+    var k = -1;
+    while (k + 1 < at.length && at[k + 1] / 1000 <= now) {
+      k++;
+    }
+    if (k < 0) {
+      return;
+    }
+    final palette = _palette(p);
+    final positions = _numbers(p, 'positions');
+    final where = p['where'];
+    final reverse = p['reverse'] == true;
+    final peak = _number(p, 'brightness', 0.9);
+    // Its last lamps go out while the next event's come on.
+    final length = context.event.duration.inMicroseconds / 1e6;
+    final end = length - _handOver;
+    final leaving = _smoothstep((length - now) / _handOver);
+
+    // The light of note [i] on [slot], and how much of it is there [since]
+    // it began.
+    (LightFrame, double) lit(int i, int slot, double since) {
+      if (i < 0) {
+        return (LightFrame.off, 0);
+      }
+      final LightColor color;
+      final bool on;
+      switch (where) {
+        case 'halves':
+          on = slot % 2 == i % 2;
+          color = palette[(i ~/ 2) % palette.length];
+        case 'steps':
+          on =
+              slot == (reverse ? slotCount - 1 - i % slotCount : i % slotCount);
+          color = palette[slot % palette.length];
+        case 'tune':
+          final place =
+              i < positions.length ? positions[i].clamp(0.0, 1.0) : 0.5;
+          on = slot == (place * (slotCount - 1)).round();
+          color = _shade(palette, place);
+        default:
+          on = true;
+          color = palette[i % palette.length];
+      }
+      if (!on) {
+        return (LightFrame.off, 0);
+      }
+      final gap = (i + 1 < at.length ? at[i + 1] / 1000 : end) - at[i] / 1000;
+      var left = 1.0;
+      if (gap >= _dieAway) {
+        final gone = (since / math.max(gap, 0.6)).clamp(0.0, 1.0);
+        left = 0.2 + 0.8 * (1 - gone) * (1 - gone);
+      }
+      return (LightFrame(color, peak), left);
+    }
+
+    final start = at[k] / 1000;
+    final x = _smoothstep((now - start) / _handOver);
+    for (var slot = 0; slot < slotCount; slot++) {
+      final (before, had) =
+          lit(k - 1, slot, k > 0 ? start - at[k - 1] / 1000 : 0);
+      final (after, has) = lit(k, slot, now - start);
+      final alpha = (had + (has - had) * x) * leaving;
+      if (alpha <= 0) {
+        continue;
+      }
+      final LightFrame overlay;
+      if (had == 0) {
+        overlay = after;
+      } else if (has == 0) {
+        overlay = before;
+      } else {
+        overlay = before.blend(after, x);
+      }
+      frames[slot] = frames[slot].blend(overlay, alpha * controls.intensity);
+    }
+  }
+
+  void _renderFollow(_EventContext context, List<LightFrame> frames) {
+    final p = context.event.parameters;
+    final points = _numbers(p, 'points');
+    if (points.length < 2) {
+      return;
+    }
+    final now = context.local.inMicroseconds / 1000;
+    var place = points[1];
+    for (var i = 0; i + 1 < points.length; i += 2) {
+      if (points[i] > now) {
+        if (i > 0) {
+          final part = (now - points[i - 2]) / (points[i] - points[i - 2]);
+          place = points[i - 1] + (points[i + 1] - points[i - 1]) * part;
+        }
+        break;
+      }
+      place = points[i + 1];
+    }
+    place = place.clamp(0.0, 1.0);
+    final overlay = LightFrame(
+      _shade(_palette(p), place),
+      // A single lamp has nowhere to go: it brightens instead.
+      _number(p, 'brightness', 0.9) * (slotCount == 1 ? 0.4 + 0.6 * place : 1),
+    );
+    final edge = _edgeFade(context.progress, _soon(context, 0.5, 150)) *
+        controls.intensity;
+    // Among many lamps the spot is wider, so that none of them flickers.
+    final width = math.max(1.0, (slotCount - 1) / 3);
+    for (var slot = 0; slot < slotCount; slot++) {
+      final weight = 1 - (slot - place * (slotCount - 1)).abs() / width;
+      if (weight > 0) {
+        frames[slot] = frames[slot].blend(overlay, weight * edge);
+      }
+    }
+  }
+
+  /// The colour at [place] (0..1) of [palette] laid out as a rainbow.
+  static LightColor _shade(List<LightColor> palette, double place) {
+    final at = place * (palette.length - 1);
+    final index = at.floor().clamp(0, palette.length - 1);
+    return LightColor.lerp(palette[index],
+        palette[math.min(index + 1, palette.length - 1)], at - index);
   }
 
   /// Pulses on a tempo: every light, alternating halves, or a chase.
@@ -741,6 +890,16 @@ double _edgeFade(double progress, double ramp, {double? attack}) {
 double _number(Map<String, Object> p, String key, double fallback) {
   final value = p[key];
   return value is num ? value.toDouble() : fallback;
+}
+
+List<double> _numbers(Map<String, Object> p, String key) {
+  final value = p[key];
+  return value is List
+      ? [
+          for (final entry in value)
+            if (entry is num) entry.toDouble(),
+        ]
+      : const [];
 }
 
 Duration _millis(Map<String, Object> p, String key, int fallback) {

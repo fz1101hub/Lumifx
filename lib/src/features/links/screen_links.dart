@@ -16,24 +16,31 @@ import '../fun/board_game_screen.dart';
 import '../fun/goal_screen.dart';
 import '../fun/hide_and_seek_screen.dart';
 import '../cinema/cinema_screen.dart';
+import '../fun/countdowns_screen.dart';
 import '../fun/fun_screen.dart';
 import '../fun/haunted_party_screen.dart';
 import '../fun/hot_cold_screen.dart';
 import '../fun/noise_light_screen.dart';
 import '../fun/family_quiz_screen.dart';
+import '../fun/rhythm_screen.dart';
 import '../fun/simon_screen.dart';
 import '../fun/treasure_hunt_screen.dart';
+import '../home/what_now_screen.dart';
 import '../learn/colour_mixing_screen.dart';
 import '../learn/farm_screen.dart';
 import '../music/sing_colour_screen.dart';
 import '../learn/colour_words_screen.dart';
 import '../learn/counting_screen.dart';
 import '../learn/morse_screen.dart';
+import '../languages/two_languages_screen.dart';
+import '../story_tv/story_tv_screen.dart';
+import '../listening/listening_story_screen.dart';
 import '../music_box/light_piano_screen.dart';
 import '../music_box/music_box_screen.dart';
 import '../routines/routines_screen.dart';
 import '../routines/star_shop_screen.dart';
 import '../routines/weekly_report_screen.dart';
+import '../stickers/sticker_album_screen.dart';
 import '../tales/tale_maker_screen.dart';
 import '../timers/timers_screen.dart';
 import 'app_link.dart';
@@ -43,10 +50,15 @@ Widget screenOf(AppScreen screen) => switch (screen) {
       AppScreen.ritual => const BedtimeRitualScreen(),
       AppScreen.routines => const RoutinesScreen(),
       AppScreen.starShop => const StarShopScreen(),
+      AppScreen.stickers => const StickerAlbumScreen(),
       AppScreen.storyMaker => const TaleMakerScreen(),
+      AppScreen.twoLanguages => const TwoLanguagesScreen(),
+      AppScreen.storyTv => const StoryTvScreen(),
+      AppScreen.listeningStories => const ListeningStoriesScreen(),
       AppScreen.lullabies => const MusicBoxScreen(festive: false),
       AppScreen.monsterSpray => const MonsterSprayScreen(),
       AppScreen.piano => const LightPianoScreen(),
+      AppScreen.rhythm => const RhythmScreen(),
       AppScreen.games => const FunScreen(),
       AppScreen.cinema => const CinemaScreen(),
       AppScreen.timers => const TimersScreen(),
@@ -76,6 +88,8 @@ Widget screenOf(AppScreen screen) => switch (screen) {
       AppScreen.soundAlerts => const SoundAlertsScreen(),
       AppScreen.familySync => const FamilySyncScreen(),
       AppScreen.noise => const NoiseLightScreen(),
+      AppScreen.whatNow => const WhatNowScreen(),
+      AppScreen.countdowns => const CountdownsScreen(),
     };
 
 /// The route name of [screen], to tell when it is on top already.

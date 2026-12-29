@@ -59,6 +59,31 @@ void main() {
     expect(remote.reaches('001788fffe123456'), isFalse);
   });
 
+  testWidgets('closed by the phone meanwhile, the app says how it went',
+      (tester) async {
+    final cloud = FakeHueCloud(bridgeId: '001788fffe123456');
+    final store = InMemoryCredentialStore();
+    Uri? page;
+    RemoteAccess access() => RemoteAccess(
+          store: store,
+          app: FakeHueCloud.app,
+          httpClient: cloud.client,
+          openBrowser: (uri) async {
+            page = uri;
+            return true;
+          },
+        );
+    await access().connect('001788fffe123456');
+    final bridge = await connectedBridge(tester, remote: access());
+    await pumpLumiFx(tester, bridge: bridge);
+    await tester.binding.handlePushRoute('lumifx://app/remote?code=good&state='
+        '${page!.queryParameters['state']}');
+    await tester.pumpAndSettle();
+    expect(find.byType(RemoteScreen), findsOneWidget);
+    expect(
+        find.text('Your lights also answer when you are out'), findsOneWidget);
+  });
+
   testWidgets('without the registration nothing speaks of it', (tester) async {
     final remote = RemoteAccess(
       store: InMemoryCredentialStore(),

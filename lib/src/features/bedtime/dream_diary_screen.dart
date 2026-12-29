@@ -7,6 +7,8 @@ import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/problems.dart';
 import '../../core/speech/voice_recordings.dart';
+import '../common/cover.dart';
+import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -51,6 +53,8 @@ class DreamDiaryScreen extends StatelessWidget {
           return ListView(
             padding: context.pageInsets(),
             children: [
+              const PageBanner(LightMotif.lanterns,
+                  [Color(0xFFC4AEFF), Color(0xFFFF9AC0), Color(0xFF7FC8FF)]),
               Text(l10n.dreamDiaryDescription,
                   style: theme.textTheme.bodyMedium),
               const SizedBox(height: 16),
@@ -260,7 +264,9 @@ class _DreamEditorScreenState extends State<DreamEditorScreen> {
     }
     final dream = _draft;
     _saved = true;
-    await AppScope.of(context).preferences.saveDream(dream);
+    final preferences = AppScope.of(context).preferences
+      ..earnSticker('dreamDiary', child: dream.child);
+    await preferences.saveDream(dream);
     if (mounted) {
       await showDream(context, dream);
     }
@@ -297,7 +303,6 @@ class _DreamEditorScreenState extends State<DreamEditorScreen> {
             decoration: InputDecoration(
               labelText: l10n.dreamWords,
               hintText: l10n.dreamWordsHint,
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 8),

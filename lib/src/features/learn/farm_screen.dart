@@ -8,10 +8,12 @@ import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/speech/speaker.dart';
 import '../common/app_text.dart';
+import '../common/cover.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
 import 'farm.dart';
+import 'farm_art.dart';
 
 enum _Mode { listen, guess }
 
@@ -45,17 +47,6 @@ class FarmScreen extends StatefulWidget {
         FarmAnimal.dog => l10n.farmSoundDog,
         FarmAnimal.horse => l10n.farmSoundHorse,
         FarmAnimal.rooster => l10n.farmSoundRooster,
-      };
-
-  static IconData iconOf(FarmAnimal animal) => switch (animal) {
-        FarmAnimal.cow => Icons.grass,
-        FarmAnimal.pig => Icons.savings_outlined,
-        FarmAnimal.duck => Icons.water,
-        FarmAnimal.frog => Icons.eco_outlined,
-        FarmAnimal.cat => Icons.pets,
-        FarmAnimal.dog => Icons.cruelty_free_outlined,
-        FarmAnimal.horse => Icons.bedroom_baby_outlined,
-        FarmAnimal.rooster => Icons.wb_sunny_outlined,
       };
 
   @override
@@ -121,6 +112,9 @@ class _FarmScreenState extends State<FarmScreen> {
       _right = true;
       _shown = animal;
     });
+    if (_quiz.score % 5 == 0) {
+      AppScope.of(context).preferences.earnSticker('farm');
+    }
     _say(l10n.colourWordsRight);
     await _show(animal);
     await Future<void>.delayed(const Duration(seconds: 3));
@@ -195,12 +189,15 @@ class _FarmScreenState extends State<FarmScreen> {
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            childAspectRatio: 1.3,
+            childAspectRatio: animals.length == 3 ? 0.86 : 1.12,
             children: [
               for (final animal in animals)
                 _AnimalTile(
                   label: _capitalised(FarmScreen.nameOf(l10n, animal)),
-                  icon: FarmScreen.iconOf(animal),
+                  animal: animal,
+                  cheering: _mode == _Mode.guess &&
+                      _right == true &&
+                      _shown == animal,
                   color: LightColor.fromHex(animal.color).toColor(),
                   selected: _shown == animal,
                   onTap: () => _tap(animal),
@@ -216,53 +213,26 @@ class _FarmScreenState extends State<FarmScreen> {
 class _AnimalTile extends StatelessWidget {
   const _AnimalTile({
     required this.label,
-    required this.icon,
+    required this.animal,
     required this.color,
     required this.selected,
+    required this.cheering,
     required this.onTap,
   });
 
   final String label;
-  final IconData icon;
+  final FarmAnimal animal;
   final Color color;
   final bool selected;
+  final bool cheering;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final onColor =
-        color.computeLuminance() > 0.5 ? Colors.black87 : Colors.white;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      excludeSemantics: true,
-      child: Material(
+  Widget build(BuildContext context) => FaceTile(
+        label: label,
         color: color,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(
-            color: selected
-                ? theme.colorScheme.onSurface
-                : theme.colorScheme.outlineVariant,
-            width: selected ? 4 : 1,
-          ),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: FitTile(
-            children: [
-              Icon(icon, size: 40, color: onColor),
-              const SizedBox(height: 6),
-              Text(label,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium?.copyWith(color: onColor)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+        selected: selected,
+        onTap: onTap,
+        painter: AnimalPainter(animal, happy: cheering),
+      );
 }
