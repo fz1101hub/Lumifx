@@ -1895,5 +1895,6 @@
   "homeMorning": "Bonjour",
   "homeAfternoon": "Bon après-midi",
   "homeEvening": "Bonsoir",
-  "homeNight": "Bonne nuit"
+  "homeNight": "Bonne nuit",
+  "adventNights": "{count, plural, =1{1 nuit avant Noël} other{{count} nuits avant Noël}}"
 }

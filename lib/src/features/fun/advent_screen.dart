@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../app_scope.dart';
+import '../../core/effects/engine/effect_player.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../common/app_text.dart';
-import '../common/look.dart';
 import '../common/layout.dart';
 import '../effects/playback_controller.dart';
+import '../effects/light_color_ui.dart';
 import '../effects/read_along.dart';
 import 'advent.dart';
+import 'advent_art.dart';
 
 /// The advent calendar: 24 doors in a jumbled order, each opening on its
 /// day in December to a surprise of light.
@@ -20,17 +22,6 @@ class AdventScreen extends StatelessWidget {
     7, 15, 2, 21, 11, 18, 4, 23, 9, 1, 14, 20, //
     6, 17, 12, 3, 24, 10, 19, 5, 13, 22, 8, 16,
   ];
-
-  static IconData iconOf(int day) => day == Advent.days
-      ? Icons.star
-      : switch (Advent.motifOf(day)) {
-          AdventMotif.snow => Icons.ac_unit,
-          AdventMotif.star => Icons.auto_awesome,
-          AdventMotif.bells => Icons.notifications_active_outlined,
-          AdventMotif.candy => Icons.cake_outlined,
-          AdventMotif.aurora => Icons.waves,
-          AdventMotif.fire => Icons.local_fire_department_outlined,
-        };
 
   Future<void> _open(BuildContext context, int day) async {
     final scope = AppScope.of(context);
@@ -46,6 +37,14 @@ class AdventScreen extends StatelessWidget {
     }
   }
 
+  /// How long until Christmas, in the weeks before it.
+  static String? _nights(AppLocalizations l10n, DateTime today) {
+    final nights = DateTime.utc(today.year, 12, 25)
+        .difference(DateTime.utc(today.year, today.month, today.day))
+        .inDays;
+    return nights >= 1 && nights <= 60 ? l10n.adventNights(nights) : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -54,6 +53,21 @@ class AdventScreen extends StatelessWidget {
     final today = scope.clock();
     final openUpTo = Advent.openUpTo(today);
     final year = today.month == 1 ? today.year - 1 : today.year;
+    final nights = _nights(l10n, today);
+    final still = MediaQuery.disableAnimationsOf(context);
+
+    void tap(int day) {
+      if (day <= openUpTo) {
+        _open(context, day);
+        return;
+      }
+      final date =
+          DateFormat.MMMMd(l10n.localeName).format(DateTime(year, 12, day));
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.adventWait(date))));
+    }
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.advent)),
       body: ListenableBuilder(
@@ -63,52 +77,122 @@ class AdventScreen extends StatelessWidget {
           final playingDay = playback.status == PlaybackStatus.idle
               ? null
               : Advent.dayOf(playback.effect);
-          final player = playback.player;
-          return ListView(
-            padding: context.pageInsets(),
-            children: [
-              Text(
-                openUpTo == 0 ? l10n.adventLocked : l10n.adventDescription,
-                style: theme.textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 16),
-              if (playingDay != null && player != null) ...[
-                StreamBuilder<List<LightFrame>>(
-                  stream: player.frames,
-                  builder: (context, _) => ReadAlongCaption(
-                    effect: playback.effect,
-                    lines: Advent.narration(playingDay, l10n),
-                    player: player,
+          final player = playingDay == null ? null : playback.player;
+          final sky = context.pageInsets(top: 8, bottom: 12);
+          Widget words(Widget child) => Padding(
+                // Beside the moon.
+                padding: sky + const EdgeInsets.only(right: 68),
+                child: child,
+              );
+          return LayoutBuilder(
+            builder: (context, page) {
+              final house = AdventHouse(
+                width: page.maxWidth,
+                height: page.maxHeight - 104,
+                wide: page.maxWidth >= Breakpoints.wide,
+              );
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: page.maxHeight),
+                  child: Stack(
+                    alignment: Alignment.bottomCenter,
+                    children: [
+                      Positioned.fill(
+                        child: ExcludeSemantics(
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              painter: AdventSkyPainter(
+                                // The words take its place.
+                                moon: player != null
+                                    ? null
+                                    : Offset(
+                                        page.maxWidth - sky.right - 24, 54),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: double.infinity,
+                            child: player == null
+                                ? words(Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      if (nights != null) ...[
+                                        Text(nights,
+                                            style:
+                                                theme.textTheme.headlineSmall),
+                                        const SizedBox(height: 4),
+                                      ],
+                                      Text(
+                                        openUpTo == 0
+                                            ? l10n.adventLocked
+                                            : l10n.adventDescription,
+                                        style: theme.textTheme.bodyMedium,
+                                      ),
+                                    ],
+                                  ))
+                                : Padding(
+                                    padding: sky,
+                                    child: StreamBuilder<List<LightFrame>>(
+                                      stream: player.frames,
+                                      builder: (context, _) => ReadAlongCaption(
+                                        effect: playback.effect,
+                                        lines:
+                                            Advent.narration(playingDay!, l10n),
+                                        player: player,
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                          SizedBox(
+                            width: house.width,
+                            height: house.height,
+                            child: Stack(
+                              children: [
+                                Positioned.fill(
+                                  child:
+                                      _LitHouse(house: house, player: player),
+                                ),
+                                for (final (i, day) in order.indexed)
+                                  Positioned.fromRect(
+                                    rect: house.window(i),
+                                    child: _Window(
+                                      day: day,
+                                      state: day > openUpTo
+                                          ? AdventWindow.shut
+                                          : scope.preferences
+                                                  .isAdventOpened(day, today)
+                                              ? AdventWindow.open
+                                              : AdventWindow.ready,
+                                      lit: playingDay == null
+                                          ? today.month == 12 &&
+                                              day == today.day
+                                          : day == playingDay,
+                                      onTap: () => tap(day),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: ExcludeSemantics(
+                            child: _Snowfall(still ? null : player),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 16),
-              ],
-              GridView.count(
-                crossAxisCount: context.isWide ? 6 : 4,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                children: [
-                  for (final day in order)
-                    _Door(
-                      day: day,
-                      opened: scope.preferences.isAdventOpened(day, today),
-                      openable: day <= openUpTo,
-                      onTap: () {
-                        if (day <= openUpTo) {
-                          _open(context, day);
-                        } else {
-                          final date = DateFormat.MMMMd(l10n.localeName)
-                              .format(DateTime(year, 12, day));
-                          ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(l10n.adventWait(date))));
-                        }
-                      },
-                    ),
-                ],
-              ),
-            ],
+              );
+            },
           );
         },
       ),
@@ -116,66 +200,92 @@ class AdventScreen extends StatelessWidget {
   }
 }
 
-class _Door extends StatelessWidget {
-  const _Door({
+/// The house, its lights in the colours of the room while a surprise plays.
+class _LitHouse extends StatelessWidget {
+  const _LitHouse({required this.house, required this.player});
+
+  static const _colours = [
+    Color(0xFFFF6B5C),
+    Color(0xFFFFD166),
+    Color(0xFF6BE08F),
+    Color(0xFF6FB6FF),
+  ];
+
+  final AdventHouse house;
+  final EffectPlayer? player;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: StreamBuilder<List<LightFrame>>(
+          stream: player?.frames,
+          builder: (context, _) {
+            final frames = player?.currentFrames ?? const <LightFrame>[];
+            return RepaintBoundary(
+              child: CustomPaint(
+                painter: AdventHousePainter(
+                  house,
+                  frames.isEmpty
+                      ? _colours
+                      : [
+                          for (final frame in frames)
+                            frame.color.toColor().withValues(
+                                alpha: 0.25 +
+                                    0.75 * frame.brightness.clamp(0.0, 1.0)),
+                        ],
+                ),
+              ),
+            );
+          },
+        ),
+      );
+}
+
+/// It snows while a surprise plays.
+class _Snowfall extends StatelessWidget {
+  const _Snowfall(this.player);
+
+  final EffectPlayer? player;
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<List<LightFrame>>(
+        stream: player?.frames,
+        builder: (context, _) => RepaintBoundary(
+          child: CustomPaint(
+            painter: SnowfallPainter(
+                (player?.position ?? Duration.zero).inMilliseconds / 1000),
+          ),
+        ),
+      );
+}
+
+class _Window extends StatelessWidget {
+  const _Window({
     required this.day,
-    required this.opened,
-    required this.openable,
+    required this.state,
+    required this.lit,
     required this.onTap,
   });
 
-  /// Of the doors still shut.
-  static const _wood = [
-    Color(0xFF7A2E36),
-    Color(0xFF2C5A48),
-    Color(0xFF8A6330),
-    Color(0xFF3B4A86),
-  ];
-
   final int day;
-  final bool opened;
-  final bool openable;
+  final AdventWindow state;
+  final bool lit;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final background = opened
-        ? scheme.tertiaryContainer
-        : openable
-            ? scheme.primaryContainer
-            : _wood[(day * 7) % _wood.length];
-    final foreground = opened
-        ? scheme.onTertiaryContainer
-        : openable
-            ? scheme.onPrimaryContainer
-            : Look.paper;
-    return Semantics(
-      button: true,
-      label: context.l10n.adventDay(day),
-      excludeSemantics: true,
-      child: Material(
-        color: background,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Center(
-            child: opened
-                ? Icon(AdventScreen.iconOf(day), color: foreground)
-                : FitTile(
-                    children: [
-                      Text('$day',
-                          style: theme.textTheme.titleLarge
-                              ?.copyWith(color: foreground)),
-                      if (!openable)
-                        Icon(Icons.lock_outline, size: 14, color: foreground),
-                    ],
-                  ),
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: context.l10n.adventDay(day),
+        onTap: onTap,
+        excludeSemantics: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: onTap,
+            child: CustomPaint(
+              painter: AdventWindowPainter(day, state, lit: lit),
+            ),
           ),
         ),
-      ),
-    );
-  }
+      );
 }

@@ -1895,5 +1895,6 @@
   "homeMorning": "Goedemorgen",
   "homeAfternoon": "Goedemiddag",
   "homeEvening": "Goedenavond",
-  "homeNight": "Goedenacht"
+  "homeNight": "Goedenacht",
+  "adventNights": "{count, plural, =1{Nog 1 nacht tot Kerstmis} other{Nog {count} nachten tot Kerstmis}}"
 }

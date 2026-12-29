@@ -8080,5 +8080,14 @@
   "homeNight": "Good night",
   "@homeNight": {
     "description": "Greeting on the home, from 22 to 5: a quiet room at night, not a goodbye"
+  },
+  "adventNights": "{count, plural, =1{1 night to Christmas} other{{count} nights to Christmas}}",
+  "@adventNights": {
+    "description": "Above the advent calendar: how long until Christmas Day.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

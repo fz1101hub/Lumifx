@@ -1895,5 +1895,6 @@
   "homeMorning": "おはようございます",
   "homeAfternoon": "こんにちは",
   "homeEvening": "こんばんは",
-  "homeNight": "おやすみなさい"
+  "homeNight": "おやすみなさい",
+  "adventNights": "{count, plural, other{クリスマスまであと{count}日}}"
 }
