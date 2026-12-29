@@ -2015,5 +2015,14 @@
   "earsWood4": "De bladeren vliegen weg, en de egel zwaait met zijn pootje. Naast hem kan een hertje zijn ogen bijna niet meer openhouden.",
   "earsWood4Ask": "Fluister zachtjes: welterusten.",
   "earsWood5": "Het hertje zucht en valt in slaap. Een voor een doen ook de vuurvliegjes hun lichtje uit.",
-  "earsWood5End": "Het hele bos slaapt. En nu ook jij: welterusten."
+  "earsWood5End": "Het hele bos slaapt. En nu ook jij: welterusten.",
+  "twoLanguages": "Verhalen in twee talen",
+  "twoLanguagesSubtitle": "Elke zin in je eigen taal, dan in een andere",
+  "twoLanguagesDescription": "Kies een tweede taal: de verteller zegt elke zin eerst in die van jou en dan in de andere, en de lampen laten hem opnieuw zien bij de nieuwe woorden. Op het scherm staan ze allebei.",
+  "twoLanguagesOff": "Eén taal",
+  "twoLanguagesNeedsVoice": "Voorlezen staat uit: je ziet alleen de woorden.",
+  "turnOn": "Aanzetten",
+  "twoLanguagesNoVoice": "Deze telefoon heeft nog geen stem voor {language}: download er een bij de instellingen voor tekst-naar-spraak.",
+  "twoLanguagesTry": "Hoor hoe het klinkt",
+  "twoLanguagesStories": "Kies een verhaal"
 }

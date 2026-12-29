@@ -141,6 +141,7 @@ enum AppScreen {
   starShop('star-shop'),
   stickers('stickers'),
   storyMaker('story-maker'),
+  twoLanguages('two-languages'),
   listeningStories('listening-stories'),
   lullabies('lullabies'),
   monsterSpray('monster-spray'),

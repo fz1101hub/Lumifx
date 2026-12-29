@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/effects/effect.dart';
 import '../../app_scope.dart';
 import '../common/app_text.dart';
+import '../home/feature_art.dart';
+import '../languages/two_languages_screen.dart';
 import '../listening/listening_story_screen.dart';
 import '../paths/path_story_screen.dart';
 import '../library/scene_editor.dart';
@@ -13,6 +15,7 @@ import '../tales/tale_maker_screen.dart';
 import '../common/cover.dart';
 import '../common/layout.dart';
 import '../common/light_art.dart';
+import '../common/look.dart';
 import 'player_route.dart';
 
 class EffectListScreen extends StatelessWidget {
@@ -154,81 +157,78 @@ class _EffectGrid extends StatelessWidget {
 bool _canCreate(EffectKind kind) =>
     kind == EffectKind.scene || kind == EffectKind.story;
 
-/// Above the stories: the ways to the choose-your-path stories and to
-/// the story maker. Above the light shows: the concert.
+/// Above the stories: the other ways a story can be told. Above the light
+/// shows: the concert.
 Widget? _header(EffectKind kind) => switch (kind) {
-      EffectKind.story => const Column(children: [
-          _ListeningStoriesCard(),
-          _PathStoriesCard(),
-          _StoryMakerCard(),
-        ]),
+      EffectKind.story => const _OtherStories(),
       EffectKind.show => const ShowsHeader(),
       _ => null,
     };
 
-class _ListeningStoriesCard extends StatelessWidget {
-  const _ListeningStoriesCard();
+/// Stories that listen, that ask which way to go, in two languages, made up
+/// on the spot: a row of pictures, so that the stories themselves are not
+/// far below.
+class _OtherStories extends StatelessWidget {
+  const _OtherStories();
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return Card(
-      child: ListTile(
-        minVerticalPadding: 16,
-        leading: LampIcon(Icons.hearing, color: theme.colorScheme.tertiary),
-        title: Text(l10n.listeningStories),
-        subtitle: Text(l10n.listeningStoriesSubtitle),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-              builder: (_) => const ListeningStoriesScreen()),
-        ),
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.6);
+    final titles = Theme.of(context).textTheme.titleSmall;
+    final ways = <(String, FeatureArt, Widget Function())>[
+      (
+        l10n.listeningStories,
+        featureArt['listeningStories']!,
+        ListeningStoriesScreen.new,
       ),
-    );
-  }
-}
-
-class _PathStoriesCard extends StatelessWidget {
-  const _PathStoriesCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return Card(
-      child: ListTile(
-        minVerticalPadding: 16,
-        leading: LampIcon(Icons.alt_route, color: theme.colorScheme.tertiary),
-        title: Text(l10n.pathStories),
-        subtitle: Text(l10n.pathStoriesSubtitle),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const PathStoriesScreen()),
+      (
+        l10n.pathStories,
+        (
+          motif: LightMotif.forest,
+          lights: const [
+            Color(0xFF7BE0A0),
+            Color(0xFFFFD27A),
+            Color(0xFF8FA8FF),
+          ],
         ),
+        PathStoriesScreen.new,
       ),
-    );
-  }
-}
-
-class _StoryMakerCard extends StatelessWidget {
-  const _StoryMakerCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return Card(
-      child: ListTile(
-        minVerticalPadding: 16,
-        leading: LampIcon(Icons.auto_stories_outlined,
-            color: theme.colorScheme.tertiary),
-        title: Text(l10n.storyMaker),
-        subtitle: Text(l10n.storyMakerSubtitle),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const TaleMakerScreen()),
-        ),
+      (
+        l10n.twoLanguages,
+        featureArt['twoLanguages']!,
+        TwoLanguagesScreen.new,
+      ),
+      (l10n.storyMaker, featureArt['storyMaker']!, TaleMakerScreen.new),
+    ];
+    return SizedBox(
+      height: scaler.scale(124),
+      child: ListView.separated(
+        clipBehavior: Clip.none,
+        scrollDirection: Axis.horizontal,
+        itemCount: ways.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (context, index) {
+          final (title, (:motif, :lights), page) = ways[index];
+          return SizedBox(
+            width: scaler.scale(136),
+            child: PictureTile(
+              picture: CustomPaint(
+                isComplex: true,
+                painter: LightArtPainter(motif: motif, lights: lights, seed: 3),
+                child: const SizedBox.expand(),
+              ),
+              onTap: () => Navigator.of(context)
+                  .push(MaterialPageRoute<void>(builder: (_) => page())),
+              child: Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: titles?.copyWith(color: Look.paper),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

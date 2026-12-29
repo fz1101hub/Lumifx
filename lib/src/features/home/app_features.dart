@@ -49,6 +49,7 @@ import '../learn/counting_screen.dart';
 import '../learn/farm_screen.dart';
 import '../learn/morse_screen.dart';
 import '../library/family_voices_screen.dart';
+import '../languages/two_languages_screen.dart';
 import '../links/links_screen.dart';
 import '../listening/listening_story_screen.dart';
 import '../links/nfc_stickers_screen.dart';
@@ -168,6 +169,13 @@ final List<AppFeature> appFeatures = [
       (l) => l.listeningStories,
       (l) => l.listeningStoriesSubtitle,
       () => const ListeningStoriesScreen()),
+  AppFeature(
+      'twoLanguages',
+      FeatureGroup.family,
+      Icons.translate,
+      (l) => l.twoLanguages,
+      (l) => l.twoLanguagesSubtitle,
+      () => const TwoLanguagesScreen()),
   AppFeature(
       'storyMaker',
       FeatureGroup.family,

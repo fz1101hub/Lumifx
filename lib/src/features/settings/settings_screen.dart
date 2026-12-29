@@ -12,6 +12,7 @@ import '../bridge/forget_bridge_dialog.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../entertainment/entertainment_areas_screen.dart';
+import '../languages/two_languages_screen.dart';
 import '../library/family_voices_screen.dart';
 import '../library/preferences_controller.dart';
 import '../library/sharing.dart';
@@ -110,6 +111,7 @@ class SettingsScreen extends StatelessWidget {
               const Divider(height: 32),
               _Header(l10n.readAloud),
               const _VoiceTile(),
+              const SecondLanguageTile(),
               if (AppScope.of(context).voices != null)
                 ListTile(
                   leading: const Icon(Icons.mic_none),

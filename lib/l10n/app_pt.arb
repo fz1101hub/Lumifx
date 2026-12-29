@@ -2015,5 +2015,14 @@
   "earsWood4": "As folhas saem voando, e o ouriço acena com a patinha. Ao lado dele, um filhote de veado mal consegue ficar de olhos abertos.",
   "earsWood4Ask": "Sussurre baixinho para ele: boa noite.",
   "earsWood5": "O filhote suspira e adormece. Um a um, os vaga-lumes também apagam a sua luzinha.",
-  "earsWood5End": "O bosque inteiro dorme. E agora, boa noite para você também."
+  "earsWood5End": "O bosque inteiro dorme. E agora, boa noite para você também.",
+  "twoLanguages": "Histórias em duas línguas",
+  "twoLanguagesSubtitle": "Cada frase na sua língua, depois em outra",
+  "twoLanguagesDescription": "Escolha uma segunda língua: o narrador diz cada frase na sua e depois na outra, e as luzes a mostram de novo enquanto as palavras novas são ditas. As duas aparecem na tela.",
+  "twoLanguagesOff": "Só uma língua",
+  "twoLanguagesNeedsVoice": "A leitura em voz alta está desligada: você só verá as palavras.",
+  "turnOn": "Ligar",
+  "twoLanguagesNoVoice": "Este telefone ainda não tem voz para esta língua ({language}): baixe uma nas configurações de conversão de texto em voz.",
+  "twoLanguagesTry": "Ouça como fica",
+  "twoLanguagesStories": "Escolha uma história"
 }

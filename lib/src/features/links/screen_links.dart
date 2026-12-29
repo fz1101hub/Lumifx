@@ -31,6 +31,7 @@ import '../music/sing_colour_screen.dart';
 import '../learn/colour_words_screen.dart';
 import '../learn/counting_screen.dart';
 import '../learn/morse_screen.dart';
+import '../languages/two_languages_screen.dart';
 import '../listening/listening_story_screen.dart';
 import '../music_box/light_piano_screen.dart';
 import '../music_box/music_box_screen.dart';
@@ -49,6 +50,7 @@ Widget screenOf(AppScreen screen) => switch (screen) {
       AppScreen.starShop => const StarShopScreen(),
       AppScreen.stickers => const StickerAlbumScreen(),
       AppScreen.storyMaker => const TaleMakerScreen(),
+      AppScreen.twoLanguages => const TwoLanguagesScreen(),
       AppScreen.listeningStories => const ListeningStoriesScreen(),
       AppScreen.lullabies => const MusicBoxScreen(festive: false),
       AppScreen.monsterSpray => const MonsterSprayScreen(),

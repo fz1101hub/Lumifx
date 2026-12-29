@@ -2015,5 +2015,14 @@
   "earsWood4": "Die Blätter fliegen davon, und der Igel winkt mit seiner kleinen Pfote. Neben ihm fallen einem Rehkitz schon die Augen zu.",
   "earsWood4Ask": "Flüstere ihm leise zu: gute Nacht.",
   "earsWood5": "Das Rehkitz seufzt und schläft ein. Eins nach dem anderen machen auch die Glühwürmchen ihr Lichtlein aus.",
-  "earsWood5End": "Der ganze Wald schläft. Und jetzt auch dir eine gute Nacht."
+  "earsWood5End": "Der ganze Wald schläft. Und jetzt auch dir eine gute Nacht.",
+  "twoLanguages": "Geschichten in zwei Sprachen",
+  "twoLanguagesSubtitle": "Jeder Satz in deiner Sprache, dann in einer anderen",
+  "twoLanguagesDescription": "Wähle eine zweite Sprache: Die Erzählstimme sagt jeden Satz erst in deiner und dann in der anderen, und die Lampen zeigen ihn noch einmal zu den neuen Wörtern. Auf dem Bildschirm stehen beide.",
+  "twoLanguagesOff": "Nur eine Sprache",
+  "twoLanguagesNeedsVoice": "Das Vorlesen ist aus: Du siehst nur die Wörter.",
+  "turnOn": "Einschalten",
+  "twoLanguagesNoVoice": "Dieses Telefon hat noch keine Stimme für {language}: Lade sie in den Einstellungen für die Sprachausgabe.",
+  "twoLanguagesTry": "Hör mal, wie es klingt",
+  "twoLanguagesStories": "Wähle eine Geschichte"
 }

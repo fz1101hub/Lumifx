@@ -18,6 +18,7 @@ import '../common/layout.dart';
 import '../common/light_art.dart';
 import '../common/look.dart';
 import '../entertainment/entertainment_area_editor.dart';
+import '../languages/two_languages_screen.dart';
 import '../library/scene_editor.dart';
 import '../library/sharing.dart';
 import '../library/story_editor.dart';
@@ -755,6 +756,10 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
                 value: preferences.readAloud,
                 onChanged: preferences.setReadAloud,
               ),
+            if (narration.isNotEmpty &&
+                narrationLeads(effect) &&
+                storyNarration.containsKey(effect.id))
+              const SecondLanguageTile(contentPadding: EdgeInsets.zero),
             if (AppScope.of(context).voices case final voices?)
               if (VoiceRecordingScreen.linesOf(
                       effect, l10n, AppScope.of(context).library)

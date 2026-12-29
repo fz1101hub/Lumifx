@@ -21,6 +21,7 @@ import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
 import '../effects/read_along.dart';
 import '../home/feature_art.dart';
+import '../languages/two_languages.dart';
 import 'listening_story.dart';
 import 'room_ears.dart';
 
@@ -495,6 +496,14 @@ class _ListeningStoryScreenState extends State<ListeningStoryScreen>
     final lines = ListeningStory.narrationOf(part, l10n)
         .where((line) => line.$2.isNotEmpty)
         .toList();
+    final scope = AppScope.of(context);
+    final others = TwoLanguages.of(
+      effect,
+      lines,
+      TwoLanguages.chosen(
+          scope.preferences, Localizations.localeOf(context).languageCode),
+      scope.library,
+    );
     final still = MediaQuery.disableAnimationsOf(context);
     return LayoutBuilder(
       builder: (context, room) => ListView(
@@ -552,12 +561,24 @@ class _ListeningStoryScreenState extends State<ListeningStoryScreen>
               final index = _asking
                   ? lines.length - 1
                   : narrationIndexAt(effect, lines, player.position);
+              final other =
+                  index == null ? null : others.elementAtOrNull(index);
               return Semantics(
                 liveRegion: true,
-                child: Text(
-                  index == null ? '' : lines[index].$2,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge?.copyWith(height: 1.35),
+                child: Column(
+                  children: [
+                    Text(
+                      index == null ? '' : lines[index].$2,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleLarge?.copyWith(height: 1.35),
+                    ),
+                    if (other != null) ...[
+                      const SizedBox(height: 8),
+                      SecondLanguageText(other,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleMedium),
+                    ],
+                  ],
                 ),
               );
             },

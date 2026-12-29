@@ -2015,5 +2015,14 @@
   "earsWood4": "Le foglie volano via, e il riccio ti saluta con la zampina. Accanto a lui, un cerbiatto non riesce più a tenere gli occhi aperti.",
   "earsWood4Ask": "Sussurragli piano: buonanotte.",
   "earsWood5": "Il cerbiatto sospira e si addormenta. Una a una, anche le lucciole spengono la loro lucina.",
-  "earsWood5End": "Tutto il bosco dorme. E adesso, buonanotte anche a te."
+  "earsWood5End": "Tutto il bosco dorme. E adesso, buonanotte anche a te.",
+  "twoLanguages": "Storie in due lingue",
+  "twoLanguagesSubtitle": "Ogni frase nella tua lingua, poi in un'altra",
+  "twoLanguagesDescription": "Scegli una seconda lingua: il narratore dice ogni frase nella tua e poi nell'altra, e le lampade la mostrano di nuovo mentre arrivano le parole nuove. Sullo schermo leggi entrambe.",
+  "twoLanguagesOff": "Una lingua sola",
+  "twoLanguagesNeedsVoice": "La lettura ad alta voce è spenta: vedrai solo le parole.",
+  "turnOn": "Attiva",
+  "twoLanguagesNoVoice": "Questo telefono non ha ancora una voce per questa lingua ({language}): scaricala dalle impostazioni della sintesi vocale.",
+  "twoLanguagesTry": "Senti come suona",
+  "twoLanguagesStories": "Scegli una storia"
 }

@@ -165,6 +165,16 @@ class PreferencesController extends ChangeNotifier {
   /// The phone reads a story's words aloud as they appear.
   bool get readAloud => _readAloud;
 
+  /// The language stories are told in after the app's own, sentence by
+  /// sentence (`en`); null for none.
+  String? get secondLanguage => _secondLanguage;
+  String? _secondLanguage;
+
+  Future<void> setSecondLanguage(String? value) {
+    _secondLanguage = value;
+    return _changed();
+  }
+
   Future<void> setReadAloud(bool value) {
     _readAloud = value;
     return _changed();
@@ -1259,6 +1269,8 @@ class PreferencesController extends ChangeNotifier {
     };
     _readAlong = _flag(json['readAlong'], or: true);
     _readAloud = json['readAloud'] == true;
+    final second = json['secondLanguage'];
+    _secondLanguage = second is String ? second : null;
     _weatherPlace = WeatherPlace.fromJson(json['weatherPlace']);
     _adventOpened = _strings(json['adventOpened']).take(60).toList();
     _homePinned = _featureIds(json['homePinned']).take(maxPinned).toList();
@@ -1853,6 +1865,7 @@ class PreferencesController extends ChangeNotifier {
         'soundDelay': _soundDelay.inMilliseconds,
         'readAlong': _readAlong,
         'readAloud': _readAloud,
+        'secondLanguage': _secondLanguage,
         'weatherPlace': _weatherPlace?.toJson(),
         'simonBest': _simonBest,
         'pianoEchoBest': _pianoEchoBest,

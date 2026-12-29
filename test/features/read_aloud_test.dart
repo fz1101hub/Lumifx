@@ -355,6 +355,57 @@ void main() {
       expect(speaker.said, hasLength(said));
     });
 
+    test('in two languages, the light comes again with its word', () async {
+      await preferences.setSecondLanguage('en');
+      speaker.prompt = false;
+      final story = effectById('haunted_manor')!;
+      final italian = lookupAppLocalizations(const Locale('it'));
+      final english = lookupAppLocalizations(const Locale('en'));
+      await playback.switchEffect(story);
+      await playback.start();
+      await _wait();
+      final player = playback.player!;
+      expect(speaker.said.last, (italian.narrationHauntedManor1, 'it-IT'));
+      speaker.starts!();
+      speaker.ends!();
+      expect(speaker.said.last, (english.narrationHauntedManor1, 'en-US'));
+      // Nothing of its own to show again: only the opening background.
+      speaker.starts!();
+      expect(player.over, isNull);
+      // The next line waits for the second language too.
+      player.advance(const Duration(milliseconds: 4700));
+      await _wait();
+      player.advance(const Duration(seconds: 3));
+      await _wait();
+      expect(player.position, lessThan(const Duration(seconds: 5)));
+      expect(speaker.said, hasLength(2));
+      speaker.ends!();
+      await _wait(100);
+      expect(speaker.said.last.$2, 'it-IT');
+      speaker.starts!();
+      speaker.ends!();
+      expect(speaker.said.last.$2, 'en-US');
+      expect(player.over, isNull);
+      speaker.starts!();
+      expect(player.over, isNotNull, reason: 'the lights of the second line');
+      expect(player.over!.id, contains('echo:haunted_manor:5'));
+
+      // A second voice that never comes is not waited for for ever.
+      final waits = Stopwatch()..start();
+      speaker.ends!();
+      player.advance(const Duration(seconds: 5));
+      await _wait(100);
+      speaker.starts!();
+      speaker.ends!();
+      expect(speaker.said.last.$2, 'en-US');
+      while (player.position < const Duration(seconds: 12) &&
+          waits.elapsed < const Duration(seconds: 6)) {
+        await _wait(100);
+        player.advance(const Duration(milliseconds: 300));
+      }
+      expect(player.position, greaterThan(const Duration(seconds: 11)));
+    });
+
     test('paused in the middle of a line, it does not stay stuck', () async {
       await playback.start();
       await _wait();

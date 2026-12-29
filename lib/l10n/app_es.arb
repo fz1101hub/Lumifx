@@ -2015,5 +2015,14 @@
   "earsWood4": "Las hojas salen volando y el erizo te saluda con la patita. A su lado, a un cervatillo se le cierran los ojos.",
   "earsWood4Ask": "Susúrrale bajito: buenas noches.",
   "earsWood5": "El cervatillo suspira y se duerme. Una a una, también las luciérnagas apagan su lucecita.",
-  "earsWood5End": "Todo el bosque duerme. Y ahora, buenas noches a ti también."
+  "earsWood5End": "Todo el bosque duerme. Y ahora, buenas noches a ti también.",
+  "twoLanguages": "Cuentos en dos idiomas",
+  "twoLanguagesSubtitle": "Cada frase en tu idioma y luego en otro",
+  "twoLanguagesDescription": "Elige un segundo idioma: el narrador dice cada frase en el tuyo y luego en el otro, y las lámparas la muestran de nuevo con las palabras nuevas. En la pantalla lees las dos.",
+  "twoLanguagesOff": "Un solo idioma",
+  "twoLanguagesNeedsVoice": "La lectura en voz alta está apagada: solo verás las palabras.",
+  "turnOn": "Activar",
+  "twoLanguagesNoVoice": "Este teléfono aún no tiene voz para este idioma ({language}): descárgala en los ajustes de síntesis de voz.",
+  "twoLanguagesTry": "Escucha cómo suena",
+  "twoLanguagesStories": "Elige un cuento"
 }

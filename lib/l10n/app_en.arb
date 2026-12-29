@@ -8621,5 +8621,46 @@
   "earsWood5End": "The whole wood is asleep. And now, good night to you too.",
   "@earsWood5End": {
     "description": "Story, the end"
+  },
+  "twoLanguages": "Stories in two languages",
+  "@twoLanguages": {
+    "description": "Stories told in two languages"
+  },
+  "twoLanguagesSubtitle": "Each sentence in your language, then in another",
+  "@twoLanguagesSubtitle": {
+    "description": "Under the title in lists"
+  },
+  "twoLanguagesDescription": "Choose a second language: the storyteller says each sentence in yours, then in the other, and the lamps show it again as the new words are said. Both are written on the screen too.",
+  "@twoLanguagesDescription": {
+    "description": "On the page where the second language is chosen"
+  },
+  "twoLanguagesOff": "Only one language",
+  "@twoLanguagesOff": {
+    "description": "Choice: no second language"
+  },
+  "twoLanguagesNeedsVoice": "Stories are not read aloud: you will only see the words.",
+  "@twoLanguagesNeedsVoice": {
+    "description": "A second language is chosen but stories are not read aloud"
+  },
+  "turnOn": "Turn on",
+  "@turnOn": {
+    "description": "Button: turn on what the text beside it says is off"
+  },
+  "twoLanguagesNoVoice": "This phone has no voice for {language} yet: download one in its text-to-speech settings.",
+  "@twoLanguagesNoVoice": {
+    "description": "The phone has no voice for the second language",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "twoLanguagesTry": "Hear how it sounds",
+  "@twoLanguagesTry": {
+    "description": "Button: hear a line in both languages"
+  },
+  "twoLanguagesStories": "Choose a story",
+  "@twoLanguagesStories": {
+    "description": "Button: go to the stories"
   }
 }

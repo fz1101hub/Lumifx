@@ -2015,5 +2015,14 @@
   "earsWood4": "Les feuilles s'envolent, et le hérisson te salue de sa petite patte. À côté de lui, un faon a les yeux qui se ferment.",
   "earsWood4Ask": "Chuchote-lui tout doucement : bonne nuit.",
   "earsWood5": "Le faon soupire et s'endort. Une à une, les lucioles aussi éteignent leur petite lumière.",
-  "earsWood5End": "Toute la forêt dort. Et maintenant, bonne nuit à toi aussi."
+  "earsWood5End": "Toute la forêt dort. Et maintenant, bonne nuit à toi aussi.",
+  "twoLanguages": "Histoires en deux langues",
+  "twoLanguagesSubtitle": "Chaque phrase dans ta langue, puis dans une autre",
+  "twoLanguagesDescription": "Choisis une deuxième langue : le conteur dit chaque phrase dans la tienne, puis dans l'autre, et les lampes la montrent à nouveau pendant les nouveaux mots. Les deux s'affichent aussi à l'écran.",
+  "twoLanguagesOff": "Une seule langue",
+  "twoLanguagesNeedsVoice": "La lecture à voix haute est désactivée : tu ne verras que les mots.",
+  "turnOn": "Activer",
+  "twoLanguagesNoVoice": "Ce téléphone n'a pas encore de voix pour cette langue ({language}) : télécharge-la dans les réglages de synthèse vocale.",
+  "twoLanguagesTry": "Écoute ce que ça donne",
+  "twoLanguagesStories": "Choisis une histoire"
 }

@@ -13,13 +13,20 @@ import '../common/layout.dart';
 /// basic voices, says where to download a better one; the list is looked
 /// up again on coming back.
 class VoiceScreen extends StatefulWidget {
-  const VoiceScreen({super.key});
+  const VoiceScreen({this.language, super.key});
+
+  /// Another language than the app's (`en`): the second one of the
+  /// stories.
+  final String? language;
 
   @override
   State<VoiceScreen> createState() => _VoiceScreenState();
 }
 
 class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
+  String get _code =>
+      widget.language ?? Localizations.localeOf(context).languageCode;
+
   List<SpeechVoice>? _voices;
   String? _language;
   late Speaker _speaker;
@@ -34,9 +41,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _speaker = AppScope.of(context).speaker;
-    final language = speechLanguage(
-      Localizations.localeOf(context).languageCode,
-    );
+    final language = speechLanguage(_code);
     if (language != _language) {
       _language = language;
       unawaited(_load());
@@ -67,7 +72,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
 
   Future<void> _choose(SpeechVoice? voice) async {
     final scope = AppScope.of(context);
-    final sample = context.l10n.storytellerVoiceSample;
+    final sample = lookupAppLocalizations(Locale(_code)).storytellerVoiceSample;
     final language = _language!;
     await scope.preferences.setSpeechVoice(language, voice?.id);
     await scope.speaker.stop();
