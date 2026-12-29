@@ -16,6 +16,10 @@ class _Phone extends UniversalBlePlatform {
   bool bonded = false;
   bool discoverable = true;
   UniversalBleErrorCode? failure;
+
+  /// The phone's own number for it.
+  int? native;
+  AndroidScanMode? mode;
   final calls = <String>[];
   ScanFilter? filter;
 
@@ -52,6 +56,7 @@ class _Phone extends UniversalBlePlatform {
       {ScanFilter? scanFilter, PlatformConfig? platformConfig}) async {
     calls.add('scan');
     filter = scanFilter;
+    mode = platformConfig?.android?.scanMode;
     for (final name in ['', '', 'Hue color lamp', 'Hue color lamp']) {
       updateScanResult(BleDevice(deviceId: _id.toUpperCase(), name: name));
     }
@@ -86,6 +91,10 @@ class _Phone extends UniversalBlePlatform {
         BleService(HueBle.power.service.toUpperCase(), [
           BleCharacteristic(HueBle.power.id.toUpperCase(), const [], const []),
         ]),
+        // Not where it is looked for: some firmware may have it so.
+        BleService('1234', [
+          BleCharacteristic(HueBle.number.id, const [], const []),
+        ]),
       ];
 
   @override
@@ -110,8 +119,10 @@ class _Phone extends UniversalBlePlatform {
       String deviceId, String service, String characteristic,
       {Duration? timeout}) async {
     if (failure case final failure?) {
-      throw UniversalBleException(code: failure, message: deviceId);
+      throw UniversalBleException(
+          code: failure, message: deviceId, details: '${native ?? deviceId}');
     }
+    calls.add('read $service');
     return Uint8List.fromList([1]);
   }
 
@@ -132,8 +143,9 @@ class _Phone extends UniversalBlePlatform {
 
 void main() {
   late _Phone phone;
-  const radio = PhoneBleRadio();
+  late PhoneBleRadio radio;
   setUp(() {
+    radio = PhoneBleRadio();
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     UniversalBle.setInstance(phone = _Phone());
   });
@@ -165,7 +177,7 @@ void main() {
     const channel = MethodChannel('com.lumifx/nearby');
     messenger.setMockMethodCallHandler(channel, (call) async {
       asked.add(call.method);
-      return call.method == 'isBlind' ? off : null;
+      return call.method == 'openApp' ? null : off;
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
     final hue = HueBluetooth(radio);
@@ -176,7 +188,19 @@ void main() {
     phone.allowed = false;
     expect(await hue.state(), BleState.refused);
     await hue.openSettings(BleState.refused);
-    expect(asked, ['isBlind', 'openLocation', 'isBlind', 'openApp']);
+    // One that wants to be let know the location says so.
+    off = true;
+    expect(await hue.state(), BleState.unlocated);
+    await hue.openSettings(BleState.unlocated);
+    expect(asked, [
+      'isBlind',
+      'openLocation',
+      'isBlind',
+      'wantsLocation',
+      'openApp',
+      'wantsLocation',
+      'openApp',
+    ]);
     // An iPhone does without.
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     expect(await radio.isBlind(), isFalse);
@@ -192,6 +216,7 @@ void main() {
     ]);
     expect(phone.filter!.withServices, [HueBle.calling]);
     expect(phone.calls, ['scan', 'stop']);
+    expect(phone.mode, AndroidScanMode.lowLatency);
   });
 
   test('a search given up stops the phone searching', () async {
@@ -204,12 +229,18 @@ void main() {
     await radio.connect(_id, timeout: wait);
     await radio.pair(_id);
     expect(phone.bonded, isTrue);
-    expect(await radio.values(_id), {HueBle.power.id});
+    expect(await radio.values(_id), {HueBle.power.id, HueBle.number.id});
     expect(await radio.read(_id, HueBle.power), [1]);
+    expect(await radio.read(_id, HueBle.number), [1]);
     await radio.hurry(_id, on: true);
     await radio.write(_id, HueBle.power, const [0]);
-    expect(
-        phone.calls, ['connect', 'highPerformance', 'write withResponse [0]']);
+    expect(phone.calls, [
+      'connect',
+      'read ${HueBle.power.service}',
+      'read 00001234-0000-1000-8000-00805f9b34fb',
+      'highPerformance',
+      'write withResponse [0]',
+    ]);
     final lost = radio.lost(_id).first;
     phone.updateConnection(_id.toUpperCase(), false);
     await lost.timeout(wait);
@@ -233,6 +264,14 @@ void main() {
     final refused = await trouble(() => radio.read(_id, HueBle.power));
     expect(refused, isA<BleRefused>());
     expect(refused.code, 'insufficientEncryption');
+    // Android's own number for a lamp that has forgotten the phone.
+    phone
+      ..failure = UniversalBleErrorCode.readFailed
+      ..native = 137;
+    final forgotten = await trouble(() => radio.read(_id, HueBle.power));
+    expect(forgotten, isA<BleRefused>());
+    expect(forgotten.code, 'readFailed 137');
+    phone.native = null;
     phone.failure = UniversalBleErrorCode.deviceDisconnected;
     final away = await trouble(() => radio.read(_id, HueBle.power));
     expect(away, isA<BleAway>());

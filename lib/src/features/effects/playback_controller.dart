@@ -61,6 +61,10 @@ enum PlaybackNoticeKind {
   /// None of the lamps of other makers answers.
   lampsSilent,
 
+  /// Nor could they: the phone's Bluetooth cannot be used;
+  /// [PlaybackNotice.error] is a [BluetoothClosed].
+  bluetoothClosed,
+
   /// Starting failed; [PlaybackNotice.error] says why.
   startFailed,
   microphoneDenied,
@@ -1335,9 +1339,12 @@ class PlaybackController extends ChangeNotifier {
           return await _cleanUpCancelled(null);
         }
         if (met == 0) {
+          final closed = others.bluetoothClosed;
           others.letGo();
-          return _abortStart(
-              const PlaybackNotice(PlaybackNoticeKind.lampsSilent));
+          return _abortStart(closed == null
+              ? const PlaybackNotice(PlaybackNoticeKind.lampsSilent)
+              : PlaybackNotice(PlaybackNoticeKind.bluetoothClosed,
+                  error: BluetoothClosed(closed)));
         }
         output = others;
         lightIds = others.slots;

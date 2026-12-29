@@ -139,6 +139,10 @@ class _LampsScreenState extends State<LampsScreen> {
     setState(() {});
     try {
       await work();
+    } on BluetoothClosed catch (error) {
+      if (mounted) {
+        _say(describeBluetooth(context.l10n, error.state));
+      }
     } on Object catch (error, stack) {
       noteProblem('Lamps, ${lamp.brand.label}', error, stack);
       if (mounted) {
@@ -300,13 +304,7 @@ class _LampsScreenState extends State<LampsScreen> {
         if (!_askedNearby)
           _Note(l10n.hueBluetoothAbout)
         else if (!ready || _nearby.isEmpty)
-          _Note(switch (state) {
-            BleState.ready => l10n.hueBluetoothNone,
-            BleState.off => l10n.hueBluetoothOff,
-            BleState.refused => l10n.hueBluetoothRefused,
-            BleState.blind => l10n.hueBluetoothBlind,
-            BleState.missing => l10n.hueBluetoothMissing,
-          }),
+          _Note(describeBluetooth(l10n, state)),
         if (!ready && state != BleState.missing || !_askedNearby)
           Padding(
             padding: const EdgeInsets.only(top: 12),
@@ -319,8 +317,7 @@ class _LampsScreenState extends State<LampsScreen> {
                   icon: const Icon(Icons.bluetooth_searching),
                   label: Text(l10n.hueBluetoothSearch),
                 ),
-                if (_askedNearby &&
-                    (state == BleState.refused || state == BleState.blind))
+                if (_askedNearby && state != BleState.off)
                   OutlinedButton(
                     onPressed: () => unawaited(_lamps.openSettings(state)),
                     child: Text(l10n.phoneSettings),
@@ -503,7 +500,7 @@ class _HoldDialogState extends State<_HoldDialog> {
   Future<void> _try() async {
     Lamp? added;
     try {
-      added = await widget.lamps.add(widget.lamp);
+      added = await widget.lamps.add(widget.lamp, cancelled: () => !mounted);
     } on LampRefused {
       // Not held yet.
     } on LampSilent {
@@ -578,6 +575,9 @@ class _JoinDialogState extends State<_JoinDialog> {
   List<String>? _wrong;
   var _begun = false;
 
+  /// Closed, by the user or by itself.
+  var _over = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -592,13 +592,15 @@ class _JoinDialogState extends State<_JoinDialog> {
     final name = widget.lamp.name;
     List<String> wrong;
     try {
-      final added = await widget.lamps.add(widget.lamp);
-      if (mounted) {
+      final added = await widget.lamps.add(widget.lamp, cancelled: () => _over);
+      if (mounted && !_over) {
         Navigator.of(context).pop(added);
       }
       return;
     } on LampRefused {
       wrong = [l10n.hueBluetoothFailed, l10n.hueBluetoothForget];
+    } on BluetoothClosed catch (error) {
+      wrong = [describeBluetooth(l10n, error.state)];
     } on NotALamp {
       wrong = [l10n.hueBluetoothPlug(name)];
     } on Object catch (error, stack) {
@@ -616,38 +618,41 @@ class _JoinDialogState extends State<_JoinDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final wrong = _wrong;
-    return AlertDialog(
-      title: Text(l10n.otherLampsConnect(widget.lamp.name)),
-      scrollable: true,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (wrong == null) ...[
-            Text(l10n.hueBluetoothJoining),
-            const SizedBox(height: 20),
-            const LinearProgressIndicator(),
-          ] else
-            for (final (i, line) in wrong.indexed) ...[
-              if (i > 0) const SizedBox(height: 12),
-              Text(line),
-            ],
+    return PopScope(
+      onPopInvokedWithResult: (popped, _) => _over = _over || popped,
+      child: AlertDialog(
+        title: Text(l10n.otherLampsConnect(widget.lamp.name)),
+        scrollable: true,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (wrong == null) ...[
+              Text(l10n.hueBluetoothJoining),
+              const SizedBox(height: 20),
+              const LinearProgressIndicator(),
+            ] else
+              for (final (i, line) in wrong.indexed) ...[
+                if (i > 0) const SizedBox(height: 12),
+                Text(line),
+              ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.cancel),
+          ),
+          if (wrong != null)
+            FilledButton(
+              onPressed: () {
+                setState(() => _wrong = null);
+                unawaited(_join());
+              },
+              child: Text(l10n.retry),
+            ),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        if (wrong != null)
-          FilledButton(
-            onPressed: () {
-              setState(() => _wrong = null);
-              unawaited(_join());
-            },
-            child: Text(l10n.retry),
-          ),
-      ],
     );
   }
 }

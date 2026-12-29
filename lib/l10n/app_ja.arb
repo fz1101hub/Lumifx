@@ -2091,8 +2091,8 @@
   "hueBluetoothSearch": "Hueライトを探す",
   "hueBluetoothSearching": "近くのHueライトを探しています…",
   "hueBluetoothNone": "近くに新しいHueライトが見つかりません。電源が入っていて、Bluetooth対応である必要があります。Hueアプリがライトを使っていることがあるので、閉じてください。",
-  "hueBluetoothOff": "Bluetoothがオフです。オンにして、もう一度探してください。",
-  "hueBluetoothRefused": "LumiFXにBluetoothの使用が許可されていません。スマホの設定で許可してから、もう一度探してください。",
+  "hueBluetoothOff": "Bluetoothがオフです。オンにして、もう一度お試しください。",
+  "hueBluetoothRefused": "LumiFXにBluetoothの使用が許可されていません。スマホの設定で許可してから、もう一度お試しください。",
   "hueBluetoothMissing": "この端末のBluetoothではライトを使えません。",
   "hueBluetoothJoining": "ライトに接続しています… ペアリングの確認が出たら、許可してください。",
   "hueBluetoothFailed": "ライトがこのスマホを受け付けませんでした。Hueアプリの「設定 › 音声アシスタント」でGoogle HomeかAmazon Alexaを選び、ライトを検出可能にしてください。そのあとここに戻って、すぐにもう一度お試しください。",
@@ -2100,5 +2100,6 @@
   "hueBluetoothPlug": "{name}はプラグです。エフェクトにはライトが必要です。",
   "noBridge": "ブリッジがない場合",
   "hueBluetoothBlind": "スマホの位置情報がオフです。オンでないと、Androidはランプを見つけられません。オンにして、もう一度探してください。LumiFXが現在地を読み取ることはありません。",
-  "phoneSettings": "スマホの設定"
+  "phoneSettings": "スマホの設定",
+  "hueBluetoothUnlocated": "LumiFXにBluetoothの使用が許可されていません。このスマホのAndroidでは、位置情報の許可が必要です。スマホの設定で許可してから、もう一度お試しください。LumiFXが現在地を読み取ることはありません。"
 }

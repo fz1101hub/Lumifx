@@ -75,7 +75,7 @@ Future<void> main() async {
       widgets: const ChannelHomeWidgets(),
       castDiscovery: const NsdCastDiscovery(),
       lampFinder: const NetworkLampFinder(),
-      bluetooth: const PhoneBleRadio(),
+      bluetooth: PhoneBleRadio(),
       lampKeys: credentials,
       background: ChannelBackgroundPlayback(),
       sound: AudioplayersSoundPlayer(),

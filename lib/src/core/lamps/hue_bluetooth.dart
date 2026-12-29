@@ -26,7 +26,6 @@ abstract final class HueBle {
   static const calling = '0000fe0f-0000-1000-8000-00805f9b34fb';
 
   static const _light = '932c32bd-0000-47a2-835a-a8d455b859dd';
-  static const _about = '97fe6561-0000-4f62-86e9-b71ee2da3d22';
 
   static const capability =
       (service: _light, id: '932c32bd-0001-47a2-835a-a8d455b859dd');
@@ -51,11 +50,11 @@ abstract final class HueBle {
 
   /// The lamp's number, the same whoever asks.
   static const number =
-      (service: _about, id: '97fe6561-0001-4f62-86e9-b71ee2da3d22');
+      (service: calling, id: '97fe6561-0001-4f62-86e9-b71ee2da3d22');
 
   /// The name it was given in the Hue app.
   static const name =
-      (service: _about, id: '97fe6561-0003-4f62-86e9-b71ee2da3d22');
+      (service: calling, id: '97fe6561-0003-4f62-86e9-b71ee2da3d22');
 
   static const _on = 1;
   static const _brightness = 2;
@@ -166,6 +165,14 @@ abstract final class HueBle {
 /// A connected lamp: the values it has.
 typedef _Met = ({Set<String> values, ({int coldest, int warmest}) whites});
 
+/// Where getting hold of a lamp went wrong, and how.
+class _Stumble implements Exception {
+  const _Stumble(this.step, this.trouble);
+
+  final String step;
+  final BleTrouble trouble;
+}
+
 /// The connection with one lamp, shared by whoever speaks to it.
 class _Wire {
   _Wire(this.id);
@@ -215,7 +222,7 @@ class HueBluetooth {
   /// How long lamps are [keep]t with nobody speaking to them.
   final Duration keptFor;
 
-  /// How often those that are [keep]t and not there are looked for.
+  /// How often those that are not there are looked for.
   final Duration tryAgain;
 
   /// A phone holds about seven Bluetooth things at once, its owner's
@@ -234,11 +241,12 @@ class HueBluetooth {
   bool _busy = false;
   final _waiting = <({String id, Completer<void> go})>[];
 
-  /// Not there the last time: the others go first.
-  final _missed = <String>{};
+  /// Not there the last time: the others go first. Its timer runs for as
+  /// long as it is not worth trying [tryAgain].
+  final _missed = <String, Timer>{};
 
+  static const _firstPatience = Duration(seconds: 5);
   static const _patience = Duration(seconds: 8);
-  static const _quietPatience = Duration(seconds: 5);
 
   /// While the user reads, and answers, what the phone asks.
   static const _userPatience = Duration(seconds: 40);
@@ -255,18 +263,29 @@ class HueBluetooth {
   Future<void> openSettings(BleState state) => _radio.openSettings(state);
 
   /// The lamps nearby, paired or not; one again when its name comes later.
-  Stream<Lamp> find({Duration timeout = const Duration(seconds: 10)}) async* {
+  /// Not those of [known] that this phone is paired with.
+  Stream<Lamp> find({
+    Duration timeout = const Duration(seconds: 10),
+    Iterable<Lamp> known = const [],
+  }) async* {
     // Phones stumble over connecting while they search.
     _searches++;
     try {
-      yield* _radio.scan(HueBle.calling, timeout: timeout).map((heard) => Lamp(
-            brand: LampBrand.hueBluetooth,
-            // Until it tells its own number.
-            serial: heard.id,
-            host: heard.id,
-            port: 0,
-            name: heard.name.isEmpty ? 'Hue' : heard.name,
-          ));
+      final paired = {
+        for (final lamp in known)
+          if (await _radio.isPaired(lamp.host)) lamp.host,
+      };
+      yield* _radio
+          .scan(HueBle.calling, timeout: timeout)
+          .where((heard) => !paired.contains(heard.id))
+          .map((heard) => Lamp(
+                brand: LampBrand.hueBluetooth,
+                // Until it tells its own number.
+                serial: heard.id,
+                host: heard.id,
+                port: 0,
+                name: heard.name.isEmpty ? 'Hue' : heard.name,
+              ));
     } finally {
       _searches--;
       unawaited(_tend());
@@ -284,19 +303,19 @@ class HueBluetooth {
       if (colours == null) {
         throw const NotALamp();
       }
-      Future<List<int>> ask(BleValue value) async {
-        try {
-          return met.values.contains(value.id)
+      Future<List<int>> ask(BleValue value) async =>
+          met.values.contains(value.id)
               ? await _radio.read(wire.id, value)
               : const [];
-        } on Exception {
-          return const [];
-        }
-      }
-
-      final number = await ask(HueBle.number);
+      // What it is known by, whatever happens to it or to the phone: not to
+      // be done without because of a hiccup.
+      final number = await ask(HueBle.number)
+          .onError<BleTrouble>((_, __) => ask(HueBle.number));
       final name = utf8
-          .decode(await ask(HueBle.name), allowMalformed: true)
+          .decode(
+              await ask(HueBle.name)
+                  .onError<BleTrouble>((_, __) => const <int>[]),
+              allowMalformed: true)
           .replaceAll('\u0000', '')
           .trim();
       return Lamp(
@@ -310,6 +329,9 @@ class HueBluetooth {
         name: name.isEmpty ? lamp.name : name,
         colours: colours,
       );
+    } on BleTrouble catch (error) {
+      noteProblem('Hue Bluetooth, number', error);
+      throw error is BleRefused ? _refused : _silent;
     } finally {
       _release(wire);
     }
@@ -453,20 +475,27 @@ class HueBluetooth {
       if (_waiting.isEmpty) {
         _busy = false;
       } else {
-        final next = _waiting.indexWhere((w) => !_missed.contains(w.id));
+        final next = _waiting.indexWhere((w) => !_missed.containsKey(w.id));
         _waiting.removeAt(next < 0 ? 0 : next).go.complete();
       }
     }
   }
 
   /// The lamp, once connected and paired. [quietly]: only if the user need
-  /// not know.
-  Future<_Met> _meet(_Wire wire, {bool joining = false, bool quietly = false}) {
+  /// not know. [again]: one that was not there a moment ago is left alone
+  /// for a while, or the phone would do nothing but look for it while the
+  /// others play.
+  Future<_Met> _meet(_Wire wire,
+      {bool joining = false, bool quietly = false, bool again = false}) {
     if (wire.met case final met?) {
       return wire.quietly && !quietly
           ? met.then((lamp) => lamp,
-              onError: (Object _) => _meet(wire, joining: joining))
+              onError: (Object _) =>
+                  _meet(wire, joining: joining, again: again))
           : met;
+    }
+    if (again && (_missed[wire.id]?.isActive ?? false)) {
+      return Future.error(_silent);
     }
     late final Future<_Met> met;
     met = () async {
@@ -520,61 +549,77 @@ class HueBluetooth {
 
   Future<_Met> _connect(_Wire wire,
       {required bool joining, required bool quietly}) async {
-    // The first try often fails for no reason. Another lamp may go in
-    // between.
-    var stumbles = quietly ? 1 : 0;
+    // The first try often fails for no reason, and is not the last, but for
+    // a lamp that was not there the time before either. Another lamp may go
+    // in between.
+    var stumbles = quietly || !joining && _missed.containsKey(wire.id) ? 1 : 0;
     var resets = joining ? 0 : 1;
+    var patience = _firstPatience;
     while (true) {
-      switch (await _inTurn(
-          wire.id, () => _try(wire, joining: joining, quietly: quietly))) {
-        case (final met?, _):
-          return met;
-        case (_, BleAway()) when stumbles == 0:
-          stumbles++;
-        case (_, final BleAway error):
-          if (!quietly) {
-            noteProblem('Hue Bluetooth, connecting', error);
-          }
-          throw _silent;
-        // Reset since it was paired, it no longer knows the phone, which
-        // still thinks it does: from the start, once.
-        case _ when resets == 0 && await _radio.unpair(wire.id):
-          resets++;
-        case _:
-          throw _refused;
+      final _Stumble stumble;
+      try {
+        return await _inTurn(
+            wire.id,
+            () => _try(wire,
+                joining: joining, quietly: quietly, patience: patience));
+      } on _Stumble catch (error) {
+        stumble = error;
+      }
+      final refuses = stumble.trouble is BleRefused;
+      if (!refuses && stumbles == 0) {
+        stumbles++;
+        patience = _patience;
+      } else if (refuses && resets == 0 && await _radio.unpair(wire.id)) {
+        // The lamp no longer knows the phone, which still thinks it does:
+        // from the start, once. (Never for less: it would take the pairing
+        // from the Hue app as well.)
+        resets++;
+      } else {
+        if (!quietly) {
+          noteProblem('Hue Bluetooth, ${stumble.step}', stumble.trouble);
+        }
+        // One that was there, and would not talk to a phone that wants to be
+        // let in, does not want it.
+        throw refuses || joining && stumble.step != _connecting
+            ? _refused
+            : _silent;
       }
       await Future<void>.delayed(pause);
     }
   }
 
-  /// The lamp, or what may go better the next time: a [BleAway] when it
-  /// could not be connected, nothing when it did not know the phone.
-  Future<(_Met?, BleAway?)> _try(_Wire wire,
-      {required bool joining, required bool quietly}) async {
+  static const _connecting = 'connecting';
+
+  /// One try. Throws a [_Stumble] when it goes wrong.
+  Future<_Met> _try(_Wire wire,
+      {required bool joining,
+      required Duration patience,
+      required bool quietly}) async {
     final id = wire.id;
-    if (!wire.isWanted ||
-        await _radio.state() != BleState.ready ||
-        quietly && !await _radio.isPaired(id)) {
+    if (!wire.isWanted) {
+      throw _silent;
+    }
+    final state = await _radio.state();
+    if (state != BleState.ready) {
+      throw BluetoothClosed(state);
+    }
+    if (quietly && !await _radio.isPaired(id)) {
       throw _silent;
     }
     final clock = Stopwatch()..start();
+    var step = _connecting;
     try {
-      await _radio.connect(id, timeout: quietly ? _quietPatience : _patience);
-      _missed.remove(id);
-    } on BleAway catch (error) {
-      _missed.add(id);
-      return (null, error);
-    }
-    wire.losing = _radio.lost(id).listen((_) => _lose(wire));
-    try {
+      await _radio.connect(id, timeout: patience);
+      _missed.remove(id)?.cancel();
+      wire.losing = _radio.lost(id).listen((why) {
+        if (wire.holders > 0) {
+          noteProblem('Hue Bluetooth, lost', why);
+        }
+        _lose(wire);
+      });
+      step = 'pairing';
       await _radio.pair(id);
-    } on BleTrouble catch (error) {
-      noteProblem('Hue Bluetooth, pairing', error);
-      await _drop(wire);
-      throw joining || error is BleRefused ? _refused : _silent;
-    }
-    var step = 'services';
-    try {
+      step = 'services';
       final values = await _radio.values(id);
       step = 'first question';
       if (values.contains(HueBle.power.id)) {
@@ -596,14 +641,15 @@ class HueBluetooth {
       if (!_accounts.containsKey(id)) {
         _accounts[id] = await _accountOf(id, values, ready);
       }
-      return ((values: values, whites: whites), null);
-    } on Exception catch (error) {
-      noteProblem('Hue Bluetooth, $step', error);
-      await _drop(wire);
-      if (joining) {
-        return (null, null);
+      return (values: values, whites: whites);
+    } on BleTrouble catch (error) {
+      if (step == _connecting) {
+        _missed[id]?.cancel();
+        _missed[id] = Timer(tryAgain, () {});
+      } else {
+        await _drop(wire);
       }
-      throw error is BleRefused ? _refused : _silent;
+      throw _Stumble(step, error);
     }
   }
 
@@ -618,6 +664,9 @@ class HueBluetooth {
   void close() {
     _keeping?.cancel();
     _again?.cancel();
+    for (final missed in _missed.values) {
+      missed.cancel();
+    }
     for (final wire in _wires.values.toList()) {
       wire
         ..kept = false
@@ -638,6 +687,15 @@ class HueBluetoothLink implements LampLink {
   /// The last command did not get through.
   bool _lost = false;
 
+  /// It has been looked for once already.
+  bool _sought = false;
+
+  /// The effect is over: what is still on its way comes too late.
+  bool _ending = false;
+
+  /// The connection [_told] is about, by the values it has.
+  Set<String>? _toldTo;
+
   /// One of the lamp's own effects (a candle) is on: it would go on under
   /// the app's colours.
   bool _ownEffect = false;
@@ -646,17 +704,32 @@ class HueBluetoothLink implements LampLink {
   final _told = <String, List<int>>{};
 
   /// [ask]s the lamp, its answers in the words of every [LampLink].
-  Future<T> _with<T>(Future<T> Function(_Met met) ask) async {
+  Future<T> _with<T>(Future<T> Function(_Met met) ask,
+      {bool ending = false}) async {
+    _ending = _ending || ending;
     if (_closed) {
-      throw const LampSilent(LampBrand.hueBluetooth);
+      throw HueBluetooth._silent;
     }
     try {
-      final answer = await ask(await _phone._meet(_wire));
+      if (ending) {
+        await _startOver();
+      }
+      final again = _sought;
+      _sought = true;
+      final met = await _phone._meet(_wire, again: again);
+      if (_closed || _ending && !ending) {
+        throw HueBluetooth._silent;
+      }
+      if (!identical(met.values, _toldTo)) {
+        // Perhaps without power meanwhile: it is told everything again.
+        _told.clear();
+        _toldTo = met.values;
+      }
+      final answer = await ask(met);
       _lost = false;
       return answer;
     } on Exception catch (error) {
       _lost = true;
-      // Perhaps without power meanwhile: it is told everything again.
       _told.clear();
       if (error is BleTrouble) {
         noteProblem('Hue Bluetooth, command', error);
@@ -748,12 +821,16 @@ class HueBluetoothLink implements LampLink {
   @override
   Future<void> check() => state();
 
-  @override
-  Future<void> begin() async {
-    if (_lost) {
-      // A connection that has died without a word.
+  /// Lets go of a connection that has died without a word.
+  Future<void> _startOver() async {
+    if (_lost && _wire.losing != null) {
       await _phone._drop(_wire);
     }
+  }
+
+  @override
+  Future<void> begin() async {
+    await _startOver();
     _told.clear();
     await _with((_) async {});
   }
@@ -843,13 +920,15 @@ class HueBluetoothLink implements LampLink {
           await _tell(HueBle.brightness, [brightness]);
         }
         await _tell(HueBle.power, const [1]);
-      });
+      }, ending: true);
 
   @override
-  Future<void> off() => _with((met) => met.values.contains(HueBle.all.id)
-      ? _write(HueBle.all,
-          HueBle.command(on: false, transition: const Duration(seconds: 2)))
-      : _tell(HueBle.power, const [0]));
+  Future<void> off() => _with(
+      (met) => met.values.contains(HueBle.all.id)
+          ? _write(HueBle.all,
+              HueBle.command(on: false, transition: const Duration(seconds: 2)))
+          : _tell(HueBle.power, const [0]),
+      ending: true);
 
   @override
   void close() {

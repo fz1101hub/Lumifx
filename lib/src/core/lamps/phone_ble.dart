@@ -8,7 +8,11 @@ import 'ble_radio.dart';
 
 /// The Bluetooth of an Android phone or an iPhone.
 class PhoneBleRadio implements BleRadio {
-  const PhoneBleRadio();
+  PhoneBleRadio();
+
+  /// Where each lamp keeps its values: as it says, rather than as they say
+  /// it does.
+  final _services = <String, Map<String, String>>{};
 
   static bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
 
@@ -22,12 +26,12 @@ class PhoneBleRadio implements BleRadio {
       // the question for the user.
       if (!await UniversalBle.hasPermissions()) {
         if (!ask) {
-          return BleState.refused;
+          return await _refused();
         }
         try {
           await UniversalBle.requestPermissions();
         } on Object {
-          return BleState.refused;
+          return await _refused();
         }
       }
       var state = await UniversalBle.getBluetoothAvailabilityState();
@@ -52,17 +56,22 @@ class PhoneBleRadio implements BleRadio {
     }
   }
 
-  @override
-  Future<bool> isBlind() async {
+  static Future<BleState> _refused() async =>
+      await _tells('wantsLocation') ? BleState.unlocated : BleState.refused;
+
+  static Future<bool> _tells(String what) async {
     if (!_isAndroid) {
       return false;
     }
     try {
-      return await _phone.invokeMethod<bool>('isBlind') ?? false;
+      return await _phone.invokeMethod<bool>(what) ?? false;
     } on Object {
       return false;
     }
   }
+
+  @override
+  Future<bool> isBlind() => _tells('isBlind');
 
   @override
   Future<void> openSettings(BleState state) async {
@@ -123,6 +132,9 @@ class PhoneBleRadio implements BleRadio {
           // Told in one part of the call or in the other, as they like.
           scanFilter:
               ScanFilter(withServices: [service], withServiceData: [service]),
+          // It is a matter of seconds, and the user waits: all ears.
+          platformConfig: PlatformConfig(
+              android: AndroidOptions(scanMode: AndroidScanMode.lowLatency)),
         );
         if (over) {
           await UniversalBle.stopScan();
@@ -141,13 +153,22 @@ class PhoneBleRadio implements BleRadio {
 
   @override
   Future<void> connect(String id, {required Duration timeout}) async {
+    int? native;
+    final changes = UniversalBle.connectionChangeStream(id)
+        .listen((change) => native = change.nativeErrorCode ?? native);
     try {
-      await UniversalBle.connect(id, timeout: timeout);
+      await UniversalBle.connect(id,
+          timeout: timeout,
+          // Closed with the app, even while Android keeps its process.
+          platformConfig: ConnectionPlatformConfig(
+              android: AndroidConnectionOptions(closeGattOnDetach: true)));
     } on Object catch (error) {
       // Or the phone goes on trying, and refuses the next time. Waited for:
       // its end must not be taken for that of the next try.
       await _leave(id, const Duration(seconds: 2));
-      throw BleAway(_code(error));
+      throw _trouble(error, native);
+    } finally {
+      unawaited(changes.cancel());
     }
   }
 
@@ -190,23 +211,30 @@ class PhoneBleRadio implements BleRadio {
   }
 
   @override
-  Future<Set<String>> values(String id) => _asking(() async => {
-        for (final service in await UniversalBle.discoverServices(id,
-            timeout: const Duration(seconds: 12)))
-          for (final value in service.characteristics) value.uuid.toLowerCase(),
+  Future<Set<String>> values(String id) => _asking(() async {
+        final services = _services[id] = {
+          for (final service in await UniversalBle.discoverServices(id,
+              timeout: const Duration(seconds: 12)))
+            for (final value in service.characteristics)
+              value.uuid.toLowerCase(): service.uuid.toLowerCase(),
+        };
+        return services.keys.toSet();
       });
+
+  String _serviceOf(String id, BleValue value) =>
+      _services[id]?[value.id] ?? value.service;
 
   @override
   Future<List<int>> read(String id, BleValue value,
           {Duration timeout = const Duration(seconds: 4)}) =>
-      _asking(() =>
-          UniversalBle.read(id, value.service, value.id, timeout: timeout));
+      _asking(() => UniversalBle.read(id, _serviceOf(id, value), value.id,
+          timeout: timeout));
 
   @override
   Future<void> write(String id, BleValue value, List<int> bytes,
           {Duration timeout = const Duration(seconds: 3)}) =>
       _asking(() => UniversalBle.write(
-          id, value.service, value.id, Uint8List.fromList(bytes),
+          id, _serviceOf(id, value), value.id, Uint8List.fromList(bytes),
           timeout: timeout));
 
   static const _unpaired = {
@@ -222,21 +250,34 @@ class PhoneBleRadio implements BleRadio {
     UniversalBleErrorCode.writeNotPermitted,
   };
 
-  static String _code(Object error) => switch (error) {
-        UniversalBleException(:final code) => code.name,
-        TimeoutException() => 'timeout',
-        _ => '${error.runtimeType}',
-      };
+  /// The kind of [error], with the number the phone gives it: the same word
+  /// may stand for many. Nothing else it says, which may name the lamp.
+  static String _code(Object error, [int? native]) {
+    final word = switch (error) {
+      UniversalBleException(:final code) => code.name,
+      TimeoutException() => 'timeout',
+      _ => '${error.runtimeType}',
+    };
+    final number = native?.toString() ??
+        (error is UniversalBleException ? '${error.details}' : '');
+    return RegExp(r'^-?\d{1,5}$').hasMatch(number) ? '$word $number' : word;
+  }
+
+  static BleTrouble _trouble(Object error, [int? native]) {
+    final code = _code(error, native);
+    final unpaired =
+        error is UniversalBleException && _unpaired.contains(error.code) ||
+            // What the plugin has no word for: Android's GATT_AUTH_FAIL, and an
+            // iPhone that knows a lamp which no longer knows it.
+            (_isAndroid ? code.endsWith(' 137') : native == 14);
+    return unpaired ? BleRefused(code) : BleAway(code);
+  }
 
   static Future<T> _asking<T>(Future<T> Function() ask) async {
     try {
       return await ask();
-    } on UniversalBleException catch (error) {
-      throw _unpaired.contains(error.code)
-          ? BleRefused(error.code.name)
-          : BleAway(error.code.name);
     } on Object catch (error) {
-      throw BleAway(_code(error));
+      throw _trouble(error);
     }
   }
 
@@ -257,8 +298,12 @@ class PhoneBleRadio implements BleRadio {
   }
 
   @override
-  Stream<void> lost(String id) =>
-      UniversalBle.connectionStream(id).where((connected) => !connected);
+  Stream<BleAway> lost(String id) => UniversalBle.connectionChangeStream(id)
+      .where((change) => !change.isConnected)
+      .map((change) => BleAway([
+            change.errorCode?.name ?? 'unsaid',
+            if (change.nativeErrorCode case final native?) '$native',
+          ].join(' ')));
 
   @override
   Future<void> disconnect(String id) => _leave(id, const Duration(seconds: 5));

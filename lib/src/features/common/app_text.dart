@@ -7,6 +7,8 @@ import 'package:http/http.dart' as http;
 import '../../core/effects/effect.dart';
 import '../../core/hue/entertainment/dtls/dtls_client.dart';
 import '../../core/hue/hue_exceptions.dart';
+import '../../core/lamps/ble_radio.dart';
+import '../../core/lamps/lamp.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../bridge/bridge_controller.dart';
 import '../effects/playback_controller.dart';
@@ -61,6 +63,17 @@ String describeError(AppLocalizations l10n, Object error) => switch (error) {
       _ => l10n.errorGeneric,
     };
 
+/// Why no Hue lamp with Bluetooth can be reached, or found.
+String describeBluetooth(AppLocalizations l10n, BleState state) =>
+    switch (state) {
+      BleState.ready => l10n.hueBluetoothNone,
+      BleState.off => l10n.hueBluetoothOff,
+      BleState.refused => l10n.hueBluetoothRefused,
+      BleState.unlocated => l10n.hueBluetoothUnlocated,
+      BleState.blind => l10n.hueBluetoothBlind,
+      BleState.missing => l10n.hueBluetoothMissing,
+    };
+
 String describePlaybackNotice(AppLocalizations l10n, PlaybackNotice notice) =>
     switch (notice.kind) {
       PlaybackNoticeKind.bridgeUnreachable => notice.problem == null
@@ -71,6 +84,10 @@ String describePlaybackNotice(AppLocalizations l10n, PlaybackNotice notice) =>
         l10n.noticeOnOffOnlyLights(notice.name ?? ''),
       PlaybackNoticeKind.targetGone => l10n.noticeTargetGone,
       PlaybackNoticeKind.lampsSilent => l10n.noticeLampsSilent,
+      PlaybackNoticeKind.bluetoothClosed => switch (notice.error) {
+          BluetoothClosed(:final state) => describeBluetooth(l10n, state),
+          _ => l10n.noticeLampsSilent,
+        },
       PlaybackNoticeKind.startFailed =>
         l10n.noticeCouldNotStart(describeError(l10n, notice.error ?? '')),
       PlaybackNoticeKind.microphoneDenied => l10n.noticeMicrophoneDenied,

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/core/color/light_color.dart';
 import 'package:lumifx/src/core/effects/engine/light_frame.dart';
@@ -106,7 +109,7 @@ void main() {
     expect(lamp.connected, isFalse);
   });
 
-  test('a lamp reset since is paired again', () async {
+  test('a lamp that has forgotten the phone is paired again', () async {
     final lamp = FakeHueLamp('A')
       ..knownToPhone = true
       ..open = true;
@@ -132,8 +135,32 @@ void main() {
     await expectLater(phone.join(found(away)), throwsA(isA<LampSilent>()));
     radio.now = BleState.off;
     away.away = false;
-    await expectLater(phone.join(found(away)), throwsA(isA<LampSilent>()));
+    await expectLater(
+        phone.join(found(away)),
+        throwsA(isA<BluetoothClosed>()
+            .having((error) => error.state, 'state', BleState.off)));
     expect(away.connections, 0);
+  });
+
+  test('what it is known by is asked twice, and not made up', () async {
+    final lamp = FakeHueLamp('A', givenName: 'Desk')..open = true;
+    final radio = FakeBleRadio([lamp])
+      ..hiccups[HueBle.number.id] = const BleAway('timeout')
+      ..hiccups[HueBle.name.id] = const BleAway('timeout');
+    final phone = phoneOf(radio);
+    final joined = await phone.join(found(lamp));
+    expect(joined.serial, '0017880102030405');
+    expect(joined.name, 'Hue', reason: 'the name can wait');
+  });
+
+  test('only a lamp that says no costs the phone its pairing', () async {
+    // Paired by the Hue app, and not to be paired again without it.
+    final lamp = paired('A');
+    final radio = FakeBleRadio([lamp])
+      ..hiccups[HueBle.power.id] = const BleAway('timeout');
+    final phone = phoneOf(radio);
+    expect((await phone.join(found(lamp))).serial, '0017880102030405');
+    expect(lamp.knownToPhone, isTrue);
   });
 
   test('a lamp shows each frame and is put back', () async {
@@ -208,6 +235,16 @@ void main() {
     link.close();
   });
 
+  Future<void> play(LampSession session, double brightness,
+      {int frames = 16}) async {
+    for (var i = 0; i < frames; i++) {
+      session.update({
+        for (final slot in session.slots) slot: LightFrame(_red, brightness),
+      }, const Duration(milliseconds: 40));
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+  }
+
   test('a session waits for the first lamp, and goes on without one', () async {
     final desk = paired('A');
     final hall = paired('B')..away = true;
@@ -218,21 +255,12 @@ void main() {
         LampSession(lamps: [found(desk), found(hall)], link: phone.link);
     expect(await session.meet(within: const Duration(milliseconds: 5)), 0);
     expect(await session.seek(), 1);
-    Future<void> play(double brightness) async {
-      for (var i = 0; i < 16; i++) {
-        session.update({
-          for (final slot in session.slots) slot: LightFrame(_red, brightness),
-        }, const Duration(milliseconds: 40));
-        await Future<void>.delayed(const Duration(milliseconds: 5));
-      }
-    }
-
-    await play(1);
+    await play(session, 1);
     expect(desk.brightness, 254);
 
     // Off and on at the wall: it joins in again by itself.
     radio.cut(desk);
-    await play(0.4);
+    await play(session, 0.4);
     expect(desk.connections, 2);
     expect(desk.brightness, 102);
 
@@ -242,6 +270,177 @@ void main() {
     expect((desk.brightness, desk.mirek), (100, 366));
     await Future<void>.delayed(const Duration(milliseconds: 80));
     expect(desk.connected, isFalse);
+  });
+
+  test('a lamp back from the wall is told its colour again', () async {
+    // An older one, told only what is new.
+    final lamp = paired('A', whole: false);
+    final radio = FakeBleRadio([lamp]);
+    final session =
+        LampSession(lamps: [found(lamp)], link: phoneOf(radio).link);
+    await session.meet();
+    await play(session, 1);
+    expect(lamp.xy, isNotNull);
+    radio.cut(lamp);
+    lamp
+      ..xy = null
+      ..mirek = 366;
+    await play(session, 0.4);
+    expect((lamp.connections, lamp.brightness), (2, 102));
+    expect(lamp.xy, isNotNull);
+    session.letGo();
+  });
+
+  test('a lamp is put back even if the command fails once', () async {
+    final lamp = paired('A');
+    final radio = FakeBleRadio([lamp]);
+    final session =
+        LampSession(lamps: [found(lamp)], link: phoneOf(radio).link);
+    await session.meet();
+    await play(session, 1);
+    await session.close();
+    radio.hiccups[HueBle.all.id] = const BleAway('timeout');
+    await session.putBack();
+    session.letGo();
+    expect((lamp.brightness, lamp.mirek), (100, 366));
+  });
+
+  group('in the time it takes', () {
+    /// Of a phone and lamps that take it: seconds, for those not there.
+    ({FakeBleRadio radio, HueBluetooth phone, LampSession session}) rig(
+        FakeAsync async, List<FakeHueLamp> lamps) {
+      final radio = FakeBleRadio(lamps)..silence = null;
+      final phone = HueBluetooth(radio);
+      return (
+        radio: radio,
+        phone: phone,
+        session: LampSession(
+          lamps: [for (final lamp in lamps) found(lamp)],
+          link: phone.link,
+          clock: () => DateTime(2026).add(async.elapsed),
+        ),
+      );
+    }
+
+    void tick(FakeAsync async, LampSession session, double brightness,
+        {int times = 1}) {
+      for (var i = 0; i < times; i++) {
+        session.update({
+          for (final slot in session.slots) slot: LightFrame(_red, brightness),
+        }, const Duration(milliseconds: 40));
+        async.elapse(const Duration(milliseconds: 40));
+      }
+    }
+
+    test('one that is off does not make the others wait long', () {
+      fakeAsync((async) {
+        final it = rig(async, [paired('A')..away = true, paired('B')]);
+        it.radio.reach = const Duration(milliseconds: 1500);
+        int? met;
+        Duration? after;
+        () async {
+          met =
+              await it.session.meet(within: const Duration(milliseconds: 1500));
+          if (met == 0) {
+            met = await it.session.seek();
+          }
+          after = async.elapsed;
+        }();
+        async.elapse(const Duration(seconds: 60));
+        expect(met, 1);
+        expect(after, lessThan(const Duration(seconds: 8)));
+        it.session.letGo();
+        it.phone.close();
+        async.elapse(const Duration(minutes: 1));
+      });
+    });
+
+    test('those gone at the wall do not hold up the next effect', () {
+      fakeAsync((async) {
+        final lamps = [
+          for (final id in ['A', 'B', 'C']) paired(id),
+        ];
+        final it = rig(async, lamps);
+        unawaited(it.session.meet());
+        async.elapse(const Duration(seconds: 1));
+        for (final lamp in lamps) {
+          it.radio.cut(lamp);
+          lamp.away = true;
+        }
+        Duration? took;
+        final from = async.elapsed;
+        () async {
+          await it.session.close();
+          await it.session.putBack();
+          it.session.letGo();
+          took = async.elapsed - from;
+        }();
+        async.elapse(const Duration(minutes: 3));
+        expect(took, lessThan(const Duration(seconds: 5)));
+        // Nor is the phone kept looking for what nobody wants.
+        expect(it.radio.tries.length, lessThan(7));
+        it.phone.close();
+        async.elapse(const Duration(minutes: 1));
+      });
+    });
+
+    test('no colour of the effect comes after the lamp was put back', () {
+      fakeAsync((async) {
+        final lamp = paired('A');
+        final it = rig(async, [lamp]);
+        unawaited(it.session.meet());
+        async.elapse(const Duration(seconds: 1));
+        tick(async, it.session, 1, times: 20);
+        expect(lamp.brightness, 254);
+        it.radio
+          ..cut(lamp)
+          ..reach = const Duration(seconds: 3)
+          ..tries.clear();
+        // Stopped just as it is being got hold of again.
+        for (var i = 0; i < 400 && it.radio.tries.isEmpty; i++) {
+          tick(async, it.session, 0.5);
+        }
+        expect(it.radio.tries, ['A']);
+        final before = lamp.taken.length;
+        () async {
+          await it.session.close();
+          await it.session.putBack();
+          it.session.letGo();
+        }();
+        async.elapse(const Duration(seconds: 60));
+        expect((lamp.brightness, lamp.mirek), (100, 366));
+        expect(lamp.taken, hasLength(before + 1));
+        it.phone.close();
+        async.elapse(const Duration(minutes: 1));
+      });
+    });
+
+    test('a still light comes back, and one that is off is left alone', () {
+      fakeAsync((async) {
+        final lamp = paired('A');
+        final it = rig(async, [lamp]);
+        unawaited(it.session.meet());
+        async.elapse(const Duration(seconds: 1));
+        tick(async, it.session, 1, times: 20);
+        it.radio.cut(lamp);
+        lamp
+          ..away = true
+          ..brightness = 200
+          ..xy = null
+          ..mirek = 366;
+        it.radio.tries.clear();
+        tick(async, it.session, 1, times: 1500);
+        // Twice at first, then every half a minute.
+        expect(it.radio.tries.length, inInclusiveRange(3, 4));
+        lamp.away = false;
+        tick(async, it.session, 1, times: 1000);
+        expect(lamp.brightness, 254);
+        expect(lamp.xy, isNotNull);
+        it.session.letGo();
+        it.phone.close();
+        async.elapse(const Duration(minutes: 1));
+      });
+    });
   });
 
   group('lamps held ready', () {

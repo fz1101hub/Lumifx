@@ -121,7 +121,7 @@ void main() {
     await expectLater(lamps.add(found), throwsA(isA<LampRefused>()));
     expect(lamps.lamps, isEmpty);
     desk.open = true;
-    final added = await lamps.add(found);
+    final added = (await lamps.add(found))!;
     expect(added.name, 'Desk');
     expect(added.id, 'lamp:hueBluetooth:0017880102030405');
     expect(await lamps.findNearby().isEmpty, isTrue);
@@ -150,10 +150,65 @@ void main() {
     final moved = FakeHueLamp('BB', givenName: 'Desk')..open = true;
     radio.lamps.add(moved);
     desk.away = true;
-    final again = await lamps.add(await lamps.findNearby().last);
+    final again = (await lamps.add(await lamps.findNearby().last))!;
     expect(lamps.lamps, hasLength(1));
     expect(
         (again.host, again.name, again.room), ('BB', 'Writing desk', 'room'));
+  });
+
+  group('a Hue lamp of the list', () {
+    const known = Lamp(
+      brand: LampBrand.hueBluetooth,
+      serial: '0017880102030405',
+      host: 'AA',
+      port: 0,
+      name: 'Bedside',
+      room: 'r',
+    );
+
+    test('is found again by a phone that is not paired with it', () async {
+      // The list came with a backup, from another phone.
+      final desk = FakeHueLamp('AA')..open = true;
+      final rig = await _Rig.of(_noBridge(),
+          bluetooth: FakeBleRadio([desk]), lamps: const [known]);
+      addTearDown(rig.playback.dispose);
+      final lamps = rig.lamps;
+      expect(await lamps.add(await lamps.findNearby().last), isA<Lamp>());
+      expect(desk.knowsPhone, isTrue);
+      expect(await lamps.findNearby().isEmpty, isTrue);
+      expect(lamps.lamps.single.name, 'Bedside');
+    });
+
+    test('keeps its name and its room after a reset', () async {
+      final desk = FakeHueLamp('AA')..reset('BB');
+      final rig = await _Rig.of(_noBridge(),
+          bluetooth: FakeBleRadio([desk]), lamps: const [known]);
+      addTearDown(rig.playback.dispose);
+      await rig.lamps.add(await rig.lamps.findNearby().last);
+      final lamp = rig.lamps.lamps.single;
+      expect((lamp.host, lamp.name, lamp.room), ('BB', 'Bedside', 'r'));
+    });
+
+    test('is not blamed for the phone\'s Bluetooth', () async {
+      final desk = FakeHueLamp('AA')
+        ..knowsPhone = true
+        ..knownToPhone = true;
+      final radio = FakeBleRadio([desk]);
+      final rig =
+          await _Rig.of(_noBridge(), bluetooth: radio, lamps: const [known]);
+      addTearDown(rig.playback.dispose);
+      await rig.playback.changeTarget(PlaybackController.lampsKey);
+      for (final state in [BleState.off, BleState.refused]) {
+        radio.now = state;
+        final notice = rig.playback.notices.first;
+        await rig.playback.start();
+        final told = await notice;
+        expect(told.kind, PlaybackNoticeKind.bluetoothClosed);
+        expect((told.error! as BluetoothClosed).state, state);
+        expect(rig.playback.status, PlaybackStatus.idle);
+      }
+      expect(desk.connections, 0);
+    });
   });
 
   test('Hue lamps are held ready while the app is looked at', () async {
@@ -347,7 +402,7 @@ void main() {
       await expectLater(rig.lamps.add(found), throwsA(isA<LampRefused>()));
       expect(rig.lamps.lamps, isEmpty);
       panels.held = true;
-      final added = await rig.lamps.add(found);
+      final added = (await rig.lamps.add(found))!;
       expect(added.zones, 3);
       expect(await secrets.loadLampKeys(), {added.id: FakePanels.token});
       // The key is not in what a backup takes.
@@ -385,7 +440,7 @@ void main() {
       final wiz = await _plugged(FakeWizLamp('127.0.20.11'));
       final rig = await _Rig.of(_noBridge());
       addTearDown(rig.playback.dispose);
-      final lamp = await rig.lamps.add(_wiz(wiz));
+      final lamp = (await rig.lamps.add(_wiz(wiz)))!;
       await rig.lamps.rename(lamp, 'Reading');
       await rig.lamps.setRoom(rig.lamps.lamps.single, 'r1');
       await rig.lamps.add(_wiz(wiz));

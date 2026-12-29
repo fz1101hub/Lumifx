@@ -4,6 +4,7 @@ import '../effects/engine/gradient_light_output.dart';
 import '../effects/engine/held_frames.dart';
 import '../effects/engine/light_frame.dart';
 import '../effects/engine/light_output.dart';
+import 'ble_radio.dart';
 import 'lamp.dart';
 
 /// One lamp while an effect plays on it.
@@ -18,6 +19,9 @@ class _Player {
   Future<LampState>? _meeting;
   Future<void>? _preparing;
   bool _ready = false;
+
+  /// The phone's Bluetooth could not be used the last time.
+  BleState? closed;
   int failures = 0;
   DateTime? lookedForAt;
   late final LightOutput output;
@@ -31,7 +35,11 @@ class _Player {
         // effect's colours for the lamp's own.
         null => _meeting ??= () async {
             try {
+              closed = null;
               return before = await link.state();
+            } on BluetoothClosed catch (error) {
+              closed = error.state;
+              rethrow;
             } finally {
               _meeting = null;
             }
@@ -85,6 +93,9 @@ class LampSession implements LightOutput {
           // the newest there is when its turn comes.
           maxInFlight: player.lamp.isBluetooth ? 1 : 2,
           lampDelay: const Duration(milliseconds: 15),
+          // One that was off at the wall comes back with a light of its own,
+          // and nobody says so.
+          refresh: const Duration(seconds: 8),
           closeTimeout: const Duration(seconds: 2),
           send: (id, frame, transition) => _send(player, frame, transition),
           clock: clock,
@@ -111,6 +122,11 @@ class LampSession implements LightOutput {
 
   List<String> get slotNames => [for (final lamp in lamps) ...lamp.slotNames];
 
+  /// Why the lamps with Bluetooth do not answer, when it is because the
+  /// phone's own cannot be used.
+  BleState? get bluetoothClosed =>
+      _players.map((player) => player.closed).nonNulls.firstOrNull;
+
   /// What each slot showed before, as far as it is known.
   List<LightFrame> get before => [
         for (final player in _players)
@@ -132,9 +148,12 @@ class LampSession implements LightOutput {
   /// Looks for the lamps that have not answered at other addresses, waits
   /// for the first of those on Bluetooth (getting hold of one takes a few
   /// seconds), and asks them all again; how many have answered in all.
-  Future<int> seek({Duration nearby = const Duration(seconds: 15)}) async {
+  Future<int> seek({Duration? nearby}) async {
+    // Each has its turn, and one that is not there takes five seconds.
+    final turns = _players.where((p) => p.lamp.isBluetooth).length;
     await Future.wait([
-      _firstNearby().timeout(nearby, onTimeout: () {}),
+      _firstNearby().timeout(nearby ?? Duration(seconds: 10 + 5 * turns),
+          onTimeout: () {}),
       for (final player in _players)
         if (player.before == null) _seek(player),
     ]);
@@ -249,18 +268,26 @@ class LampSession implements LightOutput {
   }
 
   /// Puts the lamps back as they were, or switches them off, once [close]d;
-  /// each at the same time, and none waits for one that is gone.
-  Future<void> putBack({bool off = false}) => Future.wait([
-        for (final player in _players)
-          if (player.before case final before?)
-            () async {
-              try {
-                await (off ? player.link.off() : player.link.putBack(before));
-              } on Object {
-                // Best effort, as for the Hue lights.
-              }
-            }(),
-      ]);
+  /// each at the same time, and none waits for one that is gone. No longer
+  /// than [within], since the next effect waits for it.
+  Future<void> putBack(
+      {bool off = false, Duration within = const Duration(seconds: 4)}) async {
+    Future<void> end(_Player player, LampState before) async {
+      for (var tries = 2; tries > 0; tries--) {
+        try {
+          return await (off ? player.link.off() : player.link.putBack(before));
+        } on Object {
+          // Best effort, as for the Hue lights: once more, in case it was a
+          // hiccup.
+        }
+      }
+    }
+
+    await Future.wait([
+      for (final player in _players)
+        if (player.before case final before?) end(player, before),
+    ]).then((_) {}).timeout(within, onTimeout: () {});
+  }
 
   /// Lets go of the lamps, however they look.
   void letGo() {

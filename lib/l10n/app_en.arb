@@ -8972,11 +8972,11 @@
   "@hueBluetoothNone": {
     "description": "None was found"
   },
-  "hueBluetoothOff": "Bluetooth is off. Switch it on and search again.",
+  "hueBluetoothOff": "Bluetooth is off. Switch it on and try again.",
   "@hueBluetoothOff": {
     "description": "The phone's Bluetooth is off"
   },
-  "hueBluetoothRefused": "LumiFX may not use Bluetooth. Allow it in the phone's settings, then search again.",
+  "hueBluetoothRefused": "LumiFX may not use Bluetooth. Allow it in the phone's settings, then try again.",
   "@hueBluetoothRefused": {
     "description": "The user has not let the app use Bluetooth"
   },
@@ -9016,5 +9016,9 @@
   "phoneSettings": "Phone settings",
   "@phoneSettings": {
     "description": "Button that opens the phone's own settings"
+  },
+  "hueBluetoothUnlocated": "LumiFX may not use Bluetooth: on this phone, Android wants the location permission for it. Allow it in the phone's settings, then try again. LumiFX does not read where you are.",
+  "@hueBluetoothUnlocated": {
+    "description": "The app may not use Bluetooth on a phone with Android 11 or older, where that takes the location permission"
   }
 }

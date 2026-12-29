@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../color/light_color.dart';
 import '../effects/engine/light_frame.dart';
 import '../hue/hue_models.dart';
+import 'ble_radio.dart';
 
 /// The lamps the app speaks to with no bridge in between: those of other
 /// makers, and Hue's own that have Bluetooth.
@@ -189,6 +190,16 @@ class LampSilent implements Exception {
 
   @override
   String toString() => 'LampSilent: ${brand.label}';
+}
+
+/// The phone's Bluetooth cannot be used: no lamp is to blame.
+class BluetoothClosed implements Exception {
+  const BluetoothClosed(this.state);
+
+  final BleState state;
+
+  @override
+  String toString() => 'BluetoothClosed: ${state.name}';
 }
 
 /// What was to be added gives no light: a smart plug.

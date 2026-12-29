@@ -117,11 +117,14 @@ class LampsController {
   /// Opens the phone's settings where [state] can be changed.
   Future<void> openSettings(BleState state) => _hue.openSettings(state);
 
-  /// The Hue lamps with Bluetooth nearby that are not among the user's yet;
-  /// one again when its name comes later.
+  /// The Hue lamps with Bluetooth nearby that are not among the user's yet,
+  /// or are and this phone is not paired with them (the list may come from
+  /// another phone); one again when its name comes later.
   Stream<Lamp> findNearby({Duration timeout = const Duration(seconds: 10)}) =>
-      _hue.find(timeout: timeout).where(
-          (found) => !lamps.any((l) => l.isBluetooth && l.host == found.host));
+      _hue.find(timeout: timeout, known: [
+        for (final lamp in lamps)
+          if (lamp.isBluetooth) lamp
+      ]);
 
   Lamp _follow(Lamp known, Lamp found) {
     if (found.host == known.host && found.port == known.port) {
@@ -147,7 +150,9 @@ class LampsController {
   /// does not: Nanoleaf until its power button has been held, a WiZ lamp
   /// that wants the [key] of the maker's app until it has it, a Hue lamp
   /// with Bluetooth until it lets itself be paired. [NotALamp] for a plug.
-  Future<Lamp> add(Lamp lamp, {String? key}) async {
+  /// Null when [cancelled] says that the user no longer wants it.
+  Future<Lamp?> add(Lamp lamp,
+      {String? key, bool Function()? cancelled}) async {
     final talk = UdpTalk();
     LampLink? link;
     try {
@@ -170,14 +175,19 @@ class LampsController {
         link = _link(lamp, talk, secret);
         await link.check();
       }
+      if (cancelled?.call() ?? false) {
+        return null;
+      }
       final keys = await _secrets.loadLampKeys();
       if (secret != null) {
         await _secrets.saveLampKeys({...keys, lamp.id: secret});
       }
       // Added again after a reset: it keeps its name and its room.
-      if (byId(added.id) case final known?) {
-        added = known.movedTo(added).withZones(added.zones);
-        await _replace(added);
+      if (byId(added.id) ?? _atThePlaceOf(added) case final known?) {
+        added = added.named(known.name).inRoom(known.room);
+        await _preferences.setLamps([
+          for (final l in lamps) l.isSame(known) ? added : l,
+        ]);
       } else {
         await _preferences.setLamps([...lamps, added]);
       }
@@ -187,6 +197,12 @@ class LampsController {
       talk.close();
     }
   }
+
+  /// The one with Bluetooth that has the address of [lamp]: one that could
+  /// not tell its number when it was added.
+  Lamp? _atThePlaceOf(Lamp lamp) => lamp.isBluetooth
+      ? lamps.where((l) => l.isBluetooth && l.host == lamp.host).firstOrNull
+      : null;
 
   Future<void> rename(Lamp lamp, String name) => _replace(lamp.named(name));
 

@@ -2091,8 +2091,8 @@
   "hueBluetoothSearch": "Hue-lampen zoeken",
   "hueBluetoothSearching": "Hue-lampen in de buurt zoeken…",
   "hueBluetoothNone": "Geen nieuwe Hue-lamp in de buurt gevonden. Hij moet aan staan en Bluetooth hebben. Sluit ook de Hue-app: die kan de lamp bezet houden.",
-  "hueBluetoothOff": "Bluetooth staat uit. Zet het aan en zoek opnieuw.",
-  "hueBluetoothRefused": "LumiFX mag Bluetooth niet gebruiken. Sta het toe in de instellingen van de telefoon en zoek opnieuw.",
+  "hueBluetoothOff": "Bluetooth staat uit. Zet het aan en probeer het opnieuw.",
+  "hueBluetoothRefused": "LumiFX mag Bluetooth niet gebruiken. Sta het toe in de instellingen van de telefoon en probeer het opnieuw.",
   "hueBluetoothMissing": "Dit apparaat heeft geen Bluetooth voor lampen.",
   "hueBluetoothJoining": "Verbinden met de lamp… Vraagt de telefoon om te koppelen, ga dan akkoord.",
   "hueBluetoothFailed": "De lamp liet deze telefoon niet toe. Open de Hue-app, ga naar Instellingen › Spraakassistenten, kies Google Home of Amazon Alexa en maak de lamp zichtbaar. Kom dan hier terug en probeer het meteen opnieuw.",
@@ -2100,5 +2100,6 @@
   "hueBluetoothPlug": "{name} is een stekker: effecten hebben een lamp nodig.",
   "noBridge": "Geen bridge?",
   "hueBluetoothBlind": "De locatie van de telefoon staat uit, en zonder vindt Android geen lampen. Zet hem aan en zoek opnieuw: LumiFX leest niet waar je bent.",
-  "phoneSettings": "Telefooninstellingen"
+  "phoneSettings": "Telefooninstellingen",
+  "hueBluetoothUnlocated": "LumiFX mag Bluetooth niet gebruiken: op deze telefoon wil Android daarvoor de locatietoestemming. Sta die toe in de instellingen van de telefoon en probeer het opnieuw. LumiFX leest niet waar je bent."
 }

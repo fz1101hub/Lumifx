@@ -51,6 +51,7 @@ class RateLimitedLightOutput implements LightOutput {
     this.maxInFlight = 4,
     this.closeTimeout = const Duration(seconds: 3),
     this.lampDelay = const Duration(milliseconds: 40),
+    this.refresh,
     this.onTrouble,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
@@ -70,6 +71,9 @@ class RateLimitedLightOutput implements LightOutput {
   /// The longest [close] waits for commands on their way: set beyond what
   /// [send] itself may take, a command can never land after the restore.
   final Duration closeTimeout;
+
+  /// How often a light is told again what has not changed, if ever.
+  final Duration? refresh;
   final DateTime Function() _clock;
 
   /// Told when no command has gone through for [troubleAfter] (and every
@@ -134,10 +138,13 @@ class RateLimitedLightOutput implements LightOutput {
       }
       final previous = _lastSent[id];
       final difference = previous == null ? 1.0 : _difference(previous, frame);
-      if (difference < _threshold) {
+      final sentAt = _lastSentAt[id];
+      final stale = refresh != null &&
+          sentAt != null &&
+          now.difference(sentAt) >= refresh!;
+      if (difference < _threshold && !stale) {
         return;
       }
-      final sentAt = _lastSentAt[id];
       final age =
           sentAt == null ? 10.0 : now.difference(sentAt).inMicroseconds / 1e6;
       final sudden = previous != null && difference >= _sudden;

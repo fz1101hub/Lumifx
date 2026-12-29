@@ -17,7 +17,8 @@ class FakeHueLamp {
     this.dims = true,
   });
 
-  final String id;
+  /// Its address: another one after a reset.
+  String id;
 
   /// What it calls out.
   String name;
@@ -52,6 +53,14 @@ class FakeHueLamp {
   int effect = 0;
   int speed = 0;
 
+  /// Reset, as after its switch at the wall has been flicked for long
+  /// enough: it knows no phone, and has another address.
+  void reset(String address) {
+    id = address;
+    open = true;
+    knowsPhone = knownToPhone = connected = false;
+  }
+
   /// Every command it took, in hex.
   final taken = <String>[];
 
@@ -79,8 +88,30 @@ class FakeBleRadio implements BleRadio {
   /// How long it takes to get hold of a lamp.
   Duration reach = Duration.zero;
 
-  /// How long one that is not there is waited for.
-  Duration silence = Duration.zero;
+  /// How long one that is not there is waited for, if not for as long as
+  /// the app says.
+  Duration? silence = Duration.zero;
+
+  /// What goes wrong the next time a value is asked, or told.
+  final hiccups = <String, BleTrouble>{};
+
+  /// Where the lamps keep their values, by how those begin. Taken from two
+  /// of them, each listed whole by its owner.
+  static const _services = {
+    '932c32bd': '932c32bd-0000-47a2-835a-a8d455b859dd',
+    '97fe6561': '0000fe0f-0000-1000-8000-00805f9b34fb',
+    '00002a24': '0000180a-0000-1000-8000-00805f9b34fb',
+    '00002a28': '0000180a-0000-1000-8000-00805f9b34fb',
+  };
+
+  void _ask(BleValue value) {
+    if (hiccups.remove(value.id) case final trouble?) {
+      throw trouble;
+    }
+    if (value.service != _services[value.id.substring(0, 8)]) {
+      throw const BleAway('characteristicNotFound');
+    }
+  }
 
   /// The lamps it tried to get hold of, in turn.
   final tries = <String>[];
@@ -88,7 +119,8 @@ class FakeBleRadio implements BleRadio {
 
   final _lost = StreamController<String>.broadcast(sync: true);
 
-  FakeHueLamp _lamp(String id) => lamps.firstWhere((l) => l.id == id);
+  FakeHueLamp _lamp(String id) => lamps.firstWhere((l) => l.id == id,
+      orElse: () => FakeHueLamp(id)..away = true);
 
   FakeHueLamp _here(String id) {
     final lamp = _lamp(id);
@@ -150,7 +182,7 @@ class FakeBleRadio implements BleRadio {
       throw StateError('One at a time');
     }
     _connecting = true;
-    final takes = lamp.away ? silence : reach;
+    final takes = lamp.away ? silence ?? timeout : reach;
     if (takes > Duration.zero) {
       await Future<void>.delayed(takes);
     }
@@ -216,6 +248,7 @@ class FakeBleRadio implements BleRadio {
   Future<List<int>> read(String id, BleValue value,
       {Duration timeout = const Duration(seconds: 4)}) async {
     final lamp = _paired(id);
+    _ask(value);
     final mirek = lamp.mirek;
     final xy = lamp.xy;
     return switch (value.id) {
@@ -247,6 +280,7 @@ class FakeBleRadio implements BleRadio {
   Future<void> write(String id, BleValue value, List<int> bytes,
       {Duration timeout = const Duration(seconds: 3)}) async {
     final lamp = _paired(id);
+    _ask(value);
     lamp.taken.add('${value.id.substring(9, 13)}:${hex(bytes)}');
     switch (value.id) {
       case final v when v == HueBle.power.id:
@@ -285,7 +319,9 @@ class FakeBleRadio implements BleRadio {
       on ? hurried.add(id) : hurried.remove(id);
 
   @override
-  Stream<void> lost(String id) => _lost.stream.where((lost) => lost == id);
+  Stream<BleAway> lost(String id) => _lost.stream
+      .where((lost) => lost == id)
+      .map((_) => const BleAway('gone'));
 
   @override
   Future<void> disconnect(String id) async {

@@ -133,6 +133,42 @@ void main() {
     expect(lamp.connected, isTrue);
   });
 
+  testWidgets('a Hue lamp is not added once the user has given up',
+      (tester) async {
+    final lamp = FakeHueLamp('AA', givenName: 'Desk lamp')..open = true;
+    final radio = FakeBleRadio([lamp])..reach = const Duration(seconds: 2);
+    await open(tester, const NoLampFinder(), bluetooth: radio);
+    await _settle(tester);
+    await tester.tap(find.text('Add'));
+    Future<void> wait(Duration step) async {
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 1)));
+        await tester.pump(step);
+      }
+    }
+
+    await wait(const Duration(milliseconds: 50));
+    expect(find.textContaining('Connecting to the lamp'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await wait(const Duration(milliseconds: 500));
+    expect(lamp.knowsPhone, isTrue, reason: 'it was too late for that');
+    expect(find.byType(LampsScreen), findsOneWidget);
+    expect(find.text('Your lamps'), findsNothing);
+    expect(find.text('Hue color lamp'), findsOneWidget);
+
+    // Bluetooth is switched off before the next try.
+    radio
+      ..now = BleState.off
+      ..cut(lamp);
+    await tester.tap(find.text('Add'));
+    await wait(const Duration(milliseconds: 50));
+    expect(find.textContaining('Bluetooth is off'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pump(const Duration(minutes: 1));
+    await _settle(tester);
+  });
+
   testWidgets('a lamp is found, added, named and given a room', (tester) async {
     final wiz = FakeWizLamp('127.0.30.1');
     await tester.runAsync(wiz.plug);

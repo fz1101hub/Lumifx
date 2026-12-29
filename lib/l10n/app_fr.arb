@@ -2091,8 +2091,8 @@
   "hueBluetoothSearch": "Chercher des lampes Hue",
   "hueBluetoothSearching": "Recherche des lampes Hue à proximité…",
   "hueBluetoothNone": "Aucune nouvelle lampe Hue à proximité. Elle doit être allumée et avoir le Bluetooth. Fermez aussi l'app Hue : elle peut occuper la lampe.",
-  "hueBluetoothOff": "Le Bluetooth est désactivé. Activez-le et relancez la recherche.",
-  "hueBluetoothRefused": "LumiFX n'a pas accès au Bluetooth. Autorisez-le dans les réglages du téléphone, puis relancez la recherche.",
+  "hueBluetoothOff": "Le Bluetooth est désactivé. Activez-le et réessayez.",
+  "hueBluetoothRefused": "LumiFX n'a pas accès au Bluetooth. Autorisez-le dans les réglages du téléphone, puis réessayez.",
   "hueBluetoothMissing": "Cet appareil n'a pas de Bluetooth pour les lampes.",
   "hueBluetoothJoining": "Connexion à la lampe… Si le téléphone propose de l'associer, acceptez.",
   "hueBluetoothFailed": "La lampe n'a pas accepté ce téléphone. Ouvrez l'app Hue, allez dans Réglages › Assistants vocaux, choisissez Google Home ou Amazon Alexa et rendez la lampe visible. Revenez ensuite ici et réessayez aussitôt.",
@@ -2100,5 +2100,6 @@
   "hueBluetoothPlug": "{name} est une prise : les effets ont besoin d'une lampe.",
   "noBridge": "Pas de pont ?",
   "hueBluetoothBlind": "La localisation du téléphone est désactivée et, sans elle, Android ne trouve pas les lampes. Activez-la et relancez la recherche : LumiFX ne lit pas où vous êtes.",
-  "phoneSettings": "Réglages du téléphone"
+  "phoneSettings": "Réglages du téléphone",
+  "hueBluetoothUnlocated": "LumiFX n'a pas accès au Bluetooth : sur ce téléphone, Android demande pour cela l'autorisation de localisation. Accordez-la dans les réglages du téléphone, puis réessayez. LumiFX ne lit pas où vous êtes."
 }

@@ -10,6 +10,10 @@ enum BleState {
   /// The app has not been let to use it.
   refused,
 
+  /// Nor to know the phone's location, without which an older Android
+  /// (until 11) does not let it use Bluetooth.
+  unlocated,
+
   /// It is on, and finds nothing while the phone's location is off
   /// (until Android 11).
   blind,
@@ -61,7 +65,7 @@ abstract interface class BleRadio {
   Stream<({String id, String name})> scan(String service,
       {required Duration timeout});
 
-  /// Throws [BleAway] when it does not answer in [timeout].
+  /// Throws [BleAway] when it does not answer in [timeout], or [BleRefused].
   Future<void> connect(String id, {required Duration timeout});
 
   /// Pairs this phone with a connected thing, or does nothing if it is
@@ -91,8 +95,8 @@ abstract interface class BleRadio {
   /// usual.
   Future<void> hurry(String id, {required bool on});
 
-  /// Tells when the connection with [id] is lost.
-  Stream<void> lost(String id);
+  /// Tells when the connection with [id] is lost, and why.
+  Stream<BleAway> lost(String id);
 
   Future<void> disconnect(String id);
 }
@@ -145,7 +149,7 @@ class NoBleRadio implements BleRadio {
   Future<void> hurry(String id, {required bool on}) async {}
 
   @override
-  Stream<void> lost(String id) => const Stream.empty();
+  Stream<BleAway> lost(String id) => const Stream.empty();
 
   @override
   Future<void> disconnect(String id) async {}

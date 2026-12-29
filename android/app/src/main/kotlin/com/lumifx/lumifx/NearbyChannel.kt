@@ -15,7 +15,9 @@ import io.flutter.plugin.common.MethodChannel
 /**
  * `com.lumifx/nearby`: until Android 11 a phone finds nothing over
  * Bluetooth while its location is switched off, and does not say so.
- * `isBlind` tells whether that is the case. `openLocation` opens the page
+ * `isBlind` tells whether that is the case, `wantsLocation` whether the
+ * phone is one of those (they want to be let know the location for any use
+ * of Bluetooth, too). `openLocation` opens the page
  * with the switch, `openApp` the one with what the app may do. Nobody reads
  * where the phone is.
  */
@@ -28,10 +30,12 @@ class NearbyChannel(
         it.setMethodCallHandler(this)
     }
 
+    private val wantsLocation = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "isBlind" -> result.success(
-                Build.VERSION.SDK_INT < Build.VERSION_CODES.S && !locationIsOn())
+            "wantsLocation" -> result.success(wantsLocation)
+            "isBlind" -> result.success(wantsLocation && !locationIsOn())
             "openLocation" -> {
                 show(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
                 result.success(null)
