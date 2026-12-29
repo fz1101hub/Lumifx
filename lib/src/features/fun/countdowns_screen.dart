@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../app_scope.dart';
-import '../common/cover.dart';
-import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../common/light_art.dart';
+import '../common/look.dart';
 import '../effects/playback_controller.dart';
+import '../home/feature_art.dart';
 import 'countdown.dart';
+import 'countdown_art.dart';
 
 /// How many sleeps to the big days: a list of countdowns, each one a tap
 /// away from the lights (a golden spark per sleep).
@@ -85,12 +87,18 @@ class CountdownsScreen extends StatelessWidget {
       body: ListenableBuilder(
         listenable: scope.preferences,
         builder: (context, _) {
-          final countdowns = scope.preferences.countdowns;
+          final all = scope.preferences.countdowns;
+          bool past(Countdown countdown) => countdown.sleepsFrom(today) < 0;
+          // The next one first, and larger; the past ones, latest first, last.
+          final countdowns = [
+            ...all.where((countdown) => !past(countdown)),
+            ...all.reversed.where(past),
+          ];
           return ListView(
             padding: context.pageInsets(bottom: 96),
             children: [
-              const PageBanner(LightMotif.fireworks,
-                  [Color(0xFFFF6FA8), Color(0xFFFFD36B), Color(0xFF6FA8FF)]),
+              if (countdowns.isEmpty)
+                const FeatureBanner('countdowns', tall: true),
               Text(l10n.countdownsDescription,
                   style: theme.textTheme.bodyMedium),
               const SizedBox(height: 16),
@@ -100,43 +108,141 @@ class CountdownsScreen extends StatelessWidget {
                   child: Text(l10n.countdownEmpty, textAlign: TextAlign.center),
                 ),
               for (final countdown in countdowns)
-                Builder(builder: (context) {
-                  final sleeps = countdown.sleepsFrom(today);
-                  final date =
-                      DateFormat.yMMMMd(l10n.localeName).format(countdown.date);
-                  return Card(
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        child:
-                            Text(sleeps < 0 ? '✓' : '${sleeps.clamp(0, 999)}'),
-                      ),
-                      title: Text(sleeps < 0
-                          ? countdown.name
-                          : countdown.sleepsText(sleeps, l10n)),
-                      subtitle: Text(
-                          sleeps < 0 ? '$date · ${l10n.countdownPast}' : date),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (sleeps >= 0)
-                            IconButton(
-                              tooltip: l10n.countdownShow,
-                              icon: const Icon(Icons.lightbulb_outline),
-                              onPressed: () => _show(context, countdown),
-                            ),
-                          IconButton(
-                            tooltip: l10n.delete,
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: () => _delete(context, countdown),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }),
+                _CountdownCard(
+                  countdown: countdown,
+                  sleeps: countdown.sleepsFrom(today),
+                  large: countdown == countdowns.first && !past(countdown),
+                  onShow: () => _show(context, countdown),
+                  onDelete: () => _delete(context, countdown),
+                ),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// A day waited for: its picture, and the sleeps left in large figures.
+class _CountdownCard extends StatelessWidget {
+  const _CountdownCard({
+    required this.countdown,
+    required this.sleeps,
+    required this.large,
+    required this.onShow,
+    required this.onDelete,
+  });
+
+  final Countdown countdown;
+  final int sleeps;
+  final bool large;
+  final VoidCallback onShow;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final past = sleeps < 0;
+    final date = DateFormat.yMMMMd(l10n.localeName).format(countdown.date);
+    final (:motif, :lights) = countdownArt(countdown.name);
+    Widget picture = CustomPaint(
+      isComplex: true,
+      size: Size.infinite,
+      painter: LightArtPainter(motif: motif, lights: lights, seed: 3),
+    );
+    if (past) {
+      // A memory by now.
+      picture = Opacity(opacity: 0.35, child: picture);
+    }
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: large ? 176 : 92,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ExcludeSemantics(child: RepaintBoundary(child: picture)),
+                const Positioned.fill(
+                  top: null,
+                  child: SizedBox(
+                    height: 44,
+                    child: DecoratedBox(
+                        decoration: BoxDecoration(gradient: Look.fade)),
+                  ),
+                ),
+                // Said by the title.
+                ExcludeSemantics(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 4),
+                    child: FittedBox(
+                      alignment: Alignment.centerLeft,
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        past
+                            ? '✓'
+                            : sleeps == 0
+                                ? '★'
+                                : '$sleeps',
+                        style: theme.textTheme.displayLarge?.copyWith(
+                          fontSize: large ? 104 : 56,
+                          height: 1.1,
+                          fontWeight: FontWeight.w700,
+                          color: past ? theme.colorScheme.outline : Look.lamp,
+                          shadows: const [
+                            Shadow(color: Color(0xE6080C19), blurRadius: 18),
+                            Shadow(color: Color(0xB3080C19), blurRadius: 5),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 4, 6, 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        past
+                            ? countdown.name
+                            : countdown.sleepsText(sleeps, l10n),
+                        style: large
+                            ? theme.textTheme.titleLarge
+                            : theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        past ? '$date · ${l10n.countdownPast}' : date,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                if (!past)
+                  IconButton.filled(
+                    tooltip: l10n.countdownShow,
+                    icon: const Icon(Icons.lightbulb_outline),
+                    onPressed: onShow,
+                  ),
+                IconButton(
+                  tooltip: l10n.delete,
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: onDelete,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
