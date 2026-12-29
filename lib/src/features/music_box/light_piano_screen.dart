@@ -588,6 +588,7 @@ class _Key extends StatelessWidget {
       button: true,
       label: label,
       selected: glowing,
+      onTap: onTap,
       excludeSemantics: true,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),

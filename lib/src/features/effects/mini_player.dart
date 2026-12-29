@@ -126,6 +126,7 @@ class _BarButton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         label: label,
         button: true,
+        onTap: onPressed,
         excludeSemantics: true,
         child: IconButton(icon: Icon(icon), onPressed: onPressed),
       );

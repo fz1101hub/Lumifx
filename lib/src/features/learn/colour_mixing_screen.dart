@@ -329,6 +329,7 @@ class _Pot extends StatelessWidget {
       enabled: !dimmed,
       selected: selected,
       label: label,
+      onTap: onTap,
       excludeSemantics: true,
       child: Opacity(
         opacity: dimmed ? 0.35 : 1,

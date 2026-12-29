@@ -101,6 +101,7 @@ class _PlaylistCard extends StatelessWidget {
         trailing: Semantics(
           label: l10n.playPlaylist(playlist.name),
           button: true,
+          onTap: playlist.effectIds.isEmpty ? null : () => _play(context),
           excludeSemantics: true,
           child: IconButton.filledTonal(
             icon: const Icon(Icons.play_arrow),

@@ -126,7 +126,6 @@ class _LightReminderEditorState extends State<LightReminderEditor> {
                   button: true,
                   selected: _color == color,
                   label: l10n.sceneSwatch(i + 1),
-                  excludeSemantics: true,
                   child: InkWell(
                     customBorder: const CircleBorder(),
                     onTap: () => setState(() => _color = color),

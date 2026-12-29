@@ -263,6 +263,7 @@ class _ColorPad extends StatelessWidget {
       button: true,
       enabled: enabled,
       label: label,
+      onTap: enabled ? onTap : null,
       excludeSemantics: true,
       child: Material(
         color: lit ? base : Color.lerp(base, Colors.black, 0.55),

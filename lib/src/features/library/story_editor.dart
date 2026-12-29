@@ -279,6 +279,7 @@ class _StoryEditorState extends State<StoryEditor> {
                 Semantics(
                   label: l10n.addColor,
                   button: true,
+                  onTap: () => _pickColor(null),
                   excludeSemantics: true,
                   child: InkResponse(
                     onTap: () => _pickColor(null),
@@ -534,6 +535,7 @@ class _MomentDialogState extends State<_MomentDialog> {
                 Semantics(
                   label: l10n.chooseColor,
                   button: true,
+                  onTap: _pickColor,
                   excludeSemantics: true,
                   child: InkResponse(
                     onTap: _pickColor,

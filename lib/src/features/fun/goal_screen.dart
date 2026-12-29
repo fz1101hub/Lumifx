@@ -129,7 +129,6 @@ class _GoalScreenState extends State<GoalScreen> {
                     button: true,
                     selected: own.contains(color),
                     label: l10n.sceneSwatch(i + 1),
-                    excludeSemantics: true,
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: () {

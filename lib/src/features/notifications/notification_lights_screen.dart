@@ -365,6 +365,7 @@ class _ColorDot extends StatelessWidget {
       button: onTap != null,
       selected: selected,
       label: name ?? hex,
+      onTap: onTap,
       excludeSemantics: true,
       child: _dot(theme),
     );

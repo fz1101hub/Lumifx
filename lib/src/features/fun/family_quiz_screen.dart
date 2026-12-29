@@ -431,6 +431,7 @@ class _Buzzer extends StatelessWidget {
       button: true,
       enabled: enabled,
       label: label,
+      onTap: enabled ? onTap : null,
       excludeSemantics: true,
       child: Material(
         color: enabled || lit ? color : color.withValues(alpha: 0.25),

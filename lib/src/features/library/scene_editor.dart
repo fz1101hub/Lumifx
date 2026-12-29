@@ -287,6 +287,7 @@ class _SceneEditorState extends State<SceneEditor> {
                 Semantics(
                   label: l10n.addColor,
                   button: true,
+                  onTap: () => _pickColor(null),
                   excludeSemantics: true,
                   child: InkResponse(
                     onTap: () => _pickColor(null),
@@ -359,6 +360,7 @@ class ColorSlot extends StatelessWidget {
         Semantics(
           label: label,
           button: true,
+          onTap: onTap,
           excludeSemantics: true,
           child: InkResponse(
             onTap: onTap,
@@ -382,6 +384,7 @@ class ColorSlot extends StatelessWidget {
               : Semantics(
                   label: '$removeLabel $label',
                   button: true,
+                  onTap: onRemove,
                   excludeSemantics: true,
                   child: IconButton(
                     iconSize: 18,
@@ -417,7 +420,6 @@ class ColorPickerDialog extends StatelessWidget {
                 label: l10n.sceneSwatch(i + 1),
                 selected: hex == selected,
                 button: true,
-                excludeSemantics: true,
                 child: InkResponse(
                   onTap: () => Navigator.of(context).pop(hex),
                   radius: 26,
