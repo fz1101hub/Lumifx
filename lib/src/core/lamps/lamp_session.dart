@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../effects/engine/gradient_light_output.dart';
+import '../effects/engine/held_frames.dart';
 import '../effects/engine/light_frame.dart';
 import '../effects/engine/light_output.dart';
 import 'lamp.dart';
@@ -20,6 +21,7 @@ class _Player {
   int failures = 0;
   DateTime? lookedForAt;
   late final LightOutput output;
+  late final held = HeldFrames(output);
   final segments = <String, Map<String, LightFrame>>{};
 
   /// Asks what it shows before anything changes it.
@@ -49,6 +51,9 @@ class _Player {
         }();
 
   void startOver() => _ready = false;
+
+  /// Whether it plays, and is waited for by the others.
+  bool get isHere => before != null && failures == 0;
 }
 
 /// The lamps with no bridge an effect plays on, from before it starts
@@ -207,24 +212,35 @@ class LampSession implements LightOutput {
     }
   }
 
+  /// How long other lights that play along take to show what they are told.
+  Duration alongside = Duration.zero;
+
   @override
   void update(Map<String, LightFrame> frames, Duration tick) {
     if (_closed) {
       return;
     }
+    final own = latency;
+    final slowest = own > alongside ? own : alongside;
     for (final player in _players) {
-      player.output.update({
+      player.held.update({
         for (final slot in player.lamp.slots)
           if (frames[slot] case final frame?) slot: frame,
-      }, tick);
+      }, tick, slowest);
     }
   }
 
+  /// The slowest lamp's, of those that are here.
   @override
-  Duration get latency => _players.isEmpty
-      ? Duration.zero
-      : _players.map((p) => p.output.latency).reduce((a, b) => a + b) *
-          (1 / _players.length);
+  Duration get latency {
+    var slowest = Duration.zero;
+    for (final player in _players) {
+      if (player.isHere && player.output.latency > slowest) {
+        slowest = player.output.latency;
+      }
+    }
+    return slowest;
+  }
 
   @override
   Future<void> close() async {
@@ -258,10 +274,11 @@ class LampSession implements LightOutput {
 
 /// The Hue lights of a room and the [lamps] with no bridge in it, as one.
 class JoinedLightOutput implements LightOutput {
-  const JoinedLightOutput(this.hue, this.lamps);
+  JoinedLightOutput(this.hue, this.lamps);
 
   final LightOutput hue;
   final LampSession lamps;
+  late final _held = HeldFrames(hue);
 
   @override
   void update(Map<String, LightFrame> frames, Duration tick) {
@@ -269,13 +286,18 @@ class JoinedLightOutput implements LightOutput {
     final own = <String, LightFrame>{};
     frames.forEach((slot, frame) =>
         (slot.startsWith(Lamp.slotPrefix) ? others : own)[slot] = frame);
-    hue.update(own, tick);
-    lamps.update(others, tick);
+    _held.update(own, tick, latency);
+    lamps
+      ..alongside = hue.latency
+      ..update(others, tick);
   }
 
-  /// The Hue lights', being the most and the slowest.
+  /// The slowest one's: the others wait for it.
   @override
-  Duration get latency => hue.latency;
+  Duration get latency {
+    final others = lamps.latency;
+    return others > hue.latency ? others : hue.latency;
+  }
 
   @override
   Future<void> close() async {
