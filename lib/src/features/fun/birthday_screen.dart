@@ -7,13 +7,12 @@ import '../../app_scope.dart';
 import '../../core/audio/audio_input.dart';
 import '../../core/effects/effect.dart';
 import '../../core/problems.dart';
-import '../common/cover.dart';
-import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/playback_controller.dart';
 import '../effects/read_along.dart';
 import 'birthday.dart';
+import 'birthday_stage.dart';
 import 'blow_detector.dart';
 
 enum _Stage { setup, candles, party }
@@ -108,10 +107,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
       return;
     }
     final l10n = context.l10n;
-    final birthday = Birthday(
-      name: _name.text,
-      age: int.tryParse(_age.text.trim()) ?? 0,
-    );
+    final birthday = _typed;
     final candles = birthday.candlesEffect(l10n);
     setState(() {
       _starting = true;
@@ -214,18 +210,41 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
     );
   }
 
+  /// Who is celebrating, as typed so far.
+  Birthday get _typed => Birthday(
+        name: _name.text,
+        age: int.tryParse(_age.text.trim()) ?? 0,
+      );
+
+  /// The [stage] from edge to edge, and the rest below it.
+  Widget _page(BuildContext context,
+          {required Widget stage, required List<Widget> children}) =>
+      ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          stage,
+          Padding(
+            padding: context.pageInsets(top: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
+          ),
+        ],
+      );
+
   Widget _setupView(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    return ListView(
-      padding: context.pageInsets(),
+    return _page(
+      context,
+      // The cake takes the name and the candles as they are typed.
+      stage: ListenableBuilder(
+        listenable: Listenable.merge([_name, _age]),
+        builder: (context, _) =>
+            BirthdayStage(birthday: _typed, scene: BirthdayScene.ready),
+      ),
       children: [
-        const PageBanner(LightMotif.confetti, [
-          Color(0xFFFF6FA8),
-          Color(0xFFFFC94D),
-          Color(0xFF5CC8FF),
-          Color(0xFF9B7BFF)
-        ]),
         Text(l10n.birthdayDescription, style: theme.textTheme.bodyMedium),
         const SizedBox(height: 20),
         TextField(
@@ -250,6 +269,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
         ),
         const SizedBox(height: 24),
         FilledButton.icon(
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
           onPressed: _starting ? null : _light,
           icon: const Icon(Icons.cake_outlined),
           label: Text(l10n.birthdayLight),
@@ -265,18 +285,20 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
   ) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    return ListView(
-      padding: context.pageInsets(),
+    return _page(
+      context,
+      stage: BirthdayStage(
+        birthday: birthday,
+        scene: BirthdayScene.candles,
+        player: _playback.player,
+      ),
       children: [
-        const SizedBox(height: 12),
         Text(
           birthday.title(l10n),
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineMedium,
         ),
-        const SizedBox(height: 24),
-        _Cake(candles: birthday.candles, lit: true),
-        const SizedBox(height: 24),
+        const SizedBox(height: 16),
         ReadAlongCaption(
           effect: candles,
           lines: birthday.narration(candles, l10n),
@@ -314,28 +336,27 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final playing = _isPlaying(party);
-    return ListView(
-      padding: context.pageInsets(),
+    return _page(
+      context,
+      stage: BirthdayStage(
+        birthday: birthday,
+        scene: BirthdayScene.party,
+        player: playing ? _playback.player : null,
+      ),
       children: [
-        const SizedBox(height: 12),
         Text(
           birthday.title(l10n),
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineMedium,
         ),
-        const SizedBox(height: 24),
-        if (playing) ...[
-          _Cake(candles: birthday.candles, lit: false),
-          const SizedBox(height: 24),
+        const SizedBox(height: 16),
+        if (playing)
           ReadAlongCaption(
             effect: party,
             lines: birthday.narration(party, l10n),
             player: _playback.player,
-          ),
-        ] else ...[
-          Icon(Icons.celebration_outlined,
-              size: 96, color: theme.colorScheme.primary),
-          const SizedBox(height: 16),
+          )
+        else
           Text(
             birthday.age == 0
                 ? l10n.birthdayWonderfulDay
@@ -343,8 +364,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
             textAlign: TextAlign.center,
             style: theme.textTheme.titleLarge,
           ),
-        ],
-        const SizedBox(height: 32),
+        const SizedBox(height: 24),
         Wrap(
           alignment: WrapAlignment.center,
           spacing: 12,
@@ -362,40 +382,6 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
           ],
         ),
       ],
-    );
-  }
-}
-
-/// A cake with its candles, lit or blown out.
-class _Cake extends StatelessWidget {
-  const _Cake({required this.candles, required this.lit});
-
-  final int candles;
-  final bool lit;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ExcludeSemantics(
-      child: Column(
-        children: [
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 4,
-            children: [
-              for (var i = 0; i < candles; i++)
-                Icon(
-                  lit ? Icons.local_fire_department : Icons.air,
-                  size: 28,
-                  color: lit
-                      ? const Color(0xFFFFB347)
-                      : theme.colorScheme.onSurfaceVariant,
-                ),
-            ],
-          ),
-          Icon(Icons.cake, size: 120, color: theme.colorScheme.primary),
-        ],
-      ),
     );
   }
 }
