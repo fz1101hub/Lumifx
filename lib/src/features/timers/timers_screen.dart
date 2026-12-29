@@ -111,7 +111,7 @@ class _TimersScreenState extends State<TimersScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    ListTile(
+                    ButtonTile(
                       leading: CircleAvatar(
                         backgroundColor:
                             LightColor.fromHex(timer.from).toColor(),
@@ -124,7 +124,7 @@ class _TimersScreenState extends State<TimersScreen> {
                             ? _cookingMinutes
                             : timer.minutes,
                       )),
-                      trailing: FilledButton(
+                      button: FilledButton(
                         onPressed: () => _start(timer),
                         child: Text(l10n.timerStart),
                       ),
@@ -169,7 +169,7 @@ class _TimersScreenState extends State<TimersScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ListTile(
+                  ButtonTile(
                     leading: const CircleAvatar(
                       backgroundColor: Color(0xFFFF8A2B),
                       foregroundColor: Colors.black87,
@@ -177,7 +177,7 @@ class _TimersScreenState extends State<TimersScreen> {
                     ),
                     title: Text(l10n.pomodoro),
                     subtitle: Text(l10n.pomodoroSubtitle(25, 5)),
-                    trailing: FilledButton(
+                    button: FilledButton(
                       onPressed: _startPomodoro,
                       child: Text(l10n.timerStart),
                     ),

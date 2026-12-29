@@ -218,8 +218,8 @@ class _PaintPot extends StatelessWidget {
           onTap: onTap,
           radius: 26,
           child: Container(
-            width: 44,
-            height: 44,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: paint == null

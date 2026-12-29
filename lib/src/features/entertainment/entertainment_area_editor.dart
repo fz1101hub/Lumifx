@@ -200,14 +200,10 @@ class _EntertainmentAreaEditorState extends State<EntertainmentAreaEditor> {
               icon: const Icon(Icons.delete_outline),
               onPressed: _saving ? null : _delete,
             ),
-          TextButton(
+          BarButton(
+            label: l10n.save,
+            busy: _saving,
             onPressed: canSave ? _save : null,
-            child: _saving
-                ? const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(l10n.save),
           ),
         ],
       ),

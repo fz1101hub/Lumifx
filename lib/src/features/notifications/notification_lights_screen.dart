@@ -169,10 +169,10 @@ class _NotificationLightsScreenState extends State<NotificationLightsScreen> {
               if (_access == false)
                 Card(
                   color: theme.colorScheme.tertiaryContainer,
-                  child: ListTile(
+                  child: ButtonTile(
                     leading: const Icon(Icons.notifications_active_outlined),
                     title: Text(l10n.notificationLightsAccess),
-                    trailing: TextButton(
+                    button: TextButton(
                       onPressed: scope.notificationLights.openAccessSettings,
                       child: Text(l10n.notificationLightsAllow),
                     ),
@@ -188,6 +188,7 @@ class _NotificationLightsScreenState extends State<NotificationLightsScreen> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   initialValue: target?.id,
+                  isExpanded: true,
                   decoration: InputDecoration(
                     labelText: l10n.notificationLightsRoom,
                   ),

@@ -101,23 +101,22 @@ class _StickerAlbumScreenState extends State<StickerAlbumScreen> {
                           ),
                         ),
                       )),
-                    box(Row(
+                    box(Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: ExcludeSemantics(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(6),
-                              child: LinearProgressIndicator(
-                                value: have / all.length,
-                                minHeight: 10,
-                                backgroundColor: Look.lifted,
-                              ),
+                        Text(l10n.stickersCount(have, all.length),
+                            style: theme.textTheme.titleMedium),
+                        const SizedBox(height: 8),
+                        ExcludeSemantics(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: LinearProgressIndicator(
+                              value: have / all.length,
+                              minHeight: 10,
+                              backgroundColor: Look.lifted,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 14),
-                        Text(l10n.stickersCount(have, all.length),
-                            style: theme.textTheme.titleMedium),
                       ],
                     )),
                     for (final page in StickerPage.values) ...[

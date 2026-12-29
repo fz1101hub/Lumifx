@@ -122,12 +122,14 @@ class RoutinesScreen extends StatelessWidget {
                   ),
                 ),
               const SizedBox(height: 16),
-              Row(
+              // One below the other where they do not fit side by side.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
                 children: [
-                  Expanded(
-                    child: Text(l10n.routineStars(stars.length),
-                        style: theme.textTheme.titleMedium),
-                  ),
+                  Text(l10n.routineStars(stars.length),
+                      style: theme.textTheme.titleMedium),
                   TextButton.icon(
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(

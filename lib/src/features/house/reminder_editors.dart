@@ -71,8 +71,6 @@ class _LightReminderEditorState extends State<LightReminderEditor> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final localizations = MaterialLocalizations.of(context);
-    final h24 = MediaQuery.alwaysUse24HourFormatOf(context);
     final groups = [
       for (final group
           in AppScope.of(context).bridge.home?.groups ?? const <HueGroup>[])
@@ -82,9 +80,9 @@ class _LightReminderEditorState extends State<LightReminderEditor> {
       appBar: AppBar(
         title: Text(l10n.lightReminderNew),
         actions: [
-          TextButton(
+          BarButton(
+            label: l10n.save,
             onPressed: _ready ? _save : null,
-            child: Text(l10n.save),
           ),
         ],
       ),
@@ -150,14 +148,10 @@ class _LightReminderEditorState extends State<LightReminderEditor> {
             ],
           ),
           const SizedBox(height: 8),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.schedule),
-            title: Text(l10n.lightReminderTime),
-            trailing: Text(
-                localizations.formatTimeOfDay(_time,
-                    alwaysUse24HourFormat: h24),
-                style: theme.textTheme.titleMedium),
+          TimeTile(
+            icon: Icons.schedule,
+            title: l10n.lightReminderTime,
+            time: _time,
             onTap: () async {
               final picked =
                   await showTimePicker(context: context, initialTime: _time);
@@ -262,8 +256,6 @@ class _NightOffEditorState extends State<NightOffEditor> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final localizations = MaterialLocalizations.of(context);
-    final h24 = MediaQuery.alwaysUse24HourFormatOf(context);
     final groups = [
       for (final group
           in AppScope.of(context).bridge.home?.groups ?? const <HueGroup>[])
@@ -273,9 +265,9 @@ class _NightOffEditorState extends State<NightOffEditor> {
       appBar: AppBar(
         title: Text(l10n.nightOff),
         actions: [
-          TextButton(
+          BarButton(
+            label: l10n.save,
             onPressed: _saving || _rooms.isEmpty ? null : _save,
-            child: Text(l10n.save),
           ),
         ],
       ),
@@ -305,14 +297,10 @@ class _NightOffEditorState extends State<NightOffEditor> {
             ],
           ),
           const SizedBox(height: 8),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.nights_stay_outlined),
-            title: Text(l10n.nightOffAt),
-            trailing: Text(
-                localizations.formatTimeOfDay(_time,
-                    alwaysUse24HourFormat: h24),
-                style: theme.textTheme.titleMedium),
+          TimeTile(
+            icon: Icons.nights_stay_outlined,
+            title: l10n.nightOffAt,
+            time: _time,
             onTap: () async {
               final picked =
                   await showTimePicker(context: context, initialTime: _time);

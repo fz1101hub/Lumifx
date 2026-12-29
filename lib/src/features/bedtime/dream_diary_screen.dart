@@ -286,9 +286,9 @@ class _DreamEditorScreenState extends State<DreamEditorScreen> {
       appBar: AppBar(
         title: Text(l10n.dreamNew),
         actions: [
-          TextButton(
+          BarButton(
+            label: l10n.save,
             onPressed: canSave && !_recording ? _save : null,
-            child: Text(l10n.save),
           ),
         ],
       ),

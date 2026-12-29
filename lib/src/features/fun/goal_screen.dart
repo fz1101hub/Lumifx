@@ -142,8 +142,8 @@ class _GoalScreenState extends State<GoalScreen> {
                         }
                       },
                       child: Container(
-                        width: 44,
-                        height: 44,
+                        width: 48,
+                        height: 48,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: LightColor.fromHex(color).toColor(),

@@ -91,10 +91,6 @@ class _OkToWakeEditorState extends State<OkToWakeEditor> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final localizations = MaterialLocalizations.of(context);
-    final h24 = MediaQuery.alwaysUse24HourFormatOf(context);
-    String time(TimeOfDay t) =>
-        localizations.formatTimeOfDay(t, alwaysUse24HourFormat: h24);
     final groups = [
       for (final group
           in AppScope.of(context).bridge.home?.groups ?? const <HueGroup>[])
@@ -109,9 +105,9 @@ class _OkToWakeEditorState extends State<OkToWakeEditor> {
       appBar: AppBar(
         title: Text(l10n.newOkToWake),
         actions: [
-          TextButton(
+          BarButton(
+            label: l10n.save,
             onPressed: _saving || selected == null ? null : _save,
-            child: Text(l10n.save),
           ),
         ],
       ),
@@ -140,18 +136,16 @@ class _OkToWakeEditorState extends State<OkToWakeEditor> {
             onChanged: (id) => setState(() => _groupId = id),
           ),
           const SizedBox(height: 8),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.nightlight_outlined),
-            title: Text(l10n.okToWakeNightAt),
-            trailing: Text(time(_night), style: theme.textTheme.titleMedium),
+          TimeTile(
+            icon: Icons.nightlight_outlined,
+            title: l10n.okToWakeNightAt,
+            time: _night,
             onTap: () => _pick(_night, (t) => _night = t),
           ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.wb_sunny_outlined),
-            title: Text(l10n.okToWakeGreenAt),
-            trailing: Text(time(_wake), style: theme.textTheme.titleMedium),
+          TimeTile(
+            icon: Icons.wb_sunny_outlined,
+            title: l10n.okToWakeGreenAt,
+            time: _wake,
             onTap: () => _pick(_wake, (t) => _wake = t),
           ),
           const SizedBox(height: 8),

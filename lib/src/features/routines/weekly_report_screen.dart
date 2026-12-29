@@ -94,7 +94,7 @@ class _StarsCard extends StatelessWidget {
                 style: theme.textTheme.bodyMedium),
             const SizedBox(height: 16),
             SizedBox(
-              height: 120,
+              height: 80 + MediaQuery.textScalerOf(context).scale(40),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [

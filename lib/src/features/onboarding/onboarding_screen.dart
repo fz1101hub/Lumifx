@@ -7,6 +7,7 @@ import '../../app_scope.dart';
 import '../backup/backup_screen.dart';
 import '../bridge/bridge_setup_screen.dart';
 import '../common/app_text.dart';
+import '../common/layout.dart';
 import '../common/light_art.dart';
 
 /// Three pages on the very first launch: what LumiFX does, connecting the
@@ -98,7 +99,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         automaticallyImplyLeading: false,
         actions: [
           if (_page < pages.length - 1)
-            TextButton(onPressed: _finish, child: Text(l10n.skip)),
+            BarButton(label: l10n.skip, onPressed: _finish),
         ],
       ),
       body: SafeArea(

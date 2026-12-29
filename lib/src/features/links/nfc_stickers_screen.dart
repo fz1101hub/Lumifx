@@ -120,10 +120,10 @@ class _NfcStickersScreenState extends State<NfcStickersScreen> {
           if (available == true && !_enabled)
             Card(
               color: theme.colorScheme.tertiaryContainer,
-              child: ListTile(
+              child: ButtonTile(
                 leading: const Icon(Icons.nfc),
                 title: Text(l10n.nfcOff),
-                trailing: TextButton(
+                button: TextButton(
                   onPressed: scope.nfc.openSettings,
                   child: Text(l10n.nfcOpenSettings),
                 ),

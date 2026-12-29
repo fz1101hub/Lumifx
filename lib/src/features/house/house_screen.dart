@@ -210,10 +210,10 @@ class _HouseScreenState extends State<HouseScreen> {
                   if (_incomplete)
                     Card(
                       color: theme.colorScheme.errorContainer,
-                      child: ListTile(
+                      child: ButtonTile(
                         leading: const Icon(Icons.cloud_off_outlined),
                         title: Text(l10n.houseIncomplete),
-                        trailing: TextButton(
+                        button: TextButton(
                           onPressed: _loading ? null : _load,
                           child: Text(l10n.retry),
                         ),
@@ -507,8 +507,6 @@ class _AwayModeEditorState extends State<AwayModeEditor> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final localizations = MaterialLocalizations.of(context);
-    final h24 = MediaQuery.alwaysUse24HourFormatOf(context);
     final groups = [
       for (final group
           in AppScope.of(context).bridge.home?.groups ?? const <HueGroup>[])
@@ -526,10 +524,10 @@ class _AwayModeEditorState extends State<AwayModeEditor> {
       appBar: AppBar(
         title: Text(l10n.awayModeNew),
         actions: [
-          TextButton(
+          BarButton(
+            label: l10n.save,
             onPressed:
                 _saving || _rooms.isEmpty || _days.isEmpty ? null : _save,
-            child: Text(l10n.save),
           ),
         ],
       ),
@@ -559,22 +557,16 @@ class _AwayModeEditorState extends State<AwayModeEditor> {
             ],
           ),
           const SizedBox(height: 8),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.lightbulb_outline),
-            title: Text(l10n.awayModeOnAt),
-            trailing: Text(
-                localizations.formatTimeOfDay(_on, alwaysUse24HourFormat: h24),
-                style: theme.textTheme.titleMedium),
+          TimeTile(
+            icon: Icons.lightbulb_outline,
+            title: l10n.awayModeOnAt,
+            time: _on,
             onTap: () => pick(_on, (t) => _on = t),
           ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.bedtime_outlined),
-            title: Text(l10n.awayModeOffAt),
-            trailing: Text(
-                localizations.formatTimeOfDay(_off, alwaysUse24HourFormat: h24),
-                style: theme.textTheme.titleMedium),
+          TimeTile(
+            icon: Icons.bedtime_outlined,
+            title: l10n.awayModeOffAt,
+            time: _off,
             onTap: () => pick(_off, (t) => _off = t),
           ),
           const SizedBox(height: 8),
@@ -653,8 +645,6 @@ class _NightPathEditorState extends State<NightPathEditor> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final localizations = MaterialLocalizations.of(context);
-    final h24 = MediaQuery.alwaysUse24HourFormatOf(context);
     final groups = [
       for (final group
           in AppScope.of(context).bridge.home?.groups ?? const <HueGroup>[])
@@ -673,11 +663,11 @@ class _NightPathEditorState extends State<NightPathEditor> {
       appBar: AppBar(
         title: Text(l10n.nightPathNew),
         actions: [
-          TextButton(
+          BarButton(
+            label: l10n.save,
             onPressed: _saving || room == null || _sensor == null
                 ? null
                 : () => _save(room),
-            child: Text(l10n.save),
           ),
         ],
       ),
@@ -712,23 +702,16 @@ class _NightPathEditorState extends State<NightPathEditor> {
             onChanged: (id) => setState(() => _room = id),
           ),
           const SizedBox(height: 8),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.nightlight_outlined),
-            title: Text(l10n.nightPathFrom),
-            trailing: Text(
-                localizations.formatTimeOfDay(_from,
-                    alwaysUse24HourFormat: h24),
-                style: theme.textTheme.titleMedium),
+          TimeTile(
+            icon: Icons.nightlight_outlined,
+            title: l10n.nightPathFrom,
+            time: _from,
             onTap: () => pick(_from, (t) => _from = t),
           ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.wb_sunny_outlined),
-            title: Text(l10n.nightPathTo),
-            trailing: Text(
-                localizations.formatTimeOfDay(_to, alwaysUse24HourFormat: h24),
-                style: theme.textTheme.titleMedium),
+          TimeTile(
+            icon: Icons.wb_sunny_outlined,
+            title: l10n.nightPathTo,
+            time: _to,
             onTap: () => pick(_to, (t) => _to = t),
           ),
           const SizedBox(height: 8),

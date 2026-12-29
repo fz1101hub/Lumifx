@@ -217,14 +217,10 @@ class _ToothFairyScreenState extends State<ToothFairyScreen> {
                         ),
                     ],
                   ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.wb_twilight),
-                    title: Text(l10n.toothFairyTime),
-                    trailing: Text(
-                        localizations.formatTimeOfDay(_time,
-                            alwaysUse24HourFormat: h24),
-                        style: theme.textTheme.titleMedium),
+                  TimeTile(
+                    icon: Icons.wb_twilight,
+                    title: l10n.toothFairyTime,
+                    time: _time,
                     onTap: () async {
                       final picked = await showTimePicker(
                           context: context, initialTime: _time);

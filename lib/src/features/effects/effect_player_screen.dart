@@ -952,10 +952,6 @@ class _ScheduleDialogState extends State<_ScheduleDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final localizations = MaterialLocalizations.of(context);
-    final h24 = MediaQuery.alwaysUse24HourFormatOf(context);
-    String time(TimeOfDay t) =>
-        localizations.formatTimeOfDay(t, alwaysUse24HourFormat: h24);
     final stop = _stop;
     return AlertDialog(
       title: Text(l10n.scheduleTitle),
@@ -973,11 +969,10 @@ class _ScheduleDialogState extends State<_ScheduleDialog> {
               labelText: l10n.name,
             ),
           ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.schedule),
-            title: Text(l10n.scheduleStartAt),
-            trailing: Text(time(_start), style: theme.textTheme.titleMedium),
+          TimeTile(
+            icon: Icons.schedule,
+            title: l10n.scheduleStartAt,
+            time: _start,
             onTap: () async {
               final picked = await _pick(_start);
               if (picked != null) {
@@ -1015,11 +1010,10 @@ class _ScheduleDialogState extends State<_ScheduleDialog> {
                 : null),
           ),
           if (stop != null)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.power_settings_new),
-              title: Text(l10n.scheduleStopAt),
-              trailing: Text(time(stop), style: theme.textTheme.titleMedium),
+            TimeTile(
+              icon: Icons.power_settings_new,
+              title: l10n.scheduleStopAt,
+              time: stop,
               onTap: () async {
                 final picked = await _pick(stop);
                 if (picked != null) {

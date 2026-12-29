@@ -228,9 +228,9 @@ class _StoryEditorState extends State<StoryEditor> {
               icon: const Icon(Icons.delete_outline),
               onPressed: _delete,
             ),
-          TextButton(
+          BarButton(
+            label: l10n.save,
             onPressed: canSave ? _save : null,
-            child: Text(l10n.save),
           ),
         ],
       ),

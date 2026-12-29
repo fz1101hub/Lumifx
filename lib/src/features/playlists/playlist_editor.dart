@@ -133,9 +133,9 @@ class _PlaylistEditorState extends State<PlaylistEditor> {
               icon: const Icon(Icons.delete_outline),
               onPressed: _delete,
             ),
-          TextButton(
+          BarButton(
+            label: l10n.save,
             onPressed: _canSave ? _save : null,
-            child: Text(l10n.save),
           ),
         ],
       ),
@@ -174,13 +174,14 @@ class _PlaylistEditorState extends State<PlaylistEditor> {
             onChanged: (value) => setState(() => _shuffle = value),
           ),
           const SizedBox(height: 8),
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
             children: [
-              Expanded(
-                child: Text(
-                  l10n.effectCount(_effectIds.length),
-                  style: theme.textTheme.titleSmall,
-                ),
+              Text(
+                l10n.effectCount(_effectIds.length),
+                style: theme.textTheme.titleSmall,
               ),
               TextButton.icon(
                 onPressed: _addEffects,

@@ -385,11 +385,11 @@ class SettingsScreen extends StatelessWidget {
               style: Theme.of(context).textTheme.titleSmall),
         ),
       for (final other in bridge.otherBridges)
-        ListTile(
+        ButtonTile(
           leading: const Icon(Icons.home_work_outlined),
           title: Text(other.bridge.displayName),
           subtitle: Text(other.bridge.host),
-          trailing: TextButton(
+          button: TextButton(
             onPressed: () => switchBridge(context, bridge, other.bridge.id),
             child: Text(l10n.switchToBridge(other.bridge.displayName)),
           ),

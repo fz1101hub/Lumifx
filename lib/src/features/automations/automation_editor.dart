@@ -111,14 +111,10 @@ class _AutomationEditorState extends State<AutomationEditor> {
       appBar: AppBar(
         title: Text(l10n.newRoutine),
         actions: [
-          TextButton(
+          BarButton(
+            label: l10n.save,
+            busy: _saving,
             onPressed: canSave ? () => _save(groups) : null,
-            child: _saving
-                ? const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(l10n.save),
           ),
         ],
       ),
@@ -157,15 +153,10 @@ class _AutomationEditorState extends State<AutomationEditor> {
             ),
           ),
           const SizedBox(height: 8),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.schedule),
-            title:
-                Text(wake ? l10n.routineLightsOnAt : l10n.routineLightsOffAt),
-            trailing: Text(
-              _time.format(context),
-              style: theme.textTheme.titleLarge,
-            ),
+          TimeTile(
+            icon: Icons.schedule,
+            title: wake ? l10n.routineLightsOnAt : l10n.routineLightsOffAt,
+            time: _time,
             onTap: _pickTime,
           ),
           Text(l10n.routineDays, style: theme.textTheme.titleSmall),

@@ -190,6 +190,7 @@ class _HauntedPartyScreenState extends State<HauntedPartyScreen> {
           else
             DropdownButtonFormField<String>(
               initialValue: _sensor,
+              isExpanded: true,
               decoration: InputDecoration(
                 labelText: l10n.hauntedSensor,
               ),

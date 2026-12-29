@@ -95,7 +95,7 @@ class StarShopScreen extends StatelessWidget {
                 Text(l10n.starShopEmpty, style: theme.textTheme.bodyMedium),
               for (final reward in preferences.rewards)
                 Card(
-                  child: ListTile(
+                  child: ButtonTile(
                     minVerticalPadding: 12,
                     leading: LampIcon(rewardIcons[reward.icon], size: 52),
                     title:
@@ -121,7 +121,7 @@ class StarShopScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    trailing: FilledButton(
+                    button: FilledButton(
                       onPressed: balance >= reward.cost
                           ? () => _get(context, reward)
                           : null,

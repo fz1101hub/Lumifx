@@ -162,5 +162,6 @@ class AppScope extends InheritedWidget {
       widgets != oldWidget.widgets ||
       castDiscovery != oldWidget.castDiscovery ||
       storyTv != oldWidget.storyTv ||
+      lamps != oldWidget.lamps ||
       homeAway != oldWidget.homeAway;
 }
