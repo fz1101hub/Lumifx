@@ -346,6 +346,9 @@ Also done ahead of schedule:
 - **Stories on TV**: every line of a story gets a picture and its words on
   the television, while the lamps go along: on a Chromecast or Google TV
   found on the Wi-Fi, or in the browser of any TV, behind a code.
+- **Lamps of other makers**: WiZ, LIFX and Nanoleaf lamps found on the Wi-Fi
+  play every effect too, with the Hue lights of their room or on their own,
+  even without a bridge, and get their own light back at the end.
 - **Remote for guests**: a QR code opens a page on the home Wi-Fi where
   guests pick a colour or a calm effect, behind a code.
 - **Family in sync**: two phones swap their scenes, stories, playlists,

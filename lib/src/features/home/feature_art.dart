@@ -246,6 +246,10 @@ const Map<String, FeatureArt> featureArt = {
     motif: LightMotif.hills,
     lights: [Color(0xFFFFB45C), Color(0xFF7FE0A0)],
   ),
+  'otherLamps': (
+    motif: LightMotif.lanterns,
+    lights: [Color(0xFF6FE0C8), Color(0xFFFFC26B), Color(0xFFB98CFF)],
+  ),
   'lightBoard': (
     motif: LightMotif.crayons,
     lights: [Color(0xFFFF6FA8), Color(0xFFFFC53D), Color(0xFF4DB4FF)],

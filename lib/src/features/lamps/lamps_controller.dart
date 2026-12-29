@@ -1,0 +1,222 @@
+import 'dart:async';
+
+import '../../core/color/light_color.dart';
+import '../../core/effects/engine/light_frame.dart';
+import '../../core/lamps/lamp.dart';
+import '../../core/lamps/lamp_finder.dart';
+import '../../core/lamps/lamp_session.dart';
+import '../../core/lamps/lifx.dart';
+import '../../core/lamps/nanoleaf.dart';
+import '../../core/lamps/udp_talk.dart';
+import '../../core/lamps/wiz.dart';
+import '../../core/problems.dart';
+import '../bridge/credential_store.dart';
+import '../library/preferences_controller.dart';
+
+/// The lamps of other makers: found on the Wi-Fi, added by the user, and
+/// played on by the effects. The list is in the preferences, their keys in
+/// the phone's safe.
+class LampsController {
+  LampsController({
+    required PreferencesController preferences,
+    required CredentialStore secrets,
+    LampFinder finder = const NoLampFinder(),
+  })  : _preferences = preferences,
+        _secrets = secrets,
+        _finder = finder;
+
+  final PreferencesController _preferences;
+  final CredentialStore _secrets;
+  final LampFinder _finder;
+
+  List<Lamp> get lamps => _preferences.lamps;
+
+  Lamp? byId(String id) => lamps.where((l) => l.id == id).firstOrNull;
+
+  final _playing = <LampSession>{};
+
+  /// Whether an effect plays on [lamp] now.
+  bool isPlaying(Lamp lamp) =>
+      _playing.any((session) => session.lamps.any(lamp.isSame));
+
+  /// The lamps on the network that are not among the user's yet. Those that
+  /// are, and have got another address, are followed there.
+  Stream<Lamp> find({Duration timeout = const Duration(seconds: 6)}) =>
+      _finder.find(timeout: timeout).where((found) {
+        final known = byId(found.id);
+        if (known != null) {
+          _follow(known, found);
+        }
+        return known == null;
+      });
+
+  Lamp _follow(Lamp known, Lamp found) {
+    if (found.host == known.host && found.port == known.port) {
+      return known;
+    }
+    final moved = known.movedTo(found);
+    unawaited(_replace(moved));
+    return moved;
+  }
+
+  Future<void> _replace(Lamp lamp) => _preferences.setLamps([
+        for (final l in lamps) l.isSame(lamp) ? lamp : l,
+      ]);
+
+  LampLink _link(Lamp lamp, UdpTalk talk, String? key) => switch (lamp.brand) {
+        LampBrand.wiz => WizLink(lamp, talk, key: key),
+        LampBrand.lifx => LifxLink(lamp, talk),
+        LampBrand.nanoleaf => NanoleafLink(lamp, talk, token: key),
+      };
+
+  /// Adds [lamp] once it takes commands. Throws a [LampRefused] while it
+  /// does not: Nanoleaf until its power button has been held, a WiZ lamp
+  /// that wants the [key] of the maker's app until it has it.
+  Future<Lamp> add(Lamp lamp, {String? key}) async {
+    final talk = UdpTalk();
+    LampLink? link;
+    try {
+      var added = lamp;
+      var secret = key;
+      if (lamp.brand == LampBrand.nanoleaf) {
+        final joining = NanoleafLink(lamp, talk);
+        try {
+          secret = await joining.join();
+        } finally {
+          joining.close();
+        }
+        final panels = NanoleafLink(lamp, talk, token: secret);
+        link = panels;
+        added = lamp.withZones(
+            Nanoleaf.zonesOf(Nanoleaf.panelsOf(await panels.look())));
+      } else {
+        link = _link(lamp, talk, secret);
+        await link.check();
+      }
+      final keys = await _secrets.loadLampKeys();
+      if (secret != null) {
+        await _secrets.saveLampKeys({...keys, lamp.id: secret});
+      }
+      // Added again after a reset: it keeps its name and its room.
+      if (byId(lamp.id) case final known?) {
+        added = known.movedTo(added).withZones(added.zones);
+        await _replace(added);
+      } else {
+        await _preferences.setLamps([...lamps, added]);
+      }
+      return added;
+    } finally {
+      link?.close();
+      talk.close();
+    }
+  }
+
+  Future<void> rename(Lamp lamp, String name) => _replace(lamp.named(name));
+
+  Future<void> setRoom(Lamp lamp, String? room) => _replace(lamp.inRoom(room));
+
+  Future<void> remove(Lamp lamp) async {
+    await _preferences.setLamps([
+      for (final l in lamps)
+        if (!l.isSame(lamp)) l,
+    ]);
+    try {
+      final keys = await _secrets.loadLampKeys();
+      if (keys.remove(lamp.id) != null) {
+        await _secrets.saveLampKeys(keys);
+      }
+    } on Object catch (error) {
+      noteProblem('Lamps, key', error);
+    }
+  }
+
+  /// Has [lamp] shine twice, to tell which one it is, and puts it back.
+  /// Throws when it does not answer.
+  Future<void> blink(Lamp lamp) async {
+    if (isPlaying(lamp)) {
+      return;
+    }
+    final talk = UdpTalk();
+    final link = _link(lamp, talk, await _keyOf(lamp));
+    try {
+      final before = await link.state();
+      await link.begin();
+      const bright = LightFrame(LightColor.white, 1);
+      const dim = LightFrame(LightColor.white, 0.1);
+      for (final frame in const [bright, dim, bright, dim]) {
+        await link.show(
+            List.filled(lamp.zones, frame), const Duration(milliseconds: 200));
+        await Future<void>.delayed(const Duration(milliseconds: 550));
+      }
+      await link.putBack(before);
+    } finally {
+      link.close();
+      talk.close();
+    }
+  }
+
+  Future<String?> _keyOf(Lamp lamp) async {
+    try {
+      return (await _secrets.loadLampKeys())[lamp.id];
+    } on Object catch (error) {
+      // The phone's safe is shut right now.
+      noteProblem('Lamps, key', error);
+      return null;
+    }
+  }
+
+  /// Readies [lamps] for an effect; [LampSession.letGo] when it is over.
+  Future<LampSession> open(List<Lamp> lamps) async {
+    var keys = const <String, String>{};
+    try {
+      keys = await _secrets.loadLampKeys();
+    } on Object catch (error) {
+      noteProblem('Lamps, key', error);
+    }
+    final talk = UdpTalk();
+    late final LampSession session;
+    session = LampSession(
+      lamps: lamps,
+      link: (lamp) => _link(lamp, talk, keys[lamp.id]),
+      locate: _locate,
+      onClosed: () {
+        talk.close();
+        _playing.remove(session);
+      },
+    );
+    _playing.add(session);
+    return session;
+  }
+
+  Stream<Lamp>? _searching;
+  final _met = <Lamp>[];
+
+  /// Where [lamp] is now; several looked for at once share one search, and
+  /// each goes on as soon as it is found.
+  Future<Lamp?> _locate(Lamp lamp) async {
+    final search = _searching ??= () {
+      _met.clear();
+      return _finder
+          .find(timeout: const Duration(milliseconds: 2500))
+          .asBroadcastStream(onCancel: (search) {
+        _searching = null;
+        unawaited(search.cancel());
+      });
+    }();
+    var here = _met.where(lamp.isSame).firstOrNull;
+    if (here == null) {
+      await for (final found in search) {
+        _met.add(found);
+        if (found.isSame(lamp)) {
+          here = found;
+          break;
+        }
+      }
+    }
+    if (here == null) {
+      return null;
+    }
+    final known = byId(lamp.id);
+    return known == null ? lamp.movedTo(here) : _follow(known, here);
+  }
+}

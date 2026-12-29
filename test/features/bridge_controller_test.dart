@@ -376,4 +376,10 @@ class _FlakyStore implements CredentialStore {
 
   @override
   Future<void> saveSignIn(HueSignIn? signIn) async {}
+
+  @override
+  Future<Map<String, String>> loadLampKeys() async => {};
+
+  @override
+  Future<void> saveLampKeys(Map<String, String> keys) async {}
 }

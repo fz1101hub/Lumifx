@@ -395,6 +395,7 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
           final targetKeys = [
             for (final area in areas) 'area:${area.id}',
             for (final group in groups) 'group:${group.id}',
+            if (c.lamps.isNotEmpty) PlaybackController.lampsKey,
           ];
           final controls = c.controls;
           // What to play and where (setup) and the lamps with the
@@ -485,6 +486,14 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
                       text: l10n.targetGroup(group.name, group.lightIds.length),
                     ),
                   ),
+                if (c.lamps.isNotEmpty)
+                  DropdownMenuItem(
+                    value: PlaybackController.lampsKey,
+                    child: _TargetLabel(
+                      icon: Icons.light_outlined,
+                      text: l10n.otherLampsTarget(c.lamps.length),
+                    ),
+                  ),
                 if (c.playsSeveralRooms)
                   DropdownMenuItem(
                     value: c.selectedTarget,
@@ -512,7 +521,15 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
               const SizedBox(height: 8),
               Text(l10n.severalRoomsHint, style: theme.textTheme.bodySmall),
             ],
-            if (c.bridgeUnreachable) ...[
+            if (!c.playsLamps && c.lampsHere.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.otherLampsAlso(
+                    [for (final lamp in c.lampsHere) lamp.name].join(', ')),
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+            if (c.bridgeUnreachable && !c.playsLamps) ...[
               const SizedBox(height: 8),
               Text(
                 l10n.playerBridgeUnreachable,

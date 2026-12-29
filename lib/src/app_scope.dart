@@ -18,6 +18,7 @@ import 'features/house/calendar_lights.dart';
 import 'features/house/door_watch.dart';
 import 'features/bridge/bridge_controller.dart';
 import 'features/effects/playback_controller.dart';
+import 'features/lamps/lamps_controller.dart';
 import 'features/library/effect_library.dart';
 import 'features/library/preferences_controller.dart';
 import 'features/shortcuts/home_widgets.dart';
@@ -52,6 +53,7 @@ class AppScope extends InheritedWidget {
     this.widgets = const NoHomeWidgets(),
     this.castDiscovery = const NoCastDiscovery(),
     this.storyTv,
+    this.lamps,
     required super.child,
     super.key,
   });
@@ -124,6 +126,9 @@ class AppScope extends InheritedWidget {
 
   /// The pictures of the stories on the television.
   final StoryTv? storyTv;
+
+  /// The lamps of other makers.
+  final LampsController? lamps;
 
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();

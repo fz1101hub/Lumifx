@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/lamps/lamp.dart';
 import '../../core/audio/audio_input.dart';
 import '../../core/effects/engine/effect_renderer.dart';
 import '../../core/problems.dart';
@@ -235,6 +236,16 @@ class PreferencesController extends ChangeNotifier {
   Future<void> resetHome() {
     _homePinned = [];
     _homeHidden = {};
+    return _changed();
+  }
+
+  var _lamps = <Lamp>[];
+
+  /// The lamps of other makers the user has added.
+  List<Lamp> get lamps => List.unmodifiable(_lamps);
+
+  Future<void> setLamps(List<Lamp> lamps) {
+    _lamps = [...lamps];
     return _changed();
   }
 
@@ -1254,6 +1265,12 @@ class PreferencesController extends ChangeNotifier {
     _recents = _strings(json['recents']);
     final target = json['lastTarget'];
     _lastTarget = target is String ? target : null;
+    final lamps = json['lamps'];
+    _lamps = [
+      if (lamps is List)
+        for (final item in lamps)
+          if (Lamp.fromJson(item) case final lamp?) lamp,
+    ];
     _restoreLights = _flag(json['restoreLights'], or: true);
     _softFlashes = _flag(json['softFlashes'], or: false);
     _flashWarningShown = _flag(json['flashWarningShown'], or: false);
@@ -1854,6 +1871,8 @@ class PreferencesController extends ChangeNotifier {
         'favorites': _favorites,
         'recents': _recents,
         'lastTarget': _lastTarget,
+        if (_lamps.isNotEmpty)
+          'lamps': [for (final lamp in _lamps) lamp.toJson()],
         'restoreLights': _restoreLights,
         'softFlashes': _softFlashes,
         'flashWarningShown': _flashWarningShown,

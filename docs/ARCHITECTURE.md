@@ -1172,6 +1172,20 @@ iOS lists the languages in `CFBundleLocalizations`.
   length-prefixed protocol buffers, the default media receiver; since that
   only shows pictures, the words are drawn on them. A device's certificate
   is its own and cannot be checked: only addresses of pictures go through.
+- Lamps of other makers (`lib/src/core/lamps/`, `lib/src/features/lamps/`):
+  a `LampLink` for each maker's local protocol, with no cloud and no plugin.
+  WiZ: JSON over UDP 38899; its newest firmware takes only commands signed
+  with a key from the WiZ app (HMAC-SHA256). LIFX: its binary packets over
+  UDP 56700. Nanoleaf: HTTP on 16021 for the key, the layout and the state,
+  then colours streamed over UDP 60222. `NetworkLampFinder` asks every
+  address of the phone's /24 (iOS lets an app broadcast only with an
+  entitlement) and looks for Nanoleaf by Bonjour. A `LampSession` is open
+  while an effect plays: it reads each lamp's own light, sends to each at the
+  pace it can take, looks for one that went silent (its address may have
+  changed) and puts everything back. To the effect engine a lamp is one more
+  slot (`lamp:<maker>:<serial>`, `#n` for each part of a set of panels), and
+  `JoinedLightOutput` sends the bridge only what is the bridge's. The keys
+  are in the secure storage and never in a backup.
 - Remote for guests (`lib/src/features/guests/`): `GuestRemote` is such a
   page; picks are
   checked against the safe list (scenes without rapid flashes, the colour

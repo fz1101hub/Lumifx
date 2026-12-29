@@ -12,11 +12,14 @@ import 'core/background_playback.dart';
 import 'core/hue/hue_contact.dart';
 import 'core/cast/cast.dart';
 import 'core/hue/hue_discovery.dart';
+import 'core/lamps/lamp_finder.dart';
 import 'core/screen_wake.dart';
 import 'core/sound/sound_player.dart';
 import 'features/tv/camera_input.dart';
+import 'features/bridge/credential_store.dart';
 import 'features/buttons/hue_button_listener.dart';
 import 'features/effects/read_aloud.dart';
+import 'features/lamps/lamps_controller.dart';
 import 'features/stickers/sticker_album_screen.dart';
 import 'features/stickers/sticker_watch.dart';
 import 'core/phone_files.dart';
@@ -66,6 +69,8 @@ class LumiFxApp extends StatefulWidget {
     this.widgets = const NoHomeWidgets(),
     this.castDiscovery = const NoCastDiscovery(),
     this.tvAddress,
+    this.lampFinder = const NoLampFinder(),
+    this.lampKeys,
     this.screenWake = const WakelockScreenWake(),
     this.background = const NoBackgroundPlayback(),
     this.clock = DateTime.now,
@@ -112,6 +117,12 @@ class LumiFxApp extends StatefulWidget {
   /// Where to serve the stories' pictures instead of the phone's address
   /// on the Wi-Fi (tests).
   final InternetAddress? tvAddress;
+
+  /// Looks for the lamps of other makers on the Wi-Fi.
+  final LampFinder lampFinder;
+
+  /// Keeps their keys; null keeps them only while the app is open (tests).
+  final CredentialStore? lampKeys;
 
   /// Keeps the screen on while an effect plays.
   final ScreenWake screenWake;
@@ -182,6 +193,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
   final _routes = RouteTracker();
   late final EffectLibrary _library = EffectLibrary(widget.preferences);
+  late final LampsController _lamps;
   late final PlaybackController _playback;
   late final VoiceRecordings _voices = widget.voices ?? NoVoiceRecordings();
   late final LinkHandler _links;
@@ -199,6 +211,11 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _lamps = LampsController(
+      preferences: widget.preferences,
+      secrets: widget.lampKeys ?? InMemoryCredentialStore(),
+      finder: widget.lampFinder,
+    );
     _playback = PlaybackController(
       effect: effectCatalog.first,
       bridge: widget.bridge,
@@ -212,6 +229,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       nowPlaying: widget.nowPlaying,
       lyrics: widget.lyrics,
       songRecogniser: widget.songRecogniser,
+      lamps: _lamps,
     );
     _notices = _playback.notices.listen(_showNotice);
     unawaited(_voices.load());
@@ -666,6 +684,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       widgets: widget.widgets,
       castDiscovery: widget.castDiscovery,
       storyTv: _storyTv,
+      lamps: _lamps,
       child: MaterialApp(
         navigatorKey: _navigatorKey,
         scaffoldMessengerKey: _messengerKey,

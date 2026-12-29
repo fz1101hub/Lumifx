@@ -792,6 +792,16 @@ build before every store release.
 - [ ] Stories on TV, on a Chromecast or Google TV: it is listed by its
       name, a Nest speaker is not; the pictures arrive with the words on
       them; opening Netflix on the TV frees it, "Stop" goes back home.
+- [ ] Lamps of other makers (Settings > Other brands' lamps), with real
+      ones: a WiZ bulb, a LIFX bulb and Nanoleaf panels are each found within
+      five seconds; the button beside each blinks the right one. Panels: hold
+      their power button, they are added. A WiZ bulb with the newest firmware
+      asks for its key and takes it.
+- [ ] The same, playing: Thunderstorm on them alone, then with the Hue lights
+      of their room: the flashes come together (note any maker that lags).
+      Stop: each goes back to the light it had, one that was off is off.
+      Switch a lamp off at the wall while an effect plays and on again: it
+      joins in. On iPhone, the question about the local network is asked once.
 - [ ] Family quiz with everyone's phone: three phones scan the code (one
       iPhone, one Android, one tablet); names and colours
       match; press together: the first one wins; lock a phone and open it

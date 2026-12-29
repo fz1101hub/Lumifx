@@ -8847,5 +8847,109 @@
   "storyTvNoWifi": "Connect this phone to the home Wi-Fi: the television reaches it from there.",
   "@storyTvNoWifi": {
     "description": "The phone is not on the home Wi-Fi"
+  },
+  "otherLamps": "Other brands' lamps",
+  "@otherLamps": {
+    "description": "A feature: lamps of other makers than Philips Hue"
+  },
+  "otherLampsSubtitle": "WiZ, LIFX and Nanoleaf, with or without a Hue Bridge",
+  "@otherLampsSubtitle": {
+    "description": "Under it: names of makers"
+  },
+  "otherLampsAbout": "Stories, scenes and music play on these lamps too: together with the Hue lights of the same room, or on their own.",
+  "@otherLampsAbout": {
+    "description": "On its page"
+  },
+  "otherLampsMine": "Your lamps",
+  "@otherLampsMine": {
+    "description": "Title: the lamps the user has added"
+  },
+  "otherLampsFound": "Found on the Wi-Fi",
+  "@otherLampsFound": {
+    "description": "Title: the lamps found and not added yet"
+  },
+  "otherLampsSearching": "Looking for lamps…",
+  "@otherLampsSearching": {
+    "description": "Looking on the Wi-Fi for lamps"
+  },
+  "otherLampsNone": "No new lamp found. It must be on, and on the same Wi-Fi as this phone. For WiZ, local communication must be allowed in the WiZ app.",
+  "@otherLampsNone": {
+    "description": "None was found"
+  },
+  "otherLampsBlink": "Make it blink",
+  "@otherLampsBlink": {
+    "description": "Button: the lamp shines twice, to tell which one it is"
+  },
+  "otherLampsSilent": "{name} does not answer. Is it on?",
+  "@otherLampsSilent": {
+    "description": "A lamp did not answer",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "otherLampsRoom": "Plays with the Hue room",
+  "@otherLampsRoom": {
+    "description": "Label: the Hue room a lamp plays with"
+  },
+  "otherLampsNoRoom": "None: on its own",
+  "@otherLampsNoRoom": {
+    "description": "No room chosen there"
+  },
+  "otherLampsConnect": "Connect {name}",
+  "@otherLampsConnect": {
+    "description": "Title: joining the panels called {name}",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "otherLampsHold": "Hold the power button on the panels for 5 to 7 seconds, until its light flashes.",
+  "@otherLampsHold": {
+    "description": "What to do for Nanoleaf panels to let the app in"
+  },
+  "otherLampsHoldFailed": "The panels did not answer in time. Try again.",
+  "@otherLampsHoldFailed": {
+    "description": "The panels did not let the app in, in time"
+  },
+  "otherLampsKeyTitle": "This lamp wants a key",
+  "@otherLampsKeyTitle": {
+    "description": "Title: a lamp that only takes commands with a key"
+  },
+  "otherLampsKeyAbout": "WiZ lamps with the newest software take commands from other apps only with a key. The WiZ app gives it when you export the data for local integrations: it is called udp_signing_key.",
+  "@otherLampsKeyAbout": {
+    "description": "What the key is and where it is; udp_signing_key is its name there"
+  },
+  "otherLampsKey": "Key",
+  "@otherLampsKey": {
+    "description": "Label of the field for it"
+  },
+  "otherLampsKeyWrong": "The lamp does not accept this key.",
+  "@otherLampsKeyWrong": {
+    "description": "The lamp refused it, or it is not one"
+  },
+  "otherLampsTarget": "Other brands' lamps ({count})",
+  "@otherLampsTarget": {
+    "description": "Where an effect plays: all those lamps, {count} of them",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "otherLampsAlso": "Also playing: {names}",
+  "@otherLampsAlso": {
+    "description": "Under the room chosen: lamps of other makers that play with it",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeLampsSilent": "The lamps do not answer. Are they on, and is this phone on the home Wi-Fi?",
+  "@noticeLampsSilent": {
+    "description": "None of the lamps of other makers answered"
   }
 }

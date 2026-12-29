@@ -7,6 +7,7 @@ import 'package:lumifx/src/core/audio/audio_input.dart';
 import 'package:lumifx/src/core/cast/cast.dart';
 import 'package:lumifx/src/core/hue/hue_discovery.dart';
 import 'package:lumifx/src/core/hue/hue_models.dart';
+import 'package:lumifx/src/core/lamps/lamp_finder.dart';
 import 'package:lumifx/src/core/phone_files.dart';
 import 'package:lumifx/src/core/song/lyrics_source.dart';
 import 'package:lumifx/src/core/song/now_playing_source.dart';
@@ -40,6 +41,7 @@ Future<PreferencesController> pumpLumiFx(
   HomeWidgets widgets = const NoHomeWidgets(),
   CastDiscovery castDiscovery = const NoCastDiscovery(),
   InternetAddress? tvAddress,
+  LampFinder lampFinder = const NoLampFinder(),
   DateTime? now,
 }) async {
   final controller =
@@ -70,6 +72,7 @@ Future<PreferencesController> pumpLumiFx(
     widgets: widgets,
     castDiscovery: castDiscovery,
     tvAddress: tvAddress,
+    lampFinder: lampFinder,
     clock: () => now ?? DateTime(2026, 6, 15, 12),
   ));
   await tester.pumpAndSettle();

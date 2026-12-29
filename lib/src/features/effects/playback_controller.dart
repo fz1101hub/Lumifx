@@ -9,6 +9,7 @@ import '../../core/effects/effect.dart';
 import '../../core/effects/effect_event.dart';
 import '../../core/effects/engine/effect_player.dart';
 import '../../core/effects/engine/effect_renderer.dart';
+import '../../core/effects/engine/gradient_light_output.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../../core/effects/engine/light_output.dart';
 import '../../core/hue/entertainment/entertainment_session.dart';
@@ -16,6 +17,8 @@ import '../../core/hue/hue_bridge_client.dart';
 import '../../core/hue/hue_models.dart';
 import '../../core/hue/hue_exceptions.dart';
 import '../../core/hue/hue_schedules.dart';
+import '../../core/lamps/lamp.dart';
+import '../../core/lamps/lamp_session.dart';
 import '../../core/screen_wake.dart';
 import '../../core/song/lyrics_source.dart';
 import '../../core/song/now_playing_source.dart';
@@ -25,12 +28,15 @@ import '../../core/sound/sound_player.dart';
 import '../../core/problems.dart';
 import '../../core/sound/soundscape.dart';
 import '../bridge/bridge_controller.dart';
+import '../lamps/lamps_controller.dart';
 import '../library/preferences_controller.dart';
 import '../music/music_sync_controller.dart';
 import '../song/song_follower.dart';
 import '../tv/camera_input.dart';
 import '../tv/tv_sync_controller.dart';
 import '../playlists/playlist.dart';
+
+export '../../core/effects/engine/gradient_light_output.dart';
 
 /// Lamps shown when playing without a bridge.
 const previewLightCount = 5;
@@ -51,6 +57,9 @@ enum PlaybackNoticeKind {
 
   /// The chosen room or area no longer exists on the bridge.
   targetGone,
+
+  /// None of the lamps of other makers answers.
+  lampsSilent,
 
   /// Starting failed; [PlaybackNotice.error] says why.
   startFailed,
@@ -140,7 +149,9 @@ class PlaybackController extends ChangeNotifier {
     NowPlayingSource nowPlaying = const NoNowPlaying(),
     LyricsSource lyrics = const NoLyrics(),
     SongRecogniser songRecogniser = const NoSongRecogniser(),
+    LampsController? lamps,
   })  : _effect = effect,
+        _lamps = lamps,
         song = SongFollower(
           source: nowPlaying,
           lyrics: lyrics,
@@ -168,6 +179,9 @@ class PlaybackController extends ChangeNotifier {
 
   LightingEffect _effect;
   final BridgeController _bridge;
+
+  /// The lamps of other makers.
+  final LampsController? _lamps;
   final PreferencesController _preferences;
   final AudioInput _audioInput;
   final AudioInput? _phoneAudioInput;
@@ -223,6 +237,12 @@ class PlaybackController extends ChangeNotifier {
 
   /// Lights of the current target, for the sleep timer to switch off.
   List<String> _activeLightIds = const [];
+
+  /// The lamps of other makers that play.
+  LampSession? _others;
+
+  /// What becomes of them when the effect ends.
+  _LampsAfter _othersAfter = _LampsAfter.asTheyAre;
   Duration? _sleepAfter;
   DateTime? _sleepEndsAt;
   Timer? _sleepTimer;
@@ -250,7 +270,13 @@ class PlaybackController extends ChangeNotifier {
   Duration? get latency => _player?.output.latency;
 
   /// Whether the lights are streamed to, rather than told one by one.
-  bool get isStreaming => _player?.output is EntertainmentLightOutput;
+  bool get isStreaming => _hueOutput is EntertainmentLightOutput;
+
+  /// The part of the output that goes to the bridge.
+  LightOutput? get _hueOutput => switch (_player?.output) {
+        JoinedLightOutput(:final hue) => hue,
+        final output => output,
+      };
 
   /// Where the effect playing is, by the clock its sound goes by.
   Duration get position => _player?.position ?? Duration.zero;
@@ -548,7 +574,9 @@ class PlaybackController extends ChangeNotifier {
       home.lights,
       {
         for (final (i, id) in player.lightIds.indexed)
-          if (i < player.currentFrames.length) id: player.currentFrames[i],
+          if (i < player.currentFrames.length &&
+              !id.startsWith(Lamp.slotPrefix))
+            id: player.currentFrames[i],
       },
     );
     final id = await client.createScene(
@@ -1160,15 +1188,58 @@ class PlaybackController extends ChangeNotifier {
       (_targetKey?.startsWith(_severalPrefix) ?? false) &&
       roomGroups.isNotEmpty;
 
-  /// Where the effect plays, for labels: the area, or the rooms joined
-  /// with "+"; null for the preview.
+  /// The target key of the lamps of other makers on their own.
+  static const lampsKey = 'lamps';
+
+  /// The lamps of other makers the user has added.
+  List<Lamp> get lamps => _lamps?.lamps ?? const [];
+
+  /// Whether the effect plays on those lamps alone, with no bridge.
+  bool get playsLamps => _targetKey == lampsKey && lamps.isNotEmpty;
+
+  /// The lamps of other makers the effect plays on: all of them, or those
+  /// in the rooms it lights.
+  List<Lamp> get lampsHere {
+    if (playsLamps) {
+      return lamps;
+    }
+    final rooms = roomGroups;
+    final area = this.area;
+    if (lamps.isEmpty || rooms.isEmpty && area == null) {
+      return const [];
+    }
+    final lit = {
+      for (final group in rooms) ...group.lightIds,
+      if (area != null)
+        for (final channel in area.channels) ...channel.lightIds,
+    };
+    bool plays(String room) =>
+        rooms.any((g) => g.id == room) ||
+        (groups
+                .where((g) => g.id == room)
+                .firstOrNull
+                ?.lightIds
+                .any(lit.contains) ??
+            false);
+    return [
+      for (final lamp in lamps)
+        if (lamp.room case final room? when plays(room)) lamp,
+    ];
+  }
+
+  /// Where the effect plays, for labels: the area, the rooms or the lamps
+  /// of other makers joined with "+"; null for the preview.
   String? get targetName =>
       area?.name ??
-      (roomGroups.isEmpty ? null : roomGroups.map((g) => g.name).join(' + '));
+      (roomGroups.isNotEmpty
+          ? roomGroups.map((g) => g.name).join(' + ')
+          : playsLamps
+              ? lamps.map((l) => l.name).join(' + ')
+              : null);
 
   /// The selected target if it still exists; null means the preview.
   String? get selectedTarget =>
-      roomGroups.isNotEmpty || area != null ? _targetKey : null;
+      roomGroups.isNotEmpty || area != null || playsLamps ? _targetKey : null;
 
   /// One label per slot of the lamp preview.
   List<SlotLabel> get lightNames {
@@ -1179,11 +1250,18 @@ class PlaybackController extends ChangeNotifier {
     final home = this.home;
     final rooms = roomGroups;
     final area = this.area;
+    final others = [
+      for (final lamp in lampsHere)
+        for (final name in lamp.slotNames) NamedSlot(name),
+    ];
     if (home != null && rooms.isNotEmpty) {
-      return _slotLabels(home, _lightsOfGroups(home, rooms));
+      return [..._slotLabels(home, _lightsOfGroups(home, rooms)), ...others];
     }
     if (home != null && area != null) {
-      return _channelNames(home, area);
+      return [..._channelNames(home, area), ...others];
+    }
+    if (others.isNotEmpty) {
+      return others;
     }
     return [for (var i = 1; i <= previewLightCount; i++) PreviewLamp(i)];
   }
@@ -1210,6 +1288,9 @@ class PlaybackController extends ChangeNotifier {
     _setStatus(PlaybackStatus.starting);
 
     EntertainmentLightOutput? streaming;
+    LampSession? others;
+    // From then on, stopping is what lets go of them.
+    var handedOver = false;
     try {
       final teardown = _teardown;
       if (teardown != null) {
@@ -1239,7 +1320,30 @@ class PlaybackController extends ChangeNotifier {
       // preview's lamps start dark.
       List<LightFrame>? before;
 
-      if (selectedTarget != null) {
+      if (playsLamps) {
+        if (_bridge.isAway) {
+          return _abortStart(
+              const PlaybackNotice(PlaybackNoticeKind.awayFromHome));
+        }
+        others = await _lamps!.open(lamps);
+        var met = await others.meet(within: const Duration(milliseconds: 1500));
+        if (met == 0 && !cancelled()) {
+          met = await others.seek();
+        }
+        if (cancelled()) {
+          others.letGo();
+          return await _cleanUpCancelled(null);
+        }
+        if (met == 0) {
+          others.letGo();
+          return _abortStart(
+              const PlaybackNotice(PlaybackNoticeKind.lampsSilent));
+        }
+        output = others;
+        lightIds = others.slots;
+        names = [for (final name in others.slotNames) NamedSlot(name)];
+        before = others.before;
+      } else if (selectedTarget != null) {
         // Fresh state, both to find the lights and to restore them later.
         await _bridge.refresh();
         if (cancelled()) {
@@ -1310,6 +1414,23 @@ class PlaybackController extends ChangeNotifier {
           return _abortStart(
               const PlaybackNotice(PlaybackNoticeKind.targetGone));
         }
+        final here = lampsHere;
+        if (here.isNotEmpty) {
+          others = await _lamps!.open(here);
+          // Those that are off at the wall join in later, if at all.
+          await others.meet();
+          if (cancelled()) {
+            others.letGo();
+            return await _cleanUpCancelled(streaming);
+          }
+          output = JoinedLightOutput(output, others);
+          lightIds = [...lightIds, ...others.slots];
+          names = [
+            ...names,
+            for (final name in others.slotNames) NamedSlot(name),
+          ];
+          before = [...before, ...others.before];
+        }
       }
 
       _restore = _preferences.restoreLights ? restore : const {};
@@ -1318,6 +1439,11 @@ class PlaybackController extends ChangeNotifier {
       _activeLightIds =
           selectedTarget == null ? const [] : restore.keys.toList();
       _slotNames = names;
+      _others = others;
+      handedOver = true;
+      _othersAfter = _preferences.restoreLights
+          ? _LampsAfter.asBefore
+          : _LampsAfter.asTheyAre;
       // Assigned before play(): if the first tick throws, stop() can still
       // find and stop the player (and its timer).
       final player = _player = EffectPlayer(
@@ -1361,10 +1487,15 @@ class PlaybackController extends ChangeNotifier {
       }
     } on Object catch (error) {
       if (cancelled()) {
+        if (!handedOver) {
+          others?.letGo();
+        }
         return _cleanUpCancelled(streaming);
       }
       final player = _player;
       _player = null;
+      _others = null;
+      others?.letGo();
       await player?.stop();
       await streaming?.close();
       return _abortStart(
@@ -1435,7 +1566,10 @@ class PlaybackController extends ChangeNotifier {
     unawaited(_sound.stopCues());
     final player = _player;
     final commands = _restore;
+    final others = _others;
+    final othersAfter = _othersAfter;
     _player = null;
+    _others = null;
     _slotNames = null;
     _restore = const {};
     _activeLightIds = const [];
@@ -1455,9 +1589,12 @@ class PlaybackController extends ChangeNotifier {
         } finally {
           unawaited(_screenWake.keepOn(false));
           final client = _bridge.client;
-          if (restore && commands.isNotEmpty && client != null) {
-            restoring = restoreLights(client, commands);
-          }
+          restoring = Future.wait([
+            if (restore && commands.isNotEmpty && client != null)
+              restoreLights(client, commands),
+            if (others != null)
+              _endOthers(others, restore ? othersAfter : _LampsAfter.asTheyAre),
+          ]);
         }
       }
     }();
@@ -1475,6 +1612,16 @@ class PlaybackController extends ChangeNotifier {
     });
     _teardown = current;
     return stopped;
+  }
+
+  static Future<void> _endOthers(LampSession others, _LampsAfter after) async {
+    try {
+      if (after != _LampsAfter.asTheyAre) {
+        await others.putBack(off: after == _LampsAfter.off);
+      }
+    } finally {
+      others.letGo();
+    }
   }
 
   /// Set by the app where the platform can keep it running with the
@@ -1617,6 +1764,7 @@ class PlaybackController extends ChangeNotifier {
   Future<void> _finishSleep() async {
     const off = HueLightCommand(on: false, transition: Duration(seconds: 2));
     _restore = {for (final id in _activeLightIds) id: off};
+    _othersAfter = _LampsAfter.off;
     await stop();
     _notice(const PlaybackNotice(PlaybackNoticeKind.sleepTimerDone));
   }
@@ -1848,7 +1996,7 @@ class PlaybackController extends ChangeNotifier {
   }
 
   void _onStreamEnded(LightOutput output, Object? error) {
-    if (_disposed || _player?.output != output) {
+    if (_disposed || _hueOutput != output) {
       return;
     }
     unawaited(stop());
@@ -2048,13 +2196,6 @@ class PlaybackController extends ChangeNotifier {
       };
 }
 
-/// The light a slot belongs to: slots of gradient lights are named
-/// `<light id>#<segment>`.
-String lightOfSlot(String slot) {
-  final hash = slot.indexOf('#');
-  return hash < 0 ? slot : slot.substring(0, hash);
-}
-
 /// One command per light for the frames of [slots]: gradient segments are
 /// combined into the light's gradient.
 Map<String, HueLightCommand> lightCommands(
@@ -2113,60 +2254,6 @@ LightOutput hueRestOutput(
   return GradientLightOutput(limited, segments);
 }
 
-/// Folds the segment slots of gradient lights into one frame per light for
-/// the rate limiter (so a strip costs one command, not three), keeping the
-/// segments in [segments] for the command itself.
-class GradientLightOutput implements LightOutput {
-  GradientLightOutput(this._inner, this.segments);
-
-  final LightOutput _inner;
-  final Map<String, Map<String, LightFrame>> segments;
-
-  @override
-  Duration get latency => _inner.latency;
-
-  @override
-  void update(Map<String, LightFrame> frames, Duration tick) {
-    final perLight = <String, LightFrame>{};
-    final grouped = <String, Map<String, LightFrame>>{};
-    frames.forEach((slot, frame) {
-      final light = lightOfSlot(slot);
-      if (light == slot) {
-        perLight[slot] = frame;
-      } else {
-        (grouped[light] ??= {})[slot] = frame;
-      }
-    });
-    grouped.forEach((light, parts) {
-      segments[light] = parts;
-      perLight[light] = _summary(parts.values.toList());
-    });
-    _inner.update(perLight, tick);
-  }
-
-  /// A frame that changes whenever any segment changes noticeably: the
-  /// segments' colours side by side would be ideal, but one frame is all
-  /// the limiter compares, so it gets their sum (and the peak brightness).
-  /// Each colour counts as much as its segment is bright, so one segment
-  /// dimming under a brighter one still registers.
-  static LightFrame _summary(List<LightFrame> parts) {
-    var r = 0.0, g = 0.0, b = 0.0, peak = 0.0;
-    for (final (i, frame) in parts.indexed) {
-      // Weighted by position, so colours trading places still register.
-      final weight = (i + 1) / parts.length * frame.brightness;
-      r += frame.color.r * weight;
-      g += frame.color.g * weight;
-      b += frame.color.b * weight;
-      peak = math.max(peak, frame.brightness);
-    }
-    final n = parts.isEmpty ? 1 : parts.length;
-    return LightFrame(LightColor(r / n, g / n, b / n), peak);
-  }
-
-  @override
-  Future<void> close() => _inner.close();
-}
-
 /// Puts lights back, one command at a time to stay within the bridge's
 /// rate limit. Waits briefly first so effect commands still in flight do
 /// not land after the restore.
@@ -2186,6 +2273,9 @@ Future<void> restoreLights(
     await Future<void>.delayed(gap);
   }
 }
+
+/// What becomes of the lamps of other makers when an effect ends.
+enum _LampsAfter { asBefore, asTheyAre, off }
 
 /// What bedtime remembers to put back when it ends.
 class _Bedtime {

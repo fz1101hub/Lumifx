@@ -329,6 +329,12 @@ share them, save a backup or sync your family's phones.
   They go straight from your phone to the television. To list the
   televisions the app looks for them on the local network when you turn it
   on.
+- **Lamps of other makers on your Wi-Fi** (WiZ, LIFX, Nanoleaf), only if
+  you use them: when you open their page the app asks the devices on your
+  local network which of them are such lamps, and it sends the colours to the
+  ones you add. Their names, addresses and serial numbers stay on your phone
+  (and in a backup you make); the keys some of them want are in your phone's
+  secure storage and never in a backup. Nothing goes to their makers.
 - **Your family's other phone on your Wi-Fi**, only when you sync them:
   the two phones swap your own scenes, stories, playlists, favourites and
   the children's profiles (names, routines and stars) directly over the
@@ -697,6 +703,13 @@ famiglia.
   che scegli, mostra le immagini e le parole di ciò che è in riproduzione e
   i colori delle lampade. Vanno direttamente dal telefono al televisore. Per
   elencare i televisori l'app li cerca sulla rete locale quando lo accendi.
+- **Le lampade di altre marche sul tuo Wi-Fi** (WiZ, LIFX, Nanoleaf), solo
+  se le usi: quando apri la loro pagina l'app chiede ai dispositivi della
+  rete locale quali sono lampade di questo tipo, e invia i colori a quelle
+  che aggiungi. Nomi, indirizzi e numeri di serie restano sul tuo telefono
+  (e in un backup che fai tu); le chiavi che alcune richiedono sono
+  nell'archivio sicuro del telefono e mai in un backup. Ai produttori non
+  arriva nulla.
 - **L'altro telefono della famiglia sul tuo Wi-Fi**, solo quando li
   sincronizzi: i due telefoni si scambiano direttamente sulla rete locale
   le tue scene, storie, playlist, preferiti e i profili dei bambini (nomi,

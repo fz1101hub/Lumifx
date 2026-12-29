@@ -25,6 +25,7 @@ import 'src/core/speech/speaker.dart';
 import 'src/core/speech/voice_recordings.dart';
 import 'src/core/weather/weather.dart';
 import 'src/core/hue/hue_discovery.dart';
+import 'src/core/lamps/lamp_finder.dart';
 import 'src/features/bridge/bridge_controller.dart';
 import 'src/features/bridge/credential_store.dart';
 import 'src/features/bridge/remote_access.dart';
@@ -72,6 +73,8 @@ Future<void> main() async {
       shortcuts: const QuickActionsShortcuts(),
       widgets: const ChannelHomeWidgets(),
       castDiscovery: const NsdCastDiscovery(),
+      lampFinder: const NetworkLampFinder(),
+      lampKeys: credentials,
       background: ChannelBackgroundPlayback(),
       sound: AudioplayersSoundPlayer(),
       camera: PluginCameraInput(),

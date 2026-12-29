@@ -1,0 +1,260 @@
+import 'dart:async';
+
+import '../effects/engine/gradient_light_output.dart';
+import '../effects/engine/light_frame.dart';
+import '../effects/engine/light_output.dart';
+import 'lamp.dart';
+
+/// One lamp while an effect plays on it.
+class _Player {
+  _Player(this.lamp, this.link);
+
+  Lamp lamp;
+  LampLink link;
+
+  /// As it was before; null until it has said so.
+  LampState? before;
+  Future<LampState>? _meeting;
+  Future<void>? _preparing;
+  bool _ready = false;
+  int failures = 0;
+  DateTime? lookedForAt;
+  late final LightOutput output;
+  final segments = <String, Map<String, LightFrame>>{};
+
+  /// Asks what it shows before anything changes it.
+  Future<LampState> meet() => switch (before) {
+        final before? => Future.value(before),
+        // Asked once at a time: an answer that comes late must not take the
+        // effect's colours for the lamp's own.
+        null => _meeting ??= () async {
+            try {
+              return before = await link.state();
+            } finally {
+              _meeting = null;
+            }
+          }(),
+      };
+
+  Future<void> prepare() => _ready
+      ? Future.value()
+      : _preparing ??= () async {
+          try {
+            await meet();
+            await link.begin();
+            _ready = true;
+          } finally {
+            _preparing = null;
+          }
+        }();
+
+  void startOver() => _ready = false;
+}
+
+/// The lamps of other makers an effect plays on, from before it starts
+/// until they are as they were. Each has a budget of commands of its own,
+/// since no bridge stands between them and the phone.
+///
+/// A lamp that does not answer (switched off at the wall) holds up nobody:
+/// it is tried again now and then, looked for at a new address, and joins
+/// in when it is back.
+class LampSession implements LightOutput {
+  LampSession({
+    required List<Lamp> lamps,
+    required LampLink Function(Lamp lamp) link,
+    Future<Lamp?> Function(Lamp lamp)? locate,
+    void Function()? onClosed,
+    DateTime Function()? clock,
+  })  : _link = link,
+        _locate = locate,
+        _onClosed = onClosed,
+        _clock = clock ?? DateTime.now,
+        _players = [for (final lamp in lamps) _Player(lamp, link(lamp))] {
+    for (final player in _players) {
+      player.output = GradientLightOutput(
+        RateLimitedLightOutput(
+          commandsPerSecond: 10,
+          burst: 3,
+          reserve: 1,
+          maxInFlight: 2,
+          lampDelay: const Duration(milliseconds: 15),
+          closeTimeout: const Duration(seconds: 2),
+          send: (id, frame, transition) => _send(player, frame, transition),
+          clock: clock,
+        ),
+        player.segments,
+      );
+    }
+  }
+
+  final List<_Player> _players;
+  final LampLink Function(Lamp lamp) _link;
+
+  /// Finds a lamp again that has got another address.
+  final Future<Lamp?> Function(Lamp lamp)? _locate;
+  final void Function()? _onClosed;
+  final DateTime Function() _clock;
+  bool _closed = false;
+
+  static const _lookAgain = Duration(minutes: 1);
+
+  List<Lamp> get lamps => [for (final player in _players) player.lamp];
+
+  List<String> get slots => [for (final lamp in lamps) ...lamp.slots];
+
+  List<String> get slotNames => [for (final lamp in lamps) ...lamp.slotNames];
+
+  /// What each slot showed before, as far as it is known.
+  List<LightFrame> get before => [
+        for (final player in _players)
+          for (var i = 0; i < player.lamp.zones; i++)
+            player.before?.shown ?? LightFrame.off,
+      ];
+
+  /// Asks every lamp what it shows, for at most [within]; how many have
+  /// answered.
+  Future<int> meet(
+      {Duration within = const Duration(milliseconds: 700)}) async {
+    await Future.wait([
+      for (final player in _players)
+        player.meet().then((_) {}, onError: (Object _) {}),
+    ]).timeout(within, onTimeout: () => const []);
+    return _players.where((p) => p.before != null).length;
+  }
+
+  /// Looks for the lamps that have not answered at other addresses, and
+  /// asks them again; how many have answered in all.
+  Future<int> seek() async {
+    await Future.wait([
+      for (final player in _players)
+        if (player.before == null) _seek(player),
+    ]);
+    return meet();
+  }
+
+  Future<void> _seek(_Player player) async {
+    final now = _clock();
+    final last = player.lookedForAt;
+    if (_locate == null ||
+        (last != null && now.difference(last) < _lookAgain)) {
+      return;
+    }
+    player.lookedForAt = now;
+    try {
+      final found = await _locate(player.lamp);
+      if (found == null ||
+          _closed ||
+          found.host == player.lamp.host && found.port == player.lamp.port) {
+        return;
+      }
+      player.link.close();
+      player
+        ..lamp = found
+        ..link = _link(found)
+        ..startOver();
+    } on Object {
+      // Not found this time.
+    }
+  }
+
+  Future<void> _send(
+      _Player player, LightFrame frame, Duration transition) async {
+    try {
+      await player.prepare();
+      final parts = player.segments[player.lamp.id];
+      await player.link.show([
+        if (parts == null || parts.isEmpty)
+          frame
+        else
+          for (final slot in player.lamp.slots) parts[slot] ?? frame,
+      ], transition);
+      player.failures = 0;
+    } on Object {
+      // Off and on again, it must be readied anew.
+      if (++player.failures >= 3) {
+        player.startOver();
+        unawaited(_seek(player));
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  void update(Map<String, LightFrame> frames, Duration tick) {
+    if (_closed) {
+      return;
+    }
+    for (final player in _players) {
+      player.output.update({
+        for (final slot in player.lamp.slots)
+          if (frames[slot] case final frame?) slot: frame,
+      }, tick);
+    }
+  }
+
+  @override
+  Duration get latency => _players.isEmpty
+      ? Duration.zero
+      : _players.map((p) => p.output.latency).reduce((a, b) => a + b) *
+          (1 / _players.length);
+
+  @override
+  Future<void> close() async {
+    _closed = true;
+    await Future.wait([for (final player in _players) player.output.close()]);
+  }
+
+  /// Puts the lamps back as they were, or switches them off, once [close]d;
+  /// each at the same time, and none waits for one that is gone.
+  Future<void> putBack({bool off = false}) => Future.wait([
+        for (final player in _players)
+          if (player.before case final before?)
+            () async {
+              try {
+                await (off ? player.link.off() : player.link.putBack(before));
+              } on Object {
+                // Best effort, as for the Hue lights.
+              }
+            }(),
+      ]);
+
+  /// Lets go of the lamps, however they look.
+  void letGo() {
+    _closed = true;
+    for (final player in _players) {
+      player.link.close();
+    }
+    _onClosed?.call();
+  }
+}
+
+/// The Hue lights of a room and the [lamps] of other makers in it, as one.
+class JoinedLightOutput implements LightOutput {
+  const JoinedLightOutput(this.hue, this.lamps);
+
+  final LightOutput hue;
+  final LampSession lamps;
+
+  @override
+  void update(Map<String, LightFrame> frames, Duration tick) {
+    final others = <String, LightFrame>{};
+    final own = <String, LightFrame>{};
+    frames.forEach((slot, frame) =>
+        (slot.startsWith(Lamp.slotPrefix) ? others : own)[slot] = frame);
+    hue.update(own, tick);
+    lamps.update(others, tick);
+  }
+
+  /// The Hue lights', being the most and the slowest.
+  @override
+  Duration get latency => hue.latency;
+
+  @override
+  Future<void> close() async {
+    try {
+      await hue.close();
+    } finally {
+      await lamps.close();
+    }
+  }
+}

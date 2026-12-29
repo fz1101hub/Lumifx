@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/lamps/lamp.dart';
+import '../lamps/lamps_screen.dart';
 import '../../app_scope.dart';
 import '../bridge/remote_screen.dart';
 import '../alerts/sound_alerts_screen.dart';
@@ -331,6 +333,15 @@ final List<AppFeature> appFeatures = [
       (l) => l.lightBoardSubtitle,
       () => const LightBoardScreen(),
       needs: _connected),
+  AppFeature(
+      'otherLamps',
+      FeatureGroup.house,
+      Icons.light_outlined,
+      (l) => l.otherLamps,
+      (l) => l.otherLampsSubtitle,
+      () => const LampsScreen(),
+      // Names of makers: the same in every language.
+      contents: (l) => [for (final brand in LampBrand.values) brand.label]),
   AppFeature(
       'lightHealth',
       FeatureGroup.house,

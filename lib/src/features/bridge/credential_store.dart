@@ -37,6 +37,10 @@ abstract interface class CredentialStore {
   /// The sign-in under way with that account; null for none.
   Future<HueSignIn?> loadSignIn();
   Future<void> saveSignIn(HueSignIn? signIn);
+
+  /// The keys of the lamps of other makers that want one, by lamp.
+  Future<Map<String, String>> loadLampKeys();
+  Future<void> saveLampKeys(Map<String, String> keys);
 }
 
 class SecureCredentialStore implements CredentialStore {
@@ -47,6 +51,7 @@ class SecureCredentialStore implements CredentialStore {
   static const _othersKey = 'hue_credentials_others';
   static const _remoteKey = 'hue_remote';
   static const _signInKey = 'hue_remote_sign_in';
+  static const _lampsKey = 'lamp_keys';
 
   final FlutterSecureStorage _storage;
 
@@ -161,6 +166,28 @@ class SecureCredentialStore implements CredentialStore {
             signIn.bridgeId,
             signIn.until.toUtc().toIso8601String(),
           ]));
+
+  @override
+  Future<Map<String, String>> loadLampKeys() async {
+    final raw = await _storage.read(key: _lampsKey);
+    if (raw == null) {
+      return {};
+    }
+    try {
+      return {
+        for (final MapEntry(:key, :value) in (jsonDecode(raw) as Map).entries)
+          if (key is String && value is String) key: value,
+      };
+    } on Object {
+      // Corrupt: the lamps are joined again.
+      return {};
+    }
+  }
+
+  @override
+  Future<void> saveLampKeys(Map<String, String> keys) => keys.isEmpty
+      ? _storage.delete(key: _lampsKey)
+      : _storage.write(key: _lampsKey, value: jsonEncode(keys));
 }
 
 class InMemoryCredentialStore implements CredentialStore {
@@ -203,6 +230,15 @@ class InMemoryCredentialStore implements CredentialStore {
 
   @override
   Future<void> saveSignIn(HueSignIn? signIn) async => _signIn = signIn;
+
+  var _lampKeys = <String, String>{};
+
+  @override
+  Future<Map<String, String>> loadLampKeys() async => {..._lampKeys};
+
+  @override
+  Future<void> saveLampKeys(Map<String, String> keys) async =>
+      _lampKeys = {...keys};
 }
 
 /// Marks that this install of the app has been seen.
@@ -226,6 +262,7 @@ Future<void> forgetEarlierInstall(
       await credentials.saveOthers(const []);
       await credentials.saveRemote(const []);
       await credentials.saveSignIn(null);
+      await credentials.saveLampKeys(const {});
     }
     await store.write(installedKey, '1');
   } on Object {

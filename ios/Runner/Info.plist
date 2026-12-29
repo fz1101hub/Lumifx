@@ -5,7 +5,7 @@
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
 		<key>NSLocalNetworkUsageDescription</key>
-		<string>LumiFX finds and controls your Philips Hue Bridge on your local network, can show your guests a remote on the same Wi-Fi and the pictures of the stories on your television, and can keep your family's phones alike.</string>
+		<string>LumiFX finds and controls your Philips Hue Bridge and lamps of other makers on your local network, can show your guests a remote on the same Wi-Fi and the pictures of the stories on your television, and can keep your family's phones alike.</string>
 		<key>NSAppTransportSecurity</key>
 		<dict>
 			<key>NSAllowsLocalNetworking</key>
@@ -37,6 +37,7 @@
 		<array>
 			<string>_hue._tcp</string>
 			<string>_googlecast._tcp</string>
+			<string>_nanoleafapi._tcp</string>
 		</array>
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>

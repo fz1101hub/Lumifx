@@ -70,6 +70,7 @@ String describePlaybackNotice(AppLocalizations l10n, PlaybackNotice notice) =>
       PlaybackNoticeKind.onOffOnlyLights =>
         l10n.noticeOnOffOnlyLights(notice.name ?? ''),
       PlaybackNoticeKind.targetGone => l10n.noticeTargetGone,
+      PlaybackNoticeKind.lampsSilent => l10n.noticeLampsSilent,
       PlaybackNoticeKind.startFailed =>
         l10n.noticeCouldNotStart(describeError(l10n, notice.error ?? '')),
       PlaybackNoticeKind.microphoneDenied => l10n.noticeMicrophoneDenied,
