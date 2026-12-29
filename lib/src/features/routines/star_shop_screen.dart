@@ -5,10 +5,14 @@ import 'package:flutter/services.dart';
 
 import '../../app_scope.dart';
 import '../common/app_text.dart';
+import '../common/cover.dart';
 import '../common/layout.dart';
+import '../common/live_stage.dart';
+import '../common/look.dart';
 import '../effects/playback_controller.dart';
 import '../kids/kids_mode.dart';
 import 'child_picker.dart';
+import 'star_jar.dart';
 import 'star_shop.dart';
 
 /// The star shop: the stars a child earned with their routines buy the
@@ -73,18 +77,18 @@ class StarShopScreen extends StatelessWidget {
             children: [
               const ChildPicker(),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  Icon(Icons.star, size: 40, color: Colors.amber.shade400),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Text(l10n.starShopBalance(balance),
-                          style: theme.textTheme.headlineSmall),
-                    ),
-                  ),
-                ],
+              ExcludeSemantics(
+                child: CustomPaint(
+                  size: Size.fromHeight(LiveStage.heightOf(context) * 0.72),
+                  painter: StarJarPainter(balance),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Semantics(
+                liveRegion: true,
+                child: Text(l10n.starShopBalance(balance),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineSmall),
               ),
               const SizedBox(height: 16),
               if (preferences.rewards.isEmpty)
@@ -93,13 +97,30 @@ class StarShopScreen extends StatelessWidget {
                 Card(
                   child: ListTile(
                     minVerticalPadding: 12,
-                    leading: Icon(rewardIcons[reward.icon], size: 36),
+                    leading: LampIcon(rewardIcons[reward.icon], size: 52),
                     title:
                         Text(reward.name, style: theme.textTheme.titleMedium),
-                    subtitle: Text(balance >= reward.cost
-                        ? '★ ${reward.cost}'
-                        : '★ ${reward.cost} · '
-                            '${l10n.starShopNeedMore(reward.cost - balance)}'),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(balance >= reward.cost
+                            ? '★ ${reward.cost}'
+                            : '★ ${reward.cost} · '
+                                '${l10n.starShopNeedMore(reward.cost - balance)}'),
+                        const SizedBox(height: 8),
+                        // How near it is.
+                        ExcludeSemantics(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: LinearProgressIndicator(
+                              value: (balance / reward.cost).clamp(0.0, 1.0),
+                              minHeight: 8,
+                              backgroundColor: Look.lifted,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                     trailing: FilledButton(
                       onPressed: balance >= reward.cost
                           ? () => _get(context, reward)

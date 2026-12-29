@@ -7,12 +7,14 @@ import 'package:flutter/services.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/speech/speaker.dart';
-import '../common/cover.dart';
-import '../common/light_art.dart';
 import '../common/app_text.dart';
+import '../common/cover.dart';
 import '../common/layout.dart';
+import '../common/light_art.dart';
+import '../common/look.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
+import '../home/feature_art.dart';
 import '../learn/colour_words.dart';
 import '../learn/farm_screen.dart';
 import 'family_quiz.dart';
@@ -220,12 +222,7 @@ class _FamilyQuizScreenState extends State<FamilyQuizScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
-        const PageBanner(LightMotif.stage, [
-          Color(0xFFFF5C7A),
-          Color(0xFF3FA8FF),
-          Color(0xFFFFD23F),
-          Color(0xFF5CE08A)
-        ]),
+        const FeatureBanner('familyQuiz'),
         Text(l10n.familyQuizDescription, style: theme.textTheme.bodyMedium),
         const SizedBox(height: 16),
         Text(l10n.quizPack, style: theme.textTheme.titleSmall),
@@ -385,9 +382,7 @@ class _FamilyQuizScreenState extends State<FamilyQuizScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
-        const SizedBox(height: 24),
-        const Icon(Icons.emoji_events_outlined, size: 88, color: Colors.amber),
-        const SizedBox(height: 12),
+        const PageBanner(LightMotif.trophy, Look.party, tall: true),
         Semantics(
           liveRegion: true,
           child: Text(

@@ -1122,6 +1122,19 @@ build before every store release.
 - [ ] The player: the lamps on the screen light the picture with the
       colours of the real ones, in time with them; playing for ten minutes
       does not warm the phone.
+- [ ] Advent calendar in December: the 24 windows fit a small phone and
+      a tablet, today's glows, opened ones show their little picture;
+      while a surprise plays it snows and the lights along the roof take
+      the colours of the lamps.
+- [ ] Birthday: the candles on the cake light up together with the sparks
+      on the lamps, go out when blown, and confetti falls during the party.
+- [ ] How many sleeps: "Nonna's birthday" gets a cake, "Summer holidays"
+      an island, "Christmas" a tree (in the language of the phone too);
+      the next day comes first and larger.
+- [ ] Parties and games, farm, feelings, moon, star shop, monsters, noise
+      light: the pictures are clear also at the lowest brightness, and
+      nothing stutters on an old phone.
+- [ ] With "Reduce motion" on, no snow or confetti falls.
 - [ ] Chosen chips, switches and sliders are easy to tell apart in full
       daylight and at the lowest brightness.
 - [ ] Android's back gesture (swipe and hold) shows the page behind; on

@@ -10,7 +10,7 @@ LumiFX is designed around three kinds of lighting experiences:
 - **Stories** — narrative lighting sequences with surprises, movement and timed events.
 - **Interactive** — experiences that can react to user input, audio or other triggers.
 
-The app itself looks like a lit room: every effect has a picture painted by the app with the very colours it plays, and while it plays the lamps on the screen light that picture as the real ones light the wall.
+The app itself looks like a lit room: every effect has a picture painted by the app with the very colours it plays, and while it plays the lamps on the screen light that picture as the real ones light the wall. The parties and games are small painted scenes: a house with 24 windows for Advent, a birthday cake whose candles light up with the lamps, a stadium for the goals.
 
 The project is intentionally built around an original effects engine and original content rather than reproducing proprietary assets or effects from other apps.
 

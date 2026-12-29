@@ -66,6 +66,20 @@ for the rest of the colour, the effects themselves.
   picture is always the same for the same effect (its seed is the id) and
   is decoration for screen readers. `EffectCover`, `EffectThumb`,
   `PictureTile` and `PageBanner` put it on tiles, rows and pages.
+- The parties and the games have pictures of their own (the motifs of
+  `light_art_play.dart`): `featureArt` gives one to each by the id of its
+  feature, for the "Parties and games" tiles, the top of its page
+  (`FeatureBanner`) and kids mode, and `LightMotif._ofPlay` gives the
+  same one to what it plays, for the mini-player. A new game needs an
+  entry in both; `occasion_art_test.dart` tells when the first is missing.
+- Some pages are a scene rather than a page with a picture: the advent
+  calendar is a house with 24 windows (`advent_art.dart`), the birthday a
+  cake whose candles light up with the lamps (`birthday_stage.dart`), the
+  moon a sky over the roofs. A countdown gets its picture from the words
+  in its name (`countdownArt`). `LiveStage` is a picture with the lamps of
+  the room before it. What moves in them follows the player's frames and
+  its position, never a ticker of its own: it stops when the lights do,
+  and tests can wait for it.
 - In the player the lamps stand before the picture: `LampRowPainter`
   lights the wall and the floor with the very frames sent to the lamps.
 - `HomeSky` paints the sky over the home for the hour, a quarter at a

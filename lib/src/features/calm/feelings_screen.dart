@@ -7,11 +7,13 @@ import '../../core/color/light_color.dart';
 import '../../core/speech/speaker.dart';
 import '../bedtime/nap_light_screen.dart';
 import '../common/app_text.dart';
+import '../common/cover.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
 import '../effects/player_route.dart';
 import 'breathing_screen.dart';
+import 'feeling_art.dart';
 import 'feelings.dart';
 
 /// The feelings thermometer: a child taps how they feel, the room takes
@@ -47,15 +49,6 @@ class _FeelingsScreenState extends State<FeelingsScreen> {
         Feeling.angry => l10n.feelingSayAngry,
         Feeling.worried => l10n.feelingSayWorried,
         Feeling.tired => l10n.feelingSayTired,
-      };
-
-  static IconData iconOf(Feeling feeling) => switch (feeling) {
-        Feeling.happy => Icons.sentiment_very_satisfied,
-        Feeling.calm => Icons.sentiment_satisfied,
-        Feeling.sad => Icons.sentiment_dissatisfied,
-        Feeling.angry => Icons.mood_bad,
-        Feeling.worried => Icons.sentiment_neutral,
-        Feeling.tired => Icons.bedtime_outlined,
       };
 
   Future<void> _choose(Feeling feeling) async {
@@ -127,11 +120,13 @@ class _FeelingsScreenState extends State<FeelingsScreen> {
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
+            childAspectRatio: 0.84,
             children: [
               for (final feeling in Feeling.values)
-                _FeelingTile(
+                FaceTile(
                   label: nameOf(l10n, feeling),
-                  icon: iconOf(feeling),
+                  painter: FeelingPainter(
+                      feeling, LightColor.fromHex(feeling.color).toColor()),
                   color: LightColor.fromHex(feeling.color).toColor(),
                   selected: chosen == feeling,
                   onTap: () => _choose(feeling),
@@ -168,59 +163,6 @@ class _FeelingsScreenState extends State<FeelingsScreen> {
             ],
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _FeelingTile extends StatelessWidget {
-  const _FeelingTile({
-    required this.label,
-    required this.icon,
-    required this.color,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final Color color;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final onColor =
-        color.computeLuminance() > 0.5 ? Colors.black87 : Colors.white;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      excludeSemantics: true,
-      child: Material(
-        color: color,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: selected
-              ? BorderSide(color: theme.colorScheme.onSurface, width: 4)
-              : BorderSide.none,
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: FitTile(
-            children: [
-              Icon(icon, size: 44, color: onColor),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.labelLarge?.copyWith(color: onColor),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

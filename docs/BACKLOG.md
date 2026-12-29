@@ -106,3 +106,4 @@ Gradle, watchOS needs an Xcode step like the iOS widget).
 |---|---------|--------|
 | 43 | A new look for the whole app, "the lit room": night blue and lamp light, two new typefaces, a picture for every effect painted with its own colours, a home whose sky follows the hour, a player where the lamps light the picture, pictures on the family pages | done; to look at on real phones (QA_CHECKLIST.md) |
 | 44 | Follow the Song: a cover of one colour is only the start; more colours come as the song goes on, all of them at the first chorus | done; to try on real phones (QA_CHECKLIST.md) |
+| 45 | Parties, games and children's pages as painted scenes: a house with 24 windows for Advent, a cake that lights up with the lamps, a picture for each countdown, a stadium with a ball to tap, the manor, animals, feelings, monsters, the moon over the roofs, a jar of stars, and a wall of pictures for "Parties and games" | done; to look at on real phones (QA_CHECKLIST.md) |

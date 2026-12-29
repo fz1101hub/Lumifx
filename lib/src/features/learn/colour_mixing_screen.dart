@@ -12,6 +12,7 @@ import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
+import '../home/feature_art.dart';
 import 'colour_mixing.dart';
 import 'colour_words.dart';
 
@@ -133,6 +134,7 @@ class _ColourMixingScreenState extends State<ColourMixingScreen> {
       body: ListView(
         padding: context.pageInsets(),
         children: [
+          if (_mode == _Mode.mix) const FeatureBanner('colourMixing'),
           Text(l10n.colourMixingRules, style: theme.textTheme.bodyMedium),
           const SizedBox(height: 16),
           SegmentedButton<_Mode>(

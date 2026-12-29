@@ -8,16 +8,18 @@ import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
 import '../calm/breathing_screen.dart';
 import '../calm/feelings_screen.dart';
-import '../learn/farm_screen.dart';
 import '../common/app_text.dart';
 import '../common/cover.dart';
 import '../common/layout.dart';
+import '../common/light_art.dart';
 import '../effects/playback_controller.dart';
 import '../fun/simon_screen.dart';
-import '../library/effect_library.dart';
+import '../home/feature_art.dart';
 import '../learn/colour_mixing_screen.dart';
 import '../learn/colour_words_screen.dart';
 import '../learn/counting_screen.dart';
+import '../learn/farm_screen.dart';
+import '../library/effect_library.dart';
 import '../library/preferences_controller.dart';
 import '../music_box/light_piano_screen.dart';
 
@@ -46,6 +48,24 @@ enum KidsActivity {
         breathing => l10n.breathe,
         feelings => l10n.feelings,
         farm => l10n.farm,
+      };
+
+  /// Its picture on the button.
+  FeatureArt get art => switch (this) {
+        piano => featureArt['piano']!,
+        counting => featureArt['countLights']!,
+        colours => featureArt['colourWords']!,
+        mixing => featureArt['colourMixing']!,
+        simon => featureArt['gameSimon']!,
+        breathing => const (
+            motif: LightMotif.blossom,
+            lights: [Color(0xFF8FE0D0), Color(0xFFB9C8FF)],
+          ),
+        feelings => const (
+            motif: LightMotif.hearts,
+            lights: [Color(0xFFFF8FB0), Color(0xFFFFD36B)],
+          ),
+        farm => featureArt['farm']!,
       };
 
   Widget screen() => switch (this) {
@@ -296,7 +316,9 @@ class KidsModeScreen extends StatelessWidget {
                             padding: const EdgeInsets.only(right: 12),
                             child: FilledButton.tonalIcon(
                               style: FilledButton.styleFrom(
-                                  minimumSize: const Size(0, 56)),
+                                minimumSize: const Size(0, 60),
+                                padding: const EdgeInsets.fromLTRB(8, 8, 20, 8),
+                              ),
                               onPressed: () => Navigator.of(context).push(
                                 MaterialPageRoute<void>(
                                   settings: RouteSettings(
@@ -305,7 +327,7 @@ class KidsModeScreen extends StatelessWidget {
                                   builder: (_) => activity.screen(),
                                 ),
                               ),
-                              icon: Icon(activity.icon),
+                              icon: PictureThumb(activity.art, size: 44),
                               label: Text(activity.title(l10n)),
                             ),
                           ),
@@ -315,7 +337,8 @@ class KidsModeScreen extends StatelessWidget {
                 Expanded(
                   child: GridView.count(
                     padding: const EdgeInsets.all(16),
-                    crossAxisCount: context.isWide ? 4 : 2,
+                    crossAxisCount: context.pictureColumns,
+                    childAspectRatio: context.pictureColumns == 1 ? 1.8 : 1,
                     mainAxisSpacing: 16,
                     crossAxisSpacing: 16,
                     children: [

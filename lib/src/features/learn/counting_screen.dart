@@ -11,6 +11,8 @@ import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
+import '../fun/game_art.dart';
+import '../home/feature_art.dart';
 import 'counting.dart';
 
 enum _Stage { intro, watch, answer, right }
@@ -148,9 +150,7 @@ class _CountingScreenState extends State<CountingScreen> {
           ? ListView(
               padding: context.pageInsets(),
               children: [
-                Icon(Icons.filter_9_plus_outlined,
-                    size: 72, color: theme.colorScheme.primary),
-                const SizedBox(height: 16),
+                const FeatureBanner('countLights', tall: true),
                 Text(l10n.countLightsRules, style: theme.textTheme.bodyLarge),
                 if (AppScope.of(context).preferences.countingBest > 0) ...[
                   const SizedBox(height: 12),
@@ -245,17 +245,9 @@ class _Lamp extends StatelessWidget {
   Widget build(BuildContext context) {
     final lit = color == null ? null : LightColor.fromHex(color!).toColor();
     return ExcludeSemantics(
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 100),
-        width: 120,
-        height: 120,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: lit ?? Theme.of(context).colorScheme.surfaceContainerHighest,
-          boxShadow: lit == null
-              ? null
-              : [BoxShadow(color: lit, blurRadius: 32, spreadRadius: 4)],
-        ),
+      child: CustomPaint(
+        size: const Size.square(200),
+        painter: BulbPainter(lit),
       ),
     );
   }

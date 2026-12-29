@@ -66,6 +66,7 @@ import 'package:lumifx/src/features/timers/light_clock_screen.dart';
 import 'package:lumifx/src/features/home/home_sky.dart';
 import 'package:lumifx/src/features/home/home_screen.dart';
 import 'package:lumifx/src/features/fun/advent_screen.dart';
+import 'package:lumifx/src/features/fun/countdown.dart';
 import 'package:lumifx/src/features/fun/birthday_screen.dart';
 import 'package:lumifx/src/features/fun/countdowns_screen.dart';
 import 'package:lumifx/src/features/fun/game_screen.dart';
@@ -970,7 +971,10 @@ void main() {
     await tester.pump();
     expect(
         find.textContaining('This door opens on December 6'), findsOneWidget);
+    // The message leaves the windows it covers.
+    await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.bySemanticsLabel('Day 5'));
     await tester.pump();
@@ -1022,6 +1026,70 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(find.text('7 sleeps to Grandma!'), findsNothing);
+  });
+
+  testWidgets('the next countdown comes first, the past ones last',
+      (tester) async {
+    await _pumpApp(tester, clock: () => DateTime(2026, 10, 16, 9));
+    final preferences =
+        AppScope.of(tester.element(find.byType(HomeScreen))).preferences;
+    for (final (name, month, day) in const [
+      ('Recital', 10, 2),
+      ('Christmas', 12, 25),
+      ('Grandma', 10, 20),
+      ('First tooth', 10, 9),
+    ]) {
+      await preferences.saveCountdown(
+          Countdown(id: name, name: name, date: DateTime(2026, month, day)));
+    }
+    await openFun(tester);
+    await tester.ensureVisible(find.text('How many sleeps?'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('How many sleeps?'));
+    await tester.pumpAndSettle();
+    double height(Finder text) => tester.getSize(text).height;
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(
+        top('4 sleeps to Grandma!'), lessThan(top('70 sleeps to Christmas!')));
+    // The sleeps left, larger for the next one.
+    expect(height(find.text('4')), greaterThan(height(find.text('70'))));
+    await tester.scrollUntilVisible(find.text('Recital'), 200,
+        scrollable: find.byType(Scrollable).last);
+    expect(top('First tooth'), lessThan(top('Recital')));
+    // Only the days to come can be shown on the lights.
+    expect(
+        find.descendant(
+            of: find.ancestor(
+                of: find.text('Recital'), matching: find.byType(Card)),
+            matching: find.byTooltip('Show on the lights')),
+        findsNothing);
+  });
+
+  testWidgets('the advent calendar counts the nights to Christmas',
+      (tester) async {
+    for (final (month, day, words) in const [
+      (11, 30, '25 nights to Christmas'),
+      (12, 11, '14 nights to Christmas'),
+      (12, 24, '1 night to Christmas'),
+      (12, 25, null),
+    ]) {
+      await _pumpApp(tester, clock: () => DateTime(2026, month, day, 18));
+      unawaited(tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .push(MaterialPageRoute<void>(builder: (_) => const AdventScreen())));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('to Christmas'),
+          words == null ? findsNothing : findsOneWidget,
+          reason: '$month/$day');
+      if (words != null) {
+        expect(find.text(words), findsOneWidget);
+      }
+      for (var window = 1; window <= 24; window++) {
+        expect(find.bySemanticsLabel('Day $window'), findsOneWidget);
+      }
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    }
   });
 
   Future<void> answerGrownUpSum(WidgetTester tester,

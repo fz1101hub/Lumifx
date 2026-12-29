@@ -5,11 +5,10 @@ import 'package:flutter/material.dart';
 import '../../app_scope.dart';
 import '../../core/hue/hue_bridge_client.dart';
 import '../../core/speech/speaker.dart';
-import '../common/cover.dart';
-import '../common/light_art.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/playback_controller.dart';
+import '../home/feature_art.dart';
 import 'tooth_fairy.dart';
 
 /// The tooth fairy: plan her visit for tonight (a soft glow near dawn,
@@ -142,8 +141,7 @@ class _ToothFairyScreenState extends State<ToothFairyScreen> {
           return ListView(
             padding: context.pageInsets(),
             children: [
-              const PageBanner(LightMotif.forest,
-                  [Color(0xFFFF9AD5), Color(0xFFB98CFF), Color(0xFFFFE08A)]),
+              const FeatureBanner('toothFairy', tall: true),
               Text(l10n.toothFairyDescription,
                   style: theme.textTheme.bodyMedium),
               const SizedBox(height: 16),

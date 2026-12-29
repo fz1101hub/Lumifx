@@ -10,10 +10,11 @@ import '../../core/hue/hue_house.dart';
 import '../../core/hue/hue_models.dart';
 import '../../core/problems.dart';
 import '../../core/speech/speaker.dart';
-import '../common/cover.dart';
-import '../common/light_art.dart';
 import '../common/app_text.dart';
+import '../common/cover.dart';
 import '../common/layout.dart';
+import '../common/light_art.dart';
+import '../common/look.dart';
 import '../effects/playback_controller.dart';
 import 'treasure_hunt.dart';
 
@@ -315,7 +316,7 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
       padding: context.pageInsets(),
       children: [
         if (_atChest)
-          const Icon(Icons.inventory_2_outlined, size: 64, color: Colors.amber)
+          const PageBanner(LightMotif.chest, Look.party, tall: true)
         else
           Text(l10n.treasureStep(step + 1, _chosen.length),
               textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
@@ -366,9 +367,7 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
     return ListView(
       padding: context.pageInsets(),
       children: [
-        const SizedBox(height: 32),
-        const Icon(Icons.diamond_outlined, size: 96, color: Colors.amber),
-        const SizedBox(height: 16),
+        const PageBanner(LightMotif.treasure, Look.party, tall: true),
         Semantics(
           liveRegion: true,
           child: Text(l10n.treasureTreasure,

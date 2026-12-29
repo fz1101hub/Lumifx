@@ -10,6 +10,7 @@ import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
+import '../home/feature_art.dart';
 import 'colour_words.dart';
 import 'morse.dart';
 
@@ -171,6 +172,8 @@ class _MorseScreenState extends State<MorseScreen> {
           return ListView(
             padding: context.pageInsets(),
             children: [
+              // Guessing, the letters take the room.
+              if (!_guessing) const FeatureBanner('morse'),
               Text(l10n.morseDescription, style: theme.textTheme.bodyMedium),
               const SizedBox(height: 12),
               SegmentedButton<bool>(

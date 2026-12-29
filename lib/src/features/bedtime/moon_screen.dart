@@ -8,6 +8,8 @@ import '../../core/color/light_color.dart';
 import '../../core/speech/speaker.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../common/live_stage.dart';
+import '../common/look.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
 import 'moon.dart';
@@ -63,50 +65,142 @@ class MoonScreen extends StatelessWidget {
     final phase = Moon.phaseOf(now);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.moon)),
-      body: ListView(
-        padding: context.pageInsets(),
+      body: Stack(
         children: [
-          Text(l10n.moonDescription, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 24),
-          Center(
-            child: Semantics(
-              label: phaseName(l10n, phase),
-              excludeSemantics: true,
-              child: CustomPaint(
-                size: const Size.square(180),
-                painter: MoonPainter(
-                  lit: lit,
-                  waxing: Moon.isWaxing(now),
-                  light: LightColor.fromHex(Moon.moonlight).toColor(),
-                  dark: LightColor.fromHex(Moon.night).toColor(),
-                ),
+          Positioned.fill(
+            child: ExcludeSemantics(
+              child: RepaintBoundary(
+                child: CustomPaint(painter: NightSkyPainter(moonlight: lit)),
               ),
             ),
           ),
-          const SizedBox(height: 24),
-          Text(
-            phaseName(l10n, phase),
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${l10n.moonLit((lit * 100).round())} · '
-            '${l10n.moonFullIn(Moon.daysToFull(now))}',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium,
-          ),
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            style:
-                FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-            onPressed: () => _show(context, now),
-            icon: const Icon(Icons.nightlight_round),
-            label: Text(l10n.moonShow),
+          ListView(
+            padding: context.pageInsets(),
+            children: [
+              Center(
+                child: Semantics(
+                  label: phaseName(l10n, phase),
+                  excludeSemantics: true,
+                  child: CustomPaint(
+                    size: Size.square(LiveStage.heightOf(context) * 0.94),
+                    painter: MoonPainter(
+                      lit: lit,
+                      waxing: Moon.isWaxing(now),
+                      light: LightColor.fromHex(Moon.moonlight).toColor(),
+                      dark: LightColor.fromHex(Moon.night).toColor(),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                phaseName(l10n, phase),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${l10n.moonLit((lit * 100).round())} · '
+                '${l10n.moonFullIn(Moon.daysToFull(now))}',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56)),
+                onPressed: () => _show(context, now),
+                icon: const Icon(Icons.nightlight_round),
+                label: Text(l10n.moonShow),
+              ),
+              const SizedBox(height: 20),
+              Text(l10n.moonDescription,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium),
+              // Above the roofs.
+              const SizedBox(height: 120),
+            ],
           ),
         ],
       ),
     );
+  }
+}
+
+/// The night the moon is in: stars, fewer when it is bright, and the roofs
+/// of a village asleep.
+class NightSkyPainter extends CustomPainter {
+  const NightSkyPainter({required this.moonlight});
+
+  /// How much of the moon is lit, 0 to 1.
+  final double moonlight;
+
+  @override
+  bool shouldRepaint(NightSkyPainter old) => old.moonlight != moonlight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    canvas.drawRect(
+        Offset.zero & size,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0x000B1020), Color(0xFF131D46), Color(0xFF2B3A7A)],
+            stops: [0, 0.45, 1],
+          ).createShader(Offset.zero & size));
+    final random = math.Random(29);
+    for (var i = 0; i < 130 - (70 * moonlight).round(); i++) {
+      final y = random.nextDouble() * 0.86;
+      canvas.drawCircle(
+          Offset(random.nextDouble() * w, y * h),
+          0.5 + random.nextDouble() * 1.2,
+          Paint()
+            ..color = Look.paper.withValues(
+                // Fainter behind the words.
+                alpha:
+                    (0.2 + 0.6 * random.nextDouble()) * (y < 0.4 ? 1 : 0.4)));
+    }
+    void hills(double y, double rise, Color color, double turn) {
+      final path = Path()..moveTo(0, h);
+      for (var i = 0; i <= 40; i++) {
+        path.lineTo(
+            w * i / 40, y - rise * (0.5 + 0.5 * math.sin(turn + i / 40 * 7)));
+      }
+      canvas.drawPath(path..lineTo(w, h), Paint()..color = color);
+    }
+
+    hills(h - 58, 34, const Color(0xFF1D2A5C), 1.2);
+    var x = -10.0;
+    while (x < w) {
+      final wide = 34 + random.nextDouble() * 26;
+      final tall = 26 + random.nextDouble() * 26;
+      final top = h - 24 - tall;
+      canvas.drawPath(
+          Path()
+            ..addRect(Rect.fromLTRB(x, top, x + wide, h))
+            ..moveTo(x - 4, top)
+            ..lineTo(x + wide / 2, top - wide * 0.48)
+            ..lineTo(x + wide + 4, top)
+            ..close(),
+          Paint()..color = const Color(0xFF0A1024));
+      if (random.nextDouble() < 0.45) {
+        final pane = Rect.fromLTWH(x + wide * 0.36, top + 8, 8, 10);
+        final glow = Rect.fromCircle(center: pane.center, radius: 22);
+        canvas
+          ..drawRect(
+              glow,
+              Paint()
+                ..shader = const RadialGradient(
+                  colors: [Color(0x80FFC46B), Color(0x00FFC46B)],
+                ).createShader(glow))
+          ..drawRect(pane, Paint()..color = const Color(0xFFFFDC9C));
+      }
+      x += wide + random.nextDouble() * 22;
+    }
+    hills(h - 8, 16, const Color(0xFF070B18), 3.4);
   }
 }
 
@@ -126,21 +220,70 @@ class MoonPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final r = size.shortestSide / 2;
+    // The glow takes the rest of the room.
+    final r = size.shortestSide * 0.36;
     final center = size.center(Offset.zero);
-    canvas.drawCircle(center, r, Paint()..color = dark);
-    // The lit half, then the terminator as half an ellipse: lit for a
-    // gibbous moon, dark for a crescent.
+    final disc = Rect.fromCircle(center: center, radius: r);
+    final halo = Rect.fromCircle(center: center, radius: size.shortestSide / 2);
+    canvas.drawRect(
+        halo,
+        Paint()
+          ..shader = RadialGradient(colors: [
+            light.withValues(alpha: 0.12 + 0.48 * lit),
+            light.withValues(alpha: 0.05 + 0.14 * lit),
+            light.withValues(alpha: 0),
+          ], stops: const [
+            0.62,
+            0.8,
+            1
+          ]).createShader(halo));
+    canvas.drawCircle(
+        center, r, Paint()..color = Color.lerp(dark, light, 0.13)!);
+    // The lit half, then the terminator as half an ellipse: added for a
+    // gibbous moon, taken away for a crescent.
     final side = waxing ? 1.0 : -1.0;
     final half = Path()
-      ..addArc(Rect.fromCircle(center: center, radius: r), -math.pi / 2,
-          side * math.pi)
+      ..addArc(disc, -math.pi / 2, side * math.pi)
       ..close();
-    canvas.drawPath(half, Paint()..color = light);
     final width = r * (1 - 2 * lit).abs();
-    final ellipse =
-        Rect.fromCenter(center: center, width: width * 2, height: r * 2);
-    canvas.drawOval(ellipse, Paint()..color = lit > 0.5 ? light : dark);
+    final ellipse = Path()
+      ..addOval(
+          Rect.fromCenter(center: center, width: width * 2, height: r * 2));
+    final shining = Path.combine(
+        lit > 0.5 ? PathOperation.union : PathOperation.difference,
+        half,
+        ellipse);
+    canvas
+      ..drawPath(
+          shining,
+          Paint()
+            ..shader = RadialGradient(colors: [
+              Color.lerp(light, Colors.white, 0.55)!,
+              light,
+            ]).createShader(disc))
+      ..save()
+      ..clipPath(Path()..addOval(disc));
+    // Seas and craters, where the sun does not reach as well.
+    for (final (x, y, size) in const [
+      (-0.36, -0.34, 0.27), (0.05, -0.52, 0.17), (0.32, -0.20, 0.20), //
+      (-0.12, 0.02, 0.16), (-0.52, 0.18, 0.15), (0.12, 0.42, 0.22),
+      (0.56, 0.24, 0.12), (-0.26, 0.58, 0.13), (0.62, -0.46, 0.09),
+    ]) {
+      final at = center + Offset(x * r, y * r);
+      canvas
+        ..drawCircle(at, size * r,
+            Paint()..color = const Color(0xFF6D6A8A).withValues(alpha: 0.20))
+        ..drawArc(
+            Rect.fromCircle(center: at, radius: size * r),
+            math.pi * 0.9,
+            math.pi * 0.8,
+            false,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = r * 0.018
+              ..color = const Color(0xFF3A3860).withValues(alpha: 0.22));
+    }
+    canvas.restore();
   }
 
   @override
