@@ -7321,11 +7321,11 @@
   "@backupLeavesOut": {
     "description": "Backup screen: what it does not hold"
   },
-  "backupRecordings": "With the voice recordings",
+  "backupRecordings": "With the voice recordings and photos",
   "@backupRecordings": {
     "description": "Switch: also put the recorded voices in the backup"
   },
-  "backupRecordingsSize": "{count, plural, =1{1 recording} other{{count} recordings}}, about {megabytes} MB",
+  "backupRecordingsSize": "{count, plural, =1{1 file} other{{count} files}}, about {megabytes} MB",
   "@backupRecordingsSize": {
     "description": "How many recordings and how large",
     "placeholders": {
@@ -8151,6 +8151,93 @@
     "description": "On a suggestion: how long it takes at the least",
     "placeholders": {
       "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "surprises": "Surprises",
+  "@surprises": {
+    "description": "Button and title: what the family hides behind the days of a calendar"
+  },
+  "surprisesPrepare": "Prepare the surprises",
+  "@surprisesPrepare": {
+    "description": "Button and title of the page where a grown-up prepares the surprises"
+  },
+  "surprisesDescription": "Behind each day put a few words, a photo or a voice: the grandparents', perhaps. They come out with the lights when the day is opened. Everything stays on this phone.",
+  "@surprisesDescription": {
+    "description": "Top of the page where the surprises are prepared"
+  },
+  "surprisesIntro": "A box to open every day until the big day. Each one lights a golden spark for every sleep left, and hides whatever someone has put inside.",
+  "@surprisesIntro": {
+    "description": "On the page of a countdown's boxes, for the child"
+  },
+  "surpriseNights": "{count, plural, =0{The big day} =1{1 sleep to go} other{{count} sleeps to go}}",
+  "@surpriseNights": {
+    "description": "Name of a box: how many nights are left on its day",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "surpriseWait": "This box opens on {date}. Patience!",
+  "@surpriseWait": {
+    "description": "A box that may not be opened yet was tapped",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "surpriseHowMany": "From how many sleeps before?",
+  "@surpriseHowMany": {
+    "description": "Question above the choices of how many days before there is a box"
+  },
+  "surpriseNothing": "Nothing yet: only the lights",
+  "@surpriseNothing": {
+    "description": "On a day with no words, photo or voice"
+  },
+  "surpriseWords": "Words",
+  "@surpriseWords": {
+    "description": "Field: the words behind a day"
+  },
+  "surpriseWordsHint": "Tonight we bake cookies together!",
+  "@surpriseWordsHint": {
+    "description": "Example in the field of the words behind a day"
+  },
+  "surprisePhoto": "Photo",
+  "@surprisePhoto": {
+    "description": "The photo behind a day"
+  },
+  "surprisePhotoRemove": "Remove the photo",
+  "@surprisePhotoRemove": {
+    "description": "Button: take the photo out of a day"
+  },
+  "surpriseVoice": "Voice",
+  "@surpriseVoice": {
+    "description": "The voice behind a day"
+  },
+  "surpriseRecord": "Record a voice",
+  "@surpriseRecord": {
+    "description": "Button: record a voice for a day"
+  },
+  "surpriseForYou": "For you!",
+  "@surpriseForYou": {
+    "description": "Title of what comes out of an opened day"
+  },
+  "surprisesDelete": "Delete all the surprises",
+  "@surprisesDelete": {
+    "description": "Button: take away every surprise of a calendar"
+  },
+  "surprisesDeleteText": "The words, photos and voices of every day go. This can't be undone.",
+  "@surprisesDeleteText": {
+    "description": "Asked before taking away every surprise of a calendar"
+  },
+  "backupPhotos": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "@backupPhotos": {
+    "description": "What a backup holds: the photos behind the days of the calendars",
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }

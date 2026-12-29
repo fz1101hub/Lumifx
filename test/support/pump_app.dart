@@ -8,7 +8,9 @@ import 'package:lumifx/src/core/phone_files.dart';
 import 'package:lumifx/src/core/song/lyrics_source.dart';
 import 'package:lumifx/src/core/song/now_playing_source.dart';
 import 'package:lumifx/src/core/song/song_ear.dart';
+import 'package:lumifx/src/core/photos/photo_picker.dart';
 import 'package:lumifx/src/core/sound/sound_player.dart';
+import 'package:lumifx/src/core/speech/voice_recordings.dart';
 import 'package:lumifx/src/features/bridge/bridge_controller.dart';
 import 'package:lumifx/src/features/bridge/credential_store.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
@@ -26,6 +28,11 @@ Future<PreferencesController> pumpLumiFx(
   NowPlayingSource nowPlaying = const NoNowPlaying(),
   LyricsSource lyrics = const NoLyrics(),
   SongRecogniser songRecogniser = const NoSongRecogniser(),
+  VoiceRecordings? voices,
+  VoiceRecorder voiceRecorder = const NoVoiceRecorder(),
+  VoicePlayer voicePlayer = const NoVoicePlayer(),
+  PhotoPicker photos = const NoPhotoPicker(),
+  DateTime? now,
 }) async {
   final controller =
       bridge ?? BridgeController(store: InMemoryCredentialStore());
@@ -48,7 +55,11 @@ Future<PreferencesController> pumpLumiFx(
     nowPlaying: nowPlaying,
     lyrics: lyrics,
     songRecogniser: songRecogniser,
-    clock: () => DateTime(2026, 6, 15, 12),
+    voices: voices,
+    voiceRecorder: voiceRecorder,
+    voicePlayer: voicePlayer,
+    photos: photos,
+    clock: () => now ?? DateTime(2026, 6, 15, 12),
   ));
   await tester.pumpAndSettle();
   return preferences;

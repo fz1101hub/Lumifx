@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -11,6 +13,9 @@ import '../effects/light_color_ui.dart';
 import '../effects/read_along.dart';
 import 'advent.dart';
 import 'advent_art.dart';
+import 'surprise_editor_screen.dart';
+import 'surprise_reveal.dart';
+import 'surprises.dart';
 
 /// The advent calendar: 24 doors in a jumbled order, each opening on its
 /// day in December to a surprise of light.
@@ -35,7 +40,20 @@ class AdventScreen extends StatelessWidget {
     } else if (playback.status == PlaybackStatus.paused) {
       await playback.resume();
     }
+    if (context.mounted) {
+      await showSurprise(context, SurpriseCalendar.adventId, day,
+          told: const Duration(seconds: 7));
+    }
   }
+
+  void _prepare(BuildContext context) => unawaited(SurpriseEditorScreen.open(
+        context,
+        SurpriseEditorScreen(
+          calendar: SurpriseCalendar.adventId,
+          days: (_) => [for (var day = 1; day <= Advent.days; day++) day],
+          dayName: (l10n, day) => l10n.adventDay(day),
+        ),
+      ));
 
   /// How long until Christmas, in the weeks before it.
   static String? _nights(AppLocalizations l10n, DateTime today) {
@@ -69,7 +87,16 @@ class AdventScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.advent)),
+      appBar: AppBar(
+        title: Text(l10n.advent),
+        actions: [
+          IconButton(
+            tooltip: l10n.surprisesPrepare,
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => _prepare(context),
+          ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: Listenable.merge([scope.preferences, scope.playback]),
         builder: (context, _) {

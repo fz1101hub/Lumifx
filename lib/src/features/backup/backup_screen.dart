@@ -9,6 +9,7 @@ import '../../app_scope.dart';
 import '../../core/phone_files.dart';
 import '../../core/problems.dart';
 import '../../core/speech/voice_recordings.dart';
+import '../fun/surprises.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../library/preferences_controller.dart';
@@ -146,7 +147,7 @@ class _BackupScreenState extends State<BackupScreen> {
       }
       final before = _recordingKeys(scope.preferences);
       Future<void> rest() => scope.preferences.restoreAll(backup.preferences);
-      if (backup.recordings > 0 && folder != null) {
+      if (backup.recordings + backup.photos > 0 && folder != null) {
         // All or nothing.
         await voices.replaceAll(folder, and: rest);
         folder = null;
@@ -188,6 +189,8 @@ class _BackupScreenState extends State<BackupScreen> {
 
   static Set<String> _recordingKeys(PreferencesController preferences) => {
         for (final story in preferences.userStories) story.id,
+        for (final id in preferences.surpriseCalendars)
+          SurpriseCalendar.filesOf(id),
         for (final child in {'', for (final c in preferences.children) c.id})
           for (final dream in preferences.dreamsOf(child)) dream.recordingKey,
       };
@@ -386,6 +389,8 @@ class _RestoreDialog extends StatelessWidget {
                 ),
               if (backup.recordings > 0)
                 (Icons.mic_none, l10n.backupVoices(backup.recordings)),
+              if (backup.photos > 0)
+                (Icons.photo_outlined, l10n.backupPhotos(backup.photos)),
             ])
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),

@@ -20,9 +20,10 @@ class PhotoUnavailable implements Exception {
 
 /// Lets the user choose a photo or take one.
 abstract interface class PhotoPicker {
-  /// The photo's bytes, small enough to read its colours; null when the
-  /// user changes their mind. Throws [PhotoUnavailable].
-  Future<Uint8List?> pick(PhotoSource source);
+  /// The photo's bytes, no larger than [side] (enough, by default, to read
+  /// its colours); null when the user changes their mind. Throws
+  /// [PhotoUnavailable].
+  Future<Uint8List?> pick(PhotoSource source, {double side = 512});
 }
 
 /// For platforms and tests without photos.
@@ -30,7 +31,8 @@ class NoPhotoPicker implements PhotoPicker {
   const NoPhotoPicker();
 
   @override
-  Future<Uint8List?> pick(PhotoSource source) async => null;
+  Future<Uint8List?> pick(PhotoSource source, {double side = 512}) async =>
+      null;
 }
 
 /// The system's photo picker and camera. The photo stays on the phone;
@@ -43,15 +45,16 @@ class PluginPhotoPicker implements PhotoPicker {
   final _picker = ImagePicker();
 
   @override
-  Future<Uint8List?> pick(PhotoSource source) async {
+  Future<Uint8List?> pick(PhotoSource source, {double side = 512}) async {
     try {
       final file = await _picker.pickImage(
         source: switch (source) {
           PhotoSource.gallery => ImageSource.gallery,
           PhotoSource.camera => ImageSource.camera,
         },
-        maxWidth: 512,
-        maxHeight: 512,
+        maxWidth: side,
+        maxHeight: side,
+        imageQuality: side > 512 ? 82 : null,
         requestFullMetadata: false,
       );
       if (file == null) {

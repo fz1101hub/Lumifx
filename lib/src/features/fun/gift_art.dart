@@ -223,8 +223,8 @@ class GiftPainter extends CustomPainter {
     final path = Path();
     for (var i = 0; i < 10; i++) {
       final a = -math.pi / 2 + i * math.pi / 5;
-      final at = centre +
-          Offset(math.cos(a), math.sin(a)) * (i.isEven ? r : r * 0.46);
+      final at =
+          centre + Offset(math.cos(a), math.sin(a)) * (i.isEven ? r : r * 0.46);
       i == 0 ? path.moveTo(at.dx, at.dy) : path.lineTo(at.dx, at.dy);
     }
     return path..close();

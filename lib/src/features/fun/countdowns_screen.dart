@@ -10,6 +10,8 @@ import '../effects/playback_controller.dart';
 import '../home/feature_art.dart';
 import 'countdown.dart';
 import 'countdown_art.dart';
+import 'surprise_boxes_screen.dart';
+import 'surprises.dart';
 
 /// How many sleeps to the big days: a list of countdowns, each one a tap
 /// away from the lights (a golden spark per sleep).
@@ -49,7 +51,7 @@ class CountdownsScreen extends StatelessWidget {
 
   Future<void> _delete(BuildContext context, Countdown countdown) async {
     final l10n = context.l10n;
-    final preferences = AppScope.of(context).preferences;
+    final AppScope(:preferences, :voices) = AppScope.of(context);
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -68,6 +70,7 @@ class CountdownsScreen extends StatelessWidget {
     );
     if (sure == true) {
       await preferences.deleteCountdown(countdown.id);
+      await voices?.deleteStory(SurpriseCalendar.filesOf(countdown.id));
     }
   }
 
@@ -114,6 +117,11 @@ class CountdownsScreen extends StatelessWidget {
                   large: countdown == countdowns.first && !past(countdown),
                   onShow: () => _show(context, countdown),
                   onDelete: () => _delete(context, countdown),
+                  onSurprises: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => SurpriseBoxesScreen(countdown: countdown),
+                    ),
+                  ),
                 ),
             ],
           );
@@ -131,6 +139,7 @@ class _CountdownCard extends StatelessWidget {
     required this.large,
     required this.onShow,
     required this.onDelete,
+    required this.onSurprises,
   });
 
   final Countdown countdown;
@@ -138,6 +147,7 @@ class _CountdownCard extends StatelessWidget {
   final bool large;
   final VoidCallback onShow;
   final VoidCallback onDelete;
+  final VoidCallback onSurprises;
 
   @override
   Widget build(BuildContext context) {
@@ -228,6 +238,12 @@ class _CountdownCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (!past)
+                  IconButton(
+                    tooltip: l10n.surprises,
+                    icon: const Icon(Icons.card_giftcard),
+                    onPressed: onSurprises,
+                  ),
                 if (!past)
                   IconButton.filled(
                     tooltip: l10n.countdownShow,

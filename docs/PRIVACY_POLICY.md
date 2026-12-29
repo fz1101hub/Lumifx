@@ -1,6 +1,6 @@
 # LumiFX Privacy Policy
 
-_Last updated: 28 December 2026_
+_Last updated: 29 December 2026_
 
 LumiFX is an app that plays lighting effects on Philips Hue lights. It is
 designed to work on your phone and your home network. We do not run
@@ -97,6 +97,12 @@ you choose a photo or take one. The app reads its main colours on your
 phone; the photo is not kept or sent anywhere. The temporary copies the
 system picker makes for the app are deleted as soon as its colours are
 read.
+
+**Surprises in a calendar.** Behind the days of the Advent calendar or of
+a countdown a grown-up can put words, a photo and a recorded voice. They
+are saved on your phone only, are never uploaded or shared (only a backup
+you save can hold them), and are deleted one by one, all together or with
+the countdown.
 
 **Reading stories aloud.** If you switch on "Read aloud", the words of the
 stories and game calls are read by your phone's own text-to-speech voice.
@@ -235,7 +241,8 @@ made; LumiFX sends it nowhere.
 
 **Backup.** If you save a backup, LumiFX writes what it keeps (the
 preferences below, the children's profiles, dreams, your scenes and
-stories and, if you leave the switch on, the voice recordings) into one
+stories and, if you leave the switch on, the voice recordings and the
+photos of your calendars) into one
 file and hands it to your phone's own file picker, which puts it where you
 choose: on the phone or in a cloud drive of yours, under that service's
 terms. With a password the file is encrypted and only those who know the

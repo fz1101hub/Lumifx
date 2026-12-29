@@ -12,6 +12,7 @@ import '../../core/weather/weather.dart';
 import '../bedtime/dream_diary.dart';
 import '../bedtime/ritual.dart';
 import '../fun/countdown.dart';
+import '../fun/surprises.dart';
 import '../house/calendar_lights.dart';
 import '../house/door_rule.dart';
 import '../home/what_now.dart';
@@ -276,6 +277,49 @@ class PreferencesController extends ChangeNotifier {
       for (final c in _countdowns)
         if (c.id != id) c,
     ];
+    _surprises = {..._surprises}..remove(id);
+    return _changed();
+  }
+
+  var _surprises = <String, SurpriseCalendar>{};
+
+  /// What is hidden behind the days of the advent calendar or of a
+  /// countdown; null when nobody made one.
+  SurpriseCalendar? surprisesOf(String id) => _surprises[id];
+
+  Iterable<String> get surpriseCalendars => _surprises.keys;
+
+  Future<void> _setSurprises(String id, SurpriseCalendar calendar) {
+    _surprises = {..._surprises, id: calendar};
+    return _changed();
+  }
+
+  Future<void> setSurpriseDays(String id, int days) => _setSurprises(
+      id, (_surprises[id] ?? const SurpriseCalendar()).copyWith(days: days));
+
+  /// Keeps [words] behind [day]; null takes the day's surprise away.
+  Future<void> setSurpriseNote(String id, int day, String? words) {
+    final calendar = _surprises[id] ?? const SurpriseCalendar();
+    return _setSurprises(
+      id,
+      calendar.copyWith(notes: {
+        for (final MapEntry(:key, :value) in calendar.notes.entries)
+          if (key != day) key: value,
+        if (words != null) day: SurpriseCalendar.cut(words),
+      }),
+    );
+  }
+
+  Future<void> openSurprise(String id, int day) {
+    final calendar = _surprises[id] ?? const SurpriseCalendar();
+    return calendar.opened.contains(day)
+        ? Future.value()
+        : _setSurprises(
+            id, calendar.copyWith(opened: {...calendar.opened, day}));
+  }
+
+  Future<void> deleteSurprises(String id) {
+    _surprises = {..._surprises}..remove(id);
     return _changed();
   }
 
@@ -1128,6 +1172,15 @@ class PreferencesController extends ChangeNotifier {
         for (final item in countdowns.take(Countdown.maxCountdowns))
           if (Countdown.fromJson(item) case final countdown?) countdown,
     ]..sort((a, b) => a.date.compareTo(b.date));
+    final surprises = json['surprises'];
+    _surprises = {
+      if (surprises is Map)
+        for (final MapEntry(:key, :value)
+            in surprises.entries.take(Countdown.maxCountdowns + 1))
+          if (key is String && key.length <= 40)
+            if (SurpriseCalendar.fromJson(value) case final calendar?)
+              key: calendar,
+    };
     final routines = json['routineSteps'];
     _routineSteps = {
       if (routines is Map)
@@ -1717,6 +1770,10 @@ class PreferencesController extends ChangeNotifier {
         'homePinned': _homePinned,
         'homeHidden': [..._homeHidden],
         'countdowns': [for (final c in _countdowns) c.toJson()],
+        'surprises': {
+          for (final MapEntry(:key, :value) in _surprises.entries)
+            key: value.toJson(),
+        },
         'buttonActions': _buttonActions,
         'doorRules': {
           for (final MapEntry(:key, :value) in _doorRules.entries)

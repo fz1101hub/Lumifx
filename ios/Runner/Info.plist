@@ -12,11 +12,11 @@
 			<true/>
 		</dict>
 		<key>NSCameraUsageDescription</key>
-		<string>TV Sync looks at your TV so your lights can take its colours, and a photo you take can become a scene. Pictures are analysed on your phone and never sent.</string>
+		<string>TV Sync looks at your TV so your lights can take its colours, and a photo you take can become a scene or a surprise in your countdown calendar. Pictures stay on your phone and are never sent.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Choose a photo and LumiFX makes a light scene from its colours. The photo is analysed on your phone and never sent.</string>
+		<string>Choose a photo and LumiFX makes a light scene from its colours, or hides it behind a day of your countdown calendar. The photo stays on your phone and is never sent.</string>
 		<key>NSMicrophoneUsageDescription</key>
-		<string>Music Sync listens to the music in the room so your lights can move with it, at a birthday party the microphone hears the candles being blown out, the noise light measures how loud the room is, sing and colour hears how high you sing, light alerts hear a smoke alarm, the doorbell or a baby crying, and you can record your own voice reading your stories or telling your dreams. Audio never leaves your phone; if you switch on song recognition, only a fingerprint of the music, which cannot be played back, goes to Apple.</string>
+		<string>Music Sync listens to the music in the room so your lights can move with it, at a birthday party the microphone hears the candles being blown out, the noise light measures how loud the room is, sing and colour hears how high you sing, light alerts hear a smoke alarm, the doorbell or a baby crying, and you can record your own voice reading your stories, telling your dreams or leaving a surprise in a calendar. Audio never leaves your phone; if you switch on song recognition, only a fingerprint of the music, which cannot be played back, goes to Apple.</string>
 		<key>NSAppleMusicUsageDescription</key>
 		<string>Follow the Song reads the title, the cover and the point reached of what the Music app plays, so your lights can go with it. Your library is not looked at.</string>
 		<key>NSCalendarsFullAccessUsageDescription</key>

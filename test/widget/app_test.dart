@@ -261,7 +261,7 @@ class _FakePhotoPicker implements PhotoPicker {
   final asked = <PhotoSource>[];
 
   @override
-  Future<Uint8List?> pick(PhotoSource source) async {
+  Future<Uint8List?> pick(PhotoSource source, {double side = 512}) async {
     asked.add(source);
     if (photo == null) {
       throw const PhotoUnavailable('denied');

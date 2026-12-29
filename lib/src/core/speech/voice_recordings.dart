@@ -11,7 +11,8 @@ import 'speaker.dart';
 
 /// Lines of a user's story read in their own voice: one sound file per
 /// moment, keyed by the story and the second the moment comes at. The
-/// files stay on the phone.
+/// calendars of surprises keep a voice for each day here too, and beside it
+/// a photo. The files stay on the phone.
 abstract class VoiceRecordings extends ChangeNotifier {
   /// The most seconds a line may last.
   static const longest = 30;
@@ -36,7 +37,17 @@ abstract class VoiceRecordings extends ChangeNotifier {
 
   Future<void> deleteStory(String storyId);
 
-  /// Every recording: its place (`<story>/<second>.m4a`) and its file.
+  /// The file of the photo kept at [at] in [storyId], if any.
+  String? photoOf(String storyId, int at) => null;
+
+  /// Keeps [photo] at [at] in [storyId], in place of the one before.
+  Future<void> savePhoto(String storyId, int at, Uint8List photo) =>
+      Future.error(UnsupportedError('No photos here'));
+
+  Future<void> deletePhoto(String storyId, int at) async {}
+
+  /// Every recording, its place (`<story>/<second>.m4a`) and its file, and
+  /// every photo (`<story>/<second>.jpg`).
   Map<String, String> get files;
 
   /// An empty folder beside the recordings for [replaceAll]; null where
@@ -100,6 +111,10 @@ class FileVoiceRecordings extends VoiceRecordings {
   /// Story folder name → seconds recorded.
   final _index = <String, Set<int>>{};
 
+  /// The same for the photos, each with its file: a new photo gets a new
+  /// name, or the old one would still be shown from the image cache.
+  final _photos = <String, Map<int, String>>{};
+
   static Future<Directory> _defaultRoot() async =>
       Directory('${(await getApplicationSupportDirectory()).path}/voices');
 
@@ -123,6 +138,7 @@ class FileVoiceRecordings extends VoiceRecordings {
     try {
       final dir = await _ready();
       _index.clear();
+      _photos.clear();
       if (!dir.existsSync()) {
         return;
       }
@@ -132,6 +148,10 @@ class FileVoiceRecordings extends VoiceRecordings {
           final match = RegExp(r'(\d+)\.m4a$').firstMatch(file.path);
           if (match != null && file.lengthSync() > 0) {
             (_index[name] ??= {}).add(int.parse(match.group(1)!));
+          }
+          final photo = _photoName.firstMatch(file.path);
+          if (photo != null && file.lengthSync() > 0) {
+            (_photos[name] ??= {})[int.parse(photo.group(1)!)] = file.path;
           }
         }
       }
@@ -239,7 +259,46 @@ class FileVoiceRecordings extends VoiceRecordings {
       await folder.delete(recursive: true);
     }
     _index.remove(folderOf(storyId));
+    _photos.remove(folderOf(storyId));
     notifyListeners();
+  }
+
+  /// `3.jpg` as a backup puts it back, `3-1719999999999.jpg` as it is kept.
+  static final _photoName = RegExp(r'(\d+)(?:-\d+)?\.jpg$');
+
+  @override
+  String? photoOf(String storyId, int at) => _photos[folderOf(storyId)]?[at];
+
+  @override
+  Future<void> savePhoto(String storyId, int at, Uint8List photo) async {
+    final dir = await _ready();
+    final folder = Directory('${dir.path}/${folderOf(storyId)}');
+    await folder.create(recursive: true);
+    final before = photoOf(storyId, at);
+    final file =
+        File('${folder.path}/$at-${DateTime.now().microsecondsSinceEpoch}.jpg');
+    await file.writeAsBytes(photo, flush: true);
+    (_photos[folderOf(storyId)] ??= {})[at] = file.path;
+    if (before != null) {
+      await _deleteFile(before);
+    }
+    notifyListeners();
+  }
+
+  @override
+  Future<void> deletePhoto(String storyId, int at) async {
+    final path = _photos[folderOf(storyId)]?.remove(at);
+    if (path != null) {
+      await _deleteFile(path);
+      notifyListeners();
+    }
+  }
+
+  static Future<void> _deleteFile(String path) async {
+    final file = File(path);
+    if (file.existsSync()) {
+      await file.delete();
+    }
   }
 
   @override
@@ -248,6 +307,9 @@ class FileVoiceRecordings extends VoiceRecordings {
           for (final MapEntry(key: story, value: lines) in _index.entries)
             for (final at in lines)
               '$story/$at.m4a': '${dir.path}/$story/$at.m4a',
+        for (final MapEntry(key: story, value: photos) in _photos.entries)
+          for (final MapEntry(key: at, value: path) in photos.entries)
+            '$story/$at.jpg': path,
       };
 
   @override
