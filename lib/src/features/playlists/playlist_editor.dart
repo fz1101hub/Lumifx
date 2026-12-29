@@ -5,6 +5,7 @@ import '../../core/effects/effect.dart';
 import '../common/app_text.dart';
 import '../common/cover.dart';
 import '../common/layout.dart';
+import '../common/unsaved_guard.dart';
 import '../library/sharing.dart';
 import 'playlist.dart';
 
@@ -115,113 +116,122 @@ class _PlaylistEditorState extends State<PlaylistEditor> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final library = AppScope.of(context).library;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-            widget.playlist == null ? l10n.newPlaylist : l10n.editPlaylist),
-        actions: [
-          if (widget.playlist case final playlist?)
-            IconButton(
-              tooltip: l10n.share,
-              icon: const Icon(Icons.share_outlined),
-              onPressed: () =>
-                  showShareDialog(context, bundleOfPlaylist(context, playlist)),
-            ),
-          if (widget.playlist != null)
-            IconButton(
-              tooltip: l10n.delete,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _delete,
-            ),
-          BarButton(
-            label: l10n.save,
-            onPressed: _canSave ? _save : null,
-          ),
-        ],
+    return UnsavedGuard(
+      state: (
+        _name.text.trim(),
+        _effectIds.join(','),
+        _minutes,
+        _shuffle,
       ),
-      body: ListView(
-        padding: context.pageInsets(),
-        children: [
-          TextField(
-            controller: _name,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: l10n.name,
-              hintText: l10n.playlistNameHint,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+              widget.playlist == null ? l10n.newPlaylist : l10n.editPlaylist),
+          actions: [
+            if (widget.playlist case final playlist?)
+              IconButton(
+                tooltip: l10n.share,
+                icon: const Icon(Icons.share_outlined),
+                onPressed: () => showShareDialog(
+                    context, bundleOfPlaylist(context, playlist)),
+              ),
+            if (widget.playlist != null)
+              IconButton(
+                tooltip: l10n.delete,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: _delete,
+              ),
+            BarButton(
+              label: l10n.save,
+              onPressed: _canSave ? _save : null,
             ),
-          ),
-          const SizedBox(height: 20),
-          Text(l10n.playlistEach, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final minutes in Playlist.durations)
-                ChoiceChip(
-                  label: Text(l10n.sleepTimerMinutes(minutes)),
-                  selected: _minutes == minutes,
-                  onSelected: (_) => setState(() => _minutes = minutes),
+          ],
+        ),
+        body: ListView(
+          padding: context.pageInsets(),
+          children: [
+            TextField(
+              controller: _name,
+              maxLength: Playlist.maxName,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: l10n.name,
+                hintText: l10n.playlistNameHint,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(l10n.playlistEach, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final minutes in Playlist.durations)
+                  ChoiceChip(
+                    label: Text(l10n.sleepTimerMinutes(minutes)),
+                    selected: _minutes == minutes,
+                    onSelected: (_) => setState(() => _minutes = minutes),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.shuffle),
+              subtitle: Text(l10n.shuffleDescription),
+              value: _shuffle,
+              onChanged: (value) => setState(() => _shuffle = value),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              children: [
+                Text(
+                  l10n.effectCount(_effectIds.length),
+                  style: theme.textTheme.titleSmall,
                 ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.shuffle),
-            subtitle: Text(l10n.shuffleDescription),
-            value: _shuffle,
-            onChanged: (value) => setState(() => _shuffle = value),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            children: [
-              Text(
-                l10n.effectCount(_effectIds.length),
-                style: theme.textTheme.titleSmall,
-              ),
-              TextButton.icon(
-                onPressed: _addEffects,
-                icon: const Icon(Icons.playlist_add),
-                label: Text(l10n.chooseEffects),
-              ),
-            ],
-          ),
-          for (final (index, id) in _effectIds.indexed)
-            if (library.byId(id) case final effect?)
-              ListTile(
-                key: ValueKey('$index-$id'),
-                contentPadding: EdgeInsets.zero,
-                leading: EffectThumb(effect, size: 40),
-                title: Text(l10n.effectName(effect)),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: l10n.moveUp,
-                      icon: const Icon(Icons.arrow_upward),
-                      onPressed: index == 0 ? null : () => _move(index, -1),
-                    ),
-                    IconButton(
-                      tooltip: l10n.moveDown,
-                      icon: const Icon(Icons.arrow_downward),
-                      onPressed: index == _effectIds.length - 1
-                          ? null
-                          : () => _move(index, 1),
-                    ),
-                    IconButton(
-                      tooltip: l10n.remove,
-                      icon: const Icon(Icons.close),
-                      onPressed: () =>
-                          setState(() => _effectIds.removeAt(index)),
-                    ),
-                  ],
+                TextButton.icon(
+                  onPressed: _addEffects,
+                  icon: const Icon(Icons.playlist_add),
+                  label: Text(l10n.chooseEffects),
                 ),
-              ),
-        ],
+              ],
+            ),
+            for (final (index, id) in _effectIds.indexed)
+              if (library.byId(id) case final effect?)
+                ListTile(
+                  key: ValueKey('$index-$id'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: EffectThumb(effect, size: 40),
+                  title: Text(l10n.effectName(effect)),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: l10n.moveUp,
+                        icon: const Icon(Icons.arrow_upward),
+                        onPressed: index == 0 ? null : () => _move(index, -1),
+                      ),
+                      IconButton(
+                        tooltip: l10n.moveDown,
+                        icon: const Icon(Icons.arrow_downward),
+                        onPressed: index == _effectIds.length - 1
+                            ? null
+                            : () => _move(index, 1),
+                      ),
+                      IconButton(
+                        tooltip: l10n.remove,
+                        icon: const Icon(Icons.close),
+                        onPressed: () =>
+                            setState(() => _effectIds.removeAt(index)),
+                      ),
+                    ],
+                  ),
+                ),
+          ],
+        ),
       ),
     );
   }

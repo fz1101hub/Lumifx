@@ -169,6 +169,8 @@ class _GroupTileState extends State<GroupTile> {
       await widget.onChanged();
     } on Object {
       if (mounted) {
+        // As the room is, not as it was asked to be.
+        setState(_syncFromHome);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(failure(context.l10n))),
         );

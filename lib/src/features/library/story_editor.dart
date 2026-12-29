@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../common/unsaved_guard.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/player_route.dart';
 import 'scene_editor.dart';
@@ -207,158 +210,161 @@ class _StoryEditorState extends State<StoryEditor> {
     final preferences = AppScope.of(context).preferences;
     final canSave =
         _name.text.trim().isNotEmpty && _colors.length >= UserScene.minColors;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.story == null ? l10n.newStory : l10n.editStory),
-        actions: [
-          if (widget.story case final story?)
-            IconButton(
-              tooltip: l10n.recordVoices,
-              icon: const Icon(Icons.mic_none),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => VoiceRecordingScreen(
-                      storyId: story.id, lines: story.narration),
-                ),
-              ),
-            ),
-          if (widget.story != null)
-            IconButton(
-              tooltip: l10n.delete,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _delete,
-            ),
-          BarButton(
-            label: l10n.save,
-            onPressed: canSave ? _save : null,
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: context.pageInsets(),
-        children: [
-          EffectPreview(
-            key: _preview,
-            effect: _story(widget.story?.id ?? '${UserStory.idPrefix}draft')
-                .toEffect(),
-            label: l10n.storyPreview,
-            showTime: true,
-            softFlashes: preferences.softFlashes,
-          ),
-          const SizedBox(height: 20),
-          TextField(
-            controller: _name,
-            maxLength: UserStory.maxName,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: l10n.name,
-              hintText: l10n.storyNameHint,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(l10n.sceneColors, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 4),
-          Text(l10n.storyBackgroundHint, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              for (final (i, hex) in _colors.indexed)
-                ColorSlot(
-                  color: LightColor.fromHex(hex).toColor(),
-                  label: l10n.sceneColorNumber(i + 1),
-                  onTap: () => _pickColor(i),
-                  onRemove: _colors.length > UserScene.minColors
-                      ? () =>
-                          setState(() => _colors = [..._colors]..removeAt(i))
-                      : null,
-                  removeLabel: l10n.remove,
-                ),
-              if (_colors.length < UserScene.maxColors)
-                Semantics(
-                  label: l10n.addColor,
-                  button: true,
-                  onTap: () => _pickColor(null),
-                  excludeSemantics: true,
-                  child: InkResponse(
-                    onTap: () => _pickColor(null),
-                    radius: 32,
-                    child: Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: theme.colorScheme.outline),
-                      ),
-                      child: const Icon(Icons.add),
-                    ),
+    return UnsavedGuard(
+      state: jsonEncode(_story('').toJson()),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(widget.story == null ? l10n.newStory : l10n.editStory),
+          actions: [
+            if (widget.story case final story?)
+              IconButton(
+                tooltip: l10n.recordVoices,
+                icon: const Icon(Icons.mic_none),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => VoiceRecordingScreen(
+                        storyId: story.id, lines: story.narration),
                   ),
                 ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(l10n.sceneMotion, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final motion in SceneMotion.values)
-                ChoiceChip(
-                  label: Text(sceneMotionName(l10n, motion)),
-                  selected: _motion == motion,
-                  onSelected: (_) => setState(() => _motion = motion),
-                ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          Text(
-            l10n.storyLength(formatClock(Duration(seconds: _length))),
-            style: theme.textTheme.titleSmall,
-          ),
-          Text(l10n.storyLengthHint, style: theme.textTheme.bodySmall),
-          Slider(
-            value: _length.toDouble(),
-            min: UserStory.minLength.toDouble(),
-            max: UserStory.maxLength.toDouble(),
-            divisions: (UserStory.maxLength - UserStory.minLength) ~/ 10,
-            label: formatClock(Duration(seconds: _length)),
-            semanticFormatterCallback: (v) =>
-                formatClock(Duration(seconds: v.round())),
-            onChanged: (v) => setState(
-              () => _length = v.round() < _shortest ? _shortest : v.round(),
+              ),
+            if (widget.story != null)
+              IconButton(
+                tooltip: l10n.delete,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: _delete,
+              ),
+            BarButton(
+              label: l10n.save,
+              onPressed: canSave ? _save : null,
             ),
-          ),
-          const SizedBox(height: 16),
-          Text(l10n.storyMoments, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 4),
-          Text(l10n.storyMomentsHint, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 8),
-          if (_moments.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(l10n.noMomentsYet),
+          ],
+        ),
+        body: ListView(
+          padding: context.pageInsets(),
+          children: [
+            EffectPreview(
+              key: _preview,
+              effect: _story(widget.story?.id ?? '${UserStory.idPrefix}draft')
+                  .toEffect(),
+              label: l10n.storyPreview,
+              showTime: true,
+              softFlashes: preferences.softFlashes,
             ),
-          for (final (i, moment) in _moments.indexed)
-            _MomentTile(
-              moment: moment,
-              onTap: () => _editMoment(i),
-              onPreview: () =>
-                  _preview.currentState?.seek(Duration(seconds: moment.at)),
-            ),
-          const SizedBox(height: 8),
-          if (_moments.length < UserStory.maxMoments)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                onPressed: () => _editMoment(null),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.addMoment),
+            const SizedBox(height: 20),
+            TextField(
+              controller: _name,
+              maxLength: UserStory.maxName,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: l10n.name,
+                hintText: l10n.storyNameHint,
               ),
             ),
-          const SizedBox(height: 32),
-        ],
+            const SizedBox(height: 12),
+            Text(l10n.sceneColors, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 4),
+            Text(l10n.storyBackgroundHint, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final (i, hex) in _colors.indexed)
+                  ColorSlot(
+                    color: LightColor.fromHex(hex).toColor(),
+                    label: l10n.sceneColorNumber(i + 1),
+                    onTap: () => _pickColor(i),
+                    onRemove: _colors.length > UserScene.minColors
+                        ? () =>
+                            setState(() => _colors = [..._colors]..removeAt(i))
+                        : null,
+                    removeLabel: l10n.remove,
+                  ),
+                if (_colors.length < UserScene.maxColors)
+                  Semantics(
+                    label: l10n.addColor,
+                    button: true,
+                    onTap: () => _pickColor(null),
+                    excludeSemantics: true,
+                    child: InkResponse(
+                      onTap: () => _pickColor(null),
+                      radius: 32,
+                      child: Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: theme.colorScheme.outline),
+                        ),
+                        child: const Icon(Icons.add),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(l10n.sceneMotion, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final motion in SceneMotion.values)
+                  ChoiceChip(
+                    label: Text(sceneMotionName(l10n, motion)),
+                    selected: _motion == motion,
+                    onSelected: (_) => setState(() => _motion = motion),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Text(
+              l10n.storyLength(formatClock(Duration(seconds: _length))),
+              style: theme.textTheme.titleSmall,
+            ),
+            Text(l10n.storyLengthHint, style: theme.textTheme.bodySmall),
+            Slider(
+              value: _length.toDouble(),
+              min: UserStory.minLength.toDouble(),
+              max: UserStory.maxLength.toDouble(),
+              divisions: (UserStory.maxLength - UserStory.minLength) ~/ 10,
+              label: formatClock(Duration(seconds: _length)),
+              semanticFormatterCallback: (v) =>
+                  formatClock(Duration(seconds: v.round())),
+              onChanged: (v) => setState(
+                () => _length = v.round() < _shortest ? _shortest : v.round(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(l10n.storyMoments, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 4),
+            Text(l10n.storyMomentsHint, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 8),
+            if (_moments.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(l10n.noMomentsYet),
+              ),
+            for (final (i, moment) in _moments.indexed)
+              _MomentTile(
+                moment: moment,
+                onTap: () => _editMoment(i),
+                onPreview: () =>
+                    _preview.currentState?.seek(Duration(seconds: moment.at)),
+              ),
+            const SizedBox(height: 8),
+            if (_moments.length < UserStory.maxMoments)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: () => _editMoment(null),
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.addMoment),
+                ),
+              ),
+            const SizedBox(height: 32),
+          ],
+        ),
       ),
     );
   }

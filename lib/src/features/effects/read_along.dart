@@ -1,23 +1,22 @@
 import 'package:flutter/material.dart';
 
+import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
 import '../../core/effects/engine/effect_player.dart';
-import '../../core/effects/engine/light_frame.dart';
 import '../../core/sound/soundscape.dart';
 import '../../core/speech/speaker.dart';
-import '../../app_scope.dart';
-import '../common/app_text.dart';
 import '../calm/breathing.dart';
+import '../common/app_text.dart';
 import '../fun/advent.dart';
 import '../fun/birthday.dart';
 import '../fun/countdown.dart';
 import '../fun/light_games.dart';
 import '../languages/two_languages.dart';
+import '../library/effect_library.dart';
 import '../listening/listening_story.dart';
 import '../paths/path_story.dart';
 import '../tales/tale.dart';
 import '../timers/pomodoro.dart';
-import '../library/effect_library.dart';
 
 /// One line of a story, shown from [at] (seconds into the story's cycle)
 /// until the next one.
@@ -686,8 +685,11 @@ class ReadAlongCaption extends StatelessWidget {
     if (player == null) {
       return _caption(context, narrationIndexAt(effect, lines, Duration.zero));
     }
-    return StreamBuilder<List<LightFrame>>(
-      stream: player.frames,
+    // Built again at every line, not at every frame.
+    return StreamBuilder<int?>(
+      stream: player.frames
+          .map((_) => narrationIndexAt(effect, lines, player.position))
+          .distinct(),
       builder: (context, _) => _caption(
         context,
         narrationIndexAt(effect, lines, player.position),

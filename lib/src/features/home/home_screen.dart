@@ -27,8 +27,34 @@ import 'seasons.dart';
 import 'wall_panel_screen.dart';
 import 'what_now_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Left open in the evening and taken up again in the morning, it says
+  /// good morning.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      setState(() {});
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +62,13 @@ class HomeScreen extends StatelessWidget {
     final bridge = scope.bridge;
     final preferences = scope.preferences;
     final l10n = context.l10n;
-    final now = scope.clock();
     return Scaffold(
       // As the ground of the sky above.
       backgroundColor: Look.night,
       body: ListenableBuilder(
         listenable: Listenable.merge([bridge, preferences]),
         builder: (context, _) {
+          final now = scope.clock();
           final askWhat = !preferences.homeHidden.contains('whatNow') &&
               !preferences.homePinned.contains('whatNow');
           final above = askWhat && !_hasOwnTime(now);

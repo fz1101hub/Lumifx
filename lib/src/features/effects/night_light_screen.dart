@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 
 import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
+import '../../core/effects/engine/effect_player.dart';
 import '../../core/effects/engine/effect_renderer.dart';
+import '../../core/effects/engine/flash_guard.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../../core/screen_wake.dart';
 import '../common/app_text.dart';
@@ -68,15 +70,34 @@ class _NightLightScreenState extends State<NightLightScreen>
     _playback = AppScope.of(context).playback;
   }
 
+  /// About as often as the lights themselves move: at the pace of the
+  /// screen it would only drain the battery, all night long.
+  static const _step = Duration(milliseconds: 50);
+
+  /// Never more than three flashes a second, and no sudden ones: it is a
+  /// whole screen, in the dark, next to a pillow.
+  final _guard = FlashGuard();
+  Duration _shownAt = Duration.zero;
+
   void _tick(Duration elapsed) {
+    final passed = elapsed - _shownAt;
+    if (passed < _step) {
+      return;
+    }
+    _shownAt = elapsed;
     final playback = _playback;
     final live = playback != null && playback.effect.id == widget.effect.id
         ? playback.player?.currentFrames
         : null;
+    final wanted = live != null && live.isNotEmpty
+        ? live
+        : _renderer.render(elapsed * _pace);
     setState(() {
-      _frames = live != null && live.isNotEmpty
-          ? live
-          : _renderer.render(elapsed * _pace);
+      _frames = _guard.apply(
+        softenFrames(_frames.length == wanted.length ? _frames : null, wanted,
+            passed.inMicroseconds / 1e6),
+        passed,
+      );
     });
   }
 

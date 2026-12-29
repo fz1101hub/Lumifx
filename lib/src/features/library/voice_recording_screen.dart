@@ -72,9 +72,8 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
   @override
   void dispose() {
     _limit?.cancel();
-    if (_recording != null) {
-      unawaited(_recorder.stop());
-    }
+    // What was being said is kept.
+    unawaited(_stop());
     unawaited(_player.stop());
     super.dispose();
   }
@@ -128,7 +127,11 @@ class _VoiceRecordingScreenState extends State<VoiceRecordingScreen> {
     if (at == null) {
       return;
     }
-    await _recorder.stop();
+    try {
+      await _recorder.stop();
+    } on Object catch (error) {
+      noteProblem('Recording', error);
+    }
     _voices.saved(widget.storyId, at);
     if (mounted) {
       setState(() => _recording = null);

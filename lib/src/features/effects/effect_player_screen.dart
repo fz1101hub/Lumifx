@@ -10,8 +10,10 @@ import '../../core/effects/effect.dart';
 import '../../core/effects/engine/effect_player.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../../core/hue/hue_bridge_client.dart';
-import '../../core/sound/soundscape.dart';
 import '../../core/hue/hue_models.dart';
+import '../../core/hue/hue_schedules.dart';
+import '../../core/sound/soundscape.dart';
+import '../automations/automations_screen.dart';
 import '../common/app_text.dart';
 import '../common/lamp_row.dart';
 import '../common/layout.dart';
@@ -23,8 +25,6 @@ import '../library/scene_editor.dart';
 import '../library/sharing.dart';
 import '../library/story_editor.dart';
 import '../library/voice_recording_screen.dart';
-import '../automations/automations_screen.dart';
-import '../../core/hue/hue_schedules.dart';
 import '../music/music_sync_controller.dart';
 import '../song/song_card.dart';
 import '../story_tv/story_tv_screen.dart';
@@ -965,6 +965,7 @@ class _ScheduleDialogState extends State<_ScheduleDialog> {
           TextField(
             controller: _name,
             maxLength: HueEffectSchedule.maxName,
+            onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: l10n.name,
             ),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -14,6 +15,7 @@ import '../../core/photos/photo_picker.dart';
 import '../../core/problems.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../common/unsaved_guard.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/player_route.dart';
 import 'sentence_scene.dart';
@@ -216,111 +218,115 @@ class _SceneEditorState extends State<SceneEditor> {
     final theme = Theme.of(context);
     final canSave =
         _name.text.trim().isNotEmpty && _colors.length >= UserScene.minColors;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.scene == null ? l10n.newScene : l10n.editScene),
-        actions: [
-          if (widget.scene != null)
-            IconButton(
-              tooltip: l10n.delete,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _delete,
-            ),
-          BarButton(
-            label: l10n.save,
-            onPressed: canSave ? _save : null,
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: context.pageInsets(),
-        children: [
-          EffectPreview(
-            effect: _draft.toEffect(),
-            label: l10n.scenePreview,
-            speed: 3,
-          ),
-          const SizedBox(height: 20),
-          TextField(
-            controller: _name,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: l10n.name,
-              hintText: l10n.sceneNameHint,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Text(l10n.sceneColors, style: theme.textTheme.titleSmall),
-          Wrap(
-            spacing: 4,
-            children: [
-              TextButton.icon(
-                onPressed: _fromPhoto,
-                icon: const Icon(Icons.add_photo_alternate_outlined),
-                label: Text(l10n.sceneFromPhoto),
+    return UnsavedGuard(
+      state: jsonEncode(_draft.toJson()),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(widget.scene == null ? l10n.newScene : l10n.editScene),
+          actions: [
+            if (widget.scene != null)
+              IconButton(
+                tooltip: l10n.delete,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: _delete,
               ),
-              TextButton.icon(
-                onPressed: _fromWords,
-                icon: const Icon(Icons.short_text),
-                label: Text(l10n.sceneFromWords),
+            BarButton(
+              label: l10n.save,
+              onPressed: canSave ? _save : null,
+            ),
+          ],
+        ),
+        body: ListView(
+          padding: context.pageInsets(),
+          children: [
+            EffectPreview(
+              effect: _draft.toEffect(),
+              label: l10n.scenePreview,
+              speed: 3,
+            ),
+            const SizedBox(height: 20),
+            TextField(
+              controller: _name,
+              maxLength: UserScene.maxName,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: l10n.name,
+                hintText: l10n.sceneNameHint,
               ),
-            ],
-          ),
-          Text(l10n.sceneColorsHint, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              for (final (i, hex) in _colors.indexed)
-                ColorSlot(
-                  color: LightColor.fromHex(hex).toColor(),
-                  label: l10n.sceneColorNumber(i + 1),
-                  onTap: () => _pickColor(i),
-                  onRemove: _colors.length > UserScene.minColors
-                      ? () =>
-                          setState(() => _colors = [..._colors]..removeAt(i))
-                      : null,
-                  removeLabel: l10n.remove,
+            ),
+            const SizedBox(height: 20),
+            Text(l10n.sceneColors, style: theme.textTheme.titleSmall),
+            Wrap(
+              spacing: 4,
+              children: [
+                TextButton.icon(
+                  onPressed: _fromPhoto,
+                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                  label: Text(l10n.sceneFromPhoto),
                 ),
-              if (_colors.length < UserScene.maxColors)
-                Semantics(
-                  label: l10n.addColor,
-                  button: true,
-                  onTap: () => _pickColor(null),
-                  excludeSemantics: true,
-                  child: InkResponse(
+                TextButton.icon(
+                  onPressed: _fromWords,
+                  icon: const Icon(Icons.short_text),
+                  label: Text(l10n.sceneFromWords),
+                ),
+              ],
+            ),
+            Text(l10n.sceneColorsHint, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final (i, hex) in _colors.indexed)
+                  ColorSlot(
+                    color: LightColor.fromHex(hex).toColor(),
+                    label: l10n.sceneColorNumber(i + 1),
+                    onTap: () => _pickColor(i),
+                    onRemove: _colors.length > UserScene.minColors
+                        ? () =>
+                            setState(() => _colors = [..._colors]..removeAt(i))
+                        : null,
+                    removeLabel: l10n.remove,
+                  ),
+                if (_colors.length < UserScene.maxColors)
+                  Semantics(
+                    label: l10n.addColor,
+                    button: true,
                     onTap: () => _pickColor(null),
-                    radius: 32,
-                    child: Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: theme.colorScheme.outline),
+                    excludeSemantics: true,
+                    child: InkResponse(
+                      onTap: () => _pickColor(null),
+                      radius: 32,
+                      child: Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: theme.colorScheme.outline),
+                        ),
+                        child: const Icon(Icons.add),
                       ),
-                      child: const Icon(Icons.add),
                     ),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          Text(l10n.sceneMotion, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final motion in SceneMotion.values)
-                ChoiceChip(
-                  label: Text(sceneMotionName(l10n, motion)),
-                  selected: _motion == motion,
-                  onSelected: (_) => setState(() => _motion = motion),
-                ),
-            ],
-          ),
-        ],
+              ],
+            ),
+            const SizedBox(height: 24),
+            Text(l10n.sceneMotion, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final motion in SceneMotion.values)
+                  ChoiceChip(
+                    label: Text(sceneMotionName(l10n, motion)),
+                    selected: _motion == motion,
+                    onSelected: (_) => setState(() => _motion = motion),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

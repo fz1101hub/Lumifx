@@ -111,6 +111,18 @@ void main() {
     expect(find.text('Recorded'), findsNothing);
   });
 
+  testWidgets('going back while recording keeps what was said', (tester) async {
+    final voices = MemoryVoices();
+    final recorder = FakeVoiceRecorder();
+    await _open(tester, voices, recorder, FakeVoicePlayer());
+    await tester.tap(find.text('Record').first);
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(recorder.stops, 1);
+    expect(voices.recorded, {('story:7', 0)});
+  });
+
   testWidgets('a line moved in the editor keeps its recording', (tester) async {
     final voices = MemoryVoices()
       ..recorded.addAll({('story:7', 0), ('story:7', 5)});
