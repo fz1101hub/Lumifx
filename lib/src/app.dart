@@ -1,40 +1,35 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 
 import 'app_scope.dart';
-import 'core/calendar/calendar_source.dart';
-import 'core/home_away_platform.dart';
 import 'core/audio/audio_input.dart';
 import 'core/background_playback.dart';
-import 'core/hue/hue_contact.dart';
+import 'core/calendar/calendar_source.dart';
 import 'core/cast/cast.dart';
+import 'core/home_away_platform.dart';
+import 'core/hue/hue_contact.dart';
 import 'core/hue/hue_discovery.dart';
 import 'core/lamps/ble_radio.dart';
 import 'core/lamps/lamp_finder.dart';
-import 'core/screen_wake.dart';
-import 'core/sound/sound_player.dart';
-import 'features/tv/camera_input.dart';
-import 'features/bridge/credential_store.dart';
-import 'features/buttons/hue_button_listener.dart';
-import 'features/effects/read_aloud.dart';
-import 'features/lamps/lamps_controller.dart';
-import 'features/stickers/sticker_album_screen.dart';
-import 'features/stickers/sticker_watch.dart';
-import 'core/phone_files.dart';
-import 'core/photos/photo_picker.dart';
 import 'core/live_activity.dart';
 import 'core/nfc/nfc_writer.dart';
 import 'core/notification_lights_platform.dart';
+import 'core/phone_files.dart';
+import 'core/photos/photo_picker.dart';
+import 'core/screen_wake.dart';
 import 'core/song/lyrics_source.dart';
 import 'core/song/now_playing_source.dart';
 import 'core/song/song_ear.dart';
+import 'core/sound/sound_player.dart';
 import 'core/speech/speaker.dart';
 import 'core/speech/voice_recordings.dart';
 import 'core/weather/weather.dart';
 import 'features/bridge/bridge_controller.dart';
+import 'features/bridge/credential_store.dart';
+import 'features/buttons/hue_button_listener.dart';
 import 'features/common/app_text.dart';
 import 'features/common/look.dart';
 import 'features/effects/catalog/effect_catalog.dart';
@@ -43,21 +38,26 @@ import 'features/effects/mini_player.dart';
 import 'features/effects/playback_controller.dart';
 import 'features/effects/player_route.dart';
 import 'features/effects/playing_route.dart';
+import 'features/effects/read_aloud.dart';
 import 'features/home/home_screen.dart';
-import 'features/kids/kids_mode.dart';
 import 'features/house/calendar_lights.dart';
 import 'features/house/door_watch.dart';
 import 'features/house/home_away.dart';
+import 'features/kids/kids_mode.dart';
+import 'features/lamps/lamps_controller.dart';
 import 'features/library/effect_library.dart';
-import 'features/onboarding/onboarding_screen.dart';
-import 'features/links/app_link.dart';
-import 'features/notifications/notification_lights_sync.dart';
-import 'features/links/link_handler.dart';
 import 'features/library/preferences_controller.dart';
+import 'features/links/app_link.dart';
+import 'features/links/link_handler.dart';
+import 'features/notifications/notification_lights_sync.dart';
+import 'features/onboarding/onboarding_screen.dart';
 import 'features/shortcuts/app_shortcuts.dart';
 import 'features/shortcuts/home_widgets.dart';
-import 'features/story_tv/story_tv.dart';
 import 'features/shortcuts/shortcuts_bridge.dart';
+import 'features/stickers/sticker_album_screen.dart';
+import 'features/stickers/sticker_watch.dart';
+import 'features/story_tv/story_tv.dart';
+import 'features/tv/camera_input.dart';
 
 class LumiFxApp extends StatefulWidget {
   const LumiFxApp({
@@ -248,8 +248,10 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     widget.preferences.addListener(_maybeWelcome);
     widget.preferences.addListener(_maybeKidsMode);
     widget.bridge.addListener(_maybeWelcome);
+    widget.bridge.addListener(_maybeLightsLeft);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _maybeWelcome();
+      _maybeLightsLeft();
       _maybeKidsMode();
       // Perhaps started by the phone, with nobody looking.
       final state = WidgetsBinding.instance.lifecycleState;
@@ -328,6 +330,13 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
 
   String? _backgroundShown;
 
+  /// The phone did not let the effect playing go on in the background
+  /// (started from there, on Android 12 and later).
+  bool _backgroundRefused = false;
+
+  /// The app is not on the screen.
+  bool _isAway = false;
+
   /// Shows the "playing" notification (which keeps Android from
   /// suspending the app) while an effect plays on real lights, and hides
   /// it otherwise.
@@ -337,19 +346,38 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     final preferences = widget.preferences;
     // iOS lets an app run on in the background only while it plays sound:
     // effects with ambient sounds or a tune go on with the phone locked.
+    final soundKeepsAlive = playback.soundKeepsAlive =
+        widget.liveActivity.isSupported &&
+            preferences.keepPlayingScreenOff &&
+            preferences.soundOn;
     final soundscape = playback.soundscape;
-    final iosAudio = widget.liveActivity.isSupported &&
-        preferences.keepPlayingScreenOff &&
-        preferences.soundOn &&
+    final iosAudio = soundKeepsAlive &&
         (soundscape.ambiences.isNotEmpty || soundscape.melody != null);
-    playback.keepPlayingInBackground =
-        (background.isSupported && preferences.keepPlayingScreenOff) ||
-            iosAudio;
+    // Paused too: the timer that switches the lights off goes on.
+    final active = playback.status == PlaybackStatus.playing ||
+        playback.status == PlaybackStatus.paused;
+    if (!active) {
+      _backgroundRefused = false;
+    }
+    playback.keepPlayingInBackground = (background.isSupported &&
+            preferences.keepPlayingScreenOff &&
+            !_backgroundRefused) ||
+        iosAudio;
     playback.keepMusicInBackground = iosAudio;
     _syncLiveActivity();
-    final context = _navigatorKey.currentContext;
-    final wanted = playback.keepPlayingInBackground &&
+    if (_isAway &&
         playback.status == PlaybackStatus.playing &&
+        playback.selectedTarget != null &&
+        !playback.keepPlayingInBackground) {
+      // Started, or moved on to something silent, with nothing to keep the
+      // app going: it would stop halfway, wherever the lights are.
+      unawaited(playback.handleAppPaused());
+      return;
+    }
+    final context = _navigatorKey.currentContext;
+    final wanted = background.isSupported &&
+        playback.keepPlayingInBackground &&
+        active &&
         playback.selectedTarget != null &&
         context != null;
     if (!wanted) {
@@ -377,14 +405,22 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       return;
     }
     _backgroundShown = key;
-    unawaited(background.show(
+    unawaited(background
+        .show(
       title: title,
       text: text,
       stopLabel: l10n.stop,
       microphone: microphone,
       favouriteLabel: favourite,
       bedtimeLabel: l10n.bedtime,
-    ));
+    )
+        .then((shown) {
+      if (!shown && mounted && key == _backgroundShown) {
+        _backgroundShown = null;
+        _backgroundRefused = true;
+        _syncBackground();
+      }
+    }));
   }
 
   /// The notification's (or the watch's) next favourite or bedtime.
@@ -476,6 +512,38 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       fullscreenDialog: true,
       builder: (_) => const OnboardingScreen(),
     )));
+  }
+
+  bool _lightsAsked = false;
+
+  /// The phone ended LumiFX while an effect played: the lights are still
+  /// as it left them, and can be put back.
+  Future<void> _maybeLightsLeft() async {
+    if (_lightsAsked ||
+        !widget.bridge.isConnected ||
+        widget.bridge.isAway ||
+        widget.preferences.kidsLocked) {
+      return;
+    }
+    _lightsAsked = true;
+    final lights = await _playback.takeLightsLeft();
+    final context = _navigatorKey.currentContext;
+    if (lights == null ||
+        !mounted ||
+        context == null ||
+        !context.mounted ||
+        _playback.status != PlaybackStatus.idle) {
+      return;
+    }
+    _messengerKey.currentState?.showSnackBar(SnackBar(
+      content: Text(context.l10n.lightsLeft),
+      duration: const Duration(seconds: 15),
+      persist: _noticesStay(context),
+      action: SnackBarAction(
+        label: context.l10n.putLightsBack,
+        onPressed: () => unawaited(_playback.putLightsBack(lights)),
+      ),
+    ));
   }
 
   bool _kidsReopened = false;
@@ -607,16 +675,22 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     // lights: stop cleanly instead of leaving them frozen mid-effect.
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
+      _isAway = true;
       unawaited(_playback.handleAppPaused());
       _lamps.pause();
       // Hue buttons keep working while an effect plays on with the screen
       // off; otherwise the app is suspended and the connection with it.
-      if (_playback.status != PlaybackStatus.playing ||
+      if (_playback.status == PlaybackStatus.idle ||
           !_playback.keepPlayingInBackground) {
         _buttons.pause();
         _doors.pause();
       }
     } else if (state == AppLifecycleState.resumed) {
+      _isAway = false;
+      _playback.handleAppResumed();
+      // From here the phone allows it.
+      _backgroundRefused = false;
+      _syncBackground();
       _buttons.resume();
       _doors.resume();
       _calendarLights.resumed();
@@ -645,6 +719,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       unawaited(widget.liveActivity.end());
     }
     widget.bridge.removeListener(_maybeWelcome);
+    widget.bridge.removeListener(_maybeLightsLeft);
     unawaited(_notices?.cancel());
     _buttons.dispose();
     _doors.dispose();

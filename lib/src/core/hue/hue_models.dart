@@ -459,6 +459,41 @@ class HueLightCommand {
   /// Colours of a gradient light's points, in order.
   final List<({double x, double y})>? gradient;
 
+  /// Reads what [toJson] writes, without the fade; null when there is
+  /// nothing in it to tell a light.
+  static HueLightCommand? fromJson(Object? json) {
+    if (json is! Map) {
+      return null;
+    }
+    Object? at(Object? map, String key) => map is Map ? map[key] : null;
+    ({double x, double y})? point(Object? color) {
+      final xy = at(color, 'xy');
+      return switch ((at(xy, 'x'), at(xy, 'y'))) {
+        (final num x, final num y) => (x: x.toDouble(), y: y.toDouble()),
+        _ => null,
+      };
+    }
+
+    final on = at(json['on'], 'on');
+    final brightness = at(json['dimming'], 'brightness');
+    final mirek = at(json['color_temperature'], 'mirek');
+    final points = at(json['gradient'], 'points');
+    final gradient = [
+      if (points is List)
+        for (final p in points)
+          if (point(at(p, 'color')) case final xy?) xy,
+    ];
+    return on is! bool
+        ? null
+        : HueLightCommand(
+            on: on,
+            brightness: brightness is num ? brightness.toDouble() : null,
+            xy: point(json['color']),
+            mirek: mirek is int ? mirek : null,
+            gradient: gradient.length < 2 ? null : gradient,
+          );
+  }
+
   /// The same state without the fade, as scenes store it.
   HueLightCommand withoutTransition() => HueLightCommand(
         on: on,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -14,28 +15,28 @@ import '../../core/effects/engine/light_frame.dart';
 import '../../core/effects/engine/light_output.dart';
 import '../../core/hue/entertainment/entertainment_session.dart';
 import '../../core/hue/hue_bridge_client.dart';
-import '../../core/hue/hue_models.dart';
 import '../../core/hue/hue_exceptions.dart';
+import '../../core/hue/hue_models.dart';
 import '../../core/hue/hue_schedules.dart';
 import '../../core/lamps/ble_radio.dart';
 import '../../core/lamps/lamp.dart';
 import '../../core/lamps/lamp_session.dart';
+import '../../core/problems.dart';
 import '../../core/screen_wake.dart';
 import '../../core/song/lyrics_source.dart';
 import '../../core/song/now_playing_source.dart';
 import '../../core/song/song_ear.dart';
 import '../../core/sound/melody.dart';
 import '../../core/sound/sound_player.dart';
-import '../../core/problems.dart';
 import '../../core/sound/soundscape.dart';
 import '../bridge/bridge_controller.dart';
 import '../lamps/lamps_controller.dart';
 import '../library/preferences_controller.dart';
 import '../music/music_sync_controller.dart';
+import '../playlists/playlist.dart';
 import '../song/song_follower.dart';
 import '../tv/camera_input.dart';
 import '../tv/tv_sync_controller.dart';
-import '../playlists/playlist.dart';
 
 export '../../core/effects/engine/gradient_light_output.dart';
 
@@ -290,7 +291,26 @@ class PlaybackController extends ChangeNotifier {
   Playlist? get playlist => _playlist;
 
   /// What the current effect sounds like (silent for most).
-  Soundscape get soundscape => soundscapeOf(effectToPlay);
+  Soundscape get soundscape {
+    final own = soundscapeOf(effectToPlay);
+    return own.isSilent &&
+            soundKeepsAlive &&
+            !_effect.usesMicrophone &&
+            (_bedtime != null || _isAway && _playlist != null)
+        ? Soundscape.hush
+        : own;
+  }
+
+  /// The phone lets the app go on with the screen locked only as long as it
+  /// plays sound (iOS): what is silent in the middle of a bedtime, or of a
+  /// playlist playing on its own, gets a faint sea. Without it the lights
+  /// would never go out at the end.
+  bool soundKeepsAlive = false;
+
+  /// The app is not on the screen.
+  bool _isAway = false;
+
+  double get _soundVolume => _preferences.soundVolume * soundscape.volume;
 
   /// Starts (or replaces) the sounds of the current effect for [player].
   void _startSound(EffectPlayer player) {
@@ -303,7 +323,7 @@ class PlaybackController extends ChangeNotifier {
     final follows = scape.melody != null && followsTune(_effect);
     final started = _sound.play(
       scape,
-      volume: _preferences.soundVolume,
+      volume: _soundVolume,
       // Switched on halfway: from where the lights are.
       from: follows ? player.position : Duration.zero,
     );
@@ -500,7 +520,10 @@ class PlaybackController extends ChangeNotifier {
             ? _random.nextInt(effects.length)
             : 0;
     await _switchEffect(effects[_playlistIndex]);
-    if (_status == PlaybackStatus.idle) {
+    if (_status == PlaybackStatus.starting) {
+      // Another effect was: this one takes its place.
+      await _starting;
+    } else if (_status == PlaybackStatus.idle) {
       await start();
     } else if (_status == PlaybackStatus.paused) {
       await resume();
@@ -842,7 +865,8 @@ class PlaybackController extends ChangeNotifier {
     if (current.enabled && lights.where((l) => l.enabled).length <= 1) {
       return;
     }
-    final wasPlaying = _status == PlaybackStatus.playing;
+    final wasPlaying =
+        _status == PlaybackStatus.playing || _status == PlaybackStatus.starting;
     final playlist = _playlist;
     final index = _playlistIndex;
     if (_status != PlaybackStatus.idle) {
@@ -934,7 +958,9 @@ class PlaybackController extends ChangeNotifier {
       setControls(_controls.copyWith(brightness: brightness));
     }
     setSleepTimer(storyFor + glowFor);
-    if (_status == PlaybackStatus.idle) {
+    if (_status == PlaybackStatus.starting) {
+      await _starting;
+    } else if (_status == PlaybackStatus.idle) {
       await start();
     } else if (_status == PlaybackStatus.paused) {
       await resume();
@@ -954,6 +980,8 @@ class PlaybackController extends ChangeNotifier {
       controls: controls,
       sleepAfter: sleep,
     );
+    // A silent story may need a sound to go on with the phone locked.
+    _applySoundPreferences();
     _bedtimeTimer = Timer(storyFor, () {
       final glow = _resolveEffect(bedtimeGlowId);
       if (_bedtime != null && glow != null && _player != null) {
@@ -1284,10 +1312,37 @@ class PlaybackController extends ChangeNotifier {
     }
   }
 
-  Future<void> start() async {
+  /// The start under way, together with any cancelled before it that is
+  /// still closing what it opened.
+  Future<void>? _starting;
+
+  Future<void> start() {
     if (_status != PlaybackStatus.idle || _disposed) {
-      return;
+      return Future.value();
     }
+    final before = _starting;
+    final started = _start(before);
+    late final Future<void> current;
+    current = Future.wait([started, if (before != null) before])
+        .then((_) {}, onError: (Object _) {})
+        .whenComplete(() {
+      if (identical(_starting, current)) {
+        _starting = null;
+      }
+    });
+    _starting = current;
+    return started;
+  }
+
+  /// Whether the chosen room, zone or area can only be looked up once the
+  /// bridge has told what is in the home.
+  bool get _homeUnknown =>
+      _targetKey != null &&
+      _targetKey != lampsKey &&
+      _bridge.credentials != null &&
+      _bridge.home == null;
+
+  Future<void> _start(Future<void>? before) async {
     final generation = ++_generation;
     bool cancelled() => _disposed || generation != _generation;
     _setStatus(PlaybackStatus.starting);
@@ -1323,7 +1378,7 @@ class PlaybackController extends ChangeNotifier {
       var restore = <String, HueLightCommand>{};
       // What each slot shows before the effect, to fade in from; the
       // preview's lamps start dark.
-      List<LightFrame>? before;
+      List<LightFrame>? showing;
 
       if (playsLamps) {
         if (_bridge.isAway) {
@@ -1350,8 +1405,8 @@ class PlaybackController extends ChangeNotifier {
         output = others;
         lightIds = others.slots;
         names = [for (final name in others.slotNames) NamedSlot(name)];
-        before = others.before;
-      } else if (selectedTarget != null) {
+        showing = others.before;
+      } else if (selectedTarget != null || _homeUnknown) {
         // Fresh state, both to find the lights and to restore them later.
         await _bridge.refresh();
         if (cancelled()) {
@@ -1372,6 +1427,14 @@ class PlaybackController extends ChangeNotifier {
         final area = this.area;
         final rooms = roomGroups;
         if (area != null) {
+          if (before != null) {
+            // Stopped while it opened the same area: it would switch the
+            // streaming off under this one.
+            await before;
+            if (cancelled()) {
+              return await _cleanUpCancelled(null);
+            }
+          }
           restore = _snapshot(home, {
             for (final channel in area.channels) ...channel.lightIds,
           });
@@ -1382,7 +1445,7 @@ class PlaybackController extends ChangeNotifier {
           output = streaming;
           lightIds = entertainmentSlotIds(area);
           names = _channelNames(home, area);
-          before = [
+          showing = [
             for (final channel in area.spatialChannels)
               switch (channel.lightIds) {
                 [final id, ...] when home.lights[id] != null =>
@@ -1415,7 +1478,7 @@ class PlaybackController extends ChangeNotifier {
           );
           lightIds = usable;
           names = _slotLabels(home, usable);
-          before = [
+          showing = [
             for (final slot in usable) _currentFrameOfSlot(home, slot),
           ];
         } else {
@@ -1437,7 +1500,7 @@ class PlaybackController extends ChangeNotifier {
             ...names,
             for (final name in others.slotNames) NamedSlot(name),
           ];
-          before = [...before, ...others.before];
+          showing = [...showing, ...others.before];
         }
       }
 
@@ -1447,6 +1510,7 @@ class PlaybackController extends ChangeNotifier {
       // the sleep timer to switch off.
       _activeLightIds =
           selectedTarget == null ? const [] : restore.keys.toList();
+      _keepLights();
       _slotNames = names;
       _others = others;
       handedOver = true;
@@ -1476,7 +1540,7 @@ class PlaybackController extends ChangeNotifier {
         ..soundDelay = _preferences.soundDelay;
       if (_preferences.gentleStart) {
         player.fadeInFrom(
-          before ?? List.filled(lightIds.length, LightFrame.off),
+          showing ?? List.filled(lightIds.length, LightFrame.off),
           over: _fadeInto(_effect, const Duration(milliseconds: 2500)),
         );
       }
@@ -1615,12 +1679,79 @@ class PlaybackController extends ChangeNotifier {
         .then((_) => restoring)
         .catchError((Object _) {})
         .whenComplete(() {
+      if (_lightsKept && _player == null) {
+        _lightsKept = false;
+        unawaited(_preferences.keepLights(null));
+      }
       if (identical(_teardown, current)) {
         _teardown = null;
       }
     });
     _teardown = current;
     return stopped;
+  }
+
+  bool _lightsKept = false;
+
+  /// How long what was kept still says something of the lights.
+  static const _lightsLast = Duration(hours: 12);
+
+  /// Written down as an effect starts: if the phone ends the app halfway,
+  /// the next launch can still put the lights back.
+  void _keepLights() {
+    final bridge = _bridge.credentials?.bridge.id;
+    if (_restore.isEmpty || bridge == null) {
+      return;
+    }
+    _lightsKept = true;
+    unawaited(_preferences.keepLights(jsonEncode({
+      'bridge': bridge,
+      'at': DateTime.now().toUtc().toIso8601String(),
+      'lights': {
+        for (final MapEntry(:key, :value) in _restore.entries)
+          key: value.toJson(),
+      },
+    })));
+  }
+
+  /// How the lights were before the effect that was playing when the app
+  /// was last ended by force; null when they were put back. Told once.
+  Future<Map<String, HueLightCommand>?> takeLightsLeft() async {
+    final kept = await _preferences.keptLights();
+    if (kept == null || _lightsKept) {
+      return null;
+    }
+    await _preferences.keepLights(null);
+    try {
+      if (jsonDecode(kept)
+          case {
+            'bridge': final String bridge,
+            'at': final String at,
+            'lights': final Map<String, Object?> lights,
+          }
+          when bridge == _bridge.credentials?.bridge.id &&
+              DateTime.now().difference(DateTime.parse(at)).abs() <
+                  _lightsLast) {
+        final commands = {
+          for (final MapEntry(:key, :value) in lights.entries)
+            if (HueLightCommand.fromJson(value) case final command?)
+              key: command,
+        };
+        return commands.isEmpty ? null : commands;
+      }
+    } on FormatException {
+      // Cut short as it was written.
+    }
+    return null;
+  }
+
+  /// Puts back what [takeLightsLeft] told, unless something plays by now.
+  Future<void> putLightsBack(Map<String, HueLightCommand> lights) async {
+    final client = _bridge.client;
+    if (client != null && _status == PlaybackStatus.idle) {
+      await restoreLights(client, lights, settle: Duration.zero);
+      await _bridge.refresh();
+    }
   }
 
   /// What was last said of the phone's Bluetooth.
@@ -1657,7 +1788,11 @@ class PlaybackController extends ChangeNotifier {
   /// it cannot keep driving the lights, so it stops cleanly instead of
   /// leaving them frozen mid-effect. The preview stops too, as nobody sees
   /// it, unless it is a piece of music to be heard to its end.
+  ///
+  /// A pause stays a pause: the phone locks itself in the middle of a story
+  /// that waits, and the story is to go on from there.
   Future<void> handleAppPaused() async {
+    _isAway = true;
     if (_status == PlaybackStatus.idle) {
       return;
     }
@@ -1675,11 +1810,18 @@ class PlaybackController extends ChangeNotifier {
     await stop();
   }
 
+  /// The app is on the screen again.
+  void handleAppResumed() {
+    _isAway = false;
+    _applySoundPreferences();
+  }
+
   Future<void> changeTarget(String? targetKey) async {
     if (targetKey == _targetKey) {
       return;
     }
-    final wasPlaying = _status == PlaybackStatus.playing;
+    final wasPlaying =
+        _status == PlaybackStatus.playing || _status == PlaybackStatus.starting;
     final playlist = _playlist;
     final index = _playlistIndex;
     await stop();
@@ -1745,7 +1887,7 @@ class PlaybackController extends ChangeNotifier {
     if (_fadingOut && undoFade) {
       _player?.masterLevel = 1;
       if (_soundPlaying) {
-        unawaited(_sound.setVolume(_preferences.soundVolume));
+        unawaited(_sound.setVolume(_soundVolume));
       }
     }
     _fadingOut = false;
@@ -1773,8 +1915,7 @@ class PlaybackController extends ChangeNotifier {
       elapsed++;
       player.masterLevel = (1 - elapsed / steps).clamp(0.0, 1.0);
       if (_soundPlaying) {
-        unawaited(
-            _sound.setVolume(_preferences.soundVolume * player.masterLevel));
+        unawaited(_sound.setVolume(_soundVolume * player.masterLevel));
       }
       if (elapsed >= steps) {
         timer.cancel();
@@ -2094,7 +2235,7 @@ class PlaybackController extends ChangeNotifier {
     } else if (!wanted && _soundPlaying) {
       _stopSound();
     } else if (_soundPlaying && !_fadingOut) {
-      unawaited(_sound.setVolume(_preferences.soundVolume));
+      unawaited(_sound.setVolume(_soundVolume));
     }
   }
 

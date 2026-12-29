@@ -15,6 +15,7 @@ import 'package:lumifx/src/core/screen_wake.dart';
 import 'package:lumifx/src/core/song/song.dart';
 import 'package:lumifx/src/core/song/song_map.dart';
 import 'package:lumifx/src/core/song/song_words.dart';
+import 'package:lumifx/src/core/sound/soundscape.dart';
 import 'package:lumifx/src/core/sound/melody.dart';
 import 'package:lumifx/src/core/sound/melodies.dart';
 import 'package:lumifx/src/core/effects/effect.dart';
@@ -1626,8 +1627,233 @@ void main() {
     test('a bridge that is gone is not waited for at every light', () async {
       await restore((n) => throw http.ClientException('gone'));
       expect(asked, 3);
-      await restore((n) => n <= 2 ? throw http.ClientException('gone') : null);
-      expect(put, ['c', 'd', 'a', 'b']);
+      await restore((n) => n == 1 ? throw http.ClientException('gone') : null);
+      expect(put, ['b', 'c', 'd', 'a']);
+    });
+  });
+
+  group('asked for while another effect is starting', () {
+    late PlaybackController controller;
+    late Future<void> first;
+    late Completer<void> answer;
+
+    Future<void> starting() async {
+      final (playback, fake, _) = await _setUp();
+      controller = playback;
+      addTearDown(controller.dispose);
+      answer = fake.holdRefresh = Completer<void>();
+      first = controller.start();
+      await _wait(20);
+      expect(controller.status, PlaybackStatus.starting);
+      fake.holdRefresh = null;
+    }
+
+    test('bedtime is not lost', () async {
+      await starting();
+      final bedtime = controller.startBedtime(effectById('sleeping_dragon')!,
+          storyFor: const Duration(minutes: 20),
+          glowFor: const Duration(minutes: 20));
+      await _wait(20);
+      answer.complete();
+      await Future.wait([first, bedtime]);
+      expect(controller.status, PlaybackStatus.playing);
+      expect(controller.effect.id, 'sleeping_dragon');
+      expect(controller.inBedtime, isTrue);
+      expect(controller.sleepRemaining, isNotNull);
+      await controller.stop();
+    });
+
+    test('nor is a playlist', () async {
+      await starting();
+      final list = controller.playPlaylist(const Playlist(
+          id: 'p',
+          name: 'P',
+          effectIds: ['fireplace', 'aurora'],
+          each: Duration(minutes: 1)));
+      await _wait(20);
+      answer.complete();
+      await Future.wait([first, list]);
+      expect(controller.effect.id, 'fireplace');
+      expect(controller.playlist?.id, 'p');
+      await controller.stop();
+    });
+
+    test('stopped meanwhile, neither goes on', () async {
+      await starting();
+      final bedtime = controller.startBedtime(effectById('sleeping_dragon')!,
+          storyFor: const Duration(minutes: 20),
+          glowFor: const Duration(minutes: 20));
+      await _wait(20);
+      await controller.stop();
+      answer.complete();
+      await Future.wait([first, bedtime]);
+      expect(controller.status, PlaybackStatus.idle);
+      expect(controller.inBedtime, isFalse);
+      expect(controller.sleepTimer, isNull);
+    });
+  });
+
+  test('Play before the bridge has answered plays in the room, not to nothing',
+      () async {
+    final fake = _FakeBridge()..holdRefresh = Completer<void>();
+    final bridge = BridgeController(
+      store: InMemoryCredentialStore(const HueCredentials(
+        bridge: HueBridgeInfo(id: 'b', host: '10.0.0.2'),
+        applicationKey: 'key',
+      )),
+      clientFactory: (pin, key) => HueBridgeClient(
+          host: pin.host, client: fake.client, applicationKey: key),
+    );
+    final known = bridge.initialize();
+    final preferences = PreferencesController(store: InMemoryKeyValueStore());
+    await preferences.setLastTarget('group:room');
+    final controller = PlaybackController(
+      effect: ocean,
+      bridge: bridge,
+      preferences: preferences,
+      audioInput: FakeAudioInput(),
+      screenWake: _RecordingWake(),
+      resolveEffect: effectById,
+      sound: FakeSoundPlayer(),
+      camera: FakeCameraInput(),
+      nowPlaying: FakeNowPlaying(),
+      lyrics: FakeLyrics(),
+    );
+    await _wait(20);
+    final started = controller.start();
+    await _wait(50);
+    expect(controller.status, PlaybackStatus.starting);
+    fake.holdRefresh!.complete();
+    fake.holdRefresh = null;
+    await Future.wait([known, started]);
+    await _wait();
+    expect(controller.targetName, 'Den');
+    expect(fake.puts, isNotEmpty);
+    await controller.stop();
+    controller.dispose();
+  });
+
+  test('on a phone that needs a sound to go on, the night glow has one',
+      () async {
+    final sound = FakeSoundPlayer();
+    final (controller, _, _) = await _setUp(sound: sound);
+    controller.soundKeepsAlive = true;
+    final volumes = <double?>[];
+    await controller.startBedtime(effectById('sleeping_dragon')!,
+        storyFor: const Duration(milliseconds: 300),
+        glowFor: const Duration(minutes: 20));
+    volumes.add(sound.volume);
+    await _wait();
+    expect(controller.effect.id, PlaybackController.bedtimeGlowId);
+    expect(sound.playing, Soundscape.hush);
+    volumes.add(sound.volume);
+    expect(volumes[1], lessThan(volumes[0]! / 2), reason: 'barely heard');
+
+    // By itself it stays silent.
+    await controller.stop();
+    await controller.start();
+    expect(controller.effect.id, PlaybackController.bedtimeGlowId);
+    expect(sound.playing, isNull);
+
+    // And so does a playlist, as long as the app is on the screen.
+    await controller.playPlaylist(const Playlist(
+        id: 'p',
+        name: 'P',
+        effectIds: ['fireplace', PlaybackController.bedtimeGlowId],
+        each: Duration(minutes: 1)));
+    controller.keepPlayingInBackground = true;
+    await controller.handleAppPaused();
+    await controller.nextInPlaylist();
+    expect(sound.playing, Soundscape.hush);
+    controller.handleAppResumed();
+    expect(sound.playing, isNull);
+    await controller.stop();
+    controller.dispose();
+  });
+
+  test('a room chosen while an effect starts gets it', () async {
+    final (controller, fake, _) = await _setUp();
+    final answer = fake.holdRefresh = Completer<void>();
+    final first = controller.start();
+    await _wait(20);
+    fake.holdRefresh = null;
+    final moved = controller.changeTarget('group:zone');
+    answer.complete();
+    await Future.wait([first, moved]);
+    expect(controller.status, PlaybackStatus.playing);
+    expect(controller.targetName, 'Corner');
+    await controller.stop();
+    controller.dispose();
+  });
+
+  group('after the phone ended the app halfway', () {
+    test('the lights can still be put back', () async {
+      final store = InMemoryKeyValueStore();
+      final (before, _, _) = await _setUp(
+          effect: effectById('fireplace'),
+          preferences: PreferencesController(store: store));
+      expect(await before.takeLightsLeft(), isNull);
+      await before.start();
+      await _wait(50);
+      final kept = {...store.values};
+      // Stopped as it should, there is nothing left to put back.
+      await before.stop();
+      await _wait(700);
+      expect(await before.takeLightsLeft(), isNull);
+      before.dispose();
+
+      store.values
+        ..clear()
+        ..addAll(kept);
+      final (after, fake, _) =
+          await _setUp(preferences: PreferencesController(store: store));
+      final lights = await after.takeLightsLeft();
+      expect(lights!.keys, ['color', 'white']);
+      expect(await after.takeLightsLeft(), isNull, reason: 'told once');
+      fake.puts.clear();
+      await after.putLightsBack(lights);
+      expect(fake.puts.map((put) => put.$1), ['color', 'white']);
+      expect(fake.puts[0].$2, {
+        'on': {'on': true},
+        'dimming': {'brightness': 80.0},
+        'color': {
+          'xy': {'x': 0.65, 'y': 0.3},
+        },
+      });
+      expect(fake.puts[1].$2, {
+        'on': {'on': true},
+        'dimming': {'brightness': 40.0},
+        'color_temperature': {'mirek': 366},
+      });
+      after.dispose();
+    });
+
+    test('not those of yesterday, of another bridge, or cut short', () async {
+      String kept({String bridge = 'b', Duration ago = Duration.zero}) =>
+          jsonEncode({
+            'bridge': bridge,
+            'at': DateTime.now().toUtc().subtract(ago).toIso8601String(),
+            'lights': {
+              'color': {
+                'on': {'on': false},
+              },
+            },
+          });
+      final (controller, _, _) = await _setUp();
+      final preferences = PreferencesController(store: InMemoryKeyValueStore());
+      final (playback, _, _) = await _setUp(preferences: preferences);
+      Future<int?> left(String text) async {
+        await preferences.keepLights(text);
+        return (await playback.takeLightsLeft())?.length;
+      }
+
+      expect(await left(kept()), 1);
+      expect(await left(kept(ago: const Duration(hours: 20))), isNull);
+      expect(await left(kept(bridge: 'other')), isNull);
+      expect(await left(kept().substring(0, 60)), isNull);
+      expect(await left('[]'), isNull);
+      controller.dispose();
+      playback.dispose();
     });
   });
 }

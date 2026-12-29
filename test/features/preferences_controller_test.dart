@@ -7,6 +7,7 @@ import 'package:lumifx/src/core/audio/audio_input.dart';
 import 'package:lumifx/src/core/effects/engine/effect_renderer.dart';
 import 'package:lumifx/src/features/fun/countdown.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
+import 'package:lumifx/src/features/library/user_story.dart';
 import 'package:lumifx/src/features/library/user_scene.dart';
 import 'package:lumifx/src/features/playlists/playlist.dart';
 
@@ -352,6 +353,44 @@ void main() {
     expect(third.children.map((c) => c.name), contains('Mia'));
     expect(third.kidsLocked, isTrue);
   });
+
+  test('a finger on a slider is not written down at every step', () async {
+    final store = _CountingStore();
+    final preferences = PreferencesController(store: store);
+    await preferences.load();
+    store.writes = 0;
+    late Future<void> last;
+    for (var i = 1; i <= 60; i++) {
+      last = preferences.setSoundVolume(i / 60);
+    }
+    await last;
+    expect(store.writes, lessThanOrEqualTo(2));
+    final again = PreferencesController(store: store);
+    await again.load();
+    expect(again.soundVolume, 1);
+  });
+
+  test('a story of ones own deleted is no longer the one for bedtime',
+      () async {
+    final preferences = PreferencesController(store: InMemoryKeyValueStore());
+    final story =
+        UserStory(id: 'story:1', name: 'Mine', colors: ['#FF8800', '#220044']);
+    await preferences.saveUserStory(story);
+    await preferences.setBedtime(story: story.id);
+    await preferences.deleteUserStory(story.id);
+    expect(preferences.bedtimeStory, PreferencesController.defaultBedtimeStory);
+  });
+}
+
+class _CountingStore extends InMemoryKeyValueStore {
+  int writes = 0;
+
+  @override
+  Future<void> write(String key, String value) async {
+    writes++;
+    await Future<void>.delayed(const Duration(milliseconds: 1));
+    await super.write(key, value);
+  }
 }
 
 class _FailingStore extends InMemoryKeyValueStore {

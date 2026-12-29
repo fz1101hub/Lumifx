@@ -5,19 +5,18 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/lamps/lamp.dart';
 import '../../core/audio/audio_input.dart';
 import '../../core/effects/engine/effect_renderer.dart';
+import '../../core/lamps/lamp.dart';
 import '../../core/problems.dart';
 import '../../core/weather/weather.dart';
 import '../bedtime/dream_diary.dart';
 import '../bedtime/ritual.dart';
 import '../fun/countdown.dart';
 import '../fun/surprises.dart';
-import '../stickers/stickers.dart';
+import '../home/what_now.dart';
 import '../house/calendar_lights.dart';
 import '../house/door_rule.dart';
-import '../home/what_now.dart';
 import '../house/home_away.dart';
 import '../music_box/my_tune.dart';
 import '../notifications/notification_lights.dart';
@@ -26,6 +25,7 @@ import '../routines/child.dart';
 import '../routines/custom_step.dart';
 import '../routines/star_shop.dart';
 import '../routines/weekly_report.dart';
+import '../stickers/stickers.dart';
 import 'user_scene.dart';
 import 'user_story.dart';
 
@@ -151,6 +151,10 @@ class PreferencesController extends ChangeNotifier {
   bool _loading = false;
   bool _changedWhileLoading = false;
   Future<void> _writes = Future.value();
+
+  /// How many changes were made, and up to which one they are written.
+  int _changes = 0;
+  int _written = 0;
 
   bool _loaded = false;
   bool _firstRun = false;
@@ -1787,6 +1791,9 @@ class PreferencesController extends ChangeNotifier {
               ])
             : p,
     ];
+    if (_bedtimeStory == id) {
+      _bedtimeStory = defaultBedtimeStory;
+    }
     return _changed();
   }
 
@@ -1861,10 +1868,37 @@ class PreferencesController extends ChangeNotifier {
     if (_unread) {
       return Future.value();
     }
-    final snapshot = jsonEncode(_snapshot());
-    return _writes = _writes
-        .then((_) => _store.write(_key, snapshot))
-        .catchError((Object error) => noteProblem('Preferences', error));
+    final change = ++_changes;
+    return _writes = _writes.then((_) {
+      if (_written >= change) {
+        // Written already with one made before: a finger on a slider
+        // changes things faster than the phone writes them.
+        return Future<void>.value();
+      }
+      _written = _changes;
+      return _store.write(_key, jsonEncode(_snapshot()));
+    }).catchError((Object error) => noteProblem('Preferences', error));
+  }
+
+  static const _lightsKey = '$_key.lights';
+  Future<void> _lightWrites = Future.value();
+
+  /// Keeps [lights], how the lights were before the effect that plays,
+  /// until they are put back (null): apart from the rest, as it is of this
+  /// evening only and no part of a backup.
+  Future<void> keepLights(String? lights) => _lightWrites = _lightWrites
+      .then((_) => _store.write(_lightsKey, lights ?? ''))
+      .catchError((Object error) => noteProblem('Lights', error));
+
+  /// What [keepLights] was last given.
+  Future<String?> keptLights() async {
+    try {
+      final lights = await _store.read(_lightsKey);
+      return lights == null || lights.isEmpty ? null : lights;
+    } on Object catch (error) {
+      noteProblem('Lights', error);
+      return null;
+    }
   }
 
   Map<String, Object?> _snapshot() => {

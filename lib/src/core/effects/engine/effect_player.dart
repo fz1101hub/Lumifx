@@ -45,6 +45,10 @@ class EffectPlayer {
   /// Latest colours of the TV, read on every tick; null without TV Sync.
   final ScreenColors? Function()? screen;
   final int _seed;
+
+  /// Moves on at every effect, so one that comes back in a playlist does
+  /// not repeat itself flash by flash.
+  int _round = 0;
   EffectRenderer _renderer;
 
   /// Frames shown when [crossfadeTo] was called, blended out over
@@ -113,7 +117,7 @@ class EffectPlayer {
     _renderer = EffectRenderer(
       next,
       slotCount: lightIds.length,
-      seed: _seed + 1,
+      seed: _seed + ++_round,
       controls: _renderer.controls,
     );
     _effectTime = Duration.zero;

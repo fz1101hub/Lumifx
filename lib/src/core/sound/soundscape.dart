@@ -13,6 +13,7 @@ class Soundscape {
     this.thunder = false,
     this.melody,
     this.melodyTimes = 1,
+    this.volume = 1,
   });
 
   final List<Ambience> ambiences;
@@ -23,7 +24,13 @@ class Soundscape {
   final Tune? melody;
   final int melodyTimes;
 
+  /// How loud, of the volume the user chose.
+  final double volume;
+
   static const silent = Soundscape([]);
+
+  /// A sea far away, for the night.
+  static const hush = Soundscape([Ambience.waves], volume: 0.3);
 
   bool get isSilent => ambiences.isEmpty && !thunder && melody == null;
 }

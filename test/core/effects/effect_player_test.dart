@@ -1,3 +1,4 @@
+import 'package:lumifx/src/features/effects/catalog/effect_catalog.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/core/color/light_color.dart';
@@ -578,5 +579,30 @@ void main() {
     // A bridge in trouble does not throw the lights seconds ahead.
     takes = const Duration(seconds: 4);
     expect(await settled(), lessThan(const Duration(milliseconds: 350)));
+  });
+
+  test('an effect that comes back in a playlist does not repeat itself', () {
+    final player = EffectPlayer(
+        effect: effectById('fireplace')!,
+        lightIds: const ['a', 'b', 'c'],
+        output: const NullLightOutput(),
+        seed: 5);
+    List<double> play() => [
+          for (var i = 0; i < 200; i++)
+            (player..advance(const Duration(milliseconds: 100)))
+                .currentFrames
+                .first
+                .brightness,
+        ];
+    final rounds = [
+      for (var i = 0; i < 2; i++)
+        () {
+          player.crossfadeTo(effectById('aurora')!);
+          play();
+          player.crossfadeTo(effectById('fireplace')!, over: Duration.zero);
+          return play();
+        }(),
+    ];
+    expect(rounds[1], isNot(rounds[0]));
   });
 }
