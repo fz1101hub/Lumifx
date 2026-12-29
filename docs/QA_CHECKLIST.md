@@ -803,8 +803,16 @@ build before every store release.
       Note how late the flashes are against the sound, and whether slow
       changes are smooth. Stop: the lamp gets its own light back, off if it
       was off. Walk out of reach and back, or switch it off at the wall and
-      on: it joins in again. Close the app: within a minute the Hue app can
-      use the lamp.
+      on: it joins in again. Close the app: the Hue app can use the lamp at
+      once.
+- [ ] The same, opening the app with the lamp on: a few seconds later an
+      effect starts with no wait. With the app open and the lamp switched off
+      at the wall and on, half a minute later it does again.
+- [ ] An Android 11 or older phone with its location off: the search says so,
+      "Phone settings" opens the location, and back in the app it searches by
+      itself.
+- [ ] Lamps with Bluetooth in the same room as Hue lights of the bridge: in a
+      story with thunder they flash together (film them in slow motion).
 - [ ] The same with two and more lamps, one of whites, one that is off; with
       the screen off (Android and iPhone); after restoring a backup on another
       phone (add the lamp again: name and room stay). If anything fails:

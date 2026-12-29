@@ -1184,8 +1184,11 @@ iOS lists the languages in `CFBundleLocalizations`.
   pace it can take, looks for one that went silent (its address may have
   changed) and puts everything back. To the effect engine a lamp is one more
   slot (`lamp:<maker>:<serial>`, `#n` for each part of a set of panels), and
-  `JoinedLightOutput` sends the bridge only what is the bridge's. The keys
-  are in the secure storage and never in a backup.
+  `JoinedLightOutput` sends the bridge only what is the bridge's. Each kind
+  of light has a delay of its own: the player aims ahead by the slowest that
+  plays, and `HeldFrames` keeps what goes to the others for the difference
+  (250 ms at most), so that a flash is one in the whole room. The keys are in
+  the secure storage and never in a backup.
 - Hue lamps with Bluetooth (`hue_bluetooth.dart`, same folder): one more
   `LampLink`, with no bridge. Philips does not publish the protocol; it is as
   the open-source HueBLE library reads it (its known commands are our tests).
@@ -1195,8 +1198,15 @@ iOS lists the languages in `CFBundleLocalizations`.
   Smart plugs, which have no brightness, are turned away. `BleRadio` is all
   the app wants of Bluetooth, so that tests run on lamps that are not there;
   `PhoneBleRadio` is the only file that knows the `universal_ble` plugin.
-  Lamps are connected one after the other, held 45 s after the last use, and
-  sent one command at a time, always the newest frame. A lamp only lets
+  Lamps are connected one after the other, each with one try before anyone's
+  second and those there the last time first, so that one that is off holds
+  up nobody. While the app is looked at, `keep` holds up to five of them
+  ready (for ten minutes since they were last played on, and without ever
+  asking the user anything); out of sight, `rest` lets go of them at once,
+  or as soon as the effect that plays on is over. They are sent one command
+  at a time, always the newest frame. Until Android 11 a search finds nothing
+  with the phone's location off: `BleState.blind`, told by
+  `NearbyChannel.kt`. A lamp only lets
   itself be paired after "Make discoverable" in the Hue app or a reset:
   Android pairs when asked, an iPhone by itself at the first protected read.
   The address is the phone's own name for the lamp, so a lamp is known by its

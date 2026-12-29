@@ -340,8 +340,9 @@ share them, save a backup or sync your family's phones.
   (Android 11 and earlier ask for the location instead, which the search
   needs there: LumiFX does not read where you are for it). The app looks for
   Hue lamps only, pairs with the ones you add and sends them the colours,
-  straight from the phone. Their names and numbers stay on your phone (and in
-  a backup you make). Nothing goes to Philips Hue.
+  straight from the phone; it stays connected to them only while it is open
+  or an effect plays. Their names and numbers stay on your phone (and in a
+  backup you make). Nothing goes to Philips Hue.
 - **Your family's other phone on your Wi-Fi**, only when you sync them:
   the two phones swap your own scenes, stories, playlists, favourites and
   the children's profiles (names, routines and stars) directly over the
@@ -722,8 +723,9 @@ famiglia.
   Bluetooth (Android 11 e precedenti chiedono invece la posizione, che lì
   serve per la ricerca: LumiFX non legge dove ti trovi per questo). L'app
   cerca solo lampade Hue, si abbina a quelle che aggiungi e invia loro i
-  colori, direttamente dal telefono. Nomi e numeri restano sul tuo telefono
-  (e in un backup che fai tu). A Philips Hue non arriva nulla.
+  colori, direttamente dal telefono; resta collegata solo mentre è aperta o
+  suona un effetto. Nomi e numeri restano sul tuo telefono (e in un backup
+  che fai tu). A Philips Hue non arriva nulla.
 - **L'altro telefono della famiglia sul tuo Wi-Fi**, solo quando li
   sincronizzi: i due telefoni si scambiano direttamente sulla rete locale
   le tue scene, storie, playlist, preferiti e i profili dei bambini (nomi,
