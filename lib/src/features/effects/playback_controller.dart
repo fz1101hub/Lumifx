@@ -1873,6 +1873,8 @@ class PlaybackController extends ChangeNotifier {
     _notify();
   }
 
+  /// Whether the sleep timer goes with what plays now.
+  bool get sleepsOnce => _sleepOnce;
   bool _sleepOnce = false;
 
   /// What the timer was for is over.

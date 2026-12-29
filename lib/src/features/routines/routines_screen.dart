@@ -519,7 +519,8 @@ class _RoutineScreenState extends State<RoutineScreen> {
       return;
     }
     final playback = AppScope.of(context).playback;
-    final sleep = playback.sleepTimer;
+    // The guardian light's own timer goes with it.
+    final sleep = playback.sleepsOnce ? null : playback.sleepTimer;
     var finished = false;
     final notices = playback.notices.listen((notice) {
       if (notice.kind == PlaybackNoticeKind.finished &&
