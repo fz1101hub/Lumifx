@@ -62,7 +62,7 @@ class NfcChannel(
                     activity,
                     { tag ->
                         val outcome = writeTag(tag, message)
-                        main.post { complete(outcome) }
+                        main.post { complete(outcome, tag) }
                     },
                     NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or
                         NfcAdapter.FLAG_READER_NFC_F or NfcAdapter.FLAG_READER_NFC_V,
@@ -109,11 +109,18 @@ class NfcChannel(
         }
     }
 
-    /** On the main thread: answers the waiting call and stops reading. */
-    private fun complete(outcome: String) {
+    /**
+     * On the main thread: answers the waiting call and stops reading. The
+     * [tag] just written is still against the phone: until it is taken away
+     * it must not open its own link.
+     */
+    private fun complete(outcome: String, tag: Tag? = null) {
         val result = pending ?: return
         pending = null
         try {
+            if (tag != null) {
+                adapter?.ignore(tag, IGNORED_MS, null, null)
+            }
             adapter?.disableReaderMode(activity)
         } catch (e: Exception) {
             // The activity is already paused, which ends reader mode too.
@@ -132,5 +139,10 @@ class NfcChannel(
     fun dispose() {
         complete("cancelled")
         channel.setMethodCallHandler(null)
+    }
+
+    private companion object {
+        /** How long a written sticker is out of reach before it counts again. */
+        const val IGNORED_MS = 1000
     }
 }

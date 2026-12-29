@@ -4,10 +4,13 @@ import android.Manifest
 import android.app.Activity
 import android.content.ContentUris
 import android.content.pm.PackageManager
+import android.os.Handler
+import android.os.Looper
 import android.provider.CalendarContract
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.util.concurrent.Executors
 
 /**
  * `com.lumifx/calendar`: the phone's appointments, read only, for the
@@ -27,6 +30,10 @@ class CalendarChannel(
 
     /** The `requestAccess` call waiting for the user's answer. */
     private var pending: MethodChannel.Result? = null
+    private val main = Handler(Looper.getMainLooper())
+
+    /** Reading a full calendar takes its time: not on the main thread. */
+    private val worker = Executors.newSingleThreadExecutor()
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
@@ -48,7 +55,10 @@ class CalendarChannel(
                     result.success(emptyList<Any>())
                     return
                 }
-                result.success(events(from, to))
+                worker.execute {
+                    val found = events(from, to)
+                    main.post { result.success(found) }
+                }
             }
             else -> result.notImplemented()
         }
@@ -92,14 +102,16 @@ class CalendarChannel(
                     ))
                 }
             }
-        } catch (e: SecurityException) {
-            // Access taken back meanwhile: no appointments.
+        } catch (e: Exception) {
+            // Access taken back meanwhile, or no calendar on this phone: no
+            // appointments.
         }
         return found
     }
 
     fun dispose() {
         channel.setMethodCallHandler(null)
+        worker.shutdown()
         pending?.success(false)
         pending = null
     }

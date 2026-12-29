@@ -63,23 +63,39 @@ class PhoneAudioCaptureService : Service() {
             return START_NOT_STICKY
         }
         if (record != null) {
-            return START_NOT_STICKY
+            return foregroundEntered()
         }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             stopWith("unsupported")
             return START_NOT_STICKY
         }
-        startInForeground()
+        try {
+            startInForeground()
+        } catch (e: Exception) {
+            // The app left the screen meanwhile, or the consent expired.
+            stopWith(e.message ?: e.javaClass.simpleName)
+            return foregroundEntered()
+        }
         val code = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
         val data = IntentCompat.getParcelableExtra(intent, EXTRA_RESULT_DATA, Intent::class.java)
         if (data == null) {
             stopWith("no consent")
-            return START_NOT_STICKY
+            return foregroundEntered()
         }
         try {
             startCapture(code, data)
         } catch (e: Exception) {
             stopWith(e.message ?: e.javaClass.simpleName)
+        }
+        return foregroundEntered()
+    }
+
+    /** From here the service may be stopped: at once, if it was asked to. */
+    private fun foregroundEntered(): Int {
+        starting = false
+        if (stopWanted) {
+            stopWanted = false
+            stopWith(null)
         }
         return START_NOT_STICKY
     }
@@ -202,6 +218,13 @@ class PhoneAudioCaptureService : Service() {
         /** Set by the activity; called from the capture thread. */
         @Volatile var listener: Listener? = null
 
+        /**
+         * Started, and not in the foreground yet: Android ends an app that
+         * stops its service in between, so the stop waits.
+         */
+        private var starting = false
+        private var stopWanted = false
+
         const val SAMPLE_RATE = 44100
         private const val CHUNK_BYTES = 2048
         private const val CHANNEL_ID = "phone_audio"
@@ -215,10 +238,21 @@ class PhoneAudioCaptureService : Service() {
                 .setAction(ACTION_START)
                 .putExtra(EXTRA_RESULT_CODE, resultCode)
                 .putExtra(EXTRA_RESULT_DATA, data)
-            ContextCompat.startForegroundService(context, intent)
+            stopWanted = false
+            starting = true
+            try {
+                ContextCompat.startForegroundService(context, intent)
+            } catch (e: Exception) {
+                starting = false
+                throw e
+            }
         }
 
         fun stop(context: Context) {
+            if (starting) {
+                stopWanted = true
+                return
+            }
             context.stopService(Intent(context, PhoneAudioCaptureService::class.java))
         }
     }

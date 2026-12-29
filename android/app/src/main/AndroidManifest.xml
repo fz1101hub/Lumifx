@@ -91,6 +91,7 @@
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true"
         android:label="LumiFX"
         android:localeConfig="@xml/locales_config"
         android:name="${applicationName}"

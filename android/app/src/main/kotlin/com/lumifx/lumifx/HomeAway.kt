@@ -367,6 +367,13 @@ class HomeAwayChannel(
         it.setMethodCallHandler(this)
     }
     private var pending: MethodChannel.Result? = null
+    private val main = Handler(Looper.getMainLooper())
+
+    /**
+     * Saving waits for a crossing that is being told to the bridge, which
+     * may take many seconds: never on the main thread.
+     */
+    private val worker = Executors.newSingleThreadExecutor()
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
@@ -396,9 +403,16 @@ class HomeAwayChannel(
             }
             "configure" -> {
                 val config = (call.arguments as? Map<*, *>)?.let { JSONObject(it).toString() }
-                HomeAway.save(activity, config)
-                HomeAway.register(activity)
-                result.success(null)
+                val context = activity.applicationContext
+                worker.execute {
+                    try {
+                        HomeAway.save(context, config)
+                        HomeAway.register(context)
+                        main.post { result.success(null) }
+                    } catch (e: Exception) {
+                        main.post { result.error("store", e.message, null) }
+                    }
+                }
             }
             else -> result.notImplemented()
         }
@@ -439,6 +453,7 @@ class HomeAwayChannel(
 
     fun dispose() {
         channel.setMethodCallHandler(null)
+        worker.shutdown()
         answer(false)
     }
 

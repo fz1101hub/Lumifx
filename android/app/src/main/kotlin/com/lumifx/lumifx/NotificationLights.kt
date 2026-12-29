@@ -106,6 +106,8 @@ object NotificationLightsStore {
 object BridgeSignal {
     private const val DURATION_MS = 3000
 
+    private enum class Answer { OK, REFUSED, NONE }
+
     fun flash(config: JSONObject, x: Double, y: Double): Boolean {
         val host = config.getString("host")
         val key = config.getString("key")
@@ -135,9 +137,14 @@ object BridgeSignal {
                     }
                 },
             )
-            val ok = put(context, host, key, id, signal.toString()) ||
-                put(context, host, key, id, """{"alert":{"action":"breathe"}}""")
-            any = any || ok
+            var answer = put(context, host, key, id, signal.toString())
+            if (answer == Answer.REFUSED) {
+                answer = put(context, host, key, id, """{"alert":{"action":"breathe"}}""")
+            }
+            // Away from home there is no bridge: each light would only wait
+            // for it again.
+            if (answer == Answer.NONE) return any
+            any = any || answer == Answer.OK
         }
         return any
     }
@@ -166,7 +173,7 @@ object BridgeSignal {
         return SSLContext.getInstance("TLS").apply { init(null, arrayOf(trust), null) }
     }
 
-    private fun put(context: SSLContext, host: String, key: String, id: String, body: String): Boolean {
+    private fun put(context: SSLContext, host: String, key: String, id: String, body: String): Answer {
         var connection: HttpsURLConnection? = null
         return try {
             connection = (URL("https", host, 443, "/clip/v2/resource/light/$id")
@@ -182,9 +189,9 @@ object BridgeSignal {
                 setRequestProperty("Content-Type", "application/json")
             }
             connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
-            connection.responseCode in 200..299
+            if (connection.responseCode in 200..299) Answer.OK else Answer.REFUSED
         } catch (e: Exception) {
-            false
+            Answer.NONE
         } finally {
             connection?.disconnect()
         }

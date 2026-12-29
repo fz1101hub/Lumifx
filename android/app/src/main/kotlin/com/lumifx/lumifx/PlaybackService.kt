@@ -37,6 +37,7 @@ class PlaybackService : Service() {
 
     private var wakeLock: PowerManager.WakeLock? = null
     private val wifiLocks = mutableListOf<WifiManager.WifiLock>()
+    private var inForeground = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -154,13 +155,36 @@ class PlaybackService : Service() {
             } else {
                 startForeground(NOTIFICATION_ID, notification)
             }
+            inForeground = true
         } catch (e: Exception) {
-            // Already in the foreground and updated from the background
-            // (a playlist moving on with the screen off): Android may refuse
-            // a new type then, so just refresh the notification.
-            manager.notify(NOTIFICATION_ID, notification)
+            if (inForeground) {
+                // Updated from the background (a playlist moving on with the
+                // screen off): Android may refuse a new type then, so just
+                // refresh the notification.
+                manager.notify(NOTIFICATION_ID, notification)
+            } else if (!enterWithoutMicrophone(notification)) {
+                // Not allowed now: the effect plays on while the app is open.
+                stopSelf()
+                return
+            }
         }
         holdLocks()
+    }
+
+    /** The first time, when Android refuses the microphone's kind. */
+    private fun enterWithoutMicrophone(notification: Notification): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        return try {
+            startForeground(
+                NOTIFICATION_ID,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
+            )
+            inForeground = true
+            true
+        } catch (e: Exception) {
+            false
+        }
     }
 
     @Suppress("DEPRECATION")
@@ -168,11 +192,10 @@ class PlaybackService : Service() {
         if (wakeLock == null) {
             wakeLock = getSystemService(PowerManager::class.java)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "LumiFX:playback")
-                .apply {
-                    setReferenceCounted(false)
-                    acquire(MAX_HOLD_MS)
-                }
+                .apply { setReferenceCounted(false) }
         }
+        // Again at every effect: a night of playlists outlasts one hold.
+        wakeLock?.acquire(MAX_HOLD_MS)
         if (wifiLocks.isEmpty()) {
             // Low latency only works with the screen on and the app in front;
             // high performance keeps Wi-Fi out of power save with the screen

@@ -49,7 +49,10 @@ class NotificationLightsService : NotificationListenerService() {
         val x = color.optDouble("x", 0.3)
         val y = color.optDouble("y", 0.3)
         (worker ?: Executors.newSingleThreadExecutor().also { worker = it }).execute {
-            BridgeSignal.flash(config, x, y)
+            // Behind others that found no bridge: too late to mean anything.
+            if (System.currentTimeMillis() - now < STALE_MS) {
+                BridgeSignal.flash(config, x, y)
+            }
         }
     }
 
@@ -62,5 +65,6 @@ class NotificationLightsService : NotificationListenerService() {
 
     companion object {
         private const val QUIET_AFTER_MS = 15_000L
+        private const val STALE_MS = 10_000L
     }
 }

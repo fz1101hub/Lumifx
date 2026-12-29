@@ -64,6 +64,13 @@ class MainActivity : FlutterActivity() {
             }
     }
 
+    /**
+     * Back on the first page puts the app away, as the home gesture does.
+     * Flutter would end the activity, and with it what plays: the lights
+     * would stay as the effect left them.
+     */
+    override fun popSystemNavigator(): Boolean = moveTaskToBack(true)
+
     override fun onStart() {
         super.onStart()
         Watch.onScreen(true)
