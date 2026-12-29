@@ -1195,6 +1195,9 @@ iOS lists the languages in `CFBundleLocalizations`.
   A lamp calls out service `fe0f`; paired, it takes everything in one write
   to `932c32bd-0007-…` (kind, length, value: on, brightness, white or colour,
   time to take, own effect), or one characteristic at a time on older ones.
+  Its number (`97fe6561-0001`) and its name (`-0003`) are in the service it
+  calls out, not in one of their own; the phone asks for each value where
+  the lamp has said it is.
   Smart plugs, which have no brightness, are turned away. `BleRadio` is all
   the app wants of Bluetooth, so that tests run on lamps that are not there;
   `PhoneBleRadio` is the only file that knows the `universal_ble` plugin.
@@ -1204,15 +1207,26 @@ iOS lists the languages in `CFBundleLocalizations`.
   ready (for ten minutes since they were last played on, and without ever
   asking the user anything); out of sight, `rest` lets go of them at once,
   or as soon as the effect that plays on is over. They are sent one command
-  at a time, always the newest frame. Until Android 11 a search finds nothing
-  with the phone's location off: `BleState.blind`, told by
+  at a time, always the newest frame, and every eight seconds what has not
+  changed: one that was off at the wall comes back with a light of its own,
+  and does not say so. One that is not there is tried every half a minute
+  while the others play. At the end what is still on its way is dropped
+  (`_ending`), and putting back is tried twice, for at most four seconds.
+  The phone's own Bluetooth being off or not allowed is a `BluetoothClosed`,
+  never a silent lamp. Until Android 11 a search finds nothing
+  with the phone's location off (`BleState.blind`), and nothing at all goes
+  without the location permission (`BleState.unlocated`): both told by
   `NearbyChannel.kt`. A lamp only lets
   itself be paired after "Make discoverable" in the Hue app or a reset:
   Android pairs when asked, an iPhone by itself at the first protected read.
+  The phone's pairing is undone only for a lamp that says no (`BleRefused`):
+  the Hue app uses the same one.
   The address is the phone's own name for the lamp, so a lamp is known by its
-  Zigbee number, and one restored from a backup on another phone is added
-  again and keeps its name and room. The problem report gets the model, the
-  software and the step that failed.
+  Zigbee number (after a reset it has another address), and one restored
+  from a backup on another phone is found by the search, as the phone is not
+  paired with it, added again and keeps its name and room. The problem
+  report gets the model, the software, the step that failed and the number
+  the phone gives the error.
 - Remote for guests (`lib/src/features/guests/`): `GuestRemote` is such a
   page; picks are
   checked against the safe list (scenes without rapid flashes, the colour

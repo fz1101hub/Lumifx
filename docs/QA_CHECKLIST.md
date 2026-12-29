@@ -805,6 +805,15 @@ build before every store release.
       was off. Walk out of reach and back, or switch it off at the wall and
       on: it joins in again. Close the app: the Hue app can use the lamp at
       once.
+- [ ] The same, what only a lamp can tell: one that was off is put back dark,
+      without a flash, and has its own white when it is switched on; changes
+      told to take time do take it; after a reset of the lamp, or "forget" in
+      the phone's Bluetooth settings, it can be added again (an iPhone may
+      want it forgotten there first); the lamp's name in the list is the one
+      it has in the Hue app; it can be added while the Hue app is open.
+- [ ] The same with Bluetooth switched off, or not allowed: Play and the
+      blink button say that, not that the lamp does not answer. Cancel while
+      a lamp is being connected: it is not added.
 - [ ] The same, opening the app with the lamp on: a few seconds later an
       effect starts with no wait. With the app open and the lamp switched off
       at the wall and on, half a minute later it does again.
@@ -813,7 +822,8 @@ build before every store release.
       itself.
 - [ ] Lamps with Bluetooth in the same room as Hue lights of the bridge: in a
       story with thunder they flash together (film them in slow motion).
-- [ ] The same with two and more lamps, one of whites, one that is off; with
+- [ ] The same with two and more lamps, one of whites, one that is off (note
+      how late each is with one, two and four of them playing); with
       the screen off (Android and iPhone); after restoring a backup on another
       phone (add the lamp again: name and room stay). If anything fails:
       Settings > Report a problem, and keep the text.

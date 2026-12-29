@@ -127,4 +127,4 @@ Gradle, watchOS needs an Xcode step like the iOS widget).
 
 | # | Feature | Status |
 |---|---------|--------|
-| 56 | Hue lamps with Bluetooth, played on directly by the phone with no bridge: found nearby, paired, held while they play, put back at the end | first version done; to try on one real lamp, then on more (QA_CHECKLIST.md); the store listing says "requires a Hue Bridge" until then |
+| 56 | Hue lamps with Bluetooth, played on directly by the phone with no bridge: found nearby, paired, held while they play, put back at the end | first version done, and reviewed independently; to try on one real lamp, then on more (QA_CHECKLIST.md); the store listing says "requires a Hue Bridge" until then |
