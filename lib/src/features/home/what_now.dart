@@ -149,6 +149,7 @@ const ideas = [
 
   // Playing.
   Idea.feature('piano', _everyone, _play, 5),
+  Idea.feature('rhythm', _everyone, {Mood.play, Mood.party}, 5),
   Idea.feature('gameSimon', _older, _play, 5),
   Idea.feature('countLights', _little, _play, 5),
   Idea.feature('farm', _little, _play, 5),

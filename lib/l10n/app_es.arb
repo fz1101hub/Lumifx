@@ -1949,5 +1949,22 @@
   "stickerHowShow": "Mira este espectáculo hasta el final para ganar su cromo.",
   "stickerHowGame": "Juega a este juego hasta el final para ganar su cromo.",
   "stickerHowEveryDay": "Complétalo para ganar su cromo.",
-  "stickerGo": "Vamos"
+  "stickerGo": "Vamos",
+  "rhythm": "Al ritmo de la música",
+  "rhythmSubtitle": "Toca al ritmo y las lámparas te premian",
+  "rhythmRules": "Los farolillos llegan por el camino de luz: toca la pantalla cuando alcancen el anillo. A ritmo se encienden las lámparas; muchos seguidos, toda la habitación.",
+  "rhythmBeat": "Golpes fuertes",
+  "rhythmRhythm": "Cada golpe",
+  "rhythmMelody": "La melodía",
+  "rhythmTap": "Toca a ritmo",
+  "rhythmPerfect": "¡Perfecto!",
+  "rhythmGood": "¡Bien!",
+  "rhythmMissed": "Se escapó",
+  "rhythmStars3": "¡Qué ritmo! Las lámparas han bailado para ti.",
+  "rhythmStars2": "¡Muy bien, llevas la música dentro!",
+  "rhythmStars1": "¡Bien hecho, has llegado hasta el final!",
+  "rhythmStars0": "Escucha el ritmo y vuelve a probar: ¡cada vez es más fácil!",
+  "rhythmResult": "{percent} % a ritmo · {streak} seguidos",
+  "rhythmOther": "Otra pieza",
+  "rhythmSoundOn": "Activa el sonido para jugar"
 }

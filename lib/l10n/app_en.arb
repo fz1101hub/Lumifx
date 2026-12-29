@@ -8349,5 +8349,81 @@
   "stickerGo": "Let's go",
   "@stickerGo": {
     "description": "Button: go to the story or game of a sticker"
+  },
+  "rhythm": "In time with the music",
+  "@rhythm": {
+    "description": "A game: tap in time with the music"
+  },
+  "rhythmSubtitle": "Tap to the beat, the lamps reward you",
+  "@rhythmSubtitle": {
+    "description": "Under the rhythm game in the list"
+  },
+  "rhythmRules": "Lanterns come down the road of light: tap anywhere as each one reaches the ring. In time, the lamps light up; many in a row, the whole room does.",
+  "@rhythmRules": {
+    "description": "How the rhythm game goes"
+  },
+  "rhythmBeat": "Big beats",
+  "@rhythmBeat": {
+    "description": "Easiest level of the rhythm game"
+  },
+  "rhythmRhythm": "Every beat",
+  "@rhythmRhythm": {
+    "description": "Middle level of the rhythm game"
+  },
+  "rhythmMelody": "The melody",
+  "@rhythmMelody": {
+    "description": "Hardest level of the rhythm game"
+  },
+  "rhythmTap": "Tap in time",
+  "@rhythmTap": {
+    "description": "On the playing page of the rhythm game: what to do"
+  },
+  "rhythmPerfect": "Perfect!",
+  "@rhythmPerfect": {
+    "description": "A tap right on the note"
+  },
+  "rhythmGood": "Good!",
+  "@rhythmGood": {
+    "description": "A tap near the note"
+  },
+  "rhythmMissed": "Missed",
+  "@rhythmMissed": {
+    "description": "A note went by without a tap"
+  },
+  "rhythmStars3": "What rhythm! The lamps danced for you.",
+  "@rhythmStars3": {
+    "description": "Result of the rhythm game: three stars"
+  },
+  "rhythmStars2": "Well played, the music is in you!",
+  "@rhythmStars2": {
+    "description": "Result of the rhythm game: two stars"
+  },
+  "rhythmStars1": "Well done, you kept up to the end!",
+  "@rhythmStars1": {
+    "description": "Result of the rhythm game: one star"
+  },
+  "rhythmStars0": "Listen to the beat and try again: it gets easier!",
+  "@rhythmStars0": {
+    "description": "Result of the rhythm game: no star yet"
+  },
+  "rhythmResult": "{percent}% in time · {streak} in a row",
+  "@rhythmResult": {
+    "description": "How the rhythm game went",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "rhythmOther": "Another piece",
+  "@rhythmOther": {
+    "description": "Button: choose another piece"
+  },
+  "rhythmSoundOn": "Turn the sound on to play",
+  "@rhythmSoundOn": {
+    "description": "Button: the rhythm game needs the sounds, which are off"
   }
 }

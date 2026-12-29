@@ -1949,5 +1949,22 @@
   "stickerHowShow": "Guarda questo spettacolo fino alla fine per vincere la sua figurina.",
   "stickerHowGame": "Gioca a questo gioco fino in fondo per vincere la sua figurina.",
   "stickerHowEveryDay": "Completa questo per vincere la sua figurina.",
-  "stickerGo": "Andiamo"
+  "stickerGo": "Andiamo",
+  "rhythm": "A tempo di musica",
+  "rhythmSubtitle": "Tocca a ritmo, le lampade ti premiano",
+  "rhythmRules": "Le lanterne arrivano lungo la strada di luce: tocca lo schermo quando raggiungono il cerchio. A tempo, si accendono le lampade; tante di fila, tutta la stanza.",
+  "rhythmBeat": "Battiti forti",
+  "rhythmRhythm": "Ogni battito",
+  "rhythmMelody": "La melodia",
+  "rhythmTap": "Tocca a tempo",
+  "rhythmPerfect": "Perfetto!",
+  "rhythmGood": "Bene!",
+  "rhythmMissed": "Sfuggita",
+  "rhythmStars3": "Che ritmo! Le lampade hanno ballato per te.",
+  "rhythmStars2": "Bravissimo, hai la musica dentro!",
+  "rhythmStars1": "Bravo, sei arrivato fino in fondo!",
+  "rhythmStars0": "Ascolta il ritmo e riprova: diventa più facile!",
+  "rhythmResult": "{percent}% a tempo · {streak} di fila",
+  "rhythmOther": "Un altro brano",
+  "rhythmSoundOn": "Accendi il suono per giocare"
 }

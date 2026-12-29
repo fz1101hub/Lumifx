@@ -1949,5 +1949,22 @@
   "stickerHowShow": "Assista a este show até o fim para ganhar a figurinha.",
   "stickerHowGame": "Jogue este jogo até o fim para ganhar a figurinha.",
   "stickerHowEveryDay": "Complete isto para ganhar a figurinha.",
-  "stickerGo": "Vamos lá"
+  "stickerGo": "Vamos lá",
+  "rhythm": "No ritmo da música",
+  "rhythmSubtitle": "Toque no ritmo e as luzes premiam você",
+  "rhythmRules": "As lanternas chegam pela estrada de luz: toque na tela quando alcançarem o anel. No ritmo, as luzes acendem; muitas seguidas, o cômodo inteiro.",
+  "rhythmBeat": "Batidas fortes",
+  "rhythmRhythm": "Cada batida",
+  "rhythmMelody": "A melodia",
+  "rhythmTap": "Toque no ritmo",
+  "rhythmPerfect": "Perfeito!",
+  "rhythmGood": "Bom!",
+  "rhythmMissed": "Escapou",
+  "rhythmStars3": "Que ritmo! As luzes dançaram para você.",
+  "rhythmStars2": "Muito bem, você tem música na alma!",
+  "rhythmStars1": "Muito bem, você foi até o fim!",
+  "rhythmStars0": "Ouça o ritmo e tente de novo: fica mais fácil!",
+  "rhythmResult": "{percent}% no ritmo · {streak} seguidas",
+  "rhythmOther": "Outra música",
+  "rhythmSoundOn": "Ligue o som para jogar"
 }

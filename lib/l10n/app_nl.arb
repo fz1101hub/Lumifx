@@ -1949,5 +1949,22 @@
   "stickerHowShow": "Bekijk deze show tot het einde om de sticker te winnen.",
   "stickerHowGame": "Speel dit spel tot het einde om de sticker te winnen.",
   "stickerHowEveryDay": "Maak dit af om de sticker te winnen.",
-  "stickerGo": "Aan de slag"
+  "stickerGo": "Aan de slag",
+  "rhythm": "Op de maat",
+  "rhythmSubtitle": "Tik op de maat, de lampen belonen je",
+  "rhythmRules": "Lantaarns komen over de weg van licht: tik ergens op het scherm als ze de ring bereiken. Op de maat gaan de lampen aan, veel achter elkaar de hele kamer.",
+  "rhythmBeat": "Grote tellen",
+  "rhythmRhythm": "Elke tel",
+  "rhythmMelody": "De melodie",
+  "rhythmTap": "Tik op de maat",
+  "rhythmPerfect": "Perfect!",
+  "rhythmGood": "Goed!",
+  "rhythmMissed": "Gemist",
+  "rhythmStars3": "Wat een ritme! De lampen dansten voor jou.",
+  "rhythmStars2": "Goed gespeeld, muziek zit in je!",
+  "rhythmStars1": "Goed gedaan, je hield het vol tot het einde!",
+  "rhythmStars0": "Luister naar de maat en probeer het nog eens: het wordt makkelijker!",
+  "rhythmResult": "{percent}% op de maat · {streak} achter elkaar",
+  "rhythmOther": "Een ander stuk",
+  "rhythmSoundOn": "Zet het geluid aan om te spelen"
 }

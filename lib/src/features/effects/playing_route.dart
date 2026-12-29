@@ -57,6 +57,8 @@ import '../fun/simon_screen.dart';
 import '../learn/colour_mixing.dart';
 import '../learn/colour_mixing_screen.dart';
 import '../learn/colour_words.dart';
+import '../fun/rhythm.dart';
+import '../fun/rhythm_screen.dart';
 import '../learn/colour_words_screen.dart';
 import '../learn/counting.dart';
 import '../learn/counting_screen.dart';
@@ -106,6 +108,8 @@ Route<void> routeForPlaying(LightingEffect effect) {
     screen = PathStoryScreen(story: story, playing: effect);
   } else if (Tale.of(effect) != null) {
     screen = TaleMakerScreen(playing: effect);
+  } else if (Rhythm.of(effect) != null) {
+    screen = const RhythmScreen();
   } else if (Advent.dayOf(effect) != null) {
     screen = const AdventScreen();
   } else if (Countdown.sleepsOf(effect) != null) {

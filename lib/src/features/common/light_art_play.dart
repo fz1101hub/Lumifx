@@ -31,6 +31,48 @@ extension _Play on _Scene {
     canvas.restore();
   }
 
+  /// A road of light with lanterns coming along it.
+  void _road() {
+    _stars(24);
+    final far = Offset(w * 0.5, h * 0.30);
+    _glow(far, u * 0.75, main, strength: 0.8);
+    _glow(Offset(w * 0.5, h), u * 0.9, light(1), strength: 0.45);
+    final road = Path()
+      ..moveTo(far.dx - u * 0.03, far.dy)
+      ..lineTo(far.dx + u * 0.03, far.dy)
+      ..lineTo(w * 0.5 + u * 0.62, h)
+      ..lineTo(w * 0.5 - u * 0.62, h)
+      ..close();
+    canvas.drawPath(
+        road,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              main.withValues(alpha: 0.05),
+              Color.lerp(main, light(1), 0.5)!.withValues(alpha: 0.42),
+            ],
+          ).createShader(road.getBounds()));
+    for (final (i, (ahead, side)) in const [
+      (3.2, 0.2),
+      (2.0, -0.55),
+      (1.1, 0.6),
+      (0.42, -0.42),
+      (0.0, 0.1),
+    ].indexed) {
+      final s = 1 / (1 + ahead * 1.15);
+      final at = Offset(
+          w * 0.5 + side * u * 0.62 * s, far.dy + (h * 0.84 - far.dy) * s);
+      final r = u * 0.105 * s;
+      _glow(at, r * 3.4, light(i), strength: 0.8);
+      canvas
+        ..drawCircle(at, r, _fill(Color.lerp(light(i), Colors.white, 0.35)!))
+        ..drawCircle(at + Offset(-r * 0.25, -r * 0.3), r * 0.42,
+            _fill(Colors.white.withValues(alpha: 0.75)));
+    }
+  }
+
   /// A house in the snow with a window for each day.
   void _calendar() {
     _stars(26);

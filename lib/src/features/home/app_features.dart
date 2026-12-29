@@ -32,6 +32,7 @@ import '../fun/hide_and_seek_screen.dart';
 import '../fun/hot_cold_screen.dart';
 import '../fun/light_games.dart';
 import '../fun/noise_light_screen.dart';
+import '../fun/rhythm_screen.dart';
 import '../fun/simon_screen.dart';
 import '../fun/treasure_hunt_screen.dart';
 import '../guests/guest_remote_screen.dart';
@@ -395,6 +396,8 @@ final List<AppFeature> appFeatures = [
               LightGame.colourHunt => l.gameColourHuntSubtitle,
             },
         () => GameScreen(game: game)),
+  AppFeature('rhythm', FeatureGroup.games, Icons.music_note, (l) => l.rhythm,
+      (l) => l.rhythmSubtitle, () => const RhythmScreen()),
   AppFeature('piano', FeatureGroup.games, Icons.piano_outlined, (l) => l.piano,
       (l) => l.pianoSubtitle, () => const LightPianoScreen()),
   AppFeature('hotCold', FeatureGroup.games, Icons.thermostat, (l) => l.hotCold,

@@ -1949,5 +1949,22 @@
   "stickerHowShow": "Schau diese Show bis zum Ende, um ihren Sticker zu gewinnen.",
   "stickerHowGame": "Spiel dieses Spiel bis zum Schluss, um seinen Sticker zu gewinnen.",
   "stickerHowEveryDay": "Schaff das bis zum Ende, um den Sticker zu gewinnen.",
-  "stickerGo": "Los geht's"
+  "stickerGo": "Los geht's",
+  "rhythm": "Im Takt der Musik",
+  "rhythmSubtitle": "Tippe im Takt, die Lampen belohnen dich",
+  "rhythmRules": "Laternen kommen die Lichtstraße entlang: Tippe irgendwohin, wenn eine den Ring erreicht. Im Takt leuchten die Lampen auf, bei vielen hintereinander der ganze Raum.",
+  "rhythmBeat": "Große Schläge",
+  "rhythmRhythm": "Jeder Schlag",
+  "rhythmMelody": "Die Melodie",
+  "rhythmTap": "Tippe im Takt",
+  "rhythmPerfect": "Perfekt!",
+  "rhythmGood": "Gut!",
+  "rhythmMissed": "Verpasst",
+  "rhythmStars3": "Was für ein Rhythmus! Die Lampen haben für dich getanzt.",
+  "rhythmStars2": "Stark gespielt, du hast Musik im Blut!",
+  "rhythmStars1": "Gut gemacht, du hast bis zum Schluss durchgehalten!",
+  "rhythmStars0": "Hör auf den Takt und versuch es noch einmal: Es wird leichter!",
+  "rhythmResult": "{percent} % im Takt · {streak} hintereinander",
+  "rhythmOther": "Ein anderes Stück",
+  "rhythmSoundOn": "Ton einschalten, um zu spielen"
 }

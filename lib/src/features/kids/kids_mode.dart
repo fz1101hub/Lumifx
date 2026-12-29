@@ -13,6 +13,7 @@ import '../common/cover.dart';
 import '../common/layout.dart';
 import '../common/light_art.dart';
 import '../effects/playback_controller.dart';
+import '../fun/rhythm_screen.dart';
 import '../fun/simon_screen.dart';
 import '../home/feature_art.dart';
 import '../learn/colour_mixing_screen.dart';
@@ -28,6 +29,7 @@ import '../stickers/sticker_album_screen.dart';
 /// to the rest of the app.
 enum KidsActivity {
   piano(Icons.piano_outlined),
+  rhythm(Icons.music_note),
   counting(Icons.filter_9_plus_outlined),
   colours(Icons.translate),
   mixing(Icons.palette_outlined),
@@ -43,6 +45,7 @@ enum KidsActivity {
 
   String title(AppLocalizations l10n) => switch (this) {
         piano => l10n.piano,
+        rhythm => l10n.rhythm,
         counting => l10n.countLights,
         colours => l10n.colourWords,
         mixing => l10n.colourMixing,
@@ -56,6 +59,7 @@ enum KidsActivity {
   /// Its picture on the button.
   FeatureArt get art => switch (this) {
         piano => featureArt['piano']!,
+        rhythm => featureArt['rhythm']!,
         counting => featureArt['countLights']!,
         colours => featureArt['colourWords']!,
         mixing => featureArt['colourMixing']!,
@@ -74,6 +78,7 @@ enum KidsActivity {
 
   Widget screen() => switch (this) {
         piano => const LightPianoScreen(),
+        rhythm => const RhythmScreen(),
         counting => const CountingScreen(),
         colours => const ColourWordsScreen(),
         mixing => const ColourMixingScreen(),

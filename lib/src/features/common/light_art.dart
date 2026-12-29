@@ -73,6 +73,7 @@ enum LightMotif {
   dancers,
   lens,
   keys,
+  road,
   fireAndIce,
   gauge,
   pads,
@@ -173,6 +174,8 @@ enum LightMotif {
     'morse': lighthouse,
     'noise': gauge,
     'piano': keys,
+    'rhythm': road,
+    'bravo': confetti,
     'quiz': questions,
     'simon': pads,
     'starshop': trophy,
@@ -537,6 +540,8 @@ class _Scene {
         _dancers();
       case LightMotif.lens:
         _lens();
+      case LightMotif.road:
+        _road();
       case LightMotif.keys:
         _keys();
       case LightMotif.fireAndIce:

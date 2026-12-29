@@ -144,6 +144,7 @@ enum AppScreen {
   lullabies('lullabies'),
   monsterSpray('monster-spray'),
   piano('piano'),
+  rhythm('rhythm'),
   games('games'),
   cinema('cinema'),
   timers('timers'),

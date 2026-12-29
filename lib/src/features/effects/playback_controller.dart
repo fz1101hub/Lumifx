@@ -990,8 +990,10 @@ class PlaybackController extends ChangeNotifier {
           return;
         }
         unawaited(stop());
-        // The end of a show speaks for itself.
-        if (_effect.kind != EffectKind.show) {
+        // The end of a show speaks for itself, and the game's page for it.
+        if (_effect.kind != EffectKind.show &&
+            _effect.id != '${LightingEffect.generatedPrefix}bravo' &&
+            !_effect.id.startsWith(rhythmPrefix)) {
           _notice(PlaybackNotice(PlaybackNoticeKind.finished, name: name));
         }
       }

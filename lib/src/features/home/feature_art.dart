@@ -114,6 +114,14 @@ const Map<String, FeatureArt> featureArt = {
       Color(0xFF5BD98A),
     ],
   ),
+  'rhythm': (
+    motif: LightMotif.road,
+    lights: [
+      Color(0xFFFFC26B),
+      Color(0xFFFF6FC3),
+      Color(0xFF5BC8FF),
+    ],
+  ),
   'piano': (
     motif: LightMotif.keys,
     lights: [

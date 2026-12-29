@@ -571,6 +571,31 @@ class PreferencesController extends ChangeNotifier {
     return _changed();
   }
 
+  var _rhythmBest = <String, int>{};
+  String? _rhythmLevel;
+
+  /// The best game of each piece at each level (`level:piece`), in per
+  /// cent; 0 when never played.
+  int rhythmBest(String key) => _rhythmBest[key] ?? 0;
+
+  /// Keeps [percent] if it beats the best; true when it does.
+  bool recordRhythm(String key, int percent) {
+    if (percent <= rhythmBest(key)) {
+      return false;
+    }
+    _rhythmBest = {..._rhythmBest, key: percent};
+    unawaited(_changed());
+    return true;
+  }
+
+  /// The level last played at, by name.
+  String? get rhythmLevel => _rhythmLevel;
+
+  Future<void> setRhythmLevel(String level) {
+    _rhythmLevel = level;
+    return _changed();
+  }
+
   var _stickersSeen = false;
 
   /// Whether anyone ever looked at the album.
@@ -1303,6 +1328,15 @@ class PreferencesController extends ChangeNotifier {
           if (key is String && _stickers.containsKey(key)) key,
     };
     _stickersSeen = json['stickersSeen'] == true;
+    final rhythm = json['rhythmBest'];
+    _rhythmBest = {
+      if (rhythm is Map)
+        for (final MapEntry(:key, :value) in rhythm.entries.take(200))
+          if (key is String && value is int && value > 0)
+            key: math.min(value, 100),
+    };
+    final rhythmLevel = json['rhythmLevel'];
+    _rhythmLevel = rhythmLevel is String ? rhythmLevel : null;
     _notificationLights =
         NotificationLightsSettings.fromJson(json['notificationLights']);
     final activities = json['kidsActivities'];
@@ -1851,6 +1885,8 @@ class PreferencesController extends ChangeNotifier {
         'stickers': _stickers,
         'stickerPackets': [..._stickerPackets],
         'stickersSeen': _stickersSeen,
+        'rhythmBest': _rhythmBest,
+        'rhythmLevel': _rhythmLevel,
         'rewards': [for (final r in _rewards) r.toJson()],
         'ritual': _ritual.toJson(),
         'customSteps': [for (final s in _customSteps) s.toJson()],

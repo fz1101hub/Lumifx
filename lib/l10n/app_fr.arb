@@ -1949,5 +1949,22 @@
   "stickerHowShow": "Regarde ce spectacle jusqu'au bout pour gagner son autocollant.",
   "stickerHowGame": "Joue à ce jeu jusqu'au bout pour gagner son autocollant.",
   "stickerHowEveryDay": "Fais cela jusqu'au bout pour gagner l'autocollant.",
-  "stickerGo": "C'est parti"
+  "stickerGo": "C'est parti",
+  "rhythm": "En rythme",
+  "rhythmSubtitle": "Touche en rythme, les lampes te récompensent",
+  "rhythmRules": "Des lanternes arrivent sur la route de lumière : touche l'écran quand elles atteignent l'anneau. En rythme, les lampes s'allument ; plusieurs d'affilée, toute la pièce.",
+  "rhythmBeat": "Grands temps",
+  "rhythmRhythm": "Chaque temps",
+  "rhythmMelody": "La mélodie",
+  "rhythmTap": "Touche en rythme",
+  "rhythmPerfect": "Parfait !",
+  "rhythmGood": "Bien !",
+  "rhythmMissed": "Raté",
+  "rhythmStars3": "Quel rythme ! Les lampes ont dansé pour toi.",
+  "rhythmStars2": "Bien joué, tu as la musique en toi !",
+  "rhythmStars1": "Bravo, tu as tenu jusqu'au bout !",
+  "rhythmStars0": "Écoute le rythme et réessaie : ça devient plus facile !",
+  "rhythmResult": "{percent} % en rythme · {streak} d'affilée",
+  "rhythmOther": "Un autre morceau",
+  "rhythmSoundOn": "Activer le son pour jouer"
 }

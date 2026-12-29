@@ -1949,5 +1949,22 @@
   "stickerHowShow": "このショーを最後まで見ると、シールがもらえるよ。",
   "stickerHowGame": "このゲームを最後まで遊ぶと、シールがもらえるよ。",
   "stickerHowEveryDay": "これをやりとげると、シールがもらえるよ。",
-  "stickerGo": "やってみる"
+  "stickerGo": "やってみる",
+  "rhythm": "音楽に合わせて",
+  "rhythmSubtitle": "リズムよくタップするとライトがほめてくれる",
+  "rhythmRules": "光の道をランタンがやってきます。輪に届いた瞬間に画面をタップしてね。ぴったりならライトが光り、続けて成功すると部屋じゅうが光ります。",
+  "rhythmBeat": "大きな拍",
+  "rhythmRhythm": "すべての拍",
+  "rhythmMelody": "メロディー",
+  "rhythmTap": "リズムよくタップ",
+  "rhythmPerfect": "かんぺき！",
+  "rhythmGood": "いいね！",
+  "rhythmMissed": "おしい",
+  "rhythmStars3": "すごいリズム感！ライトも踊りました。",
+  "rhythmStars2": "じょうず！音楽とひとつになったね。",
+  "rhythmStars1": "最後までよくがんばったね！",
+  "rhythmStars0": "リズムをよく聞いて、もう一度やってみよう！",
+  "rhythmResult": "{percent}%ぴったり・{streak}回連続",
+  "rhythmOther": "ほかの曲",
+  "rhythmSoundOn": "遊ぶには音をオンにしてください"
 }

@@ -21,6 +21,7 @@ import '../fun/haunted_party_screen.dart';
 import '../fun/hot_cold_screen.dart';
 import '../fun/noise_light_screen.dart';
 import '../fun/family_quiz_screen.dart';
+import '../fun/rhythm_screen.dart';
 import '../fun/simon_screen.dart';
 import '../fun/treasure_hunt_screen.dart';
 import '../home/what_now_screen.dart';
@@ -50,6 +51,7 @@ Widget screenOf(AppScreen screen) => switch (screen) {
       AppScreen.lullabies => const MusicBoxScreen(festive: false),
       AppScreen.monsterSpray => const MonsterSprayScreen(),
       AppScreen.piano => const LightPianoScreen(),
+      AppScreen.rhythm => const RhythmScreen(),
       AppScreen.games => const FunScreen(),
       AppScreen.cinema => const CinemaScreen(),
       AppScreen.timers => const TimersScreen(),

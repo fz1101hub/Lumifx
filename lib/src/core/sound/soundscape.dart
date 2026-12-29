@@ -34,10 +34,16 @@ const melodyEffectPrefix = '${LightingEffect.generatedPrefix}melody:';
 /// The id prefix of the light shows: the rest is the id of their music.
 const showPrefix = 'show_';
 
+/// The id prefix of the rhythm game on the music of a show: the rest is the
+/// id of that music.
+const rhythmPrefix = '${LightingEffect.generatedPrefix}rhythm:';
+
 /// Whether the lights of [effect] keep to the sound of its tune, note by
 /// note (a timer's tune only keeps it company).
 bool followsTune(LightingEffect effect) =>
-    effect.kind == EffectKind.show || effect.id.startsWith(melodyEffectPrefix);
+    effect.kind == EffectKind.show ||
+    effect.id.startsWith(rhythmPrefix) ||
+    effect.id.startsWith(melodyEffectPrefix);
 
 /// Ends the id of a light timer that plays a tune while it counts down.
 const timerTuneSuffix = ':tune';
@@ -96,6 +102,10 @@ Soundscape soundscapeOf(LightingEffect effect) {
     return score == null
         ? Soundscape.silent
         : Soundscape(const [], melody: score);
+  }
+  if (effect.id.startsWith(rhythmPrefix)) {
+    final id = effect.id.substring(rhythmPrefix.length);
+    return Soundscape(const [], melody: _scores['$showPrefix$id']);
   }
   if (effect.id.startsWith(melodyEffectPrefix)) {
     final [id, times, ...] = [
