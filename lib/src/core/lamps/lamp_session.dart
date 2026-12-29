@@ -51,7 +51,7 @@ class _Player {
   void startOver() => _ready = false;
 }
 
-/// The lamps of other makers an effect plays on, from before it starts
+/// The lamps with no bridge an effect plays on, from before it starts
 /// until they are as they were. Each has a budget of commands of its own,
 /// since no bridge stands between them and the phone.
 ///
@@ -76,7 +76,9 @@ class LampSession implements LightOutput {
           commandsPerSecond: 10,
           burst: 3,
           reserve: 1,
-          maxInFlight: 2,
+          // Over Bluetooth a lamp takes one command at a time: the next is
+          // the newest there is when its turn comes.
+          maxInFlight: player.lamp.isBluetooth ? 1 : 2,
           lampDelay: const Duration(milliseconds: 15),
           closeTimeout: const Duration(seconds: 2),
           send: (id, frame, transition) => _send(player, frame, transition),
@@ -122,14 +124,40 @@ class LampSession implements LightOutput {
     return _players.where((p) => p.before != null).length;
   }
 
-  /// Looks for the lamps that have not answered at other addresses, and
-  /// asks them again; how many have answered in all.
-  Future<int> seek() async {
+  /// Looks for the lamps that have not answered at other addresses, waits
+  /// for the first of those on Bluetooth (getting hold of one takes a few
+  /// seconds), and asks them all again; how many have answered in all.
+  Future<int> seek({Duration nearby = const Duration(seconds: 15)}) async {
     await Future.wait([
+      _firstNearby().timeout(nearby, onTimeout: () {}),
       for (final player in _players)
         if (player.before == null) _seek(player),
     ]);
     return meet();
+  }
+
+  Future<void> _firstNearby() {
+    final waiting = [
+      for (final player in _players)
+        if (player.before == null && player.lamp.isBluetooth) player,
+    ];
+    if (waiting.isEmpty) {
+      return Future.value();
+    }
+    final first = Completer<void>();
+    var left = waiting.length;
+    void done({required bool met}) {
+      left--;
+      if ((met || left == 0) && !first.isCompleted) {
+        first.complete();
+      }
+    }
+
+    for (final player in waiting) {
+      player.meet().then((_) => done(met: true),
+          onError: (Object _) => done(met: false));
+    }
+    return first.future;
   }
 
   Future<void> _seek(_Player player) async {
@@ -228,7 +256,7 @@ class LampSession implements LightOutput {
   }
 }
 
-/// The Hue lights of a room and the [lamps] of other makers in it, as one.
+/// The Hue lights of a room and the [lamps] with no bridge in it, as one.
 class JoinedLightOutput implements LightOutput {
   const JoinedLightOutput(this.hue, this.lamps);
 

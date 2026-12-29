@@ -26,6 +26,9 @@ dependencies:
   quick_actions: ^1.1.1
   record: ^7.1.2
   shared_preferences: ^2.5.6
+  # The Bluetooth of the Hue lamps that have no bridge. Held at a minor
+  # version: the newer ones change how a connection fails.
+  universal_ble: '>=3.4.2 <3.5.0'
   url_launcher: ^6.3.3
   wakelock_plus: ^1.8.1
   yaml: ^3.1.0

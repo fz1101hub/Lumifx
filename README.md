@@ -349,6 +349,9 @@ Also done ahead of schedule:
 - **Lamps of other makers**: WiZ, LIFX and Nanoleaf lamps found on the Wi-Fi
   play every effect too, with the Hue lights of their room or on their own,
   even without a bridge, and get their own light back at the end.
+- **Hue lamps with Bluetooth, without a bridge**: they are found nearby,
+  paired with the phone and play stories, scenes, music and games directly
+  (a first version, still to be tried on real lamps).
 - **Remote for guests**: a QR code opens a page on the home Wi-Fi where
   guests pick a colour or a calm effect, behind a code.
 - **Family in sync**: two phones swap their scenes, stories, playlists,

@@ -54,6 +54,59 @@
         }
       }
     },
+    "NSBluetoothAlwaysUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX looks for your Philips Hue lamps with Bluetooth nearby and plays stories, scenes and music on them, with no Hue Bridge."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX cerca le tue lampade Philips Hue con Bluetooth nelle vicinanze e vi suona storie, scene e musica, senza Hue Bridge."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX sucht deine Philips-Hue-Lampen mit Bluetooth in der Nähe und spielt darauf Geschichten, Szenen und Musik, ganz ohne Hue Bridge."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX cherche vos lampes Philips Hue avec Bluetooth à proximité et y joue histoires, ambiances et musique, sans pont Hue."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX busca tus lámparas Philips Hue con Bluetooth cercanas y reproduce en ellas cuentos, escenas y música, sin Hue Bridge."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFX zoekt je Philips Hue-lampen met Bluetooth in de buurt en speelt er verhalen, scènes en muziek op, zonder Hue Bridge."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O LumiFX procura suas lâmpadas Philips Hue com Bluetooth por perto e toca nelas histórias, cenas e música, sem Hue Bridge."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumiFXは近くにあるBluetooth対応のPhilips Hueライトを探し、Hueブリッジなしでおはなし・シーン・音楽に合わせて光らせます。"
+          }
+        }
+      }
+    },
     "NSCalendarsFullAccessUsageDescription": {
       "extractionState": "manual",
       "localizations": {

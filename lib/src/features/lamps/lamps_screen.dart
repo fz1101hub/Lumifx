@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
+import '../../core/lamps/ble_radio.dart';
 import '../../core/lamps/lamp.dart';
 import '../../core/lamps/wiz.dart';
 import '../../core/problems.dart';
@@ -12,8 +13,9 @@ import '../effects/playback_controller.dart';
 import '../home/feature_art.dart';
 import 'lamps_controller.dart';
 
-/// The lamps of other makers: finds them on the Wi-Fi, adds them, tells
-/// which one is which, and says which Hue room each plays with.
+/// The lamps that need no bridge: finds them on the Wi-Fi and over
+/// Bluetooth, adds them, tells which one is which, and says which Hue room
+/// each plays with.
 class LampsScreen extends StatefulWidget {
   const LampsScreen({super.key});
 
@@ -27,6 +29,15 @@ class _LampsScreenState extends State<LampsScreen> {
   var _searching = false;
   StreamSubscription<Lamp>? _search;
 
+  /// The Hue lamps with Bluetooth. They are only looked for on their own
+  /// where the user has allowed it already: the phone's question comes when
+  /// they ask for them.
+  final _nearby = <Lamp>[];
+  BleState? _bluetooth;
+  var _askedNearby = false;
+  var _searchingNearby = false;
+  StreamSubscription<Lamp>? _nearbySearch;
+
   LampsController get _lamps => AppScope.of(context).lamps!;
 
   @override
@@ -34,13 +45,59 @@ class _LampsScreenState extends State<LampsScreen> {
     super.didChangeDependencies();
     if (_search == null) {
       _look();
+      unawaited(_lookNearby(ask: false));
     }
   }
 
   @override
   void dispose() {
     unawaited(_search?.cancel());
+    unawaited(_nearbySearch?.cancel());
     super.dispose();
+  }
+
+  Future<void> _lookNearby({bool ask = true}) async {
+    if (_searchingNearby) {
+      return;
+    }
+    _searchingNearby = ask;
+    final state = await _lamps.bluetooth(ask: ask);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _bluetooth = state;
+      _askedNearby = ask || state == BleState.ready;
+      _searchingNearby = state == BleState.ready;
+      _nearby.clear();
+    });
+    if (state != BleState.ready) {
+      return;
+    }
+    await _nearbySearch?.cancel();
+    _nearbySearch = _lamps.findNearby().listen(
+          (lamp) => setState(() {
+            final at = _nearby.indexWhere(lamp.isSame);
+            if (at < 0) {
+              _nearby.add(lamp);
+            } else {
+              _nearby[at] = lamp;
+            }
+          }),
+          onError: (Object error, StackTrace stack) =>
+              noteProblem('Lamps, Bluetooth', error, stack),
+          onDone: () => setState(() => _searchingNearby = false),
+        );
+  }
+
+  /// Phones stumble over connecting while they search.
+  Future<void> _stopLookingNearby() async {
+    final search = _nearbySearch;
+    _nearbySearch = null;
+    await search?.cancel();
+    if (mounted) {
+      setState(() => _searchingNearby = false);
+    }
   }
 
   void _look() {
@@ -80,6 +137,9 @@ class _LampsScreenState extends State<LampsScreen> {
   }
 
   Future<void> _blink(Lamp lamp) => _with(lamp, () async {
+        if (lamp.isBluetooth) {
+          await _stopLookingNearby();
+        }
         try {
           await _lamps.blink(lamp);
         } on LampRefused {
@@ -94,15 +154,20 @@ class _LampsScreenState extends State<LampsScreen> {
   /// they gave up.
   Future<Lamp?> _letIn(Lamp lamp) => showDialog<Lamp>(
         context: context,
-        builder: (_) => lamp.brand == LampBrand.nanoleaf
-            ? _HoldDialog(lamps: _lamps, lamp: lamp)
-            : _KeyDialog(lamps: _lamps, lamp: lamp),
+        builder: (_) => switch (lamp.brand) {
+          LampBrand.nanoleaf => _HoldDialog(lamps: _lamps, lamp: lamp),
+          LampBrand.hueBluetooth => _JoinDialog(lamps: _lamps, lamp: lamp),
+          _ => _KeyDialog(lamps: _lamps, lamp: lamp),
+        },
       );
 
   Future<void> _add(Lamp lamp) => _with(lamp, () async {
         final playback = AppScope.of(context).playback;
         Lamp? added;
-        if (lamp.brand == LampBrand.nanoleaf) {
+        if (lamp.isBluetooth) {
+          await _stopLookingNearby();
+          added = mounted ? await _letIn(lamp) : null;
+        } else if (lamp.brand == LampBrand.nanoleaf) {
           added = await _letIn(lamp);
         } else {
           try {
@@ -121,7 +186,14 @@ class _LampsScreenState extends State<LampsScreen> {
         if (!mounted) {
           return;
         }
-        setState(() => _found.removeWhere(lamp.isSame));
+        setState(() {
+          _found.removeWhere(lamp.isSame);
+          _nearby.removeWhere(lamp.isSame);
+        });
+        if (added.isBluetooth) {
+          // The one that answers: seen to work before anything else.
+          unawaited(_blink(added));
+        }
         await _edit(added);
       });
 
@@ -174,64 +246,16 @@ class _LampsScreenState extends State<LampsScreen> {
                   ),
                 const SizedBox(height: 20),
               ],
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(l10n.otherLampsFound,
-                          style: theme.textTheme.titleMedium),
-                    ),
-                  ),
-                  if (!_searching)
-                    IconButton(
-                      tooltip: l10n.searchAgain,
-                      onPressed: () => setState(_look),
-                      icon: const Icon(Icons.refresh),
-                    ),
-                ],
+              ..._hueNearby(context),
+              _FoundTitle(
+                l10n.otherLampsFound,
+                onSearch: _searching ? null : () => setState(_look),
               ),
-              for (final lamp in _found)
-                Card(
-                  child: ListTile(
-                    leading: Icon(_iconOf(lamp)),
-                    title: Text(lamp.name),
-                    subtitle: Text(lamp.brand.label),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // The panels do nothing before they are joined.
-                        if (lamp.brand != LampBrand.nanoleaf)
-                          _BlinkButton(
-                            busy: _busy.contains(lamp.id),
-                            onPressed: () => _blink(lamp),
-                          ),
-                        _AddButton(
-                          onPressed:
-                              _busy.contains(lamp.id) ? null : () => _add(lamp),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              for (final lamp in _found) _foundCard(lamp),
               if (_searching)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Row(
-                    children: [
-                      const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(l10n.otherLampsSearching)),
-                    ],
-                  ),
-                )
+                _Searching(l10n.otherLampsSearching)
               else if (_found.isEmpty)
-                Text(l10n.otherLampsNone,
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                _Note(l10n.otherLampsNone),
             ],
           );
         },
@@ -239,10 +263,144 @@ class _LampsScreenState extends State<LampsScreen> {
     );
   }
 
+  /// The Hue lamps with Bluetooth, on a phone that has it.
+  List<Widget> _hueNearby(BuildContext context) {
+    final l10n = context.l10n;
+    final state = _bluetooth;
+    if (state == null || state == BleState.missing && !_askedNearby) {
+      return const [];
+    }
+    final ready = state == BleState.ready;
+    return [
+      _FoundTitle(
+        l10n.hueBluetooth,
+        onSearch:
+            ready && _askedNearby && !_searchingNearby ? _lookNearby : null,
+      ),
+      for (final lamp in _nearby) _foundCard(lamp),
+      if (_searchingNearby)
+        _Searching(l10n.hueBluetoothSearching)
+      else ...[
+        if (!_askedNearby)
+          _Note(l10n.hueBluetoothAbout)
+        else if (!ready || _nearby.isEmpty)
+          _Note(switch (state) {
+            BleState.ready => l10n.hueBluetoothNone,
+            BleState.off => l10n.hueBluetoothOff,
+            BleState.refused => l10n.hueBluetoothRefused,
+            BleState.missing => l10n.hueBluetoothMissing,
+          }),
+        if (!ready && state != BleState.missing || !_askedNearby)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: FilledButton.icon(
+                onPressed: _lookNearby,
+                icon: const Icon(Icons.bluetooth_searching),
+                label: Text(l10n.hueBluetoothSearch),
+              ),
+            ),
+          ),
+      ],
+      const SizedBox(height: 20),
+    ];
+  }
+
+  Widget _foundCard(Lamp lamp) => Card(
+        child: ListTile(
+          leading: Icon(_iconOf(lamp)),
+          title: Text(lamp.name),
+          subtitle: Text(lamp.brand.label),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Panels, and what is paired, do nothing before they are
+              // joined.
+              if (lamp.brand != LampBrand.nanoleaf && !lamp.isBluetooth)
+                _BlinkButton(
+                  busy: _busy.contains(lamp.id),
+                  onPressed: () => _blink(lamp),
+                ),
+              _AddButton(
+                onPressed: _busy.contains(lamp.id) ? null : () => _add(lamp),
+              ),
+            ],
+          ),
+        ),
+      );
+
   static IconData _iconOf(Lamp lamp) => switch (lamp.brand) {
         LampBrand.nanoleaf => Icons.hexagon_outlined,
         _ => Icons.lightbulb_outline,
       };
+}
+
+/// The title over the lamps found, with a button to search again when there
+/// is something to it.
+class _FoundTitle extends StatelessWidget {
+  const _FoundTitle(this.title, {required this.onSearch});
+
+  final String title;
+  final VoidCallback? onSearch;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        // As tall with the button as without.
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child:
+                    Text(title, style: Theme.of(context).textTheme.titleMedium),
+              ),
+            ),
+            if (onSearch != null)
+              IconButton(
+                tooltip: context.l10n.searchAgain,
+                onPressed: onSearch,
+                icon: const Icon(Icons.refresh),
+              ),
+          ],
+        ),
+      );
+}
+
+class _Searching extends StatelessWidget {
+  const _Searching(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Text(text)),
+          ],
+        ),
+      );
+}
+
+class _Note extends StatelessWidget {
+  const _Note(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(text,
+        style: theme.textTheme.bodyMedium
+            ?.copyWith(color: theme.colorScheme.onSurfaceVariant));
+  }
 }
 
 /// A plus alone where the letters are large: the word would leave no room
@@ -369,6 +527,97 @@ class _HoldDialogState extends State<_HoldDialog> {
             onPressed: () {
               setState(() => _tried = 0);
               unawaited(_try());
+            },
+            child: Text(l10n.retry),
+          ),
+      ],
+    );
+  }
+}
+
+/// Pairs the phone with a Hue lamp over Bluetooth, and says what to do when
+/// the lamp does not let it in.
+class _JoinDialog extends StatefulWidget {
+  const _JoinDialog({required this.lamps, required this.lamp});
+
+  final LampsController lamps;
+  final Lamp lamp;
+
+  @override
+  State<_JoinDialog> createState() => _JoinDialogState();
+}
+
+class _JoinDialogState extends State<_JoinDialog> {
+  /// Null while it is at it.
+  List<String>? _wrong;
+  var _begun = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_begun) {
+      _begun = true;
+      unawaited(_join());
+    }
+  }
+
+  Future<void> _join() async {
+    final l10n = context.l10n;
+    final name = widget.lamp.name;
+    List<String> wrong;
+    try {
+      final added = await widget.lamps.add(widget.lamp);
+      if (mounted) {
+        Navigator.of(context).pop(added);
+      }
+      return;
+    } on LampRefused {
+      wrong = [l10n.hueBluetoothFailed, l10n.hueBluetoothForget];
+    } on NotALamp {
+      wrong = [l10n.hueBluetoothPlug(name)];
+    } on Object catch (error, stack) {
+      if (error is! LampSilent) {
+        noteProblem('Lamps, Hue Bluetooth', error, stack);
+      }
+      wrong = [l10n.otherLampsSilent(name)];
+    }
+    if (mounted) {
+      setState(() => _wrong = wrong);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final wrong = _wrong;
+    return AlertDialog(
+      title: Text(l10n.otherLampsConnect(widget.lamp.name)),
+      scrollable: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (wrong == null) ...[
+            Text(l10n.hueBluetoothJoining),
+            const SizedBox(height: 20),
+            const LinearProgressIndicator(),
+          ] else
+            for (final (i, line) in wrong.indexed) ...[
+              if (i > 0) const SizedBox(height: 12),
+              Text(line),
+            ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        if (wrong != null)
+          FilledButton(
+            onPressed: () {
+              setState(() => _wrong = null);
+              unawaited(_join());
             },
             child: Text(l10n.retry),
           ),

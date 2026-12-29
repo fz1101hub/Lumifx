@@ -3,12 +3,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/app_scope.dart';
+import 'package:lumifx/src/core/lamps/ble_radio.dart';
 import 'package:lumifx/src/core/lamps/lamp_finder.dart';
 import 'package:lumifx/src/features/bridge/bridge_controller.dart';
 import 'package:lumifx/src/features/effects/playback_controller.dart';
 import 'package:lumifx/src/features/lamps/lamps_screen.dart';
 
 import '../support/fake_bridge.dart';
+import '../support/fake_hue_ble.dart';
 import '../support/fake_lamps.dart';
 import '../support/pump_app.dart';
 
@@ -23,11 +25,22 @@ Future<void> _really(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 400));
 }
 
+/// Lets what was cancelled finish, which it does outside the test's time.
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 3; i++) {
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1)));
+    await tester.pumpAndSettle();
+  }
+}
+
 void main() {
   Future<BuildContext> open(WidgetTester tester, LampFinder finder,
-      {BridgeController? bridge}) async {
+      {BridgeController? bridge,
+      BleRadio bluetooth = const NoBleRadio()}) async {
     HttpOverrides.global = null;
-    await pumpLumiFx(tester, bridge: bridge, lampFinder: finder);
+    await pumpLumiFx(tester,
+        bridge: bridge, lampFinder: finder, bluetooth: bluetooth);
     final context = tester.element(find.byType(Scaffold).first);
     Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => const LampsScreen()));
@@ -35,6 +48,59 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     return tester.element(find.byType(LampsScreen));
   }
+
+  testWidgets('a Hue lamp is looked for over Bluetooth, paired and added',
+      (tester) async {
+    final lamp = FakeHueLamp('AA', givenName: 'Desk lamp');
+    final radio = FakeBleRadio([lamp], now: BleState.refused)
+      ..asked = BleState.refused;
+    await open(tester, const NoLampFinder(), bluetooth: radio);
+    // Nothing is asked before the user wants it.
+    expect(find.text('Hue lamps with Bluetooth'), findsOneWidget);
+    expect(find.text('Hue color lamp'), findsNothing);
+    await tester.tap(find.text('Search for Hue lamps'));
+    await _settle(tester);
+    expect(find.textContaining('LumiFX may not use Bluetooth'), findsOneWidget);
+
+    radio.asked = BleState.off;
+    await tester.tap(find.text('Search for Hue lamps'));
+    await _settle(tester);
+    expect(find.textContaining('Bluetooth is off'), findsOneWidget);
+
+    radio.asked = BleState.ready;
+    await tester.tap(find.text('Search for Hue lamps'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(find.text('Looking for Hue lamps nearby…'), findsOneWidget);
+    await _settle(tester);
+    expect(find.text('Hue color lamp'), findsOneWidget);
+    expect(find.text('Hue Bluetooth'), findsOneWidget);
+
+    await tester.tap(find.text('Add'));
+    await _settle(tester);
+    expect(find.textContaining('Voice assistants'), findsOneWidget);
+    lamp.open = true;
+    await tester.tap(find.text('Retry'));
+    await _settle(tester);
+    // Its name is asked for, while it blinks.
+    expect(find.widgetWithText(TextField, 'Desk lamp'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    expect(lamp.taken, isNotEmpty);
+    expect((lamp.brightness, lamp.mirek), (100, 366));
+    await tester.tap(find.text('Save'));
+    await _settle(tester);
+    expect(find.text('Your lamps'), findsOneWidget);
+    expect(find.text('Desk lamp'), findsOneWidget);
+    expect(find.text('Hue color lamp'), findsNothing);
+
+    // The home page says what the effects play on, with no bridge.
+    await tester.pageBack();
+    await _settle(tester);
+    expect(find.text('Lamps without a bridge (1)'), findsOneWidget);
+    expect(find.text('Connect your Hue Bridge'), findsNothing);
+    await tester.pump(const Duration(minutes: 1));
+    expect(lamp.connected, isFalse);
+  });
 
   testWidgets('a lamp is found, added, named and given a room', (tester) async {
     final wiz = FakeWizLamp('127.0.30.1');

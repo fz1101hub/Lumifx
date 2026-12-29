@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'hue/hue_exceptions.dart';
+import 'lamps/ble_radio.dart';
 
 /// Something that went wrong: where, and what kind of error. Never what
 /// the error said, which may hold an address, a file's path or a name.
@@ -62,6 +63,7 @@ class ProblemLog {
     final detail = switch (error) {
       HueException(:final statusCode?) => 'status $statusCode',
       HueException(:final type?) => 'error $type',
+      BleTrouble(:final code?) => code,
       // A code is one word; anything longer may be a message.
       PlatformException(:final code)
           when RegExp(r'^[\w.-]{1,40}$').hasMatch(code) =>

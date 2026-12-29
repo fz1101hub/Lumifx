@@ -4,8 +4,10 @@ import '../color/light_color.dart';
 import '../effects/engine/light_frame.dart';
 import '../hue/hue_models.dart';
 
-/// The makers, besides Hue, whose lamps the app speaks to.
+/// The lamps the app speaks to with no bridge in between: those of other
+/// makers, and Hue's own that have Bluetooth.
 enum LampBrand {
+  hueBluetooth('Hue Bluetooth'),
   wiz('WiZ'),
   lifx('LIFX'),
   nanoleaf('Nanoleaf');
@@ -28,8 +30,8 @@ enum LampColours {
   one,
 }
 
-/// A lamp of another maker on the home Wi-Fi: the app talks to it directly,
-/// with no bridge in between.
+/// A lamp the app talks to directly, with no bridge in between: over the
+/// home Wi-Fi, or over Bluetooth.
 class Lamp {
   const Lamp({
     required this.brand,
@@ -89,6 +91,8 @@ class Lamp {
   /// The maker's own number for it (its address on the network card, for
   /// most): the same when the router gives it another [host].
   final String serial;
+
+  /// Its address on the network; over Bluetooth, what this phone calls it.
   final String host;
   final int port;
   final String name;
@@ -106,6 +110,8 @@ class Lamp {
 
   /// Tells these slots of an effect from those of the Hue lights.
   static const slotPrefix = 'lamp:';
+
+  bool get isBluetooth => brand == LampBrand.hueBluetooth;
 
   String get id => '$slotPrefix${brand.name}:$serial';
 
@@ -183,6 +189,14 @@ class LampSilent implements Exception {
 
   @override
   String toString() => 'LampSilent: ${brand.label}';
+}
+
+/// What was to be added gives no light: a smart plug.
+class NotALamp implements Exception {
+  const NotALamp();
+
+  @override
+  String toString() => 'NotALamp';
 }
 
 /// The way to one lamp, in the words of its maker.

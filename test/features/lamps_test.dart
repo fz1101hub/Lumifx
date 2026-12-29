@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/core/effects/effect.dart';
+import 'package:lumifx/src/core/lamps/ble_radio.dart';
 import 'package:lumifx/src/core/lamps/lamp.dart';
 import 'package:lumifx/src/core/lamps/lifx.dart';
 import 'package:lumifx/src/core/lamps/wiz.dart';
@@ -14,6 +15,7 @@ import 'package:lumifx/src/features/library/preferences_controller.dart';
 
 import '../support/fake_audio_input.dart';
 import '../support/fake_bridge.dart';
+import '../support/fake_hue_ble.dart';
 import '../support/fake_lamps.dart';
 
 final LightingEffect _scene = builtinScenes.first;
@@ -54,6 +56,7 @@ class _Rig {
     List<String> hosts = const [],
     List<FakePanels> panels = const [],
     CredentialStore? secrets,
+    BleRadio bluetooth = const NoBleRadio(),
   }) async {
     final preferences = PreferencesController(store: InMemoryKeyValueStore());
     await preferences.load();
@@ -62,6 +65,7 @@ class _Rig {
       preferences: preferences,
       secrets: secrets ?? InMemoryCredentialStore(),
       finder: finderOf(() => hosts, panels: panels),
+      bluetooth: bluetooth,
     );
     return _Rig(
       bridge,
@@ -105,6 +109,73 @@ BridgeController _noBridge() =>
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => HttpOverrides.global = null);
+
+  test('a Hue lamp with Bluetooth is added, plays and is put back', () async {
+    final desk = FakeHueLamp('AA', givenName: 'Desk');
+    final radio = FakeBleRadio([desk])
+      ..reach = const Duration(milliseconds: 40);
+    final rig = await _Rig.of(_noBridge(), bluetooth: radio);
+    addTearDown(rig.playback.dispose);
+    final lamps = rig.lamps;
+    final found = await lamps.findNearby().last;
+    await expectLater(lamps.add(found), throwsA(isA<LampRefused>()));
+    expect(lamps.lamps, isEmpty);
+    desk.open = true;
+    final added = await lamps.add(found);
+    expect(added.name, 'Desk');
+    expect(added.id, 'lamp:hueBluetooth:0017880102030405');
+    expect(await lamps.findNearby().isEmpty, isTrue);
+    // For the report of a problem: what it is, not which.
+    expect(lamps.accounts.first, '1 x Hue Bluetooth');
+    expect(lamps.accounts.last, contains('LCA006'));
+    expect(lamps.accounts.last, contains('whole commands'));
+    expect(lamps.accounts.join(), isNot(contains('Desk')));
+
+    await lamps.blink(added);
+    expect(desk.taken, hasLength(greaterThan(4)));
+    expect((desk.brightness, desk.mirek), (100, 366));
+
+    await rig.playback.changeTarget(PlaybackController.lampsKey);
+    await rig.playback.start();
+    expect(rig.playback.status, PlaybackStatus.playing);
+    await _until(() => desk.xy != null);
+    await rig.playback.stop();
+    await _until(() => desk.mirek == 366 && desk.brightness == 100);
+    expect(desk.connections, 2, reason: 'held on to since it was added');
+
+    // On another phone (or after a reset) it goes by another address: it
+    // keeps its name and its room.
+    await lamps.setRoom(added, 'room');
+    await lamps.rename(lamps.byId(added.id)!, 'Writing desk');
+    final moved = FakeHueLamp('BB', givenName: 'Desk')..open = true;
+    radio.lamps.add(moved);
+    desk.away = true;
+    final again = await lamps.add(await lamps.findNearby().last);
+    expect(lamps.lamps, hasLength(1));
+    expect(
+        (again.host, again.name, again.room), ('BB', 'Writing desk', 'room'));
+  });
+
+  test('a Hue lamp out of reach is said to be', () async {
+    final desk = FakeHueLamp('AA')..away = true;
+    final rig = await _Rig.of(_noBridge(), bluetooth: FakeBleRadio([desk]));
+    final playback = rig.playback;
+    addTearDown(playback.dispose);
+    await rig.preferences.setLamps(const [
+      Lamp(
+        brand: LampBrand.hueBluetooth,
+        serial: '1',
+        host: 'AA',
+        port: 0,
+        name: 'Desk',
+      ),
+    ]);
+    await playback.changeTarget(PlaybackController.lampsKey);
+    final notice = playback.notices.first;
+    await playback.start();
+    expect((await notice).kind, PlaybackNoticeKind.lampsSilent);
+    expect(playback.isPlaying, isFalse);
+  });
 
   test('the lamps play with no bridge, and are put back', () async {
     final wiz = await _plugged(FakeWizLamp('127.0.20.1'));

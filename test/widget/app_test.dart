@@ -3817,6 +3817,8 @@ void main() {
         scrollable: find.byType(Scrollable).first);
     expect(find.text('Automatic: Ava'), findsOneWidget,
         reason: 'the most natural offline voice');
+    await tester.ensureVisible(find.text('Storyteller voice'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Storyteller voice'));
     await tester.pumpAndSettle();
 
@@ -3847,6 +3849,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Storyteller voice'), 200,
         scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Storyteller voice'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Storyteller voice'));
     await tester.pumpAndSettle();
     expect(find.textContaining('install more voices'), findsOneWidget);

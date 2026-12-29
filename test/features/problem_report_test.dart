@@ -9,6 +9,7 @@ import 'package:lumifx/src/core/hue/hue_bridge_client.dart';
 import 'package:lumifx/src/core/hue/hue_exceptions.dart';
 import 'package:lumifx/src/core/hue/hue_health.dart';
 import 'package:lumifx/src/core/hue/hue_models.dart';
+import 'package:lumifx/src/core/lamps/ble_radio.dart';
 import 'package:lumifx/src/core/problems.dart';
 import 'package:lumifx/src/features/bridge/bridge_controller.dart';
 import 'package:lumifx/src/features/settings/problem_report.dart';
@@ -27,7 +28,8 @@ void main() {
                 osError: OSError('to 192.168.1.20', 113)))
         ..add('Files', const FileSystemException('Not found', '/home/emma/x'))
         ..add('Voice', PlatformException(code: 'no_voice', message: 'Emma'))
-        ..add('Voice', PlatformException(code: 'Emma cannot speak'));
+        ..add('Voice', PlatformException(code: 'Emma cannot speak'))
+        ..add('Lamps', const BleRefused('pairingFailed'));
       expect([
         for (final p in log.problems) p.kind
       ], [
@@ -36,6 +38,7 @@ void main() {
         'FileSystemException',
         'PlatformException (no_voice)',
         'PlatformException',
+        'BleRefused (pairingFailed)',
       ]);
     });
 
@@ -135,6 +138,7 @@ void main() {
           events: []),
       streaming: true,
       latency: const Duration(milliseconds: 40),
+      otherLamps: const ['1 x Hue Bluetooth'],
       settings: const {'sounds': true, 'sound delay': '120 ms'},
       problems: [
         Problem(
@@ -155,6 +159,8 @@ Hue Bridge: connected, streaming key yes
 Bridge model BSB002, software 1968096020
 Lamps: 1, 1 with colours, 0 with gradients; rooms 1, zones 0, entertainment areas 0
 - 2 x Hue color lamp, firmware 1.104.2 (1 weakSignal)
+Lamps without a bridge:
+- 1 x Hue Bluetooth
 
 Playing: made by the app: birthday, streamed, 40 ms to the lamps
 Settings: sounds on, sound delay 120 ms

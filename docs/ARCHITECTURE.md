@@ -1186,6 +1186,23 @@ iOS lists the languages in `CFBundleLocalizations`.
   slot (`lamp:<maker>:<serial>`, `#n` for each part of a set of panels), and
   `JoinedLightOutput` sends the bridge only what is the bridge's. The keys
   are in the secure storage and never in a backup.
+- Hue lamps with Bluetooth (`hue_bluetooth.dart`, same folder): one more
+  `LampLink`, with no bridge. Philips does not publish the protocol; it is as
+  the open-source HueBLE library reads it (its known commands are our tests).
+  A lamp calls out service `fe0f`; paired, it takes everything in one write
+  to `932c32bd-0007-…` (kind, length, value: on, brightness, white or colour,
+  time to take, own effect), or one characteristic at a time on older ones.
+  Smart plugs, which have no brightness, are turned away. `BleRadio` is all
+  the app wants of Bluetooth, so that tests run on lamps that are not there;
+  `PhoneBleRadio` is the only file that knows the `universal_ble` plugin.
+  Lamps are connected one after the other, held 45 s after the last use, and
+  sent one command at a time, always the newest frame. A lamp only lets
+  itself be paired after "Make discoverable" in the Hue app or a reset:
+  Android pairs when asked, an iPhone by itself at the first protected read.
+  The address is the phone's own name for the lamp, so a lamp is known by its
+  Zigbee number, and one restored from a backup on another phone is added
+  again and keeps its name and room. The problem report gets the model, the
+  software and the step that failed.
 - Remote for guests (`lib/src/features/guests/`): `GuestRemote` is such a
   page; picks are
   checked against the safe list (scenes without rapid flashes, the colour

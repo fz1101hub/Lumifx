@@ -6,6 +6,7 @@ import '../../app_scope.dart';
 import '../../core/hue/hue_models.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../lamps/lamps_screen.dart';
 import 'bridge_controller.dart';
 
 /// Finds a bridge on the network and pairs with it.
@@ -136,6 +137,20 @@ class _BridgeSetupScreenState extends State<BridgeSetupScreen> {
             icon: const Icon(Icons.edit_outlined),
             label: Text(l10n.enterIpAddress),
           ),
+          if (AppScope.of(context).lamps != null) ...[
+            const SizedBox(height: 24),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.lightbulb_outline),
+                title: Text(l10n.noBridge),
+                subtitle: Text(l10n.otherLampsSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const LampsScreen()),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

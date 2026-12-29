@@ -8848,15 +8848,15 @@
   "@storyTvNoWifi": {
     "description": "The phone is not on the home Wi-Fi"
   },
-  "otherLamps": "Other brands' lamps",
+  "otherLamps": "Lamps without a bridge",
   "@otherLamps": {
     "description": "A feature: lamps of other makers than Philips Hue"
   },
-  "otherLampsSubtitle": "WiZ, LIFX and Nanoleaf, with or without a Hue Bridge",
+  "otherLampsSubtitle": "Hue with Bluetooth, WiZ, LIFX and Nanoleaf",
   "@otherLampsSubtitle": {
     "description": "Under it: names of makers"
   },
-  "otherLampsAbout": "Stories, scenes and music play on these lamps too: together with the Hue lights of the same room, or on their own.",
+  "otherLampsAbout": "Stories, scenes, music and games play on these lamps with no Hue Bridge. If you have one, they can also join the Hue lights of a room.",
   "@otherLampsAbout": {
     "description": "On its page"
   },
@@ -8930,7 +8930,7 @@
   "@otherLampsKeyWrong": {
     "description": "The lamp refused it, or it is not one"
   },
-  "otherLampsTarget": "Other brands' lamps ({count})",
+  "otherLampsTarget": "Lamps without a bridge ({count})",
   "@otherLampsTarget": {
     "description": "Where an effect plays: all those lamps, {count} of them",
     "placeholders": {
@@ -8948,8 +8948,65 @@
       }
     }
   },
-  "noticeLampsSilent": "The lamps do not answer. Are they on, and is this phone on the home Wi-Fi?",
+  "noticeLampsSilent": "The lamps do not answer. They must be on, and this phone on the home Wi-Fi, or close to those with Bluetooth.",
   "@noticeLampsSilent": {
     "description": "None of the lamps of other makers answered"
+  },
+  "hueBluetooth": "Hue lamps with Bluetooth",
+  "@hueBluetooth": {
+    "description": "Title: Philips Hue lamps that have Bluetooth"
+  },
+  "hueBluetoothAbout": "They connect straight to this phone. Switch the lamp on and stay in the same room.",
+  "@hueBluetoothAbout": {
+    "description": "Under it, before the first search"
+  },
+  "hueBluetoothSearch": "Search for Hue lamps",
+  "@hueBluetoothSearch": {
+    "description": "Button: looks for them; the phone may ask to allow Bluetooth"
+  },
+  "hueBluetoothSearching": "Looking for Hue lamps nearby…",
+  "@hueBluetoothSearching": {
+    "description": "Looking for them"
+  },
+  "hueBluetoothNone": "No new Hue lamp found nearby. It must be on and have Bluetooth. Close the Hue app too: it can keep the lamp busy.",
+  "@hueBluetoothNone": {
+    "description": "None was found"
+  },
+  "hueBluetoothOff": "Bluetooth is off. Switch it on and search again.",
+  "@hueBluetoothOff": {
+    "description": "The phone's Bluetooth is off"
+  },
+  "hueBluetoothRefused": "LumiFX may not use Bluetooth. Allow it in the phone's settings, then search again.",
+  "@hueBluetoothRefused": {
+    "description": "The user has not let the app use Bluetooth"
+  },
+  "hueBluetoothMissing": "This device has no Bluetooth for lamps.",
+  "@hueBluetoothMissing": {
+    "description": "The device has no Bluetooth that will do"
+  },
+  "hueBluetoothJoining": "Connecting to the lamp… If the phone asks to pair, accept.",
+  "@hueBluetoothJoining": {
+    "description": "While the phone connects to a lamp and pairs with it"
+  },
+  "hueBluetoothFailed": "The lamp did not let this phone in. Open the Hue app, go to Settings › Voice assistants, choose Google Home or Amazon Alexa and make the lamp discoverable. Then come back here and try again straight away.",
+  "@hueBluetoothFailed": {
+    "description": "The lamp did not let itself be paired: what to do in the Hue app"
+  },
+  "hueBluetoothForget": "Paired with this phone before, and reset since? Remove it from the phone's Bluetooth settings first.",
+  "@hueBluetoothForget": {
+    "description": "Under it: for a lamp paired before and reset since"
+  },
+  "hueBluetoothPlug": "{name} is a plug: effects need a lamp.",
+  "@hueBluetoothPlug": {
+    "description": "A smart plug was chosen instead of a lamp",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noBridge": "No bridge?",
+  "@noBridge": {
+    "description": "A row for who has no Hue Bridge: leads to the lamps that need none"
   }
 }

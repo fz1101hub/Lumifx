@@ -77,6 +77,7 @@ class _ProblemReportScreenState extends State<ProblemReportScreen> {
       away: bridge.isAway,
       home: bridge.home,
       health: _health,
+      otherLamps: scope.lamps?.accounts ?? const [],
       playing: idle ? null : playback.effect,
       streaming: playback.isStreaming,
       latency: playback.selectedTarget == null ? null : playback.latency,

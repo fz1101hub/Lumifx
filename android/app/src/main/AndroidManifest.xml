@@ -68,8 +68,22 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Telling the bridge once the phone is on the home Wi-Fi. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Hue lamps with Bluetooth, played on with no bridge: asked for only
+         when the user looks for them. Until Android 11 a search needs the
+         location permission above instead. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-feature
         android:name="android.hardware.nfc"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.bluetooth"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
         android:required="false" />
     <!-- No cloud backup, nor copy to a new phone (Android 12+ asks for the
          rules too): the bridge keys in secure storage are wrapped by this

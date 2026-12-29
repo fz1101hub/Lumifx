@@ -11,6 +11,8 @@
 			<key>NSAllowsLocalNetworking</key>
 			<true/>
 		</dict>
+		<key>NSBluetoothAlwaysUsageDescription</key>
+		<string>LumiFX looks for your Philips Hue lamps with Bluetooth nearby and plays stories, scenes and music on them, with no Hue Bridge.</string>
 		<key>NSCameraUsageDescription</key>
 		<string>TV Sync looks at your TV so your lights can take its colours, and a photo you take can become a scene or a surprise in your countdown calendar. Pictures stay on your phone and are never sent.</string>
 		<key>NSPhotoLibraryUsageDescription</key>

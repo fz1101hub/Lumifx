@@ -792,7 +792,24 @@ build before every store release.
 - [ ] Stories on TV, on a Chromecast or Google TV: it is listed by its
       name, a Nest speaker is not; the pictures arrive with the words on
       them; opening Netflix on the TV frees it, "Stop" goes back home.
-- [ ] Lamps of other makers (Settings > Other brands' lamps), with real
+- [ ] Hue lamp with Bluetooth, one alone, no bridge (Settings > Lamps without
+      a bridge > Search for Hue lamps): the phone asks for Bluetooth once, the
+      lamp is listed within ten seconds. Add, before making it discoverable:
+      note whether it pairs all the same (it may, on a phone where the Hue app
+      has paired it) or the window with the steps shows. After "Make
+      discoverable" in the Hue app, Retry: the phone asks to pair, the lamp
+      blinks twice and gets its light back.
+- [ ] The same, playing: a story with thunder, a scene, Music Sync, a game.
+      Note how late the flashes are against the sound, and whether slow
+      changes are smooth. Stop: the lamp gets its own light back, off if it
+      was off. Walk out of reach and back, or switch it off at the wall and
+      on: it joins in again. Close the app: within a minute the Hue app can
+      use the lamp.
+- [ ] The same with two and more lamps, one of whites, one that is off; with
+      the screen off (Android and iPhone); after restoring a backup on another
+      phone (add the lamp again: name and room stay). If anything fails:
+      Settings > Report a problem, and keep the text.
+- [ ] Lamps of other makers (Settings > Lamps without a bridge), with real
       ones: a WiZ bulb, a LIFX bulb and Nanoleaf panels are each found within
       five seconds; the button beside each blinks the right one. Panels: hold
       their power button, they are added. A WiZ bulb with the newest firmware

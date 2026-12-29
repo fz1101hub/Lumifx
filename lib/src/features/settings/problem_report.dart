@@ -21,6 +21,7 @@ class ProblemReport {
     this.away = false,
     this.home,
     this.health,
+    this.otherLamps = const [],
     this.playing,
     this.streaming = false,
     this.latency,
@@ -41,6 +42,9 @@ class ProblemReport {
   final bool away;
   final HueHome? home;
   final HueHealthReport? health;
+
+  /// The kinds of lamps with no bridge.
+  final List<String> otherLamps;
 
   /// The effect playing; null when none is.
   final LightingEffect? playing;
@@ -73,6 +77,10 @@ class ProblemReport {
         'Phone: $system, language $language',
         '',
         ..._bridgeLines,
+        if (otherLamps.isNotEmpty) ...[
+          'Lamps without a bridge:',
+          for (final lamp in otherLamps) '- $lamp',
+        ],
         '',
         if (playing case final effect?)
           'Playing: ${effectName(effect)}, '

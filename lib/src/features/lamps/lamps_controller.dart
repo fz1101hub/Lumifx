@@ -2,6 +2,8 @@ import 'dart:async';
 
 import '../../core/color/light_color.dart';
 import '../../core/effects/engine/light_frame.dart';
+import '../../core/lamps/ble_radio.dart';
+import '../../core/lamps/hue_bluetooth.dart';
 import '../../core/lamps/lamp.dart';
 import '../../core/lamps/lamp_finder.dart';
 import '../../core/lamps/lamp_session.dart';
@@ -13,23 +15,37 @@ import '../../core/problems.dart';
 import '../bridge/credential_store.dart';
 import '../library/preferences_controller.dart';
 
-/// The lamps of other makers: found on the Wi-Fi, added by the user, and
-/// played on by the effects. The list is in the preferences, their keys in
+/// The lamps that need no bridge: found on the Wi-Fi (those of other
+/// makers) or over Bluetooth (Hue's own), added by the user, and played on
+/// by the effects. The list is in the preferences, their keys in
 /// the phone's safe.
 class LampsController {
   LampsController({
     required PreferencesController preferences,
     required CredentialStore secrets,
     LampFinder finder = const NoLampFinder(),
+    BleRadio bluetooth = const NoBleRadio(),
   })  : _preferences = preferences,
         _secrets = secrets,
-        _finder = finder;
+        _finder = finder,
+        _hue = HueBluetooth(bluetooth);
 
   final PreferencesController _preferences;
   final CredentialStore _secrets;
   final LampFinder _finder;
+  final HueBluetooth _hue;
 
   List<Lamp> get lamps => _preferences.lamps;
+
+  /// The kinds of lamps there are, for the report of a problem: neither
+  /// their names nor their addresses.
+  List<String> get accounts => [
+        for (final brand in LampBrand.values)
+          if (lamps.where((l) => l.brand == brand).length case final count
+              when count > 0)
+            '$count x ${brand.label}',
+        for (final met in _hue.accounts) 'met: $met',
+      ];
 
   Lamp? byId(String id) => lamps.where((l) => l.id == id).firstOrNull;
 
@@ -50,6 +66,16 @@ class LampsController {
         return known == null;
       });
 
+  /// Whether the Hue lamps with Bluetooth can be looked for; with [ask],
+  /// the user is asked for what is missing.
+  Future<BleState> bluetooth({bool ask = false}) => _hue.state(ask: ask);
+
+  /// The Hue lamps with Bluetooth nearby that are not among the user's yet;
+  /// one again when its name comes later.
+  Stream<Lamp> findNearby({Duration timeout = const Duration(seconds: 10)}) =>
+      _hue.find(timeout: timeout).where(
+          (found) => !lamps.any((l) => l.isBluetooth && l.host == found.host));
+
   Lamp _follow(Lamp known, Lamp found) {
     if (found.host == known.host && found.port == known.port) {
       return known;
@@ -64,6 +90,7 @@ class LampsController {
       ]);
 
   LampLink _link(Lamp lamp, UdpTalk talk, String? key) => switch (lamp.brand) {
+        LampBrand.hueBluetooth => _hue.link(lamp),
         LampBrand.wiz => WizLink(lamp, talk, key: key),
         LampBrand.lifx => LifxLink(lamp, talk),
         LampBrand.nanoleaf => NanoleafLink(lamp, talk, token: key),
@@ -71,7 +98,8 @@ class LampsController {
 
   /// Adds [lamp] once it takes commands. Throws a [LampRefused] while it
   /// does not: Nanoleaf until its power button has been held, a WiZ lamp
-  /// that wants the [key] of the maker's app until it has it.
+  /// that wants the [key] of the maker's app until it has it, a Hue lamp
+  /// with Bluetooth until it lets itself be paired. [NotALamp] for a plug.
   Future<Lamp> add(Lamp lamp, {String? key}) async {
     final talk = UdpTalk();
     LampLink? link;
@@ -89,6 +117,8 @@ class LampsController {
         link = panels;
         added = lamp.withZones(
             Nanoleaf.zonesOf(Nanoleaf.panelsOf(await panels.look())));
+      } else if (lamp.isBluetooth) {
+        added = await _hue.join(lamp);
       } else {
         link = _link(lamp, talk, secret);
         await link.check();
@@ -98,7 +128,7 @@ class LampsController {
         await _secrets.saveLampKeys({...keys, lamp.id: secret});
       }
       // Added again after a reset: it keeps its name and its room.
-      if (byId(lamp.id) case final known?) {
+      if (byId(added.id) case final known?) {
         added = known.movedTo(added).withZones(added.zones);
         await _replace(added);
       } else {
@@ -194,6 +224,10 @@ class LampsController {
   /// Where [lamp] is now; several looked for at once share one search, and
   /// each goes on as soon as it is found.
   Future<Lamp?> _locate(Lamp lamp) async {
+    if (lamp.isBluetooth) {
+      // Always at the same address, if at all.
+      return null;
+    }
     final search = _searching ??= () {
       _met.clear();
       return _finder

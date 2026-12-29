@@ -12,6 +12,7 @@ import 'core/background_playback.dart';
 import 'core/hue/hue_contact.dart';
 import 'core/cast/cast.dart';
 import 'core/hue/hue_discovery.dart';
+import 'core/lamps/ble_radio.dart';
 import 'core/lamps/lamp_finder.dart';
 import 'core/screen_wake.dart';
 import 'core/sound/sound_player.dart';
@@ -70,6 +71,7 @@ class LumiFxApp extends StatefulWidget {
     this.castDiscovery = const NoCastDiscovery(),
     this.tvAddress,
     this.lampFinder = const NoLampFinder(),
+    this.bluetooth = const NoBleRadio(),
     this.lampKeys,
     this.screenWake = const WakelockScreenWake(),
     this.background = const NoBackgroundPlayback(),
@@ -120,6 +122,9 @@ class LumiFxApp extends StatefulWidget {
 
   /// Looks for the lamps of other makers on the Wi-Fi.
   final LampFinder lampFinder;
+
+  /// For the Hue lamps with Bluetooth.
+  final BleRadio bluetooth;
 
   /// Keeps their keys; null keeps them only while the app is open (tests).
   final CredentialStore? lampKeys;
@@ -215,6 +220,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       preferences: widget.preferences,
       secrets: widget.lampKeys ?? InMemoryCredentialStore(),
       finder: widget.lampFinder,
+      bluetooth: widget.bluetooth,
     );
     _playback = PlaybackController(
       effect: effectCatalog.first,

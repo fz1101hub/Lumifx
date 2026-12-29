@@ -122,3 +122,9 @@ Gradle, watchOS needs an Xcode step like the iOS widget).
 | 53 | The family quiz with up to eight players, each buzzing from their own phone | done; to try on real phones (QA_CHECKLIST.md) |
 | 54 | Stories on TV: a picture and the words of every line, in any television's browser or on a Chromecast or Google TV | done; to try on real televisions (QA_CHECKLIST.md) |
 | 55 | Lamps of other makers: WiZ, LIFX and Nanoleaf, with the Hue lights or without a bridge | done; to try on real lamps (QA_CHECKLIST.md) |
+
+## Round 20: without a bridge
+
+| # | Feature | Status |
+|---|---------|--------|
+| 56 | Hue lamps with Bluetooth, played on directly by the phone with no bridge: found nearby, paired, held while they play, put back at the end | first version done; to try on one real lamp, then on more (QA_CHECKLIST.md); the store listing says "requires a Hue Bridge" until then |

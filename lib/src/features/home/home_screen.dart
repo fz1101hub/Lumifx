@@ -15,6 +15,7 @@ import '../common/light_art.dart';
 import '../common/look.dart';
 import '../effects/effect_list_screen.dart';
 import '../effects/player_route.dart';
+import '../lamps/lamps_screen.dart';
 import '../routines/kid_routine.dart';
 import '../routines/routines_screen.dart';
 import '../search/effect_search.dart';
@@ -539,6 +540,22 @@ class _BridgeBanner extends StatelessWidget {
         return const LinearProgressIndicator();
       case BridgeStatus.unpaired:
       case BridgeStatus.pairing:
+        final lamps = AppScope.of(context).preferences.lamps;
+        if (lamps.isNotEmpty) {
+          // Who has no bridge is not told to get one on every visit.
+          return Card(
+            child: ListTile(
+              leading: const LampIcon(Icons.lightbulb_outline,
+                  color: Color(0xFF7FDCC8)),
+              title: Text(l10n.otherLampsTarget(lamps.length)),
+              subtitle: Text([for (final l in lamps) l.name].join(', ')),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const LampsScreen()),
+              ),
+            ),
+          );
+        }
         return Card(
           color: colors.primaryContainer,
           child: ListTile(
