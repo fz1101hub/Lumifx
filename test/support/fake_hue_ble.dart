@@ -94,6 +94,7 @@ class FakeBleRadio implements BleRadio {
 
   /// What goes wrong the next time a value is asked, or told.
   final hiccups = <String, BleTrouble>{};
+  void Function()? onHiccup;
 
   /// Where the lamps keep their values, by how those begin. Taken from two
   /// of them, each listed whole by its owner.
@@ -106,6 +107,7 @@ class FakeBleRadio implements BleRadio {
 
   void _ask(BleValue value) {
     if (hiccups.remove(value.id) case final trouble?) {
+      onHiccup?.call();
       throw trouble;
     }
     if (value.service != _services[value.id.substring(0, 8)]) {

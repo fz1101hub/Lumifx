@@ -153,6 +153,16 @@ void main() {
     expect(joined.name, 'Hue', reason: 'the name can wait');
   });
 
+  test('one that hangs up once it is paired is called again', () async {
+    final lamp = FakeHueLamp('A')..open = true;
+    final radio = FakeBleRadio([lamp])
+      ..hiccups[HueBle.number.id] = const BleAway('deviceDisconnected');
+    radio.onHiccup = () => radio.cut(lamp);
+    final joined = await phoneOf(radio).join(found(lamp));
+    expect(joined.serial, '0017880102030405');
+    expect(lamp.connections, 2);
+  });
+
   test('only a lamp that says no costs the phone its pairing', () async {
     // Paired by the Hue app, and not to be paired again without it.
     final lamp = paired('A');

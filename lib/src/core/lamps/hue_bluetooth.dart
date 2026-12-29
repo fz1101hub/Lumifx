@@ -308,9 +308,13 @@ class HueBluetooth {
               ? await _radio.read(wire.id, value)
               : const [];
       // What it is known by, whatever happens to it or to the phone: not to
-      // be done without because of a hiccup.
-      final number = await ask(HueBle.number)
-          .onError<BleTrouble>((_, __) => ask(HueBle.number));
+      // be done without because of a hiccup, or of a lamp that hangs up once
+      // it is paired.
+      final number =
+          await ask(HueBle.number).onError<BleTrouble>((_, __) async {
+        await _meet(wire, joining: true);
+        return ask(HueBle.number);
+      });
       final name = utf8
           .decode(
               await ask(HueBle.name)
