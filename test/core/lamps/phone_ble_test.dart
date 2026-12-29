@@ -206,7 +206,7 @@ void main() {
     expect(phone.bonded, isTrue);
     expect(await radio.values(_id), {HueBle.power.id});
     expect(await radio.read(_id, HueBle.power), [1]);
-    await radio.hurry(_id);
+    await radio.hurry(_id, on: true);
     await radio.write(_id, HueBle.power, const [0]);
     expect(
         phone.calls, ['connect', 'highPerformance', 'write withResponse [0]']);

@@ -251,6 +251,11 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _maybeWelcome();
       _maybeKidsMode();
+      // Perhaps started by the phone, with nobody looking.
+      final state = WidgetsBinding.instance.lifecycleState;
+      if (mounted && (state == null || state == AppLifecycleState.resumed)) {
+        _lamps.resume();
+      }
     });
     _links = LinkHandler(
       playback: _playback,
@@ -591,6 +596,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
       unawaited(_playback.handleAppPaused());
+      _lamps.pause();
       // Hue buttons keep working while an effect plays on with the screen
       // off; otherwise the app is suspended and the connection with it.
       if (_playback.status != PlaybackStatus.playing ||
@@ -602,6 +608,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       _buttons.resume();
       _doors.resume();
       _calendarLights.resumed();
+      _lamps.resume();
       // Perhaps home again, or no longer.
       if (widget.bridge.isAway ||
           widget.bridge.status == BridgeStatus.unreachable) {
@@ -637,6 +644,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     _calendarLights.dispose();
     _homeAway.dispose();
     _playback.dispose();
+    _lamps.dispose();
     _routes.dispose();
     super.dispose();
   }

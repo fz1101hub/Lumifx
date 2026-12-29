@@ -156,6 +156,48 @@ void main() {
         (again.host, again.name, again.room), ('BB', 'Writing desk', 'room'));
   });
 
+  test('Hue lamps are held ready while the app is looked at', () async {
+    final desk = FakeHueLamp('AA')
+      ..knowsPhone = true
+      ..knownToPhone = true;
+    const lamp = Lamp(
+      brand: LampBrand.hueBluetooth,
+      serial: '1',
+      host: 'AA',
+      port: 0,
+      name: 'Desk',
+    );
+    final rig = await _Rig.of(_noBridge(),
+        lamps: [lamp], bluetooth: FakeBleRadio([desk]));
+    final playback = rig.playback;
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(desk.connected, isFalse);
+    rig.lamps.resume();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(desk.connected, isTrue);
+
+    await playback.changeTarget(PlaybackController.lampsKey);
+    await playback.start();
+    expect(playback.status, PlaybackStatus.playing);
+    // Out of sight, it plays on: the lamp goes when it is over.
+    rig.lamps.pause();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(desk.connected, isTrue);
+    await playback.stop();
+    await _until(() => !desk.connected);
+    expect(desk.connections, 1);
+    expect((desk.brightness, desk.mirek), (100, 366));
+
+    // One that is taken off the list is let go of too.
+    rig.lamps.resume();
+    await _until(() => desk.connected);
+    await rig.lamps.remove(lamp);
+    rig.lamps.pause();
+    await _until(() => !desk.connected);
+    playback.dispose();
+    rig.lamps.dispose();
+  });
+
   test('a Hue lamp out of reach is said to be', () async {
     final desk = FakeHueLamp('AA')..away = true;
     final rig = await _Rig.of(_noBridge(), bluetooth: FakeBleRadio([desk]));

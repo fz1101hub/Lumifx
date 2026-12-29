@@ -69,6 +69,10 @@ abstract interface class BleRadio {
   /// wants it (an iPhone). Throws [BleRefused].
   Future<void> pair(String id);
 
+  /// Whether the phone is paired with [id]: true as well where only the
+  /// phone knows (an iPhone).
+  Future<bool> isPaired(String id);
+
   /// Has the phone forget that it is paired: whether it was, and an app can.
   Future<bool> unpair(String id);
 
@@ -83,8 +87,9 @@ abstract interface class BleRadio {
   Future<void> write(String id, BleValue value, List<int> bytes,
       {Duration timeout = const Duration(seconds: 3)});
 
-  /// Asks for as little delay as the phone can do.
-  Future<void> hurry(String id);
+  /// Asks for as little delay as the phone can do, or for no more than
+  /// usual.
+  Future<void> hurry(String id, {required bool on});
 
   /// Tells when the connection with [id] is lost.
   Stream<void> lost(String id);
@@ -118,6 +123,9 @@ class NoBleRadio implements BleRadio {
   Future<void> pair(String id) => throw const BleAway();
 
   @override
+  Future<bool> isPaired(String id) async => false;
+
+  @override
   Future<bool> unpair(String id) async => false;
 
   @override
@@ -134,7 +142,7 @@ class NoBleRadio implements BleRadio {
       throw const BleAway();
 
   @override
-  Future<void> hurry(String id) async {}
+  Future<void> hurry(String id, {required bool on}) async {}
 
   @override
   Stream<void> lost(String id) => const Stream.empty();

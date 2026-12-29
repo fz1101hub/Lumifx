@@ -244,6 +244,136 @@ void main() {
     expect(desk.connected, isFalse);
   });
 
+  group('lamps held ready', () {
+    const short = Duration(milliseconds: 60);
+    HueBluetooth keeper(BleRadio radio,
+            {Duration keptFor = const Duration(minutes: 1)}) =>
+        HueBluetooth(radio,
+            linger: const Duration(milliseconds: 20),
+            pause: Duration.zero,
+            tryAgain: short,
+            keptFor: keptFor);
+
+    test('are there at once, and let go of when out of sight', () async {
+      final desk = paired('A');
+      final hall = paired('B')..away = true;
+      final radio = FakeBleRadio([hall, desk]);
+      final phone = keeper(radio)..keep(['B', 'A']);
+      addTearDown(phone.close);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(desk.connected, isTrue);
+      expect(radio.tries, ['B', 'A']);
+
+      // Switched on again at the wall, the other one is there too.
+      hall.away = false;
+      await Future<void>.delayed(short * 1.5);
+      expect(hall.connected, isTrue);
+
+      final link = phone.link(found(desk));
+      await link.state();
+      expect(radio.hurried, isEmpty);
+      await link.show(const [LightFrame(_red, 1)], Duration.zero);
+      expect(radio.hurried, {'A'});
+      link.close();
+      await Future<void>.delayed(short);
+      expect((desk.connected, desk.connections), (true, 1));
+      expect(radio.hurried, isEmpty);
+
+      // One an effect plays on goes when it is over.
+      final playing = phone.link(found(hall));
+      phone.rest();
+      await Future<void>.delayed(Duration.zero);
+      expect((desk.connected, hall.connected), (false, true));
+      playing.close();
+      await Future<void>.delayed(Duration.zero);
+      expect(hall.connected, isFalse);
+      await Future<void>.delayed(short * 2);
+      expect((desk.connections, hall.connections), (1, 1));
+    });
+
+    test('are no longer held after a while', () async {
+      final desk = paired('A');
+      final phone = keeper(FakeBleRadio([desk]), keptFor: short)..keep(['A']);
+      addTearDown(phone.close);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(desk.connected, isTrue);
+      await Future<void>.delayed(short * 2);
+      expect(desk.connected, isFalse);
+    });
+
+    test('are never paired by themselves', () async {
+      final strange = FakeHueLamp('A')..open = true;
+      final radio = FakeBleRadio([strange]);
+      final phone = keeper(radio)..keep(['A']);
+      addTearDown(phone.close);
+      await Future<void>.delayed(short * 2);
+      expect(strange.knowsPhone, isFalse);
+      expect(radio.tries, isEmpty);
+      // An effect that wants it does pair it.
+      final link = phone.link(found(strange));
+      await link.state();
+      expect(strange.knowsPhone, isTrue);
+      link.close();
+    });
+
+    test('are tried anew by an effect that starts meanwhile', () async {
+      final desk = paired('A')..away = true;
+      final radio = FakeBleRadio([desk])
+        ..silence = const Duration(milliseconds: 30);
+      final phone = keeper(radio)..keep(['A']);
+      addTearDown(phone.close);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      final link = phone.link(found(desk));
+      final state = link.state();
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+      desk.away = false;
+      expect((await state).isOn, isTrue);
+      link.close();
+    });
+
+    test('and searched for only when nobody searches for new ones', () async {
+      final desk = paired('A');
+      final radio = FakeBleRadio([desk]);
+      final phone = keeper(radio);
+      addTearDown(phone.close);
+      final search = phone.find().drain<void>();
+      await Future<void>.delayed(Duration.zero);
+      phone.keep(['A']);
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(radio.tries, isEmpty);
+      await search;
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(desk.connected, isTrue);
+    });
+  });
+
+  test('lamps that are off hold up nobody', () async {
+    final off = [paired('A')..away = true, paired('B')..away = true];
+    final on = paired('C');
+    final radio = FakeBleRadio([...off, on])
+      ..silence = const Duration(milliseconds: 40);
+    final phone = phoneOf(radio);
+    Future<void> play() async {
+      final session = LampSession(
+          lamps: [for (final lamp in radio.lamps) found(lamp)],
+          link: phone.link);
+      await session.meet(within: const Duration(milliseconds: 5));
+      expect(await session.seek(), 1);
+      session.letGo();
+    }
+
+    await play();
+    // The one that is on goes before anyone's second try.
+    expect(radio.tries.take(3), ['A', 'B', 'C']);
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(on.connected, isFalse);
+    radio.tries.clear();
+    await play();
+    // A was asked at once; then the one that was there the last time.
+    expect(radio.tries.take(2), ['A', 'C']);
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+  });
+
   test('a lamp keeps through the preferences', () {
     final lamp = found(FakeHueLamp('AA:BB'), colours: LampColours.whites);
     final back = Lamp.fromJson(lamp.toJson())!;

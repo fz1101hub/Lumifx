@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import '../../core/color/light_color.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../../core/lamps/ble_radio.dart';
@@ -28,7 +30,9 @@ class LampsController {
   })  : _preferences = preferences,
         _secrets = secrets,
         _finder = finder,
-        _hue = HueBluetooth(bluetooth);
+        _hue = HueBluetooth(bluetooth) {
+    _preferences.addListener(_changed);
+  }
 
   final PreferencesController _preferences;
   final CredentialStore _secrets;
@@ -36,6 +40,46 @@ class LampsController {
   final HueBluetooth _hue;
 
   List<Lamp> get lamps => _preferences.lamps;
+
+  bool _inSight = false;
+  Set<String> _ready = const {};
+
+  /// The app is looked at: an effect may start any time, and the lamps with
+  /// Bluetooth are held ready for it.
+  void resume() {
+    _inSight = true;
+    _keepReady();
+  }
+
+  /// The app is out of sight: whoever wants the lamps can have them, but
+  /// for those an effect plays on.
+  void pause() {
+    _inSight = false;
+    _hue.rest();
+  }
+
+  void _keepReady() {
+    if (_inSight) {
+      _hue.keep(_ready = _nearbyIds);
+    }
+  }
+
+  Set<String> get _nearbyIds => {
+        for (final lamp in lamps)
+          if (lamp.isBluetooth) lamp.host,
+      };
+
+  void _changed() {
+    if (_inSight && !setEquals(_ready, _nearbyIds)) {
+      _keepReady();
+    }
+  }
+
+  void dispose() {
+    _inSight = false;
+    _preferences.removeListener(_changed);
+    _hue.close();
+  }
 
   /// The kinds of lamps there are, for the report of a problem: neither
   /// their names nor their addresses.
@@ -215,6 +259,7 @@ class LampsController {
       onClosed: () {
         talk.close();
         _playing.remove(session);
+        _keepReady();
       },
     );
     _playing.add(session);

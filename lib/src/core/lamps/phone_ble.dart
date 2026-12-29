@@ -164,14 +164,23 @@ class PhoneBleRadio implements BleRadio {
   }
 
   @override
-  Future<bool> unpair(String id) async {
+  Future<bool> isPaired(String id) async {
     if (!BleCapabilities.hasSystemPairingApi) {
+      return true;
+    }
+    try {
+      return await UniversalBle.isPaired(id) == true;
+    } on Object {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> unpair(String id) async {
+    if (!BleCapabilities.hasSystemPairingApi || !await isPaired(id)) {
       return false;
     }
     try {
-      if (await UniversalBle.isPaired(id) != true) {
-        return false;
-      }
       await UniversalBle.unpair(id);
       return true;
     } on Object {
@@ -232,13 +241,16 @@ class PhoneBleRadio implements BleRadio {
   }
 
   @override
-  Future<void> hurry(String id) async {
+  Future<void> hurry(String id, {required bool on}) async {
     if (!_isAndroid) {
       return;
     }
     try {
       await UniversalBle.requestConnectionPriority(
-          id, BleConnectionPriority.highPerformance);
+          id,
+          on
+              ? BleConnectionPriority.highPerformance
+              : BleConnectionPriority.balanced);
     } on Object {
       // As fast as it goes, then.
     }

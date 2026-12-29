@@ -79,6 +79,13 @@ class FakeBleRadio implements BleRadio {
   /// How long it takes to get hold of a lamp.
   Duration reach = Duration.zero;
 
+  /// How long one that is not there is waited for.
+  Duration silence = Duration.zero;
+
+  /// The lamps it tried to get hold of, in turn.
+  final tries = <String>[];
+  bool _connecting = false;
+
   final _lost = StreamController<String>.broadcast(sync: true);
 
   FakeHueLamp _lamp(String id) => lamps.firstWhere((l) => l.id == id);
@@ -138,9 +145,16 @@ class FakeBleRadio implements BleRadio {
   @override
   Future<void> connect(String id, {required Duration timeout}) async {
     final lamp = _lamp(id);
-    if (reach > Duration.zero) {
-      await Future<void>.delayed(reach);
+    tries.add(id);
+    if (_connecting) {
+      throw StateError('One at a time');
     }
+    _connecting = true;
+    final takes = lamp.away ? silence : reach;
+    if (takes > Duration.zero) {
+      await Future<void>.delayed(takes);
+    }
+    _connecting = false;
     if (scanning || lamp.away || stumbles-- > 0) {
       throw const BleAway('no answer');
     }
@@ -162,6 +176,9 @@ class FakeBleRadio implements BleRadio {
       ..knowsPhone = true
       ..knownToPhone = true;
   }
+
+  @override
+  Future<bool> isPaired(String id) async => _lamp(id).knownToPhone;
 
   @override
   Future<bool> unpair(String id) async {
@@ -260,8 +277,12 @@ class FakeBleRadio implements BleRadio {
     lamp.looks.add((on: lamp.on, brightness: lamp.brightness));
   }
 
+  /// The lamps the phone asks for as little delay as it can.
+  final hurried = <String>{};
+
   @override
-  Future<void> hurry(String id) async {}
+  Future<void> hurry(String id, {required bool on}) async =>
+      on ? hurried.add(id) : hurried.remove(id);
 
   @override
   Stream<void> lost(String id) => _lost.stream.where((lost) => lost == id);

@@ -34,6 +34,18 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
+void leave(WidgetTester tester) => const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+
+void comeBack(WidgetTester tester) => const [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+
 void main() {
   Future<BuildContext> open(WidgetTester tester, LampFinder finder,
       {BridgeController? bridge,
@@ -78,16 +90,8 @@ void main() {
     expect(radio.opened, [BleState.blind]);
     // Back from there, it looks by itself.
     radio.blind = false;
-    for (final state in const [
-      AppLifecycleState.inactive,
-      AppLifecycleState.hidden,
-      AppLifecycleState.paused,
-      AppLifecycleState.hidden,
-      AppLifecycleState.inactive,
-      AppLifecycleState.resumed,
-    ]) {
-      tester.binding.handleAppLifecycleStateChanged(state);
-    }
+    leave(tester);
+    comeBack(tester);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 10));
     expect(find.text('Looking for Hue lamps nearby…'), findsOneWidget);
@@ -111,14 +115,22 @@ void main() {
     expect(find.text('Your lamps'), findsOneWidget);
     expect(find.text('Desk lamp'), findsOneWidget);
     expect(find.text('Hue color lamp'), findsNothing);
+    final connections = lamp.connections;
 
     // The home page says what the effects play on, with no bridge.
     await tester.pageBack();
     await _settle(tester);
     expect(find.text('Lamps without a bridge (1)'), findsOneWidget);
     expect(find.text('Connect your Hue Bridge'), findsNothing);
+    // Held ready for them while the app is looked at.
     await tester.pump(const Duration(minutes: 1));
+    expect((lamp.connected, lamp.connections), (true, connections));
+    leave(tester);
+    await _settle(tester);
     expect(lamp.connected, isFalse);
+    comeBack(tester);
+    await _settle(tester);
+    expect(lamp.connected, isTrue);
   });
 
   testWidgets('a lamp is found, added, named and given a room', (tester) async {
