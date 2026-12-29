@@ -79,4 +79,19 @@ void main() {
             .brightness,
         greaterThan(0.5));
   });
+
+  test('no question comes twice in a game while there are others', () {
+    for (var seed = 0; seed < 200; seed++) {
+      final asked = [
+        for (final q in FamilyQuiz.make(QuizPack.little, math.Random(seed)))
+          switch (q) {
+            SoundQuestion(:final animal) => animal.name,
+            ColourQuestion(:final colour) => colour.name,
+            SumQuestion(:final a, :final b) => '$a+$b',
+            MixQuestion(:final mix) => 'mix ${mix.name}',
+          },
+      ];
+      expect(asked.toSet(), hasLength(asked.length), reason: '$seed: $asked');
+    }
+  });
 }

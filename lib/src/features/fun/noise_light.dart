@@ -87,7 +87,8 @@ class NoiseWatch {
   /// How long it has to be calmer to lower it.
   static const fall = Duration(seconds: 2);
 
-  NoiseZone? _candidate;
+  /// Whether it has been getting louder than the zone, or calmer.
+  bool? _louder;
   var _held = Duration.zero;
 
   /// Feeds mono 16-bit little-endian PCM; true when the zone changed.
@@ -110,20 +111,23 @@ class NoiseWatch {
 
     final target = limit.zoneOf(_level);
     if (target == _zone) {
-      _candidate = null;
+      _louder = null;
       _held = Duration.zero;
       return false;
     }
-    if (target != _candidate) {
-      _candidate = target;
+    // Voices go up and down between lively and loud: both are louder than
+    // calm, and the time counts for both.
+    final louder = target.index > _zone.index;
+    if (louder != _louder) {
+      _louder = louder;
       _held = Duration.zero;
     }
     _held += Duration(microseconds: samples * 1000000 ~/ sampleRate);
-    if (_held < (target.index > _zone.index ? rise : fall)) {
+    if (_held < (louder ? rise : fall)) {
       return false;
     }
     _zone = target;
-    _candidate = null;
+    _louder = null;
     _held = Duration.zero;
     return true;
   }

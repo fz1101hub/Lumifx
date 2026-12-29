@@ -1160,6 +1160,8 @@ void main() {
     await tester.pumpAndSettle();
     await answerGrownUpSum(tester, right: false);
     expect(find.text("That's not right."), findsOneWidget);
+    // Another sum, after a moment.
+    await tester.pump(const Duration(seconds: 3));
     await answerGrownUpSum(tester);
     expect(find.byType(KidsModeScreen), findsNothing);
     expect(
@@ -3414,11 +3416,11 @@ void main() {
     // Three colours to start with; add a fourth and change the first.
     await tester.tap(find.bySemanticsLabel('Add a colour'));
     await step();
-    await tester.tap(find.bySemanticsLabel('Swatch 9'));
+    await tester.tap(find.bySemanticsLabel('blue, Swatch 9'));
     await step();
     await tester.tap(find.bySemanticsLabel('Colour 1'));
     await step();
-    await tester.tap(find.bySemanticsLabel('Swatch 20'));
+    await tester.tap(find.bySemanticsLabel('white, Swatch 20'));
     await step();
     await tester.tap(find.text('Calm'));
     await tester.pump();
@@ -4696,6 +4698,11 @@ void streamingTests() {
     });
     expect(puts, contains('/clip/v2/resource/grouped_light/ga'));
 
+    // Not before the riddle has been heard.
+    await tester.tap(find.text('Found it!'), warnIfMissed: false);
+    await tester.pump();
+    expect(find.text('Clue 1 of 2'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
     await tester.tap(find.text('Found it!'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -4704,8 +4711,8 @@ void streamingTests() {
     expect(speaker.spoken.last.$1, contains('fridge hums'));
 
     // Walking into the kitchen past its sensor finds it.
+    await tester.pump(const Duration(milliseconds: 2100));
     await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 2100));
       motion.add(const HueMotionEvent(sensorId: '5', motion: true));
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -145,10 +146,18 @@ class _LightBoardScreenState extends State<LightBoardScreen> {
                           }
                         }
 
-                        return GestureDetector(
-                          onPanStart: (d) => touch(d.localPosition),
-                          onPanUpdate: (d) => touch(d.localPosition),
-                          onTapDown: (d) => touch(d.localPosition),
+                        // At once, before the page can take the finger to
+                        // scroll: strokes go down too.
+                        return RawGestureDetector(
+                          gestures: {
+                            _Brush:
+                                GestureRecognizerFactoryWithHandlers<_Brush>(
+                              _Brush.new,
+                              (brush) => brush
+                                ..onDown = ((d) => touch(d.localPosition))
+                                ..onUpdate = ((d) => touch(d.localPosition)),
+                            ),
+                          },
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               color: const Color(0xFF15151F),
@@ -163,6 +172,14 @@ class _LightBoardScreenState extends State<LightBoardScreen> {
                                       top: spot.y * size.height - 32,
                                       child: _Lamp(
                                         name: light.name,
+                                        paint: _painted[light.id] == null
+                                            ? null
+                                            : LearnColour.values
+                                                .firstWhere((c) =>
+                                                    c.hex == _painted[light.id])
+                                                .word(language),
+                                        onPaint: () =>
+                                            unawaited(_paintLamp(light)),
                                         color: _painted.containsKey(light.id)
                                             ? _painted[light.id]
                                             : null,
@@ -186,6 +203,15 @@ class _LightBoardScreenState extends State<LightBoardScreen> {
               ],
             ),
     );
+  }
+}
+
+/// A finger that paints: nothing else gets it.
+class _Brush extends PanGestureRecognizer {
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    resolve(GestureDisposition.accepted);
   }
 }
 
@@ -243,20 +269,33 @@ class _PaintPot extends StatelessWidget {
 }
 
 class _Lamp extends StatelessWidget {
-  const _Lamp({required this.name, required this.color, required this.painted});
+  const _Lamp({
+    required this.name,
+    required this.color,
+    required this.painted,
+    required this.paint,
+    required this.onPaint,
+  });
 
   final String name;
+
+  /// The word for its colour, for who listens to the screen.
+  final String? paint;
+  final VoidCallback onPaint;
   final String? color;
   final bool painted;
 
   @override
   Widget build(BuildContext context) {
-    final paint = color;
-    final shown = paint == null
+    final hex = color;
+    final shown = hex == null
         ? (painted ? Colors.black : Colors.white24)
-        : LightColor.fromHex(paint).toColor();
+        : LightColor.fromHex(hex).toColor();
     return Semantics(
+      button: true,
       label: name,
+      value: paint ?? (painted ? context.l10n.lightBoardOff : null),
+      onTap: onPaint,
       excludeSemantics: true,
       child: SizedBox(
         width: 64,
@@ -271,7 +310,7 @@ class _Lamp extends StatelessWidget {
                 color: shown,
                 border: Border.all(color: Colors.white54),
                 boxShadow: [
-                  if (paint != null)
+                  if (hex != null)
                     BoxShadow(color: shown, blurRadius: 18, spreadRadius: 2),
                 ],
               ),

@@ -108,4 +108,27 @@ void main() {
       expect(alert.every, greaterThanOrEqualTo(0.5));
     }
   });
+
+  test('short beeps that go on: CO alarms, and quicker smoke alarms', () {
+    List<double> beeps(int count, double on, double off,
+            {double pause = 0, double hz = 3150, double drift = 0}) =>
+        [
+          for (var group = 0; group < 3; group++) ...[
+            for (var i = 0; i < count; i++) ...[
+              ..._sound(on, [(hz + drift * i, 0.5)]),
+              ..._sound(off),
+            ],
+            ..._sound(pause),
+          ],
+        ];
+    List<SoundAlert> heard(List<double> samples) =>
+        _hear(SoundWatch(sampleRate: _rate), samples);
+
+    expect(heard(beeps(4, 0.1, 0.1, pause: 5)), [SoundAlert.smokeAlarm]);
+    expect(heard(beeps(10, 0.2, 0.2)), [SoundAlert.smokeAlarm]);
+    // A watch: four beeps, and that is all.
+    expect(heard([...beeps(4, 0.1, 0.1).take(_rate), ..._sound(10)]), isEmpty);
+    // A bird goes from note to note.
+    expect(heard(beeps(5, 0.1, 0.15, hz: 2800, drift: 180)), isEmpty);
+  });
 }

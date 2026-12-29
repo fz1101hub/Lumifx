@@ -9026,5 +9026,25 @@
   "hueBluetoothUnlocated": "LumiFX may not use Bluetooth: on this phone, Android wants the location permission for it. Allow it in the phone's settings, then try again. LumiFX does not read where you are.",
   "@hueBluetoothUnlocated": {
     "description": "The app may not use Bluetooth on a phone with Android 11 or older, where that takes the location permission"
+  },
+  "surpriseOpened": "Opened",
+  "@surpriseOpened": {
+    "description": "Read by a screen reader: this box or window of a calendar has been opened"
+  },
+  "surpriseReady": "Ready to open",
+  "@surpriseReady": {
+    "description": "Read by a screen reader: this box or window of a calendar can be opened now"
+  },
+  "surpriseShut": "Not yet",
+  "@surpriseShut": {
+    "description": "Read by a screen reader: this box or window of a calendar cannot be opened yet"
+  },
+  "soundAlertsTryYours": "Alarms and doorbells don't all sound alike: press the test button of yours, and ring the bell, to see that they are recognised from where the phone is.",
+  "@soundAlertsTryYours": {
+    "description": "Light alerts for sounds: an invitation to try the real alarm and doorbell"
+  },
+  "routineNeedsRoom": "Choose at least one room to save.",
+  "@routineNeedsRoom": {
+    "description": "Editing a wake-up or bedtime routine: why it cannot be saved yet"
   }
 }

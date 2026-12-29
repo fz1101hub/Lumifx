@@ -152,13 +152,12 @@ void main() {
     await tester.tap(find.text('Attic box').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start the hunt'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 3));
     await tester.tap(find.text('Found it!'));
     await tester.pumpAndSettle();
     expect(find.text('Clue 2 of 2'), findsOneWidget);
     // The box is in the attic, but finding the attic is not opening it.
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 2100)));
+    await tester.pump(const Duration(milliseconds: 2100));
     events.add(const HueMotionEvent(sensorId: 'c1', motion: true));
     await tester.pumpAndSettle();
     expect(find.text('Clue 2 of 2'), findsOneWidget);
@@ -167,8 +166,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('look for the treasure chest'), findsOneWidget);
     expect(preferences.stars, isEmpty);
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 2100)));
+    await tester.pump(const Duration(milliseconds: 2100));
     events.add(const HueMotionEvent(sensorId: 'c1', motion: true));
     // The treasure sparkles: the screen never settles.
     await tester.pump();

@@ -18,6 +18,7 @@ import '../common/layout.dart';
 import '../common/unsaved_guard.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/player_route.dart';
+import '../learn/colour_words.dart';
 import 'sentence_scene.dart';
 import 'user_scene.dart';
 
@@ -423,7 +424,9 @@ class ColorPickerDialog extends StatelessWidget {
           children: [
             for (final (i, hex) in SceneEditor.swatches.indexed)
               Semantics(
-                label: l10n.sceneSwatch(i + 1),
+                label:
+                    '${colourNameOf(hex, Localizations.localeOf(context).languageCode)}, '
+                    '${l10n.sceneSwatch(i + 1)}',
                 selected: hex == selected,
                 button: true,
                 child: InkResponse(

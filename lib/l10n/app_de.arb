@@ -2107,5 +2107,10 @@
   "noBridge": "Keine Bridge?",
   "hueBluetoothBlind": "Der Standort des Handys ist aus, und ohne ihn findet Android keine Lampen. Schalte ihn ein und suche noch einmal: LumiFX liest nicht, wo du bist.",
   "phoneSettings": "Handy-Einstellungen",
-  "hueBluetoothUnlocated": "LumiFX darf Bluetooth nicht verwenden: Auf diesem Handy verlangt Android dafür die Standortberechtigung. Erlaube sie in den Einstellungen des Handys und versuche es noch einmal. LumiFX liest nicht, wo du bist."
+  "hueBluetoothUnlocated": "LumiFX darf Bluetooth nicht verwenden: Auf diesem Handy verlangt Android dafür die Standortberechtigung. Erlaube sie in den Einstellungen des Handys und versuche es noch einmal. LumiFX liest nicht, wo du bist.",
+  "surpriseOpened": "Geöffnet",
+  "surpriseReady": "Zum Öffnen bereit",
+  "surpriseShut": "Noch nicht",
+  "soundAlertsTryYours": "Nicht alle Melder und Klingeln klingen gleich: Drücke die Testtaste deines Melders und klingle einmal, um zu sehen, ob sie dort erkannt werden, wo das Handy liegt.",
+  "routineNeedsRoom": "Wähle mindestens einen Raum, um zu speichern."
 }

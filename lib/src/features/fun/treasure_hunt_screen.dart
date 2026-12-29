@@ -15,6 +15,7 @@ import '../common/cover.dart';
 import '../common/layout.dart';
 import '../common/light_art.dart';
 import '../common/look.dart';
+import '../bridge/bridge_controller.dart';
 import '../effects/playback_controller.dart';
 import 'treasure_hunt.dart';
 
@@ -64,7 +65,6 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
   /// The clue being looked for; null before the start, the number of
   /// rooms once the treasure is found.
   int? _step;
-  DateTime? _stepStarted;
   StreamSubscription<HueMotionEvent>? _motion;
   StreamSubscription<void>? _stickers;
 
@@ -79,6 +79,10 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
   void dispose() {
     unawaited(_motion?.cancel());
     unawaited(_stickers?.cancel());
+    _retry?.cancel();
+    _pause?.cancel();
+    unawaited(_ended?.cancel());
+    unawaited(_putBack());
     super.dispose();
   }
 
@@ -108,6 +112,40 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
     }());
   }
 
+  /// How the rooms were before the hunt.
+  Map<String, HueLightCommand> _before = const {};
+  late PlaybackController _playback;
+  late BridgeController _bridge;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _playback = AppScope.of(context).playback;
+    _bridge = AppScope.of(context).bridge;
+  }
+
+  /// Who goes away leaves the house as it was: no green kitchen, and no
+  /// gold bedroom at night.
+  Future<void> _putBack() async {
+    final before = _before;
+    _before = const {};
+    if (before.isEmpty) {
+      return;
+    }
+    // Not while the page is being taken down: stopping redraws whatever
+    // listens to the player.
+    await Future<void>.value();
+    if (TreasureHunt.isTreasure(_playback.effect) &&
+        _playback.status != PlaybackStatus.idle) {
+      await _playback.stop();
+    }
+    await _playback.settled;
+    final client = _bridge.client;
+    if (client != null) {
+      await restoreLights(client, before, settle: Duration.zero);
+    }
+  }
+
   Future<void> _light(HueGroup room, String color) async {
     final client = AppScope.of(context).bridge.client;
     final grouped = room.groupedLightId;
@@ -126,28 +164,67 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
 
   void _ask(int step, {String before = ''}) {
     final l10n = context.l10n;
+    _breathe();
     setState(() {
       _step = step;
       _atChest = false;
-      _stepStarted = DateTime.now();
     });
     _say('$before${TreasureHuntScreen.riddle(l10n, _chosen[step])}'.trim());
     _listen();
   }
 
+  var _starting = false;
+
   Future<void> _start() async {
-    final playback = AppScope.of(context).playback;
-    if (playback.status != PlaybackStatus.idle) {
-      await playback.stop(restore: false);
+    if (_starting) {
+      return;
     }
-    if (mounted) {
-      _ask(0);
+    _starting = true;
+    try {
+      await _begin();
+    } finally {
+      _starting = false;
     }
   }
+
+  Future<void> _begin() async {
+    final playback = _playback;
+    if (playback.status != PlaybackStatus.idle) {
+      await playback.stop();
+    }
+    await playback.settled;
+    await _bridge.refresh();
+    if (!mounted) {
+      return;
+    }
+    final lights = _bridge.home?.lights ?? const <String, HueLight>{};
+    _before = {
+      for (final room in _chosen)
+        for (final id in room.lightIds)
+          if (lights[id] case final light?) id: light.restoreCommand,
+      // Another hunt after the first: what they were before both.
+      ..._before,
+    };
+    _ask(0);
+  }
+
+  /// Just asked: who opens the door, the sensor and the finger on "Found"
+  /// would each count for a room.
+  Timer? _pause;
+  static const _between = Duration(seconds: 2);
+
+  void _breathe() {
+    _pause?.cancel();
+    _pause = Timer(_between, () => setState(() => _pause = null));
+  }
+
+  Timer? _retry;
+  StreamSubscription<PlaybackNotice>? _ended;
 
   /// Watches the sensor named after the room being looked for, or the one
   /// on the box.
   void _listen() {
+    _retry?.cancel();
     unawaited(_motion?.cancel());
     _motion = null;
     final step = _step;
@@ -162,24 +239,25 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
     }
     final client = AppScope.of(context).bridge.client;
     final events = widget.motion?.call() ?? client?.passageEvents();
+    void again() {
+      _retry?.cancel();
+      _retry = Timer(const Duration(seconds: 5), _listen);
+    }
+
     _motion = events?.listen(
       (event) {
-        final started = _stepStarted;
-        // Someone still in the last room must not count at once.
-        if (event.motion &&
-            event.sensorId == sensor &&
-            started != null &&
-            DateTime.now().difference(started) > const Duration(seconds: 2)) {
+        if (event.motion && event.sensorId == sensor) {
           unawaited(_found());
         }
       },
-      onError: (Object _) {},
+      onError: (Object _) => again(),
+      onDone: again,
     );
   }
 
   Future<void> _found() async {
     final step = _step;
-    if (step == null || step >= _chosen.length || !mounted) {
+    if (step == null || step >= _chosen.length || !mounted || _pause != null) {
       return;
     }
     final l10n = context.l10n;
@@ -192,10 +270,8 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
         return;
       }
       if (_chest != null) {
-        setState(() {
-          _atChest = true;
-          _stepStarted = DateTime.now();
-        });
+        _breathe();
+        setState(() => _atChest = true);
         _say(l10n.treasureOpenChest);
         _listen();
         return;
@@ -203,6 +279,7 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
     }
     unawaited(_motion?.cancel());
     _motion = null;
+    _retry?.cancel();
     setState(() => _step = _chosen.length);
     _say(l10n.treasureTreasure);
     final today = scope.clock();
@@ -212,6 +289,14 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
     scope.preferences.earnSticker('treasureHunt');
     final playback = scope.playback;
     playback.setSleepTimer(null);
+    unawaited(_ended?.cancel());
+    _ended = playback.notices.listen((notice) {
+      // The gold is over: the rooms as they were, for who stays here too.
+      if (notice.kind == PlaybackNoticeKind.finished &&
+          TreasureHunt.isTreasure(playback.effect)) {
+        unawaited(_putBack());
+      }
+    });
     await playback.switchEffect(TreasureHunt.treasure(l10n.treasureHunt),
         crossfade: PlaybackController.answer);
     if (playback.status == PlaybackStatus.idle) {
@@ -354,7 +439,7 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
         const SizedBox(height: 24),
         FilledButton.icon(
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(64)),
-          onPressed: _found,
+          onPressed: _pause == null ? _found : null,
           icon: const Icon(Icons.check_circle_outline),
           label: Text(_atChest ? l10n.treasureOpened : l10n.treasureFound),
         ),

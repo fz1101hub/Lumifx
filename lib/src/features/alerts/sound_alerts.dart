@@ -7,7 +7,8 @@ import '../../core/effects/effect_event.dart';
 
 /// A sound the lights can tell about.
 enum SoundAlert {
-  /// A smoke or CO alarm: a loud tone near 3 kHz, beeping.
+  /// A smoke or CO alarm: a loud tone near 3 kHz, in long beeps by threes,
+  /// or short ones again and again.
   smokeAlarm('#FF2020', 1.0),
 
   /// A doorbell: two clear notes, "ding-dong".
@@ -245,6 +246,22 @@ class SoundWatch {
 
   Iterable<_Segment> get _recent => [..._segments, if (_run case final r?) r];
 
+  /// Eight short beeps on the same note in 12 seconds: CO alarms (four, a
+  /// pause, four more) and the quicker smoke alarms. A bird, or a watch
+  /// that beeps once an hour, does not go on like that.
+  bool _beepsShortly() {
+    final short = [
+      for (final s in _segments)
+        if (s.kind == _Kind.alarm && s.end > _now - 12 && s.length < 0.25) s,
+    ];
+    if (short.length < 8) {
+      return false;
+    }
+    final notes = [for (final s in short) s.frequency]..sort();
+    final note = notes[notes.length ~/ 2];
+    return notes.where((n) => (n - note).abs() < 0.03 * note).length >= 8;
+  }
+
   bool _heard(SoundAlert alert) {
     final now = _now;
     switch (alert) {
@@ -255,7 +272,7 @@ class SoundWatch {
             s.length >= 0.25 &&
             s.length <= 1.2);
         final long = _run?.kind == _Kind.alarm && (_run?.length ?? 0) >= 2.0;
-        return beeps.length >= 3 || long;
+        return beeps.length >= 3 || long || _beepsShortly();
       case SoundAlert.doorbell:
         // Two notes in a row, the second lower or higher by a third to a
         // fifth, just finished.

@@ -30,7 +30,8 @@ class BirthdayScreen extends StatefulWidget {
   State<BirthdayScreen> createState() => _BirthdayScreenState();
 }
 
-class _BirthdayScreenState extends State<BirthdayScreen> {
+class _BirthdayScreenState extends State<BirthdayScreen>
+    with WidgetsBindingObserver {
   final _name = TextEditingController();
   final _age = TextEditingController();
   late PlaybackController _playback;
@@ -43,6 +44,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final playing = widget.playing;
     final birthday = playing == null ? null : Birthday.of(playing);
     if (playing != null && birthday != null) {
@@ -66,12 +68,34 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final scope = AppScope.of(context);
+    if (_watched != scope.playback) {
+      _watched?.removeListener(_onPlayback);
+      _watched = scope.playback..addListener(_onPlayback);
+    }
     _playback = scope.playback;
     _microphone = scope.audioInput;
   }
 
+  PlaybackController? _watched;
+
+  /// The candles went out some other way: nobody is to be listened to.
+  void _onPlayback() {
+    if (_listening != null && !_isPlaying(_candles)) {
+      unawaited(_stopListening());
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      unawaited(_stopListening());
+    }
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _watched?.removeListener(_onPlayback);
     unawaited(_stopListening());
     // Unlit candles make no sense without this screen; the party may
     // finish on its own.
@@ -140,7 +164,21 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
     await _play(party);
   }
 
+  var _opening = false;
+
   Future<void> _listen() async {
+    if (_opening || _listening != null) {
+      return;
+    }
+    _opening = true;
+    try {
+      await _openMicrophone();
+    } finally {
+      _opening = false;
+    }
+  }
+
+  Future<void> _openMicrophone() async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     if (!await _microphone.requestPermission()) {
@@ -153,7 +191,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
     try {
       final detector = BlowDetector(sampleRate: _microphone.sampleRate);
       final audio = await _microphone.start();
-      if (!mounted || _stage != _Stage.candles) {
+      if (!mounted || _stage != _Stage.candles || !_isPlaying(_candles)) {
         await _microphone.stop();
         return;
       }

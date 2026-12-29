@@ -174,6 +174,8 @@ class _SoundAlertsScreenState extends State<SoundAlertsScreen>
         padding: context.pageInsets(),
         children: [
           Text(l10n.soundAlertsDescription, style: theme.textTheme.bodyMedium),
+          const SizedBox(height: 8),
+          Text(l10n.soundAlertsTryYours, style: theme.textTheme.bodyMedium),
           const SizedBox(height: 16),
           for (final alert in SoundAlert.values)
             CheckboxListTile(

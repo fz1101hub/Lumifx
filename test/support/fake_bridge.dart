@@ -37,7 +37,8 @@ Map<String, List<Object>> bridgeOfOneRoom() => {
 
 /// A controller connected to a bridge with [resources] (of the v2 API, by
 /// their type). What is written to it goes to [sent] as `PUT path body`;
-/// each connection to its event stream gets what [events] gives.
+/// each connection to its event stream gets what [events] gives; the
+/// schedules made and deleted (v1 API) are remembered.
 Future<BridgeController> connectedBridge(
   WidgetTester tester, {
   Map<String, List<Object>>? resources,
@@ -47,6 +48,7 @@ Future<BridgeController> connectedBridge(
   Duration Function()? takes,
 }) async {
   final data = resources ?? bridgeOfOneRoom();
+  final schedules = <String, Object?>{};
   final bridge = BridgeController(
     remote: remote,
     store: InMemoryCredentialStore(const HueCredentials(
@@ -68,8 +70,33 @@ Future<BridgeController> connectedBridge(
         if (takes?.call() case final time? when time > Duration.zero) {
           await Future<void>.delayed(time);
         }
+        final written =
+            request.method == 'GET' ? '' : await body.bytesToString();
         if (request.method != 'GET') {
-          sent?.add('${request.method} $path ${await body.bytesToString()}');
+          sent?.add('${request.method} $path $written');
+        }
+        if (path.startsWith('/api/key/schedules')) {
+          final id = path.split('/').last;
+          final Object answer;
+          switch (request.method) {
+            case 'POST':
+              final made = '${schedules.length + 1}';
+              schedules[made] = jsonDecode(written);
+              answer = [
+                {
+                  'success': {'id': made},
+                },
+              ];
+            case 'DELETE':
+              schedules.remove(id);
+              answer = [
+                {'success': '/schedules/$id deleted'},
+              ];
+            default:
+              answer = schedules;
+          }
+          return http.StreamedResponse(
+              Stream.value(utf8.encode(jsonEncode(answer))), 200);
         }
         final found = request.method == 'GET' && path.startsWith(v2)
             ? data[path.substring(v2.length)]

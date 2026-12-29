@@ -112,6 +112,9 @@ class CalendarLightsSync {
   DateTime? _last;
   var _running = false;
 
+  /// The settings changed while the lights were being set: once more.
+  var _once = false;
+
   void _changed() {
     final settings = preferences.calendarLights?.encode() ?? '';
     if (bridge.client == null) {
@@ -131,6 +134,9 @@ class CalendarLightsSync {
     final client = bridge.client;
     final now = _clock();
     final last = _last;
+    if (_running && force) {
+      _once = true;
+    }
     if (client == null ||
         _running ||
         (!force && last != null && now.difference(last) < _again)) {
@@ -166,6 +172,10 @@ class CalendarLightsSync {
       return null;
     } finally {
       _running = false;
+      if (_once) {
+        _once = false;
+        unawaited(sync(force: true));
+      }
     }
   }
 

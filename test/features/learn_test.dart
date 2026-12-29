@@ -144,4 +144,18 @@ void main() {
         quiz.answer(quiz.choices.firstWhere((c) => c != quiz.target)), isFalse);
     expect(quiz.score, 1);
   });
+
+  test('any colour has a name to be said', () {
+    for (final colour in LearnColour.values) {
+      expect(colourNameOf(colour.hex, 'en'), colour.word('en'));
+    }
+    expect(colourNameOf('#A0522D', 'en'), 'brown');
+    expect(colourNameOf('#B0B0B0', 'it'), 'grigio');
+    expect(colourNameOf('#000000', 'de'), 'Grau');
+    expect(colourNameOf('#FFFFFF', 'fr'), 'blanc');
+    expect(colourNameOf('#FFB7C5', 'en'), 'pink');
+    expect(colourNameOf('#5B2EFF', 'en'), 'purple');
+    expect(colourNameOf('#CFE8FF', 'en'), 'blue');
+    expect(colourNameOf('#00C2A8', 'en'), 'green');
+  });
 }

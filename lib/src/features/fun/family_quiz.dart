@@ -56,7 +56,8 @@ abstract final class FamilyQuiz {
   static const maxTeams = 4;
   static const questions = 10;
 
-  /// [count] questions for [pack], never the same twice in a row.
+  /// [count] questions for [pack], never one asked before while there are
+  /// others.
   static List<QuizQuestion> make(QuizPack pack, math.Random random,
       {int count = questions}) {
     QuizQuestion sound() => SoundQuestion(
@@ -87,6 +88,7 @@ abstract final class FamilyQuiz {
       QuizPack.family => [mix, times, () => minus(100), () => plus(100)],
     };
     final made = <QuizQuestion>[];
+    final asked = <Object>{};
     var last = -1;
     while (made.length < count) {
       var kind = random.nextInt(makers.length);
@@ -94,10 +96,22 @@ abstract final class FamilyQuiz {
         kind = (kind + 1) % makers.length;
       }
       last = kind;
-      made.add(makers[kind]());
+      var question = makers[kind]();
+      for (var i = 0; i < 30 && asked.contains(_about(question)); i++) {
+        question = makers[kind]();
+      }
+      asked.add(_about(question));
+      made.add(question);
     }
     return made;
   }
+
+  static Object _about(QuizQuestion question) => switch (question) {
+        SoundQuestion(:final animal) => animal,
+        ColourQuestion(:final colour) => colour,
+        SumQuestion(:final a, :final b, :final op) => (a, b, op),
+        MixQuestion(:final mix) => ('mix', mix),
+      };
 
   /// The team colours, in turn order.
   static const teams = [

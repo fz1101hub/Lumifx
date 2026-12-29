@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../app_scope.dart';
 import '../common/app_text.dart';
@@ -101,8 +102,10 @@ class _StarsCard extends StatelessWidget {
                   for (var day = 0; day < 7; day++)
                     Expanded(
                       child: Semantics(
-                        label: '${localizations.narrowWeekdays[(day + 1) % 7]}'
-                            ' ${report.starsPerDay[day]}',
+                        // 1 January 2024 was a Monday.
+                        label: '${DateFormat.EEEE(l10n.localeName).format(
+                          DateTime(2024, 1, 1 + day),
+                        )}: ${report.starsPerDay[day]}',
                         excludeSemantics: true,
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.end,

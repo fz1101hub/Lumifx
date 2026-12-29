@@ -2107,5 +2107,10 @@
   "noBridge": "Non hai un bridge?",
   "hueBluetoothBlind": "La posizione del telefono è spenta e, senza, Android non trova le lampade. Accendila e cerca di nuovo: LumiFX non legge dove ti trovi.",
   "phoneSettings": "Impostazioni del telefono",
-  "hueBluetoothUnlocated": "LumiFX non può usare il Bluetooth: su questo telefono Android chiede, per questo, il permesso della posizione. Concedilo nelle impostazioni del telefono e riprova. LumiFX non legge dove ti trovi."
+  "hueBluetoothUnlocated": "LumiFX non può usare il Bluetooth: su questo telefono Android chiede, per questo, il permesso della posizione. Concedilo nelle impostazioni del telefono e riprova. LumiFX non legge dove ti trovi.",
+  "surpriseOpened": "Aperta",
+  "surpriseReady": "Da aprire",
+  "surpriseShut": "Non ancora",
+  "soundAlertsTryYours": "Allarmi e campanelli non suonano tutti allo stesso modo: premi il tasto di prova del tuo, e suona il campanello, per vedere se vengono riconosciuti da dove si trova il telefono.",
+  "routineNeedsRoom": "Scegli almeno una stanza per salvare."
 }

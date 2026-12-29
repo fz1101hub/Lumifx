@@ -37,6 +37,10 @@ class _CalendarLightsScreenState extends State<CalendarLightsScreen> {
   Future<void> _loadEvents() async {
     final scope = AppScope.of(context);
     if (!await scope.calendar.hasAccess()) {
+      // Taken away in the phone's settings: nothing to wait for.
+      if (mounted) {
+        setState(() => _events = const []);
+      }
       return;
     }
     final now = scope.clock();

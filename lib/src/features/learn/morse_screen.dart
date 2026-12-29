@@ -202,7 +202,11 @@ class _MorseScreenState extends State<MorseScreen> {
               ),
               const SizedBox(height: 16),
               if (_guessing)
-                ..._guess(context, sending)
+                ..._guess(
+                    context,
+                    effect != null &&
+                        playback.effect.id == effect.id &&
+                        playback.status != PlaybackStatus.idle)
               else ...[
                 TextField(
                   controller: _text,

@@ -2107,5 +2107,10 @@
   "noBridge": "ブリッジがない場合",
   "hueBluetoothBlind": "スマホの位置情報がオフです。オンでないと、Androidはランプを見つけられません。オンにして、もう一度探してください。LumiFXが現在地を読み取ることはありません。",
   "phoneSettings": "スマホの設定",
-  "hueBluetoothUnlocated": "LumiFXにBluetoothの使用が許可されていません。このスマホのAndroidでは、位置情報の許可が必要です。スマホの設定で許可してから、もう一度お試しください。LumiFXが現在地を読み取ることはありません。"
+  "hueBluetoothUnlocated": "LumiFXにBluetoothの使用が許可されていません。このスマホのAndroidでは、位置情報の許可が必要です。スマホの設定で許可してから、もう一度お試しください。LumiFXが現在地を読み取ることはありません。",
+  "surpriseOpened": "開けました",
+  "surpriseReady": "開けられます",
+  "surpriseShut": "まだです",
+  "soundAlertsTryYours": "警報器や呼び鈴の音は機種によって違います。お使いの警報器のテストボタンを押し、呼び鈴も鳴らして、スマートフォンを置いた場所で認識されるか確かめてください。",
+  "routineNeedsRoom": "保存するには部屋を1つ以上選んでください。"
 }

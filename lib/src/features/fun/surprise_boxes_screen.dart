@@ -38,8 +38,10 @@ class SurpriseBoxesScreen extends StatelessWidget {
     final l10n = context.l10n;
     await scope.preferences.openSurprise(countdown.id, night);
     final playback = scope.playback;
+    // The nights really left: a box missed two days ago is opened today.
+    final sleeps = math.max(countdown.sleepsFrom(scope.clock()), 0);
     await playback.switchEffect(
-        countdown.effect(night, countdown.sleepsText(night, l10n)));
+        countdown.effect(sleeps, countdown.sleepsText(sleeps, l10n)));
     if (playback.status == PlaybackStatus.idle) {
       await playback.start();
     } else if (playback.status == PlaybackStatus.paused) {
@@ -212,6 +214,7 @@ class _Box extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         label: context.l10n.surpriseNights(night),
+        value: state.label(context.l10n),
         onTap: onTap,
         excludeSemantics: true,
         child: Material(

@@ -197,6 +197,12 @@ class _AutomationEditorState extends State<AutomationEditor> {
                 ),
             ],
           ),
+          if (groups.isNotEmpty && _groups.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child:
+                  Text(l10n.routineNeedsRoom, style: theme.textTheme.bodySmall),
+            ),
           const SizedBox(height: 20),
           Text(wake ? l10n.routineFadeIn : l10n.routineFadeOut,
               style: theme.textTheme.titleSmall),

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../common/app_text.dart';
 import '../common/look.dart';
 import 'advent.dart';
 
@@ -411,7 +412,14 @@ enum AdventWindow {
   ready,
 
   /// Open, with its surprise in sight.
-  open,
+  open;
+
+  /// Said to who cannot see it.
+  String label(AppLocalizations l10n) => switch (this) {
+        open => l10n.surpriseOpened,
+        ready => l10n.surpriseReady,
+        shut => l10n.surpriseShut,
+      };
 }
 
 /// One window of the calendar.

@@ -57,7 +57,21 @@ class _SimonScreenState extends State<SimonScreen> {
     super.dispose();
   }
 
+  var _starting = false;
+
   Future<void> _start() async {
+    if (_starting) {
+      return;
+    }
+    _starting = true;
+    try {
+      await _begin();
+    } finally {
+      _starting = false;
+    }
+  }
+
+  Future<void> _begin() async {
     final l10n = context.l10n;
     final seed = widget.seed;
     final game = SimonGame(seed == null ? null : math.Random(seed));
@@ -75,7 +89,7 @@ class _SimonScreenState extends State<SimonScreen> {
     } else if (_playback.status == PlaybackStatus.paused) {
       await _playback.resume();
     }
-    await _nextRound();
+    unawaited(_nextRound());
   }
 
   Future<void> _nextRound() async {

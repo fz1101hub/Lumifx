@@ -82,7 +82,12 @@ class _ColourMixingScreenState extends State<ColourMixingScreen> {
   }
 
   Future<void> _pick(LearnColour paint) async {
-    final picked = _picked.length == 1 ? [_picked.first, paint] : [paint];
+    final picked = switch (_picked) {
+      // The same paint again: never mind.
+      [final only] when only == paint => <LearnColour>[],
+      [final first] => [first, paint],
+      _ => [paint],
+    };
     unawaited(HapticFeedback.selectionClick());
     setState(() => _picked = picked);
     if (picked case [final a, final b]) {
@@ -191,9 +196,10 @@ class _ColourMixingScreenState extends State<ColourMixingScreen> {
               size: 72,
               selected: _picked.contains(paint),
               // Only paints that make a colour with the first one.
-              onTap: first == null || mixOf(first, paint) != null
-                  ? () => _pick(paint)
-                  : null,
+              onTap:
+                  first == null || paint == first || mixOf(first, paint) != null
+                      ? () => _pick(paint)
+                      : null,
               dimmed: first != null &&
                   paint != first &&
                   mixOf(first, paint) == null,

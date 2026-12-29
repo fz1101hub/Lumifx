@@ -8,6 +8,7 @@ import '../common/light_art.dart';
 import '../common/look.dart';
 import '../effects/playback_controller.dart';
 import '../home/feature_art.dart';
+import '../kids/kids_mode.dart';
 import 'countdown.dart';
 import 'countdown_art.dart';
 import 'surprise_boxes_screen.dart';
@@ -68,7 +69,14 @@ class CountdownsScreen extends StatelessWidget {
         ],
       ),
     );
-    if (sure == true) {
+    if (sure != true || !context.mounted) {
+      return;
+    }
+    final hidden =
+        preferences.surprisesOf(countdown.id)?.notes.isNotEmpty ?? false;
+    // What someone put in the boxes goes too: a grown-up says so.
+    if (!hidden ||
+        await GrownUpGate.ask(context, title: l10n.surprisesDelete)) {
       await preferences.deleteCountdown(countdown.id);
       await voices?.deleteStory(SurpriseCalendar.filesOf(countdown.id));
     }

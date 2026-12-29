@@ -305,6 +305,7 @@ class _Window extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         label: context.l10n.adventDay(day),
+        value: state.label(context.l10n),
         onTap: onTap,
         excludeSemantics: true,
         child: Material(

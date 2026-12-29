@@ -9,6 +9,7 @@ import '../automations/automations_screen.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
+import '../learn/colour_words.dart';
 
 /// A new light reminder: what for, which room, which colour, when, on
 /// which days, and whether the room switches off afterwards.
@@ -125,7 +126,9 @@ class _LightReminderEditorState extends State<LightReminderEditor> {
                 Semantics(
                   button: true,
                   selected: _color == color,
-                  label: l10n.sceneSwatch(i + 1),
+                  label:
+                      '${colourNameOf(color, Localizations.localeOf(context).languageCode)}, '
+                      '${l10n.sceneSwatch(i + 1)}',
                   child: InkWell(
                     customBorder: const CircleBorder(),
                     onTap: () => setState(() => _color = color),

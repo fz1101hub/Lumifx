@@ -117,14 +117,19 @@ class _FarmScreenState extends State<FarmScreen> {
     }
     _say(l10n.colourWordsRight);
     await _show(animal);
+    final round = _round;
     await Future<void>.delayed(const Duration(seconds: 3));
-    if (mounted && _mode == _Mode.guess) {
+    if (mounted && _mode == _Mode.guess && round == _round) {
       _ask();
     }
   }
 
+  /// Bumped at every question, so one asked late never follows another.
+  var _round = 0;
+
   void _ask() {
     final l10n = context.l10n;
+    _round++;
     setState(() {
       _quiz.next();
       _right = null;

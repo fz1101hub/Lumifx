@@ -11,6 +11,7 @@ import '../common/light_art.dart';
 import '../common/live_stage.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
+import '../learn/colour_words.dart';
 import 'game_art.dart';
 import 'goal.dart';
 
@@ -128,7 +129,9 @@ class _GoalScreenState extends State<GoalScreen> {
                   Semantics(
                     button: true,
                     selected: own.contains(color),
-                    label: l10n.sceneSwatch(i + 1),
+                    label:
+                        '${colourNameOf(color, Localizations.localeOf(context).languageCode)}, '
+                        '${l10n.sceneSwatch(i + 1)}',
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: () {

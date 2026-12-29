@@ -2107,5 +2107,10 @@
   "noBridge": "Geen bridge?",
   "hueBluetoothBlind": "De locatie van de telefoon staat uit, en zonder vindt Android geen lampen. Zet hem aan en zoek opnieuw: LumiFX leest niet waar je bent.",
   "phoneSettings": "Telefooninstellingen",
-  "hueBluetoothUnlocated": "LumiFX mag Bluetooth niet gebruiken: op deze telefoon wil Android daarvoor de locatietoestemming. Sta die toe in de instellingen van de telefoon en probeer het opnieuw. LumiFX leest niet waar je bent."
+  "hueBluetoothUnlocated": "LumiFX mag Bluetooth niet gebruiken: op deze telefoon wil Android daarvoor de locatietoestemming. Sta die toe in de instellingen van de telefoon en probeer het opnieuw. LumiFX leest niet waar je bent.",
+  "surpriseOpened": "Geopend",
+  "surpriseReady": "Klaar om te openen",
+  "surpriseShut": "Nog niet",
+  "soundAlertsTryYours": "Niet elke melder of deurbel klinkt hetzelfde: druk op de testknop van die van jou, en bel een keer aan, om te zien of ze herkend worden op de plek waar de telefoon ligt.",
+  "routineNeedsRoom": "Kies minstens één kamer om op te slaan."
 }

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../core/color/light_color.dart';
 import '../../core/effects/effect.dart';
 import '../../core/effects/effect_event.dart';
 
@@ -50,6 +51,50 @@ enum LearnColour {
       ? values.asNameMap()[effect.id.substring(_prefix.length)]
       : null;
 }
+
+/// The name of any colour, for who listens to the screen: one of the
+/// colours a child learns, or brown or grey.
+String colourNameOf(String hex, String languageCode) {
+  final color = LightColor.fromHex(hex);
+  final high = math.max(color.r, math.max(color.g, color.b));
+  final low = math.min(color.r, math.min(color.g, color.b));
+  final range = high - low;
+  final others = _otherWords[languageCode] ?? _otherWords['en']!;
+  if (range < 0.12 * high || high == 0) {
+    return high < 0.85 ? others.$2 : LearnColour.white.word(languageCode);
+  }
+  final sixth = high == color.r
+      ? (color.g - color.b) / range % 6
+      : high == color.g
+          ? (color.b - color.r) / range + 2
+          : (color.r - color.g) / range + 4;
+  final hue = sixth * 60;
+  final pale = range / high < 0.25;
+  final colour = switch (hue) {
+    < 45 when hue >= 15 && high < 0.7 => null,
+    < 70 when hue >= 15 && pale => LearnColour.white,
+    < 15 || >= 345 => range / high < 0.6 ? LearnColour.pink : LearnColour.red,
+    < 43 => LearnColour.orange,
+    < 70 => LearnColour.yellow,
+    < 180 => LearnColour.green,
+    < 245 => LearnColour.blue,
+    < 300 => LearnColour.purple,
+    _ => LearnColour.pink,
+  };
+  return colour?.word(languageCode) ?? others.$1;
+}
+
+/// Brown and grey, by language.
+const _otherWords = {
+  'en': ('brown', 'grey'),
+  'it': ('marrone', 'grigio'),
+  'de': ('Braun', 'Grau'),
+  'fr': ('marron', 'gris'),
+  'es': ('marrón', 'gris'),
+  'nl': ('bruin', 'grijs'),
+  'pt': ('marrom', 'cinza'),
+  'ja': ('ちゃいろ', 'はいいろ'),
+};
 
 /// The languages to learn the colours in, each by its own name.
 const learnLanguages = {

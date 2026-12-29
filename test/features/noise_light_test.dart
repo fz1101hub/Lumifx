@@ -73,4 +73,17 @@ void main() {
       expect(frame.color.toHex(), zone.color);
     }
   });
+
+  test('voices going up and down around the red limit still count', () {
+    final watch = NoiseWatch(sampleRate: _rate);
+    var highest = NoiseZone.calm;
+    for (var i = 0; i < 75; i++) {
+      // A syllable, then the breath after it.
+      for (final zone
+          in _feed(watch, [..._tone(0.11, 0.2), ..._tone(0.028, 0.2)])) {
+        highest = zone.index > highest.index ? zone : highest;
+      }
+    }
+    expect(highest, isNot(NoiseZone.calm));
+  });
 }

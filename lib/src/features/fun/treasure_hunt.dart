@@ -68,9 +68,13 @@ abstract final class TreasureHunt {
 
   static void stickerTapped() => _stickers.add(null);
 
+  static const _treasureId = '${LightingEffect.generatedPrefix}treasure';
+
+  static bool isTreasure(LightingEffect effect) => effect.id == _treasureId;
+
   /// The treasure: the room sparkles gold.
   static LightingEffect treasure(String name) => LightingEffect(
-        id: '${LightingEffect.generatedPrefix}treasure',
+        id: _treasureId,
         name: name,
         kind: EffectKind.interactive,
         isLooping: false,

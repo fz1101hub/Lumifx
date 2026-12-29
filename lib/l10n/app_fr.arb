@@ -2107,5 +2107,10 @@
   "noBridge": "Pas de pont ?",
   "hueBluetoothBlind": "La localisation du téléphone est désactivée et, sans elle, Android ne trouve pas les lampes. Activez-la et relancez la recherche : LumiFX ne lit pas où vous êtes.",
   "phoneSettings": "Réglages du téléphone",
-  "hueBluetoothUnlocated": "LumiFX n'a pas accès au Bluetooth : sur ce téléphone, Android demande pour cela l'autorisation de localisation. Accordez-la dans les réglages du téléphone, puis réessayez. LumiFX ne lit pas où vous êtes."
+  "hueBluetoothUnlocated": "LumiFX n'a pas accès au Bluetooth : sur ce téléphone, Android demande pour cela l'autorisation de localisation. Accordez-la dans les réglages du téléphone, puis réessayez. LumiFX ne lit pas où vous êtes.",
+  "surpriseOpened": "Ouverte",
+  "surpriseReady": "À ouvrir",
+  "surpriseShut": "Pas encore",
+  "soundAlertsTryYours": "Les alarmes et les sonnettes n'ont pas toutes le même son : appuyez sur le bouton de test de la vôtre, et sonnez à la porte, pour voir si elles sont reconnues là où se trouve le téléphone.",
+  "routineNeedsRoom": "Choisissez au moins une pièce pour enregistrer."
 }
