@@ -1213,14 +1213,16 @@ iOS lists the languages in `CFBundleLocalizations`.
   while the others play. At the end what is still on its way is dropped
   (`_ending`), and putting back is tried twice, for at most four seconds.
   The phone's own Bluetooth being off or not allowed is a `BluetoothClosed`,
-  never a silent lamp. Until Android 11 a search finds nothing
+  never a silent lamp; when other lights play all the same, it is said once. Until Android 11 a search finds nothing
   with the phone's location off (`BleState.blind`), and nothing at all goes
   without the location permission (`BleState.unlocated`): both told by
   `NearbyChannel.kt`. A lamp only lets
   itself be paired after "Make discoverable" in the Hue app or a reset:
   Android pairs when asked, an iPhone by itself at the first protected read.
-  The phone's pairing is undone only for a lamp that says no (`BleRefused`):
-  the Hue app uses the same one.
+  The phone's pairing is undone only for a lamp that says no (`BleRefused`),
+  and twice where it may be a hiccup (Android's error 137): the Hue app uses
+  the same one. A lamp the Hue app is connected with may not call out: an
+  iPhone tells of those by their service, Android by their name.
   The address is the phone's own name for the lamp, so a lamp is known by its
   Zigbee number (after a reset it has another address), and one restored
   from a backup on another phone is found by the search, as the phone is not

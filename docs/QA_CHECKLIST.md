@@ -810,7 +810,9 @@ build before every store release.
       told to take time do take it; after a reset of the lamp, or "forget" in
       the phone's Bluetooth settings, it can be added again (an iPhone may
       want it forgotten there first); the lamp's name in the list is the one
-      it has in the Hue app; it can be added while the Hue app is open.
+      it has in the Hue app; it is found and added while the Hue app is open
+      (Android: also when it has been renamed there), and the Hue app still
+      works with it afterwards.
 - [ ] The same with Bluetooth switched off, or not allowed: Play and the
       blink button say that, not that the lamp does not answer. Cancel while
       a lamp is being connected: it is not added.
