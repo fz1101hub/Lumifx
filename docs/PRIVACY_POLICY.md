@@ -481,6 +481,12 @@ telefono; la foto non viene conservata né inviata. Le copie temporanee che
 il selettore di sistema crea per l'app vengono eliminate appena letti i
 colori.
 
+**Sorprese in un calendario.** Dietro i giorni del calendario dell'Avvento
+o di un conto alla rovescia un adulto può mettere parole, una foto e una
+voce registrata. Restano salvate solo sul telefono, non vengono mai
+caricate né condivise (solo un backup che salvi tu può contenerle), e si
+eliminano una per una, tutte insieme o con il conto alla rovescia.
+
 **Lettura ad alta voce.** Se attivi "Leggi ad alta voce", le parole delle
 storie e i comandi dei giochi sono letti dalla voce di sintesi del telefono.
 LumiFX non le invia da nessuna parte. Sceglie una voce che funziona offline,
@@ -628,8 +634,8 @@ creato; LumiFX non lo invia da nessuna parte.
 
 **Backup.** Se salvi un backup, LumiFX scrive ciò che conserva (le
 preferenze qui sotto, i profili dei bambini, i sogni, le tue scene e storie
-e, se lasci acceso l'interruttore, le registrazioni vocali) in un unico
-file e lo affida al selettore di file del telefono, che lo mette dove
+e, se lasci acceso l'interruttore, le registrazioni vocali e le foto dei
+tuoi calendari) in un unico file e lo affida al selettore di file del telefono, che lo mette dove
 scegli tu: sul telefono o in un tuo spazio cloud, secondo le condizioni di
 quel servizio. Con una password il file è cifrato e lo legge solo chi la
 conosce; senza, lo legge chiunque abbia il file. La chiave del tuo Hue

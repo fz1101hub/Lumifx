@@ -313,6 +313,10 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       bridge: widget.bridge,
       clock: widget.clock,
     );
+    // One left on the lock screen by an app that iOS ended while playing.
+    if (widget.liveActivity.isSupported) {
+      unawaited(widget.liveActivity.end());
+    }
     // Opened from a link: the platform hands it over as the first route.
     final initial = AppLink.parse(
         WidgetsBinding.instance.platformDispatcher.defaultRouteName);

@@ -37,6 +37,11 @@ build before every store release.
       changes and never stops responding (no rejected commands).
 - [ ] A room containing a smart plug: the plug is ignored and the other
       lights play.
+- [ ] Android: with an effect playing, press Back on the home: the app goes
+      away as with the home gesture, the lights play on, and opening it
+      again shows the effect still playing.
+- [ ] iPhone: with an effect playing, close the app from the app switcher
+      and open it again: the effect is gone from the lock screen.
 - [ ] "Lights to play on": untick a lamp; it stays as it was while the
       others play, also after Stop and Play; the last lamp cannot be
       unticked; the choice survives a restart.

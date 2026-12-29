@@ -233,11 +233,13 @@ class _FakeLiveActivity implements LiveActivity {
   @override
   bool get isSupported => true;
 
+  int ended = 0;
+
   @override
   Future<bool> update(LiveActivityState state) async => true;
 
   @override
-  Future<void> end() async {}
+  Future<void> end() async => ended++;
 }
 
 class _FakeDiscovery implements BridgeDiscovery {
@@ -2550,6 +2552,13 @@ void main() {
         scrollable: find.byType(Scrollable).first);
     expect(find.textContaining('Effects with sounds go on when the iPhone'),
         findsOneWidget);
+  });
+
+  testWidgets('what an ended app left on the lock screen goes at the start',
+      (tester) async {
+    final live = _FakeLiveActivity();
+    await _pumpApp(tester, liveActivity: live);
+    expect(live.ended, 1);
   });
 
   testWidgets('a secret message is flashed in Morse, letter by letter',

@@ -36,7 +36,7 @@ def add_files(project, target, folder)
     file = group.new_file(name)
     case File.extname(name)
     when '.swift' then target.source_build_phase.add_file_reference(file)
-    when '.xcassets', '.xcstrings' then target.resources_build_phase.add_file_reference(file)
+    when '.xcassets', '.xcstrings', '.xcprivacy' then target.resources_build_phase.add_file_reference(file)
     end
   end
 end

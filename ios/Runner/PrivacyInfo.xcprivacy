@@ -43,7 +43,19 @@
 			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
+				<!-- The app's own settings. -->
 				<string>CA92.1</string>
+				<!-- What the widgets show, in the App Group they share. -->
+				<string>1C8F.1</string>
+			</array>
+		</dict>
+		<!-- Follow the Song: how long ago the recogniser heard the song. -->
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategorySystemBootTime</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>35F9.1</string>
 			</array>
 		</dict>
 	</array>

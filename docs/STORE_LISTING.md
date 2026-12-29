@@ -318,8 +318,10 @@ artifact, see RELEASE.md § 1b).
   **not** declare "Calendar events".
 - Photos: "From a photo" (scene editor) uses the system photo picker or
   camera; the picture is read once on the device to take its colours and
-  is never stored or sent (the picker's temporary copies are deleted).
-  Do **not** declare "Photos". Android needs no storage permission (the
+  is never stored or sent (the picker's temporary copies are deleted). A
+  photo put behind a day of a calendar is kept, on the phone only, until
+  the user deletes it. Nothing leaves the device: do **not** declare
+  "Photos". Android needs no storage permission (the
   photo picker is used).
 - Camera: the app uses CAMERA for TV Sync but does not collect images.
   Do **not** declare "Photos" or "Videos"; frames are averaged ephemerally
@@ -425,7 +427,9 @@ answer that it is designed for adults who play with their families.
 - Tracking: **No.**
 - Privacy manifest: `ios/Runner/PrivacyInfo.xcprivacy` (no tracking, no
   collected data except coarse location for Weather lights and other usage
-  data for Follow the Song, UserDefaults reason CA92.1).
+  data for Follow the Song; UserDefaults reasons CA92.1 and 1C8F.1, system
+  boot time reason 35F9.1). The widget has its own,
+  `ios/LumiFXWidget/PrivacyInfo.xcprivacy` (UserDefaults, 1C8F.1).
 - Nothing new to declare for the lock screen Live Activity, background
   audio, the story maker or the learning games: they run on the device
   and send nothing (the Live Activity uses no push token). Notification
@@ -478,13 +482,17 @@ in the review notes if a reviewer asks about flashing content.
 > for sounds (Home › More: smoke alarm, doorbell, baby crying); in Parties
 > and games, Birthday party (blowing out the candles), Noise light, Sing
 > and colour. Only the recordings the user makes on purpose (their voice
-> for a story, a dream in the Dream diary) are kept, on the device.
+> for a story, a dream in the Dream diary, a surprise behind a day of a
+> calendar) are kept, on the device.
 >
-> Camera: only in TV Sync (Interactive › TV Sync), to average the colours
-> of the TV on the device; nothing is recorded or sent.
+> Camera: in TV Sync (Interactive › TV Sync), to average the colours of
+> the TV on the device, where nothing is recorded; and to take a photo for
+> the two uses below. Nothing is sent.
 >
-> Photos: only after "From a photo" in the scene editor, to take the
-> colours of one photo on the device.
+> Photos: after "From a photo" in the scene editor, to take the colours of
+> one photo on the device, which is not kept; and in the surprises of the
+> Advent calendar or of a countdown, where the photo a grown-up chooses
+> stays on the device until they delete it.
 >
 > Calendar: only when "Lights before appointments" (Home › Your home) is
 > switched on: start times become schedules on the user's Hue Bridge;
