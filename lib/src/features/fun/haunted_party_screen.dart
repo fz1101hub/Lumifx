@@ -265,9 +265,9 @@ class _LurkingEyes extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final random = math.Random(open);
-    for (var i = 0; i < 3 + math.min(open, 6); i++) {
+    for (var i = 0; i < 3 + math.min(open, 3); i++) {
       // Among the trees on either side.
-      final x = 0.05 + 0.065 * (i ~/ 2) + 0.03 * random.nextDouble();
+      final x = 0.05 + 0.105 * (i ~/ 2) + 0.02 * random.nextDouble();
       final at = Offset(size.width * (i.isEven ? x : 1 - x),
           size.height * (0.74 + 0.10 * random.nextDouble()));
       final r = 3.2 + 2.6 * random.nextDouble();
