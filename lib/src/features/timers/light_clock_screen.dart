@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
 import '../../core/speech/speaker.dart';
+import '../common/announced.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -239,7 +240,9 @@ class _LightClockScreenState extends State<LightClockScreen> {
     final now = scope.clock();
     final phase = LightClock.phaseAt(now, clock.at, clock.warnMinutes);
     final minutes = (clock.at.difference(now).inSeconds / 60).ceil();
-    final frame = playback.player?.currentFrames.firstOrNull;
+    final light =
+        playback.player?.currentFrames.firstOrNull?.toDisplayColor() ??
+            Colors.black;
     return ListView(
       padding: context.pageInsets(),
       children: [
@@ -250,19 +253,19 @@ class _LightClockScreenState extends State<LightClockScreen> {
             height: 200,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: frame?.toDisplayColor() ?? Colors.black,
+              color: light,
             ),
             alignment: Alignment.center,
             child: Text(
               _occasionName(l10n, clock.occasion),
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge?.copyWith(color: Colors.white),
+              style: theme.textTheme.titleLarge?.copyWith(color: inkOn(light)),
             ),
           ),
         ),
         const SizedBox(height: 24),
-        Semantics(
-          liveRegion: true,
+        Announced(
+          spoken: scope.preferences.soundOn,
           child: Text(
             switch (phase) {
               ClockPhase.green => l10n.clockPhaseGreen,

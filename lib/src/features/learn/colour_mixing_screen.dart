@@ -8,6 +8,7 @@ import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/effects/effect.dart';
 import '../../core/speech/speaker.dart';
+import '../common/announced.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -289,14 +290,13 @@ class _Result extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = LightColor.fromHex(colour.hex).toColor();
-    final onColor =
-        color.computeLuminance() > 0.5 ? Colors.black87 : Colors.white;
+    final onColor = inkOn(color);
     return Card(
       color: color,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
-        child: Semantics(
-          liveRegion: true,
+        child: Announced(
+          spoken: AppScope.of(context).preferences.soundOn,
           child: Text(
             sum,
             textAlign: TextAlign.center,

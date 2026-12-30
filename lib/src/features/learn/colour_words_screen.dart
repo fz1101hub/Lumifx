@@ -8,6 +8,7 @@ import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/effects/effect.dart';
 import '../../core/speech/speaker.dart';
+import '../common/announced.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -218,8 +219,7 @@ class _ColourWordsScreenState extends State<ColourWordsScreen> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final color = LightColor.fromHex(_colour.hex).toColor();
-    final onColor =
-        color.computeLuminance() > 0.5 ? Colors.black87 : Colors.white;
+    final onColor = inkOn(color);
     return [
       Card(
         color: color,
@@ -227,8 +227,8 @@ class _ColourWordsScreenState extends State<ColourWordsScreen> {
           padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
           child: Column(
             children: [
-              Semantics(
-                liveRegion: true,
+              Announced(
+                spoken: AppScope.of(context).preferences.soundOn,
                 child: Text(
                   _colour.word(_language!),
                   textAlign: TextAlign.center,
@@ -290,8 +290,8 @@ class _ColourWordsScreenState extends State<ColourWordsScreen> {
       return const [];
     }
     return [
-      Semantics(
-        liveRegion: true,
+      Announced(
+        spoken: AppScope.of(context).preferences.soundOn && _right != true,
         child: Text(
           switch (_right) {
             true => l10n.colourWordsRight,

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/speech/speaker.dart';
+import '../common/announced.dart';
 import '../common/app_text.dart';
 import '../common/cover.dart';
 import '../common/layout.dart';
@@ -174,8 +175,8 @@ class _FarmScreenState extends State<FarmScreen> {
           ),
           const SizedBox(height: 16),
           if (_mode == _Mode.guess && _quiz.choices.isNotEmpty)
-            Semantics(
-              liveRegion: true,
+            Announced(
+              spoken: AppScope.of(context).preferences.soundOn,
               child: Text(
                 switch (_right) {
                   true => l10n.colourWordsRight,

@@ -297,6 +297,66 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('left alone, the player lets the screen go off where it can',
+      (tester) async {
+    for (final background in [
+      FakeBackgroundPlayback(),
+      const NoBackgroundPlayback(),
+    ]) {
+      final (playback, _, _) = await _pump(tester, background: background);
+      final effect = effectById('fireplace')!;
+      await playback.switchEffect(effect);
+      unawaited(playback.start());
+      unawaited(openPlayer(tester.element(find.byType(HomeScreen)), effect));
+      await _seconds(tester);
+      expect(playback.status, PlaybackStatus.playing);
+      expect(WakelockScreenWake.isHeld, isTrue);
+      await tester.pump(const Duration(minutes: 9));
+      expect(WakelockScreenWake.isHeld, isTrue);
+      await tester.pump(const Duration(minutes: 2));
+      expect(WakelockScreenWake.isHeld, !background.isSupported,
+          reason: 'on an iPhone the lights would stop with the screen');
+      expect(playback.status, PlaybackStatus.playing);
+      // A touch, and it is held again.
+      await tester.tapAt(const Offset(200, 5));
+      await tester.pump();
+      expect(WakelockScreenWake.isHeld, isTrue);
+      unawaited(playback.stop());
+      await _seconds(tester);
+      expect(WakelockScreenWake.isHeld, isFalse);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    }
+  });
+
+  testWidgets('a pause with nothing to end it does not keep the phone awake',
+      (tester) async {
+    final background = FakeBackgroundPlayback();
+    final (playback, _, _) = await _pump(tester, background: background);
+    await playback.switchEffect(effectById('fireplace')!);
+    unawaited(playback.start());
+    await _seconds(tester);
+    expect(background.shown, isTrue);
+    await playback.pause();
+    await tester.pump(const Duration(minutes: 29));
+    expect(background.shown, isTrue);
+    await tester.pump(const Duration(minutes: 2));
+    expect(background.shown, isFalse);
+    unawaited(playback.resume());
+    await _seconds(tester);
+    expect(background.shown, isTrue, reason: 'it plays again');
+
+    // With a sleep timer there is something to stay for.
+    playback.setSleepTimer(const Duration(hours: 1));
+    await playback.pause();
+    await tester.pump(const Duration(minutes: 40));
+    expect(background.shown, isTrue);
+    await tester.pump(const Duration(minutes: 21));
+    await _seconds(tester);
+    expect(playback.status, PlaybackStatus.idle);
+    expect(background.shown, isFalse);
+  });
+
   for (final id in ['meteor_shower', 'haunted_manor']) {
     testWidgets('the night light never flashes: $id', (tester) async {
       final (playback, _, _) = await _pump(tester);

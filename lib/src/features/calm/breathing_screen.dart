@@ -4,6 +4,7 @@ import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/effects/effect.dart';
 import '../../core/effects/engine/light_frame.dart';
+import '../common/announced.dart';
 import '../common/cover.dart';
 import '../common/light_art.dart';
 import '../common/app_text.dart';
@@ -203,8 +204,8 @@ class _BreathingScreenState extends State<BreathingScreen> {
             ),
           ),
         ),
-        Semantics(
-          liveRegion: true,
+        Announced(
+          spoken: AppScope.of(context).preferences.readAloud,
           child: Text(
             _pattern.callOf(phase, l10n),
             textAlign: TextAlign.center,

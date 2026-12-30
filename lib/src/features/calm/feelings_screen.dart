@@ -6,6 +6,7 @@ import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/speech/speaker.dart';
 import '../bedtime/nap_light_screen.dart';
+import '../common/announced.dart';
 import '../common/app_text.dart';
 import '../common/cover.dart';
 import '../common/layout.dart';
@@ -135,8 +136,8 @@ class _FeelingsScreenState extends State<FeelingsScreen> {
           ),
           if (chosen != null) ...[
             const SizedBox(height: 24),
-            Semantics(
-              liveRegion: true,
+            Announced(
+              spoken: AppScope.of(context).preferences.soundOn,
               child: Text(
                 sayingOf(l10n, chosen),
                 textAlign: TextAlign.center,

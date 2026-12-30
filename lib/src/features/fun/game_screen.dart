@@ -4,6 +4,7 @@ import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/effects/effect.dart';
 import '../../core/effects/engine/light_frame.dart';
+import '../common/announced.dart';
 import '../common/app_text.dart';
 import '../common/cover.dart';
 import '../common/layout.dart';
@@ -191,10 +192,7 @@ class _GameScreenState extends State<GameScreen> {
     final theme = Theme.of(context);
     final phase = plan.phaseAt(position) ?? plan.phases.last;
     final color = LightColor.fromHex(plan.colorOf(phase)).toColor();
-    final onColor =
-        ThemeData.estimateBrightnessForColor(color) == Brightness.dark
-            ? Colors.white
-            : Colors.black87;
+    final onColor = inkOn(color);
     final left = phase.end - position.inMilliseconds / 1000;
     final done =
         (position.inMilliseconds / plan.length.inMilliseconds).clamp(0.0, 1.0);
@@ -223,8 +221,8 @@ class _GameScreenState extends State<GameScreen> {
                     ),
                   ),
                 ),
-                Semantics(
-                  liveRegion: true,
+                Announced(
+                  spoken: AppScope.of(context).preferences.readAloud,
                   child: Text(
                     plan.callOf(phase, l10n),
                     textAlign: TextAlign.center,

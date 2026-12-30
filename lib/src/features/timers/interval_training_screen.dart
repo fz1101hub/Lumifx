@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../app_scope.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../../core/speech/speaker.dart';
+import '../common/announced.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -167,7 +168,8 @@ class _IntervalTrainingScreenState extends State<IntervalTrainingScreen> {
     final playback = AppScope.of(context).playback;
     final player = playback.player!;
     final part = workout.at(player.position);
-    final frame = player.currentFrames.firstOrNull;
+    final light =
+        player.currentFrames.firstOrNull?.toDisplayColor() ?? Colors.black;
     return ListView(
       padding: context.pageInsets(),
       children: [
@@ -178,7 +180,7 @@ class _IntervalTrainingScreenState extends State<IntervalTrainingScreen> {
             height: 220,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: frame?.toDisplayColor() ?? Colors.black,
+              color: light,
             ),
             alignment: Alignment.center,
             child: Text(
@@ -186,15 +188,16 @@ class _IntervalTrainingScreenState extends State<IntervalTrainingScreen> {
                   ? ''
                   : '${part.left.inMilliseconds ~/ 1000 + 1}',
               style: theme.textTheme.displayLarge?.copyWith(
-                color: Colors.white,
+                color: inkOn(light),
                 fontWeight: FontWeight.w700,
               ),
             ),
           ),
         ),
         const SizedBox(height: 24),
-        Semantics(
-          liveRegion: true,
+        Announced(
+          spoken: AppScope.of(context).preferences.soundOn &&
+              part.kind != IntervalKind.ready,
           child: Text(
             switch (part.kind) {
               IntervalKind.ready => l10n.intervalReady,

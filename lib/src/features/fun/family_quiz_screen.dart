@@ -11,6 +11,7 @@ import '../../core/color/light_color.dart';
 import '../../core/net/home_page_server.dart';
 import '../../core/problems.dart';
 import '../../core/speech/speaker.dart';
+import '../common/announced.dart';
 import '../common/app_text.dart';
 import '../common/cover.dart';
 import '../common/layout.dart';
@@ -593,8 +594,8 @@ class _FamilyQuizScreenState extends State<FamilyQuizScreen> {
         Text(l10n.quizQuestionNumber(_index + 1, _questions!.length),
             textAlign: TextAlign.center, style: theme.textTheme.titleSmall),
         const SizedBox(height: 12),
-        Semantics(
-          liveRegion: true,
+        Announced(
+          spoken: AppScope.of(context).preferences.soundOn,
           child: Text(FamilyQuizScreen.question(l10n, _language, question),
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineSmall),
@@ -673,8 +674,8 @@ class _FamilyQuizScreenState extends State<FamilyQuizScreen> {
       padding: context.pageInsets(),
       children: [
         const PageBanner(LightMotif.trophy, Look.party, tall: true),
-        Semantics(
-          liveRegion: true,
+        Announced(
+          spoken: AppScope.of(context).preferences.soundOn,
           child: Text(
             _result(),
             textAlign: TextAlign.center,
@@ -722,9 +723,7 @@ class _Buzzer extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = LightColor.fromHex(colour.hex).toColor();
     // On a faded button the page shows through, and it is dark.
-    final ink = (enabled || lit) && color.computeLuminance() > 0.35
-        ? Colors.black87
-        : Colors.white;
+    final ink = enabled || lit ? inkOn(color) : Colors.white;
     return Semantics(
       button: true,
       enabled: enabled,

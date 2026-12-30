@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/painting.dart';
+import 'package:flutter/material.dart';
 
 import '../../core/color/light_color.dart';
 import '../../core/effects/engine/light_frame.dart';
@@ -22,3 +22,8 @@ extension LightFrameUi on LightFrame {
     return Color.lerp(const Color(0xFF000000), color.toColor(), level)!;
   }
 }
+
+/// The ink for large words on [background], whatever colour the lights give
+/// it: white as long as it stands out three times over, else near black.
+Color inkOn(Color background) =>
+    background.computeLuminance() > 0.3 ? Colors.black87 : Colors.white;

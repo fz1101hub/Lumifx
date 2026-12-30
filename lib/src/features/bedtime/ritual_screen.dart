@@ -9,6 +9,7 @@ import '../../core/effects/engine/light_frame.dart';
 import '../../core/sound/melodies.dart';
 import '../calm/breathing.dart';
 import '../../core/speech/speaker.dart';
+import '../common/announced.dart';
 import '../common/cover.dart';
 import '../common/light_art.dart';
 import '../common/app_text.dart';
@@ -313,8 +314,10 @@ class _BedtimeRitualScreenState extends State<BedtimeRitualScreen> {
             ),
           const SizedBox(height: 16),
           if (step == null || step == RitualStep.guardian)
-            Semantics(
-              liveRegion: true,
+            Announced(
+              spoken: switch (AppScope.of(context).preferences) {
+                final p => p.readAloud && p.soundOn,
+              },
               child: Text(_goodnight(l10n),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.headlineMedium),

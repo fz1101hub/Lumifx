@@ -307,6 +307,22 @@ class PlaybackController extends ChangeNotifier {
   /// would never go out at the end.
   bool soundKeepsAlive = false;
 
+  /// The phone plays on with its screen off (Android, for as long as it
+  /// shows the notification).
+  bool goesOnWithScreenOff = false;
+
+  /// Nobody has touched the player for a while ([rest]), or someone has
+  /// again. The screen is held on while an effect plays, but where the
+  /// effect goes on without it a fireplace left alone for the night does
+  /// not need it. TV Sync does: its camera closes with the screen.
+  void letScreenRest(bool rest) {
+    if (_status == PlaybackStatus.playing) {
+      unawaited(_screenWake.keepOn(!rest ||
+          !goesOnWithScreenOff ||
+          playlistEffects.followedBy([_effect]).any((e) => e.usesCamera)));
+    }
+  }
+
   /// The app is not on the screen.
   bool _isAway = false;
 
@@ -1165,6 +1181,10 @@ class PlaybackController extends ChangeNotifier {
     return left.isNegative ? Duration.zero : left;
   }
 
+  /// The last effect ended with the sleep timer, and nothing played since.
+  bool get fellAsleep => _fellAsleep;
+  bool _fellAsleep = false;
+
   /// The timer ran out and the effect is fading to black.
   bool get isFadingOut => _fadingOut;
 
@@ -1347,6 +1367,7 @@ class PlaybackController extends ChangeNotifier {
       _bridge.home == null;
 
   Future<void> _start(Future<void>? before) async {
+    _fellAsleep = false;
     final generation = ++_generation;
     bool cancelled() => _disposed || generation != _generation;
     _setStatus(PlaybackStatus.starting);
@@ -1953,6 +1974,7 @@ class PlaybackController extends ChangeNotifier {
     const off = HueLightCommand(on: false, transition: Duration(seconds: 2));
     _restore = {for (final id in _activeLightIds) id: off};
     _othersAfter = _LampsAfter.off;
+    _fellAsleep = true;
     await stop();
     _notice(const PlaybackNotice(PlaybackNoticeKind.sleepTimerDone));
   }

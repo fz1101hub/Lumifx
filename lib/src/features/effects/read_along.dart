@@ -6,6 +6,7 @@ import '../../core/effects/engine/effect_player.dart';
 import '../../core/sound/soundscape.dart';
 import '../../core/speech/speaker.dart';
 import '../calm/breathing.dart';
+import '../common/announced.dart';
 import '../common/app_text.dart';
 import '../fun/advent.dart';
 import '../fun/birthday.dart';
@@ -724,9 +725,9 @@ class ReadAlongCaption extends StatelessWidget {
             ),
             const SizedBox(width: 16),
             Expanded(
-              // Screen readers read each new line as it appears.
-              child: Semantics(
-                liveRegion: true,
+              child: Announced(
+                spoken: scope.preferences.readAloud ||
+                    scope.voices?.pathOf(effect.id, lines[index].$1) != null,
                 child: AnimatedSwitcher(
                   duration: MediaQuery.disableAnimationsOf(context)
                       ? Duration.zero

@@ -10,6 +10,7 @@ import '../../core/hue/hue_house.dart';
 import '../../core/hue/hue_models.dart';
 import '../../core/problems.dart';
 import '../../core/speech/speaker.dart';
+import '../common/announced.dart';
 import '../common/app_text.dart';
 import '../common/cover.dart';
 import '../common/layout.dart';
@@ -410,8 +411,8 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
         Card(
           child: Padding(
             padding: const EdgeInsets.all(20),
-            child: Semantics(
-              liveRegion: true,
+            child: Announced(
+              spoken: AppScope.of(context).preferences.soundOn,
               child: Text(riddle,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.headlineSmall),
@@ -454,8 +455,8 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
       padding: context.pageInsets(),
       children: [
         const PageBanner(LightMotif.treasure, Look.party, tall: true),
-        Semantics(
-          liveRegion: true,
+        Announced(
+          spoken: AppScope.of(context).preferences.soundOn,
           child: Text(l10n.treasureTreasure,
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineMedium),

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/speech/speaker.dart';
+import '../common/announced.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -176,8 +177,9 @@ class _CountingScreenState extends State<CountingScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  Semantics(
-                    liveRegion: true,
+                  Announced(
+                    spoken: AppScope.of(context).preferences.soundOn &&
+                        _stage == _Stage.right,
                     child: Text(
                       switch (_stage) {
                         _Stage.watch => l10n.countWatch,

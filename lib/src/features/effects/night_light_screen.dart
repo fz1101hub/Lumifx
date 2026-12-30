@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../../app_scope.dart';
@@ -32,14 +31,13 @@ class NightLightScreen extends StatefulWidget {
   State<NightLightScreen> createState() => _NightLightScreenState();
 }
 
-class _NightLightScreenState extends State<NightLightScreen>
-    with SingleTickerProviderStateMixin {
+class _NightLightScreenState extends State<NightLightScreen> {
   static const _lamps = 3;
 
   /// Slower than the effect itself: a night light should barely move.
   static const _pace = 0.5;
 
-  late final Ticker _ticker = createTicker(_tick);
+  Timer? _ticker;
   late final EffectRenderer _renderer = EffectRenderer(
     widget.effect,
     slotCount: _lamps,
@@ -50,6 +48,13 @@ class _NightLightScreenState extends State<NightLightScreen>
   bool _controls = true;
   Timer? _hideControls;
 
+  /// The sleep timer has put the lights out: the page goes dark with them,
+  /// and lets the phone switch its screen off.
+  bool _dark = false;
+  bool _slept = false;
+
+  late final _life = AppLifecycleListener(onHide: _still, onShow: _move);
+
   @override
   void initState() {
     super.initState();
@@ -58,16 +63,45 @@ class _NightLightScreenState extends State<NightLightScreen>
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
     unawaited(widget.screenWake.keepOn(true));
     _showControls();
-    if (!WidgetsBinding
-        .instance.platformDispatcher.accessibilityFeatures.disableAnimations) {
-      unawaited(_ticker.start());
-    }
+    _life;
+    _move();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _playback = AppScope.of(context).playback;
+    final playback = AppScope.of(context).playback;
+    if (playback != _playback) {
+      _playback?.removeListener(_follow);
+      _playback = playback..addListener(_follow);
+      // An earlier evening's timer is not this one's.
+      _slept = playback.fellAsleep;
+    }
+  }
+
+  void _follow() {
+    final slept = _playback!.fellAsleep;
+    if (slept == _slept) {
+      return;
+    }
+    _slept = slept;
+    setState(() => _dark = slept);
+    unawaited(widget.screenWake.keepOn(!slept));
+    slept ? _still() : _move();
+  }
+
+  void _move() {
+    if (_dark ||
+        WidgetsBinding.instance.platformDispatcher.accessibilityFeatures
+            .disableAnimations) {
+      return;
+    }
+    _ticker ??= Timer.periodic(_step, (_) => _tick());
+  }
+
+  void _still() {
+    _ticker?.cancel();
+    _ticker = null;
   }
 
   /// About as often as the lights themselves move: at the pace of the
@@ -77,26 +111,22 @@ class _NightLightScreenState extends State<NightLightScreen>
   /// Never more than three flashes a second, and no sudden ones: it is a
   /// whole screen, in the dark, next to a pillow.
   final _guard = FlashGuard();
-  Duration _shownAt = Duration.zero;
+  Duration _elapsed = Duration.zero;
 
-  void _tick(Duration elapsed) {
-    final passed = elapsed - _shownAt;
-    if (passed < _step) {
-      return;
-    }
-    _shownAt = elapsed;
+  void _tick() {
+    _elapsed += _step;
     final playback = _playback;
     final live = playback != null && playback.effect.id == widget.effect.id
         ? playback.player?.currentFrames
         : null;
     final wanted = live != null && live.isNotEmpty
         ? live
-        : _renderer.render(elapsed * _pace);
+        : _renderer.render(_elapsed * _pace);
     setState(() {
       _frames = _guard.apply(
         softenFrames(_frames.length == wanted.length ? _frames : null, wanted,
-            passed.inMicroseconds / 1e6),
-        passed,
+            _step.inMicroseconds / 1e6),
+        _step,
       );
     });
   }
@@ -114,7 +144,9 @@ class _NightLightScreenState extends State<NightLightScreen>
   @override
   void dispose() {
     _hideControls?.cancel();
-    _ticker.dispose();
+    _playback?.removeListener(_follow);
+    _life.dispose();
+    _still();
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     // Lets go of its own hold only: playback keeps its own.
     unawaited(widget.screenWake.keepOn(false));
@@ -124,6 +156,8 @@ class _NightLightScreenState extends State<NightLightScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // A screen reader cannot find what is hidden: the way out stays.
+    final controls = _controls || MediaQuery.accessibleNavigationOf(context);
     return Scaffold(
       backgroundColor: Colors.black,
       body: GestureDetector(
@@ -135,29 +169,34 @@ class _NightLightScreenState extends State<NightLightScreen>
             Semantics(
               label: l10n.nightLight,
               excludeSemantics: true,
-              child: CustomPaint(painter: _GlowPainter(_frames)),
+              child: CustomPaint(
+                  painter: _GlowPainter(_dark ? const [] : _frames)),
             ),
-            AnimatedOpacity(
-              opacity: _controls ? 1 : 0,
-              duration: const Duration(milliseconds: 300),
-              child: SafeArea(
-                child: Align(
-                  alignment: Alignment.topLeft,
-                  child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: l10n.close,
-                        color: Colors.white70,
-                        icon: const Icon(Icons.close),
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                      Expanded(
-                        child: Text(
-                          l10n.nightLightHint,
-                          style: const TextStyle(color: Colors.white60),
+            // Hidden, it is not there to be pressed by a hand in the dark.
+            IgnorePointer(
+              ignoring: !controls,
+              child: AnimatedOpacity(
+                opacity: controls ? 1 : 0,
+                duration: const Duration(milliseconds: 300),
+                child: SafeArea(
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: Row(
+                      children: [
+                        IconButton(
+                          tooltip: l10n.close,
+                          color: Colors.white70,
+                          icon: const Icon(Icons.close),
+                          onPressed: () => Navigator.of(context).pop(),
                         ),
-                      ),
-                    ],
+                        Expanded(
+                          child: Text(
+                            l10n.nightLightHint,
+                            style: const TextStyle(color: Colors.white60),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

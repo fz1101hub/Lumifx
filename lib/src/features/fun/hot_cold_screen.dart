@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
 import '../../core/speech/speaker.dart';
+import '../common/announced.dart';
 import '../common/app_text.dart';
 import '../common/cover.dart';
 import '../common/layout.dart';
@@ -106,8 +107,8 @@ class _HotColdScreenState extends State<HotColdScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  Semantics(
-                    liveRegion: true,
+                  Announced(
+                    spoken: AppScope.of(context).preferences.soundOn,
                     child: Text(
                       _found ? l10n.hotColdFound : HotCold.wordOf(l10n, level),
                       textAlign: TextAlign.center,

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../app_scope.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../../core/speech/speaker.dart';
+import '../common/announced.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../common/live_stage.dart';
@@ -182,8 +183,8 @@ class _HideAndSeekScreenState extends State<HideAndSeekScreen> {
           LiveStage(
               featureArt['hideSeek']!.motif, featureArt['hideSeek']!.lights),
         const SizedBox(height: 24),
-        Semantics(
-          liveRegion: true,
+        Announced(
+          spoken: AppScope.of(context).preferences.soundOn,
           child: Text(
             counting ? l10n.hideSeekCounting : l10n.hideSeekReady,
             textAlign: TextAlign.center,

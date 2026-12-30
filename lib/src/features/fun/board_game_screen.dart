@@ -8,6 +8,7 @@ import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../../core/speech/speaker.dart';
+import '../common/announced.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
 import '../effects/light_color_ui.dart';
@@ -194,7 +195,8 @@ class _BoardGameScreenState extends State<BoardGameScreen> {
     final theme = Theme.of(context);
     final playback = AppScope.of(context).playback;
     final player = playback.player!;
-    final colour = LightColor.fromHex(BoardGame.players[game.player].hex);
+    final colour = player.currentFrames.firstOrNull?.toDisplayColor() ??
+        LightColor.fromHex(BoardGame.players[game.player].hex).toColor();
     final left = game.seconds == 0
         ? null
         : Duration(seconds: game.seconds) - player.position;
@@ -208,8 +210,8 @@ class _BoardGameScreenState extends State<BoardGameScreen> {
       padding: context.pageInsets(),
       children: [
         const SizedBox(height: 16),
-        Semantics(
-          liveRegion: true,
+        Announced(
+          spoken: AppScope.of(context).preferences.soundOn,
           child: Text(
             _capitalised(l10n.boardTurn(_playerName(game.player))),
             textAlign: TextAlign.center,
@@ -222,8 +224,7 @@ class _BoardGameScreenState extends State<BoardGameScreen> {
             label: _rolled == null ? null : '$_rolled',
             child: CustomPaint(
               painter: TurnPainter(
-                color: player.currentFrames.firstOrNull?.toDisplayColor() ??
-                    colour.toColor(),
+                color: colour,
                 left: left == null
                     ? null
                     : left.inMilliseconds / 1000 / game.seconds,
@@ -246,7 +247,11 @@ class _BoardGameScreenState extends State<BoardGameScreen> {
                                 : '',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.displayLarge?.copyWith(
-                            color: Colors.white, fontWeight: FontWeight.w700),
+                            // On the halo, the colour thinned by the page.
+                            color: inkOn(Color.alphaBlend(
+                                colour.withValues(alpha: 0.65),
+                                theme.colorScheme.surface)),
+                            fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),

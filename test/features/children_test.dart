@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lumifx/src/features/bedtime/dream_diary.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
 
 void main() {
@@ -44,6 +45,32 @@ void main() {
     expect(again.starsOf(leo), isEmpty);
     expect(again.starsOf(anna), {'2026-10-18:evening'});
     expect(again.starsSpent(leo), 0);
+  });
+
+  test('with a child go their bedtimes and their dreams', () async {
+    final store = InMemoryKeyValueStore();
+    final preferences = PreferencesController(store: store);
+    final anna = await preferences.addChild('Anna');
+    final leo = await preferences.addChild('Leo');
+    for (final child in [anna, leo]) {
+      preferences.recordBedtime(DateTime(2026, 10, 18, 20, 30), child: child);
+      await preferences.saveDream(Dream.told(
+          id: 'd-$child',
+          child: child,
+          date: DateTime(2026, 10, 19),
+          words: 'a red dragon'));
+    }
+    expect(preferences.bedtimesOf(leo), hasLength(1));
+    expect(preferences.dreamsOf(leo), hasLength(1));
+    await preferences.removeChild(leo);
+    final again = PreferencesController(store: store);
+    await again.load();
+    for (final p in [preferences, again]) {
+      expect(p.bedtimesOf(leo), isEmpty);
+      expect(p.dreamsOf(leo), isEmpty);
+      expect(p.bedtimesOf(anna), [DateTime(2026, 10, 18, 20, 30)]);
+      expect(p.dreamsOf(anna), hasLength(1));
+    }
   });
 
   test('names are trimmed, and the family has room for six', () async {

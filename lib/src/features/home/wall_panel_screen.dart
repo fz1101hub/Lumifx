@@ -267,12 +267,16 @@ class _DoorChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final label = Text('${door.name} · ${DoorsScreen.stateOf(context, door)}');
+    if (!leftOpen) {
+      return Chip(
+          avatar: const Icon(Icons.meeting_room_outlined), label: label);
+    }
     return ActionChip(
-      avatar: Icon(Icons.meeting_room_outlined,
-          color: leftOpen ? colors.onErrorContainer : null),
-      backgroundColor: leftOpen ? colors.errorContainer : null,
-      label: Text('${door.name} · ${DoorsScreen.stateOf(context, door)}'),
-      onPressed: leftOpen ? onKnown : () {},
+      avatar: Icon(Icons.meeting_room_outlined, color: colors.onErrorContainer),
+      backgroundColor: colors.errorContainer,
+      label: label,
+      onPressed: onKnown,
     );
   }
 }

@@ -330,6 +330,11 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
 
   String? _backgroundShown;
 
+  /// How long a pause keeps the phone awake when nothing is to end it.
+  static const _longPause = Duration(minutes: 30);
+  Timer? _pauseEnds;
+  bool _pausedLong = false;
+
   /// The phone did not let the effect playing go on in the background
   /// (started from there, on Android 12 and later).
   bool _backgroundRefused = false;
@@ -353,9 +358,23 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     final soundscape = playback.soundscape;
     final iosAudio = soundKeepsAlive &&
         (soundscape.ambiences.isNotEmpty || soundscape.melody != null);
-    // Paused too: the timer that switches the lights off goes on.
+    // Paused too: the timer that switches the lights off goes on. With no
+    // timer, only for a while: it keeps the phone awake.
+    final waiting = playback.status == PlaybackStatus.paused &&
+        playback.sleepRemaining == null;
+    if (!waiting) {
+      _pauseEnds?.cancel();
+      _pauseEnds = null;
+      _pausedLong = false;
+    } else if (!_pausedLong) {
+      _pauseEnds ??= Timer(_longPause, () {
+        _pauseEnds = null;
+        _pausedLong = true;
+        _syncBackground();
+      });
+    }
     final active = playback.status == PlaybackStatus.playing ||
-        playback.status == PlaybackStatus.paused;
+        playback.status == PlaybackStatus.paused && !_pausedLong;
     if (!active) {
       _backgroundRefused = false;
     }
@@ -380,6 +399,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
         active &&
         playback.selectedTarget != null &&
         context != null;
+    playback.goesOnWithScreenOff = wanted;
     if (!wanted) {
       if (_backgroundShown != null) {
         _backgroundShown = null;
@@ -718,6 +738,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     widget.preferences.removeListener(_maybeKidsMode);
     widget.preferences.removeListener(_syncBackground);
     _playback.removeListener(_syncBackground);
+    _pauseEnds?.cancel();
     widget.background.onStop = null;
     widget.background.onAction = null;
     if (_backgroundShown != null) {

@@ -56,6 +56,29 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
   /// bar says it.
   final _pictureGone = ValueNotifier(false);
 
+  /// How long the page is left alone before the screen may go off, where
+  /// the effect goes on without it.
+  static const _untouched = Duration(minutes: 10);
+  Timer? _rest;
+
+  /// Somebody is here.
+  void _touched() {
+    final c = _restingPlayback;
+    if (c == null) {
+      return;
+    }
+    c.letScreenRest(false);
+    _rest?.cancel();
+    _rest = Timer.periodic(_untouched, (_) {
+      // Not while another page is open over this one: it may need it.
+      if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+        c.letScreenRest(true);
+      }
+    });
+  }
+
+  PlaybackController? _restingPlayback;
+
   @override
   void initState() {
     super.initState();
@@ -64,6 +87,8 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
 
   @override
   void dispose() {
+    _rest?.cancel();
+    _restingPlayback?.letScreenRest(false);
     _scroll.dispose();
     _pictureGone.dispose();
     super.dispose();
@@ -86,6 +111,10 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final c = controller;
+    if (_restingPlayback == null) {
+      _restingPlayback = c;
+      _touched();
+    }
     if (c.status == PlaybackStatus.idle && !_isCurrent(c)) {
       // Nothing plays: this effect becomes the one Play starts. After the
       // frame, since listeners of the playback cannot rebuild mid-build.
@@ -296,7 +325,10 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: controller,
-      builder: (context, _) => _buildFor(context, _shown(controller)),
+      builder: (context, _) => Listener(
+        onPointerDown: (_) => _touched(),
+        child: _buildFor(context, _shown(controller)),
+      ),
     );
   }
 

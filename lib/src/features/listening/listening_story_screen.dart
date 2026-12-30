@@ -12,6 +12,7 @@ import '../../core/effects/engine/effect_player.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../../core/problems.dart';
 import '../../core/sound/melody.dart';
+import '../common/announced.dart';
 import '../common/app_text.dart';
 import '../common/cover.dart';
 import '../common/layout.dart';
@@ -563,8 +564,8 @@ class _ListeningStoryScreenState extends State<ListeningStoryScreen>
                   : narrationIndexAt(effect, lines, player.position);
               final other =
                   index == null ? null : others.elementAtOrNull(index);
-              return Semantics(
-                liveRegion: true,
+              return Announced(
+                spoken: AppScope.of(context).preferences.readAloud,
                 child: Column(
                   children: [
                     Text(

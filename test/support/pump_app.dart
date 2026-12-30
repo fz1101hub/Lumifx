@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/app.dart';
 import 'package:lumifx/src/core/audio/audio_input.dart';
+import 'package:lumifx/src/core/background_playback.dart';
 import 'package:lumifx/src/core/cast/cast.dart';
 import 'package:lumifx/src/core/hue/hue_discovery.dart';
 import 'package:lumifx/src/core/hue/hue_models.dart';
@@ -44,6 +45,7 @@ Future<PreferencesController> pumpLumiFx(
   InternetAddress? tvAddress,
   LampFinder lampFinder = const NoLampFinder(),
   BleRadio bluetooth = const NoBleRadio(),
+  BackgroundPlayback background = const NoBackgroundPlayback(),
   DateTime? now,
 }) async {
   final controller =
@@ -76,6 +78,7 @@ Future<PreferencesController> pumpLumiFx(
     tvAddress: tvAddress,
     lampFinder: lampFinder,
     bluetooth: bluetooth,
+    background: background,
     clock: () => now ?? DateTime(2026, 6, 15, 12),
   ));
   await tester.pumpAndSettle();
