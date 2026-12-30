@@ -15,7 +15,6 @@ import '../bedtime/ritual.dart';
 import '../fun/countdown.dart';
 import '../fun/surprises.dart';
 import '../home/what_now.dart';
-import '../house/calendar_lights.dart';
 import '../house/home_away.dart';
 import '../music_box/my_tune.dart';
 import '../playlists/playlist.dart';
@@ -874,17 +873,6 @@ class PreferencesController extends ChangeNotifier {
       List.generate(length, (_) => _random.nextInt(36).toRadixString(36))
           .join();
 
-  String? _calendarLights;
-
-  /// The lights before appointments, or null when off.
-  CalendarLightsSettings? get calendarLights =>
-      CalendarLightsSettings.decode(_calendarLights);
-
-  Future<void> setCalendarLights(CalendarLightsSettings? settings) {
-    _calendarLights = settings?.encode();
-    return _changed();
-  }
-
   var _dreams = <Dream>[];
 
   /// The dreams [child] told, newest first.
@@ -1384,9 +1372,6 @@ class PreferencesController extends ChangeNotifier {
     _phoneId = phone is String && RegExp(r'^[0-9a-z]{6}$').hasMatch(phone)
         ? phone
         : '';
-    final calendar = json['calendarLights'];
-    _calendarLights =
-        calendar is String && calendar.length <= 80 ? calendar : null;
     final dreams = json['dreams'];
     _dreams = [
       if (dreams is List)
@@ -1490,13 +1475,12 @@ class PreferencesController extends ChangeNotifier {
   }
 
   /// What belongs to this phone and not to the family: a backup leaves it
-  /// out, and restoring one does not touch it. (The circle around home, the
-  /// calendar and their marks on the bridge are this phone's own.)
+  /// out, and restoring one does not touch it. (The circle around home and
+  /// its mark on the bridge are this phone's own.)
   static const _ofThisPhone = [
     'phoneId',
     'homeAway',
     'homeAwayLeftover',
-    'calendarLights',
     'kidsLocked',
   ];
 
@@ -1893,7 +1877,6 @@ class PreferencesController extends ChangeNotifier {
         'toothFairy': _toothFairy,
         'bedtimes': _bedtimes,
         'dreams': [for (final d in _dreams) d.toJson()],
-        'calendarLights': _calendarLights,
         'homeAway': _homeAway,
         'homeAwayLeftover': _homeAwayLeftover,
         'phoneId': _phoneId,

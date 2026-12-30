@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import 'core/calendar/calendar_source.dart';
 import 'core/home_away_platform.dart';
 import 'core/audio/audio_input.dart';
 import 'core/background_playback.dart';
@@ -13,7 +12,6 @@ import 'core/photos/photo_picker.dart';
 import 'core/speech/speaker.dart';
 import 'core/speech/voice_recordings.dart';
 import 'core/weather/weather.dart';
-import 'features/house/calendar_lights.dart';
 import 'features/bridge/bridge_controller.dart';
 import 'features/effects/playback_controller.dart';
 import 'features/lamps/lamps_controller.dart';
@@ -42,8 +40,6 @@ class AppScope extends InheritedWidget {
     this.speaker = const NoSpeaker(),
     this.nfc = const NoNfcWriter(),
     this.liveActivity = const NoLiveActivity(),
-    this.calendar = const NoCalendar(),
-    this.calendarLights,
     this.homeAway = const NoHomeAway(),
     this.files = const NoPhoneFiles(),
     this.widgets = const NoHomeWidgets(),
@@ -98,10 +94,6 @@ class AppScope extends InheritedWidget {
   /// The effect playing on the iPhone's lock screen.
   final LiveActivity liveActivity;
 
-  /// The phone's appointments, and the lights before them.
-  final CalendarSource calendar;
-  final CalendarLightsSync? calendarLights;
-
   /// The phone's own geofencing, for leaving and coming home.
   final HomeAwayPlatform homeAway;
 
@@ -144,8 +136,6 @@ class AppScope extends InheritedWidget {
       speaker != oldWidget.speaker ||
       nfc != oldWidget.nfc ||
       liveActivity != oldWidget.liveActivity ||
-      calendar != oldWidget.calendar ||
-      calendarLights != oldWidget.calendarLights ||
       files != oldWidget.files ||
       widgets != oldWidget.widgets ||
       castDiscovery != oldWidget.castDiscovery ||

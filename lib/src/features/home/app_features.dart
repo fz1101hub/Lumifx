@@ -38,7 +38,6 @@ import '../fun/simon_screen.dart';
 import '../fun/treasure_hunt_screen.dart';
 import '../guests/guest_remote_screen.dart';
 import '../house/automations_calendar_screen.dart';
-import '../house/calendar_lights_screen.dart';
 import '../house/home_away_screen.dart';
 import '../house/house_screen.dart';
 import '../house/light_health_screen.dart';
@@ -285,14 +284,6 @@ final List<AppFeature> appFeatures = [
       (l) => l.homeAway,
       (l) => l.homeAwaySubtitle,
       () => const HomeAwayScreen(),
-      needs: _connected),
-  AppFeature(
-      'calendarLights',
-      FeatureGroup.house,
-      Icons.event_available_outlined,
-      (l) => l.calendarLights,
-      (l) => l.calendarLightsSubtitle,
-      () => const CalendarLightsScreen(),
       needs: _connected),
   AppFeature(
       'automationsCalendar',

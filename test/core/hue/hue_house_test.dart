@@ -125,26 +125,6 @@ class _Bridge {
 }
 
 void main() {
-  test('each phone keeps its own lights before appointments', () async {
-    final bridge = _Bridge();
-    final now = DateTime(2026, 10, 27, 8);
-    Future<int> sync(String phone, int hour) =>
-        bridge.client.syncCalendarLights(
-            phone: phone,
-            times: [DateTime(2026, 10, 27, hour)],
-            groupId: '1',
-            color: '#FF9040',
-            now: now);
-    expect(await sync('aaaaaa', 10), 1);
-    expect(await sync('bbbbbb', 11), 1);
-    expect(bridge.schedules, hasLength(2));
-    expect(await sync('aaaaaa', 12), 1);
-    expect(bridge.schedules, hasLength(2), reason: 'only its own replaced');
-    await bridge.client.clearCalendarLights(phone: 'aaaaaa');
-    expect(jsonEncode(bridge.schedules), contains('calbbbbbb'));
-    expect(bridge.schedules, hasLength(1));
-  });
-
   final evening = DateTime(2026, 10, 16, 18, 30);
 
   test('random times are written and read back', () {
@@ -653,40 +633,6 @@ void main() {
     expect(body['bri'], lessThanOrEqualTo(60), reason: 'not enough to wake');
     expect(off['localtime'], '2026-10-17T06:15:00');
     await bridge.client.cancelFairyVisits();
-    expect(bridge.schedules, isEmpty);
-  });
-
-  test('lights before appointments: one per time, replaced on each sync',
-      () async {
-    final bridge = _Bridge();
-    final made = await bridge.client.syncCalendarLights(
-      times: [
-        evening.add(const Duration(hours: 1)),
-        DateTime(2026, 10, 17, 9, 20),
-        evening.subtract(const Duration(minutes: 1)),
-        evening.add(const Duration(days: 2)),
-      ],
-      groupId: '3',
-      color: '#FF8C1A',
-      now: evening,
-    );
-    expect(made, 2, reason: 'past and far-off times are left out');
-    final [first, second] = bridge.posted('/api/key/schedules');
-    expect(second['localtime'], '2026-10-17T09:20:00');
-    expect(first['autodelete'], isTrue);
-    expect(first['name'], 'LumiFX calendar',
-        reason: 'what the appointment is never reaches the bridge');
-    expect((first['command'] as Map)['address'], '/api/key/groups/3/action');
-    expect(bridge.schedules, hasLength(2));
-
-    await bridge.client.syncCalendarLights(
-      times: [DateTime(2026, 10, 17, 8)],
-      groupId: '3',
-      color: '#FF8C1A',
-      now: evening,
-    );
-    expect(bridge.schedules, hasLength(1));
-    await bridge.client.clearCalendarLights();
     expect(bridge.schedules, isEmpty);
   });
 }

@@ -11,7 +11,6 @@ class MainActivity : FlutterActivity() {
     private var background: BackgroundPlaybackChannel? = null
     private var nfc: NfcChannel? = null
     private var nearby: NearbyChannel? = null
-    private var calendar: CalendarChannel? = null
     private var homeAway: HomeAwayChannel? = null
     private var files: FilesChannel? = null
     private var nowPlaying: NowPlayingChannel? = null
@@ -23,7 +22,6 @@ class MainActivity : FlutterActivity() {
         background = BackgroundPlaybackChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         nfc = NfcChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         nearby = NearbyChannel(this, flutterEngine.dartExecutor.binaryMessenger)
-        calendar = CalendarChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         homeAway = HomeAwayChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         files = FilesChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         nowPlaying = NowPlayingChannel(this, flutterEngine.dartExecutor.binaryMessenger)
@@ -91,9 +89,7 @@ class MainActivity : FlutterActivity() {
         permissions: Array<out String>,
         grantResults: IntArray,
     ) {
-        if (calendar?.onRequestPermissionsResult(requestCode, grantResults) != true &&
-            homeAway?.onRequestPermissionsResult(requestCode, grantResults) != true
-        ) {
+        if (homeAway?.onRequestPermissionsResult(requestCode, grantResults) != true) {
             super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         }
     }
@@ -108,8 +104,6 @@ class MainActivity : FlutterActivity() {
         nfc = null
         nearby?.dispose()
         nearby = null
-        calendar?.dispose()
-        calendar = null
         homeAway?.dispose()
         homeAway = null
         files?.dispose()

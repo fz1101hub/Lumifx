@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'app_scope.dart';
 import 'core/audio/audio_input.dart';
 import 'core/background_playback.dart';
-import 'core/calendar/calendar_source.dart';
 import 'core/cast/cast.dart';
 import 'core/home_away_platform.dart';
 import 'core/hue/hue_discovery.dart';
@@ -38,7 +37,6 @@ import 'features/effects/player_route.dart';
 import 'features/effects/playing_route.dart';
 import 'features/effects/read_aloud.dart';
 import 'features/home/home_screen.dart';
-import 'features/house/calendar_lights.dart';
 import 'features/house/home_away.dart';
 import 'features/kids/kids_mode.dart';
 import 'features/lamps/lamps_controller.dart';
@@ -82,7 +80,6 @@ class LumiFxApp extends StatefulWidget {
     this.voicePlayer = const NoVoicePlayer(),
     this.nfc = const NoNfcWriter(),
     this.liveActivity = const NoLiveActivity(),
-    this.calendar = const NoCalendar(),
     this.homeAway = const NoHomeAway(),
     this.nowPlaying = const NoNowPlaying(),
     this.lyrics = const NoLyrics(),
@@ -157,9 +154,6 @@ class LumiFxApp extends StatefulWidget {
   /// The effect playing on the iPhone's lock screen.
   final LiveActivity liveActivity;
 
-  /// The phone's appointments, for the lights before them.
-  final CalendarSource calendar;
-
   /// The phone's own geofencing, for leaving and coming home.
   final HomeAwayPlatform homeAway;
 
@@ -198,7 +192,6 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
   late final ReadAloud _readAloud;
   late final StickerWatch _stickers;
   late final StoryTv _storyTv;
-  late final CalendarLightsSync _calendarLights;
   late final HomeAwaySync _homeAway;
   StreamSubscription<PlaybackNotice>? _notices;
 
@@ -286,12 +279,6 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       platform: widget.homeAway,
       preferences: widget.preferences,
       bridge: widget.bridge,
-    );
-    _calendarLights = CalendarLightsSync(
-      calendar: widget.calendar,
-      preferences: widget.preferences,
-      bridge: widget.bridge,
-      clock: widget.clock,
     );
     // One left on the lock screen by an app that iOS ended while playing.
     if (widget.liveActivity.isSupported) {
@@ -669,7 +656,6 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       _backgroundRefused = false;
       _syncBackground();
       _buttons.resume();
-      _calendarLights.resumed();
       _lamps.resume();
       // Perhaps home again, or no longer.
       if (widget.bridge.isAway ||
@@ -703,7 +689,6 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     _storyTv.dispose();
     _stickers.dispose();
     widget.preferences.onStickerPacket = null;
-    _calendarLights.dispose();
     _homeAway.dispose();
     _playback.dispose();
     _lamps.dispose();
@@ -751,8 +736,6 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       speaker: widget.speaker,
       nfc: widget.nfc,
       liveActivity: widget.liveActivity,
-      calendar: widget.calendar,
-      calendarLights: _calendarLights,
       homeAway: widget.homeAway,
       files: widget.files,
       widgets: widget.widgets,

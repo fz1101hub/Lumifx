@@ -7,7 +7,6 @@ import 'src/app.dart';
 import 'src/core/audio/audio_input.dart';
 import 'src/core/audio/phone_audio_input.dart';
 import 'src/core/background_playback.dart';
-import 'src/core/calendar/calendar_source.dart';
 import 'src/core/cast/cast.dart';
 import 'src/core/home_away_platform.dart';
 import 'src/core/hue/hue_discovery.dart';
@@ -91,7 +90,6 @@ Future<void> main() async {
       voicePlayer: AudioplayersVoicePlayer(),
       nfc: ChannelNfcWriter(),
       liveActivity: ChannelLiveActivity(),
-      calendar: ChannelCalendar(),
       homeAway: ChannelHomeAway(),
       nowPlaying: ChannelNowPlaying(),
       lyrics: LrclibLyrics(),
