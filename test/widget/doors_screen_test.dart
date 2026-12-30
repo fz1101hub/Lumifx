@@ -115,14 +115,14 @@ void main() {
         'c2', const DoorRule(warnAfter: Duration(minutes: 30)));
     await tester.pumpAndSettle();
     expect(find.text('Kitchen window: still open'), findsOneWidget);
-    Color? background() => tester
-        .widget<ActionChip>(
-            find.ancestor(of: chip, matching: find.byType(ActionChip)))
-        .backgroundColor;
-    expect(background(), isNotNull);
+    final warning = find.ancestor(of: chip, matching: find.byType(ActionChip));
+    expect(tester.widget<ActionChip>(warning).backgroundColor, isNotNull);
     await tester.tap(find.text('I know'));
     await tester.pumpAndSettle();
-    expect(background(), isNull);
+    // Still open, but nothing to press any more: not a button that does
+    // nothing.
+    expect(chip, findsOneWidget);
+    expect(warning, findsNothing);
   });
 
   testWidgets('the treasure is in a real box, found by opening it',
