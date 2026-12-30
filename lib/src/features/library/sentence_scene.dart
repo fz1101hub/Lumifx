@@ -220,6 +220,18 @@ const _concepts = <_Concept>[
         'chuva', 'garoa', 'nuvem', 'cinza',
         '雨', 'あめ', '雲', 'くも', '灰色',
       ]),
+  _Concept(['#CFE8FF', '#6E7F96', '#8FA3B8'],
+      motion: SceneMotion.calm,
+      words: [
+        'fog', 'foggy', 'mist', 'misty', //
+        'nebbi', 'foschi', 'bruma',
+        'nebel', 'neblig',
+        'brouillard', 'brume',
+        'niebla', 'neblina',
+        'nevel', 'mistig',
+        'nevoa', 'nevoeiro',
+        '霧',
+      ]),
   _Concept(['#1A1A6E', '#5B2EFF', '#CFE8FF', '#2E7BFF'],
       motion: SceneMotion.lively,
       words: [
@@ -285,10 +297,11 @@ const _concepts = <_Concept>[
   ], words: [
     'space', 'galaxy', 'universe', 'cosmos', 'nebula', 'planet', //
     'spazio', 'galass', 'univers', 'cosmo', 'nebulosa', 'pianet',
-    'weltall', 'weltraum', 'galaxi', 'univers', 'kosmos', 'nebel', 'planet',
+    'weltall', 'weltraum', 'galaxi', 'univers', 'kosmos', 'nebelfleck',
+    'planet',
     'espace', 'galaxie', 'univers', 'cosmos', 'nebuleuse', 'planete',
     'espacio', 'galaxia', 'univers', 'cosmos', 'nebulosa', 'planeta',
-    'ruimte', 'heelal', 'melkweg', 'univers', 'kosmos', 'nevel', 'planeet',
+    'ruimte', 'heelal', 'melkweg', 'univers', 'kosmos', 'planeet',
     'espaco', 'galaxia', 'univers', 'cosmo', 'nebulosa', 'planeta',
     '宇宙', 'うちゅう', '銀河', 'ぎんが', '惑星',
   ]),
@@ -377,8 +390,9 @@ String _plain(String text) {
 }
 
 /// Whether [word] starts with [stem]; a short stem ("mer", "sol") only
-/// counts as the whole word or its plural.
-bool _matches(String word, String stem) => stem.length <= 3
+/// counts as the whole word or its plural, and so does "mist": "mistero"
+/// and "mistletoe" are something else.
+bool _matches(String word, String stem) => stem.length <= 3 || stem == 'mist'
     ? word == stem || word == '${stem}s'
     : word.startsWith(stem);
 

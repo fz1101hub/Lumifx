@@ -66,7 +66,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "LumiFX cerca le tue lampade Philips Hue con Bluetooth nelle vicinanze e vi suona storie, scene e musica, senza Hue Bridge."
+            "value": "LumiFX cerca le tue lampade Philips Hue con Bluetooth nelle vicinanze e vi fa vivere storie, scene e musica, senza Hue Bridge."
           }
         },
         "de": {
@@ -78,7 +78,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "LumiFX cherche vos lampes Philips Hue avec Bluetooth à proximité et y joue histoires, ambiances et musique, sans pont Hue."
+            "value": "LumiFX cherche vos lampes Philips Hue avec Bluetooth à proximité et y joue histoires, ambiances et musique, sans Hue Bridge."
           }
         },
         "es": {
@@ -119,7 +119,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "LumiFX può accendere piano una stanza qualche minuto prima dei tuoi appuntamenti. Al Bridge Hue passano solo gli orari; i titoli restano sul telefono."
+            "value": "LumiFX può accendere piano una stanza qualche minuto prima dei tuoi appuntamenti. Al tuo Hue Bridge passano solo gli orari; i titoli restano sul telefono."
           }
         },
         "de": {
@@ -172,7 +172,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "LumiFX può accendere piano una stanza qualche minuto prima dei tuoi appuntamenti. Al Bridge Hue passano solo gli orari; i titoli restano sul telefono."
+            "value": "LumiFX può accendere piano una stanza qualche minuto prima dei tuoi appuntamenti. Al tuo Hue Bridge passano solo gli orari; i titoli restano sul telefono."
           }
         },
         "de": {
@@ -331,7 +331,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per spegnere le luci quando esce l'ultimo e accendere l'ingresso quando rientri la sera, LumiFX fa sorvegliare all'iPhone un cerchio intorno a casa, anche con l'app chiusa. La tua posizione resta sul telefono; al Bridge Hue arriva solo \"in casa\" o \"fuori\"."
+            "value": "Per spegnere le luci quando esce l'ultimo e accendere l'ingresso quando rientri la sera, LumiFX fa sorvegliare all'iPhone un cerchio intorno a casa, anche con l'app chiusa. La tua posizione resta sul telefono; al tuo Hue Bridge arriva solo \"in casa\" o \"fuori\"."
           }
         },
         "de": {

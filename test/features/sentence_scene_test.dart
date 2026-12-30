@@ -28,6 +28,26 @@ void main() {
     }
   });
 
+  test('fog is fog in every language, not a nebula or a mystery', () {
+    for (final sentence in [
+      'forest in the mist',
+      'bosco nella nebbia',
+      'Wald im Nebel',
+      'forêt dans la brume',
+      'bosque con niebla',
+      'bos in de mist',
+      'floresta com névoa',
+      '霧の森',
+    ]) {
+      final colors = sceneFromSentence(sentence)!.colors;
+      expect(colors, containsAll(['#1E7F3A', '#6E7F96']), reason: sentence);
+      expect(colors, isNot(contains('#D23CFF')), reason: sentence);
+    }
+    final mystery = sceneFromSentence('bosco misterioso')!.colors;
+    expect(mystery, isNot(contains('#6E7F96')));
+    expect(sceneFromSentence('Nebelfleck')!.colors, contains('#D23CFF'));
+  });
+
   test('motion comes from the things or from the words said', () {
     expect(sceneFromSentence('a campfire')!.motion, SceneMotion.flicker);
     expect(sceneFromSentence('notte stellata')!.motion, SceneMotion.calm);
