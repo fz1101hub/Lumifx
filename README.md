@@ -141,7 +141,7 @@ Also done ahead of schedule:
   their own in their days (dates from published calendars up to 2035).
 - **Ok-to-wake light**: a dim amber glow at night that turns green when
   children may get up, stored on the bridge.
-- **Light timers**: teeth, tidying up, homework, focus and cooking; the
+- **Light timers**: teeth, tidying up, homework, focus or as long as you like; the
   lights change colour as time passes and end with a little party; the
   teeth timer can play Twinkle Twinkle on the music box meanwhile.
 - **Read aloud**: the phone's voice reads each line of a story (and the
@@ -173,12 +173,8 @@ Also done ahead of schedule:
   as a grown-up chooses; nothing on them leads out of kids mode.
 - **Your own voice**: record the lines of any story, the app's or your
   own; the lights follow whoever reads.
-- **Around the house** (on the bridge, phone off): away mode with
-  randomised times, a night path on a Hue motion sensor, and natural
-  light that follows the day (a smart scene).
-- **Doors and windows** with Hue contact sensors, while LumiFX is open: a
-  welcome light as a door opens, a word from the lamps if a window stays
-  open, and what is open on the wall panel.
+- **Around the house** (on the bridge, phone off): natural light that
+  follows the day (a smart scene).
 - **Control from anywhere**: rooms, lights and scenes when you are out,
   with your Hue account (in builds registered with Philips Hue).
 - **Morning and evening routines**: picture checklists with the steps a
@@ -221,10 +217,6 @@ Also done ahead of schedule:
   cinema, timers, breathing, simon, counting, colour-words,
   colour-mixing, morse, hot-and-cold, halloween, nap, noise) opens a
   family screen, e.g. from a sticker by the bed.
-- **Notification lights** (Android): chosen apps flash the lights of a
-  room in their own colour when they post a notification, even with
-  LumiFX closed; only the app's name is seen, never what it says; quiet
-  hours at night.
 - **With the iPhone locked**, effects with sounds or a tune keep playing.
   The effect, its room and a Stop on the lock screen and in the Dynamic
   Island (iOS 16.1+) are written but need the widget extension added in
@@ -276,10 +268,9 @@ Also done ahead of schedule:
   green, turn yellow 5 to 15 minutes before a set time (leaving, a meal,
   bed), red for the last two minutes and glow red when it is time, and
   the voice says when to get ready.
-- **Light reminders and night switch-off** (Around the house): a room
-  takes a colour at set times on chosen days (recycling, medicine,
-  plants), and every night the chosen rooms fade out in case a light was
-  left on; both are the bridge's own schedules, with the phone off.
+- **Night switch-off** (Around the house): every night the chosen rooms
+  fade out in case a light was left on, by the bridge's own schedules,
+  with the phone off.
 - **How do you feel?**: a child taps a feeling, the room takes its
   colour and the voice says it is okay; anger and worry cool down to a
   calm blue, with breathing, a gentle story or a rest offered.
@@ -336,14 +327,8 @@ Also done ahead of schedule:
   up in it.
 - **Dream diary**: last night's dream told in words or aloud, its colours
   shown in the room.
-- **Lights before appointments**: a room glows softly a few minutes
-  before each appointment in the phone's calendar, even with the phone
-  off; only the times reach the bridge.
 - **Several bridges**: a second home or a large flat, switched to from
   home like a room.
-- **Light alerts for sounds**: the doorbell or a baby crying flashes the
-  lights in its colour, recognised on the phone. A convenience, not a safety
-  system: LumiFX does not recognise smoke or gas alarms, on purpose.
 - **Stories on TV**: every line of a story gets a picture and its words on
   the television, while the lamps go along: on a Chromecast or Google TV
   found on the Wi-Fi, or in the browser of any TV, behind a code.

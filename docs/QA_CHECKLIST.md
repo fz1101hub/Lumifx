@@ -124,8 +124,7 @@ build before every store release.
       the card says the rhythm cannot be heard.
 - [ ] Aeroplane mode: "cannot be looked for right now"; back online, the
       next song is found.
-- [ ] Turning notification access on for this does not make any lamp flash
-      for notifications (Notification lights stay off until chosen).
+- [ ] Notification access on for this: no lamp flashes for a message.
 - [ ] iPhone, Music app: the permission text is in the phone's language;
       title, cover and position follow, also after moving in the song.
 - [ ] iPhone, Spotify playing on the iPhone or a speaker, "Recognise songs
@@ -318,7 +317,7 @@ build before every store release.
       pauses it; delete removes its schedules from the bridge.
 - [ ] Light timers: Teeth (2 min) on a room: the lamps turn from blue to
       purple one after the other, then a little party and the lights go
-      back as they were. Cooking with 5 minutes ends with three soft
+      back as they were. As long as you like with 5 minutes ends with three soft
       flashes. Leaving the timer screen, the mini player keeps counting.
 - [ ] Read aloud: in a story's player switch on Read aloud; each line is
       spoken in the app language as it appears, a little slowly; pause
@@ -370,13 +369,6 @@ build before every store release.
 - [ ] Your voice: record two lines of a story of your own (iOS asks for
       the microphone), listen, re-record one; play the story with Read
       aloud off: your voice, in time; delete the story: recordings gone.
-- [ ] Away mode on two rooms, 2 minutes from now, off 5 minutes later:
-      the rooms come on within the random 30 minutes, one 15 minutes
-      after the other, and go off; the Hue app shows nothing odd. Pause
-      and delete from LumiFX.
-- [ ] Night path with a Hue motion sensor (set to do nothing at night in
-      the Hue app): at night, walking past turns the room dim amber; it
-      goes off 2 minutes after the last movement. Daytime: nothing.
 - [ ] Natural light in a room: the Hue app shows the five scenes and the
       smart scene; switched on, the room shows the white of the hour and
       moves on at the next time slot. Delete removes all of them.
@@ -456,31 +448,6 @@ build before every store release.
       with the copied link (Run Immediately): touching the sticker opens
       LumiFX and plays Fireplace. Settings › Shortcuts and automations
       lists Start bedtime too.
-- [ ] Notification lights, Android (Your home › Notification lights):
-      the card says LumiFX only sees which app posted. Allow opens
-      Android's notification access page for LumiFX (the list on Android
-      10 and older); allow it, accept Android's warning, come back: the
-      Allow card is gone. Add a messaging app in green and an e-mail app
-      in blue (only launcher apps are listed; search works), choose a
-      room; Try it flashes the room (colour lights blink in the colour,
-      white lights on and off) and then puts it back.
-- [ ] Send a message from another phone: the room flashes green for ~3
-      s, then goes back as it was. Three messages within 15 s flash once.
-      A music player's ongoing notification, a download in progress and
-      an app that was not chosen flash nothing.
-- [ ] App closed: swipe LumiFX away from the recent apps, and once after
-      restarting the phone: a message still flashes the lights. On phones
-      with aggressive battery savers (Xiaomi, Huawei, Samsung's sleeping
-      apps) note whether it stops after a while.
-- [ ] Quiet hours: set them from now to two minutes later: a message
-      inside flashes nothing, one after flashes again. The default
-      22:00–07:00 crosses midnight. Quiet hours off: always flashes.
-- [ ] Revoke notification access in Android's settings: the screen
-      shows Allow again and nothing flashes. The main switch off, or the
-      bridge forgotten: nothing flashes. After the bridge changes IP
-      address and the app finds it again, flashes work again. A light
-      without signalling (an older bulb) breathes instead.
-- [ ] iPhone: no Notification lights entry anywhere.
 - [ ] Lock screen, iPhone (iOS 16.1+, the widget extension added as in
       `docs/IOS_WIDGET.md`, Settings › "Keep playing with the screen off"
       on, with the iOS text): play Fireplace on a room: the lock screen
@@ -548,8 +515,6 @@ build before every store release.
       "Best: 4"; a worse game leaves it. Colours in another language
       (phone not in Dutch): choose Nederlands, leave, restart the app:
       Nederlands is chosen.
-- [ ] Notification lights with TalkBack: each colour dot is read by its
-      name in the phone's language ("green", "verde"…) and as selected.
 - [ ] Quick Settings tiles (Android): open the quick settings panel ›
       edit (pencil), drag "Stop effect" and "Bedtime" in; with the phone
       in Italian they read "Ferma effetto" and "Nanna", in Japanese
@@ -755,8 +720,6 @@ build before every store release.
 - [ ] Android 7 or 7.1 (API 24/25), paired: start an effect on a room with
       the screen-off setting on: it plays and the notification shows, no
       crash.
-- [ ] Notification lights on, bridge switched off: turn notification
-      lights off in the app: a notification no longer flashes anything.
 - [ ] Kids mode locked with Goodnight glow hidden: the bedtime link, "Hey
       Siri/Google, bedtime" and a Hue button set to bedtime do nothing.
 - [ ] A lullaby with "Then fade out the lights": the whole tune plays,
@@ -770,8 +733,6 @@ build before every store release.
       music where only the bass stays: the strip's other segments dim.
 - [ ] Open your own scene, edit it without playing, save, press Play:
       the edit plays.
-- [ ] Away mode, Monday only, two rooms, on 23:50, off 23:45: the second
-      room's off is on Wednesday 00:00 in the Hue app's schedules.
 - [ ] A playlist starting calm with Thunderstorm later, warning never
       seen: its link asks about flashing lights, then the playlist plays.
 - [ ] iPhone: pair, delete the app, install it again: it asks to pair
@@ -803,12 +764,6 @@ build before every store release.
 
 ## This round: the big ones (round 14)
 
-- [ ] Light alerts: the first time, Start listening asks to accept what it
-      is not for; Cancel does not listen. Then play a doorbell and a
-      recording of a baby crying near the phone: the lamps flash blue, pink;
-      "Stop the lights" stops them; a TV talking does not set them off, nor
-      does the test button of a smoke or CO alarm. Leave the screen: the
-      microphone stops.
 - [ ] Remote for guests: another phone on the Wi-Fi scans the QR code;
       the page lists colours and calm effects; a pick plays at once and
       is listed on the host; an old link (screen closed and opened again)
@@ -898,10 +853,6 @@ build before every store release.
 - [ ] Dream diary: tell "flying over the sea at night", record the voice,
       save: the room shows blues; the dream is listed with Listen; delete
       it: the recording goes too. Each child sees their own.
-- [ ] Lights before appointments: switch on, allow the calendar, an
-      appointment in 20 minutes with 10 min chosen: in 10 minutes the
-      room glows softly (phone locked). The Hue app shows a "LumiFX
-      calendar" schedule without the title. Switch off: it is gone.
 - [ ] Several bridges: Settings › Add another bridge, pair it: the first
       one is under Other bridges; home's bridge menu switches between
       them; rooms are each home's own.
@@ -964,10 +915,6 @@ build before every store release.
       green, then yellow with "We eat in 10 minutes…" said, red for the
       last two minutes, a red glow at the time; the speed slider at 2x
       changes nothing.
-- [ ] Light reminder on a room in 2 minutes, today, off after 5 min: the
-      room breathes in its colour, stays, and switches off 5 minutes
-      later; it is in the Hue app's automations as a LumiFX schedule. It
-      still fires with the phone off.
 - [ ] Night switch-off a few minutes from now on a lit room, fading over
       1 minute: the room dims and switches off; a room already off stays
       off.
@@ -1046,8 +993,6 @@ build before every store release.
 - [ ] Two phones, each with a different first child: after a sync both
       phones show both children, each with their own stars. Rename a scene
       on one and delete another: after the next sync the other phone agrees.
-- [ ] Two phones with lights before appointments: each phone's lights stay
-      when the other one updates its own.
 - [ ] Set the speed to its highest, then start the two-minute teeth timer:
       it still takes two minutes. Stopped early, it says "Timer stopped".
 - [ ] Forget the bridge while a scene plays: the lamps go back as they were.
@@ -1064,12 +1009,10 @@ build before every store release.
       (the app now declares local networking).
 - [ ] Two bridges, home set with the first: change to the second; leaving
       still switches off the first home's lights.
-- [ ] Notification lights on: open the app with the bridge unplugged, close
-      it, plug the bridge in: a message still flashes the lights.
 - [ ] Settings › Privacy policy opens without internet, in Italian on an
       Italian phone and in English otherwise; the licences open too.
 - [ ] iPhone in Italian: the questions for microphone, camera, photos,
-      calendar, location and local network are in Italian.
+      location and local network are in Italian.
 - [ ] Android: start an effect and stop it at once, several times: the app
       never closes by itself.
 - [ ] Largest font size on a small phone: routines, feelings, farm, advent
@@ -1094,7 +1037,7 @@ build before every store release.
       Bedtime and Cinema mode, drag them into the other order, hide NFC
       stickers. Back on the home: First for you with the two in that order,
       NFC stickers gone; still so after a restart.
-- [ ] Search from the home: "night path" finds Around the house, "stickers"
+- [ ] Search from the home: "natural light" finds Around the house, "stickers"
       finds the hidden NFC stickers; both open. Reset brings all back.
 
 - [ ] Settings › Backup, with two children, some stars, a story of your own
@@ -1124,12 +1067,6 @@ build before every store release.
       story shows a microphone. Skip a line and turn Read aloud on: the
       phone reads that one.
 
-- [ ] With a Hue contact sensor: Doors and windows shows it open and
-      closed within a second. Welcome light on a dark room, in the
-      evening: opening the door lights it; with a lamp already on nothing
-      changes. "If it stays open" 5 min, with lamps on in one room and off
-      in another: only the first breathes, once; the wall panel shows it in
-      red until "I know" or it closes.
 - [ ] Treasure hunt with the sensor on a box: after the last room the
       phone asks to open the chest; opening it starts the golden lights.
 - [ ] Control from anywhere (a build with the registration, REMOTE.md):
@@ -1203,9 +1140,9 @@ build before every store release.
 
 ## After the full audit
 
-- [ ] Unplug the bridge while a Hue button or a door sensor is set to do
-      something, plug it in again and wait five minutes: the button and the
-      door work without opening the app again.
+- [ ] Unplug the bridge while a Hue button is set to do something, plug it
+      in again and wait five minutes: the button works without opening the
+      app again.
 - [ ] Edit in LumiFX an area made in the Hue app, with a gradient strip:
       the strip lies as before in the Hue app. While a Hue Sync box streams
       to an area, playing on it says that it is in use, and the box goes on.
@@ -1215,9 +1152,12 @@ build before every store release.
       comes, and goes off after the time chosen.
 - [ ] Treasure hunt in three rooms, closed halfway: the lamps go back to how
       they were. With a door sensor on the way, one opening finds one room.
-- [ ] Safety and limits (Settings), and the notes on doors and windows, away
-      mode, night path, light reminders and notification lights: they can be
-      read whole on a small phone, in your language.
+- [ ] Safety and limits (Settings) can be read whole on a small phone, in
+      your language.
+- [ ] A bridge where an earlier version made an away mode, a night path or a
+      light reminder: update LumiFX, open Around the house: they are under
+      "From earlier versions"; deleted, they are gone from the Hue app too
+      and do nothing at their time. Without any, the heading is not there.
 - [ ] Light board: a stroke from the top to the bottom paints the lamps and
       the page stays still.
 - [ ] iPhone, Settings › Storyteller voice: the path it gives to better

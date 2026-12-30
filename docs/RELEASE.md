@@ -186,7 +186,7 @@ needs attention; the Android half is independent.
    described in `docs/STORE_LISTING.md` (Permissions declaration). Play
    reviews it by hand: allow some days, and send it with the first
    internal testing release.
-7. The notification listener (Notification lights), NFC and the two
+7. The notification listener (Follow the Song), NFC and the two
    Quick Settings tiles need no declaration form: answer the data safety
    form and paste the review notes from `docs/STORE_LISTING.md`, which
    explain the notification access. `QUERY_ALL_PACKAGES` is not used.
@@ -278,7 +278,7 @@ last upload. For a build made by hand, pass `--build-number` to
   permission to the manifest and ask for it before looking for the bridge.
 - **Microphone.** Only requested when a Music Sync effect (or Follow the
   Song, which works without it too) starts, when "Blow on the phone" is
-  tapped at a birthday party, when the noise light, the sound alerts, Sing
+  tapped at a birthday party, when the noise light, Sing
   and colour or a story that listens starts, or to record a voice. Both
   stores accept this as long as the purpose string explains it (it does).
 - **Location (background).** Asked only on Home › Your home › Leaving and
@@ -321,15 +321,10 @@ last upload. For a build made by hand, pass `--build-number` to
 - **Text to speech.** "Read aloud" uses the system voice (no permission;
   Android 11+ needs the `TTS_SERVICE` query, already in the manifest).
   The story maker and the learning games speak through it too.
-- **Notification access (Android).** Follow the Song needs it too, to read
-  what plays (Android ties the two together): its card says so before
-  asking, and no notification is read. Notification lights use a
-  `NotificationListenerService`; the user turns it on in Android's
-  settings from the in-app "Allow" button, after the disclosure that
-  only the posting app is seen, never the content. Play has no form for
-  it; the data safety answer (nothing collected) and the review notes
-  in STORE_LISTING.md explain it. The apps to choose from come from a
-  launcher-intent `<queries>` entry, not `QUERY_ALL_PACKAGES`.
+- **Notification access (Android).** Follow the Song needs it to read what
+  plays (Android ties the two together): its card says so before asking,
+  and no notification is read. Play has no form for it; the review notes in
+  STORE_LISTING.md explain it.
 - **NFC (Android).** `android.permission.NFC` with `android.hardware.nfc`
   not required, so phones without NFC can install the app; used only to
   write a sticker when the user asks. On iPhone the Shortcuts app reads

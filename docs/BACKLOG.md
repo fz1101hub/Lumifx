@@ -11,7 +11,7 @@ Status: `todo`, `doing`, `done` (merged on `main`, with the PR number).
 | # | Feature | Status |
 |---|---------|--------|
 | 1 | Light clock: lamps turn green, yellow, red as a set time nears ("time to leave", "dinner in 10 minutes"), for children who cannot read the time | done (#23) |
-| 2 | Light reminders on the bridge: a room takes a colour at set times and days (recycling, medicine, plants), with the phone off | done (#23) |
+| 2 | Light reminders on the bridge: a room takes a colour at set times and days (recycling, medicine, plants), with the phone off | done (#23); taken out in round 23 |
 | 3 | Night safety switch-off on the bridge: at a set time, the chosen rooms fade out and switch off | done (#23) |
 | 4 | Feelings thermometer: a child taps how they feel, the room takes that colour and the voice suggests what helps | done (#23) |
 | 5 | Tonight's moon: the real moon phase, worked out on the phone, shown by the lamps with a sentence before bed | done (#23) |
@@ -54,14 +54,14 @@ Status: `todo`, `doing`, `done` (merged on `main`, with the PR number).
 | 21 | Treasure hunt across rooms: riddles read aloud, the right room lights up, confirmed by a motion sensor or NFC sticker | done (#27) |
 | 22 | Family quiz: questions read aloud, teams buzz in their colour, packs by age | done (#27) |
 | 23 | Dream diary: the dream told in the morning, recorded, its colours shown in the room | done (#27) |
-| 24 | Lights and calendar: a soft colour a few minutes before an appointment (calendar permission) | done (#27) |
+| 24 | Lights and calendar: a soft colour a few minutes before an appointment (calendar permission) | done (#27); taken out in round 23 |
 | 25 | Several bridges: a second home or a large flat, chosen like a room | done (#27) |
 
 ## Round 14: the big ones
 
 | # | Feature | Status |
 |---|---------|--------|
-| 26 | Light alerts for sounds: a baby crying or the doorbell make the lights flash, recognised on the phone | done (#28); smoke and CO alarms were taken out in round 22 |
+| 26 | Light alerts for sounds: a baby crying or the doorbell make the lights flash, recognised on the phone | done (#28); taken out in round 23 |
 | 27 | Remote for guests: a QR code opens a page on the home Wi-Fi to pick a colour or effect from a safe list | done (#28) |
 | 28 | Family in sync through the bridge: scenes, stories, favourites and profiles the same on both parents' phones | done (#28): over the home Wi-Fi, phone to phone, as the bridge has no room for app data |
 | 29 | Switch off when leaving: the last one out switches the lights off, the hall lights up on coming home in the evening | done (#28) |
@@ -82,7 +82,7 @@ Gradle, watchOS needs an Xcode step like the iOS widget).
 | 33 | Guided timing of light and sound: tap when they come together, the delay sets itself | done (#30) |
 | 34 | Report a problem: a technical summary without names or keys, sent only if the user wants | done (#30) |
 | 35 | The family's voice in the built-in stories too, with the lights following it | done (#30) |
-| 36 | Hue door and window sensors: a welcome light, a window left open, the treasure chest | done (#30) |
+| 36 | Hue door and window sensors: a welcome light, a window left open, the treasure chest | done (#30); taken out in round 23, except in the treasure hunt |
 | 37 | Control from outside the home (Hue remote API) | done (#30); needs the registration (REMOTE.md) |
 | 38 | A real watch app (Wear OS, Apple Watch) and the iPhone widget | done (#30); the stores need a Wear OS track and two Apple profiles (WATCH.md, IOS_WIDGET.md) |
 
@@ -140,3 +140,9 @@ Gradle, watchOS needs an Xcode step like the iOS widget).
 | # | Feature | Status |
 |---|---------|--------|
 | 58 | Alarms and sensors put right for the law: smoke and CO alarms no longer recognised, what each function of the house is not for always in sight, accepted once before the light alerts listen, "Safety and limits" in Settings | done; to be read by a lawyer before the app is sold (ARCHITECTURE.md, "What LumiFX never does") |
+
+## Round 23: nothing to count on
+
+| # | Feature | Status |
+|---|---------|--------|
+| 59 | What somebody could count on is taken out, each on its own commit: light alerts for sounds, notification lights, doors and windows, lights before appointments (with the calendar permission), away mode, night path, light reminders, the cooking timer (now a free one). What earlier versions left on the bridge is listed, to be deleted | done; the rest is still to be read by a lawyer before the app is sold (ARCHITECTURE.md, "What LumiFX never does") |

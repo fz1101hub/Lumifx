@@ -60,12 +60,6 @@ each moment is, on your phone; nothing is recorded, stored or transmitted,
 and the microphone is switched off when the story ends, or you leave it or
 the app. Without the microphone a tap does the same.
 
-**Microphone (light alerts for sounds).** While the light alerts screen
-is open and listening, the app looks at the sound in the room moment by
-moment, on your phone, for the pattern of a doorbell or a baby crying, and flashes the lights when it finds one. Nothing is
-recorded, stored or transmitted, and the microphone is switched off when
-you tap Stop, leave the screen or the app goes to the background.
-
 **Your voice (stories).** You can record yourself reading the lines of a
 story, one of the app's or one you made. The recordings are saved
 as sound files on your phone only, play when that story plays, are never
@@ -81,13 +75,6 @@ only, is never uploaded or shared (only a backup you save can hold it),
 and is deleted with the dream. The
 words written are kept on the phone too; only the colours they choose are
 shown on the lights.
-
-**Calendar (lights before appointments).** If you switch on the lights
-before appointments, the app asks for access to your phone's calendar and
-reads the start times of the appointments in the next day, on your phone.
-It hands your Hue Bridge only those times (as its own schedules named
-"LumiFX calendar"), never titles, places or people. Switching the feature
-off removes those schedules from the bridge.
 
 **Location (leaving and coming home).** If you switch on leaving and
 coming home, the app asks for your location, also when it is closed. It
@@ -150,13 +137,6 @@ when that sensor sees someone, and answers with a scare on your lights.
 It uses only the motion reports; nothing is recorded, stored or sent
 anywhere else, and it stops listening when you leave the party screen.
 
-**Doors and windows.** If you have Hue contact sensors and ask LumiFX for
-a welcome light, a word about a window left open or a treasure chest, it
-asks your Hue Bridge, on your local network, which are open and since
-when, and listens for changes while it is open. It keeps on your phone
-only what you chose to do about each; when a door was opened is never
-stored or sent anywhere else.
-
 **Weather lights.** If you use Weather lights, the city name you type in
 the search is sent to Open-Meteo (open-meteo.com) to find matching places,
 and the coordinates of the place you choose are sent to Open-Meteo to get
@@ -177,8 +157,11 @@ the effect or dismiss it from the notification.
 **Follow the Song.** While this effect plays, LumiFX reads which song your
 phone is playing: title, artist, album, length, cover and the point
 reached. On Android this needs "notification access", because Android
-gives it only to apps that have it; the notifications themselves are not
-read (see "Notification lights" for what LumiFX does with that access). On
+gives it only to apps that have it; LumiFX does not read the notifications
+themselves, although Android warns that an app with this access could. You
+can revoke it at any time in Android's settings (usually Apps › Special app
+access › Notification access, called "Device & app notifications" on some
+phones). On
 iPhone it needs your permission to read the Music app; your library is not
 looked at. The colours of the cover are worked out on your phone. None of
 this is stored, and it leaves your phone only in these two cases, both off
@@ -222,27 +205,6 @@ a phone can read that link. When your unlocked phone touches a sticker,
 Android opens LumiFX with the link stored on it; LumiFX uses only that
 link and reads nothing else from the sticker. On iPhone, LumiFX does not use NFC: the Shortcuts
 app reads the sticker and opens the link you copied into it.
-
-**Notification lights (Android).** If you choose apps and allow LumiFX
-"notification access" in Android's settings, Android tells LumiFX
-whenever an app posts a notification. LumiFX looks only at which app
-posted it (its package name, such as `com.whatsapp`) to check whether it
-is one you chose; it never reads the title, the text or anything else in
-the notification. For a chosen app it sends a flash command (which
-lights, which colour) to your Hue Bridge on your local network, also
-while LumiFX is closed. Nothing about your notifications is stored or
-transmitted anywhere else. To let you choose, the app lists the apps in
-your phone's app drawer; that list is shown on your phone only. The
-settings needed to flash the lights with LumiFX closed (your bridge's
-address and key, the lights, and the apps and colours you chose) are
-stored on your phone only, encrypted with a key kept in the Android
-Keystore. You can switch Notification lights off in LumiFX, and revoke
-notification access at any time in Android's settings (usually Apps ›
-Special app access › Notification access, called "Device & app
-notifications" on some phones), or by uninstalling the app. Android
-warns that an app with this access could read all notifications;
-LumiFX does not. iPhones do not let any app see notifications, so the
-feature is not offered there.
 
 **Sharing scenes, stories and playlists.** When you choose to share, the
 scene, story or playlist is packed into a link or QR code that you pass on
@@ -301,10 +263,8 @@ share them, save a backup or sync your family's phones.
 ## Network connections
 
 - **Your Hue Bridge** on your local Wi-Fi network (HTTPS and, for fast
-  effects, an encrypted DTLS stream). Notification lights send their
-  flash commands to it over HTTPS too, and Hue buttons, the Halloween
-  party, the treasure hunt and the doors and windows listen to its event
-  stream.
+  effects, an encrypted DTLS stream). Hue buttons, the Halloween party and
+  the treasure hunt listen to its event stream.
 - **discovery.meethue.com**, a service operated by Signify (Philips Hue),
   which helps find bridges on your network. The request contains no
   personal data beyond what any web request contains (your public IP
@@ -442,13 +402,6 @@ telefono; nulla viene registrato, salvato o trasmesso, e il microfono si
 spegne quando la storia finisce o quando lasci la storia o l'app. Senza
 microfono basta un tocco.
 
-**Microfono (avvisi luminosi per i suoni).** Finché la schermata degli
-avvisi luminosi è aperta e in ascolto, l'app esamina il suono della stanza
-istante per istante, sul telefono, cercando l'andamento di un campanello o del
-pianto di un bimbo, e fa lampeggiare le luci quando
-lo trova. Nulla viene registrato, salvato o trasmesso, e il microfono si
-spegne quando tocchi Stop, lasci la schermata o l'app va in background.
-
 **La tua voce (storie).** Puoi registrarti mentre leggi le frasi di una
 storia, dell'app o creata da te. Le
 registrazioni sono salvate come file audio solo sul telefono, si sentono
@@ -465,13 +418,6 @@ audio solo sul telefono, non viene mai caricata né condivisa (solo un
 backup che salvi tu può contenerla) e si elimina
 insieme al sogno. Anche le parole scritte restano sul telefono; sulle luci
 si vedono solo i colori che scelgono.
-
-**Calendario (luci prima degli appuntamenti).** Se attivi le luci prima
-degli appuntamenti, l'app chiede l'accesso al calendario del telefono e
-legge, sul telefono, gli orari di inizio degli appuntamenti del giorno
-successivo. Al bridge Hue passa solo quegli orari (come sue programmazioni
-chiamate "LumiFX calendar"), mai titoli, luoghi o persone. Disattivando la
-funzione quelle programmazioni vengono tolte dal bridge.
 
 **Posizione (uscire e rientrare).** Se attivi "Uscire e rientrare",
 l'app chiede la tua posizione, anche quando è chiusa. Legge una volta, sul
@@ -543,13 +489,6 @@ qualcuno, e risponde con uno spavento sulle luci. Usa solo le
 segnalazioni di movimento; nulla viene registrato, salvato o inviato
 altrove, e smette di ascoltare quando lasci la schermata della festa.
 
-**Porte e finestre.** Se hai sensori di contatto Hue e chiedi a LumiFX una
-luce di benvenuto, un avviso per una finestra rimasta aperta o un forziere
-per la caccia al tesoro, l'app chiede al tuo Hue Bridge, sulla rete locale,
-quali sono aperte e da quando, e ascolta i cambiamenti finché è aperta.
-Tiene sul telefono solo ciò che hai scelto di fare per ognuna; quando una
-porta è stata aperta non viene mai salvato né inviato altrove.
-
 **Meteo in luce.** Se usi Meteo in luce, il nome della città che scrivi
 nella ricerca viene inviato a Open-Meteo (open-meteo.com) per trovare i
 luoghi corrispondenti, e le coordinate del luogo che scegli vengono inviate
@@ -570,9 +509,11 @@ quando metti in pausa o fermi l'effetto o la chiudi dalla notifica.
 **Segui la canzone.** Mentre questo effetto è in riproduzione, LumiFX legge
 quale canzone suona il telefono: titolo, artista, album, durata, copertina
 e punto raggiunto. Su Android serve l'"accesso alle notifiche", perché
-Android dà queste informazioni solo alle app che lo hanno; le notifiche non
-vengono lette (vedi "Luci per le notifiche" per l'uso che LumiFX fa di
-quell'accesso). Su iPhone serve il tuo permesso di leggere l'app Musica; la
+Android dà queste informazioni solo alle app che lo hanno; LumiFX non legge
+le notifiche, anche se Android avvisa che un'app con questo accesso potrebbe
+farlo. Puoi revocarlo in qualsiasi momento nelle impostazioni di Android (di
+solito App › Accesso speciale per le app › Accesso alle notifiche, su alcuni
+telefoni "Notifiche di app e dispositivi"). Su iPhone serve il tuo permesso di leggere l'app Musica; la
 tua libreria non viene guardata. I colori della copertina sono ricavati sul
 telefono. Nulla di tutto questo viene salvato, ed esce dal telefono solo in
 questi due casi, entrambi spenti finché non li attivi nella pagina
@@ -620,28 +561,6 @@ contiene; LumiFX usa solo quel link e non legge nient'altro
 dall'adesivo. Su iPhone LumiFX
 non usa l'NFC: è l'app Comandi a leggere l'adesivo e ad aprire il link
 che ci hai copiato.
-
-**Luci per le notifiche (Android).** Se scegli delle app e consenti a
-LumiFX l'"accesso alle notifiche" nelle impostazioni di Android, Android
-avvisa LumiFX ogni volta che un'app pubblica una notifica. LumiFX guarda
-solo quale app l'ha pubblicata (il nome del pacchetto, per esempio
-`com.whatsapp`) per verificare se è una di quelle che hai scelto; non
-legge mai il titolo, il testo né altro contenuto della notifica. Per
-un'app scelta invia un comando di lampeggio (quali luci, quale colore)
-al tuo Hue Bridge sulla rete locale, anche a LumiFX chiusa. Nulla delle
-tue notifiche viene salvato o trasmesso altrove. Per farti scegliere,
-l'app elenca le app presenti nel cassetto delle app del telefono; quella
-lista è mostrata solo sul telefono. Le impostazioni che servono per far
-lampeggiare le luci a LumiFX chiusa (indirizzo e chiave del Bridge, le
-luci, le app e i colori scelti) sono salvate solo sul telefono, cifrate
-con una chiave custodita nel Keystore di Android. Puoi disattivare le
-luci per le notifiche in LumiFX e revocare l'accesso alle notifiche in
-qualsiasi momento nelle impostazioni di Android (di solito App › Accesso
-speciale per le app › Accesso alle notifiche, su alcuni telefoni
-"Notifiche di app e dispositivi") o disinstallando l'app. Android avvisa
-che un'app con questo accesso potrebbe leggere tutte le notifiche;
-LumiFX non lo fa. Gli iPhone non permettono a nessuna app di vedere le
-notifiche, quindi lì la funzione non c'è.
 
 **Condivisione di scene, storie e playlist.** Quando scegli di condividere,
 la scena, la storia o la playlist viene inserita in un link o codice QR che
@@ -701,10 +620,8 @@ famiglia.
 ## Connessioni di rete
 
 - **Il tuo Bridge Hue** sulla rete Wi-Fi locale (HTTPS e, per gli effetti
-  veloci, uno stream DTLS cifrato). Anche le luci per le notifiche gli
-  inviano i comandi di lampeggio in HTTPS, e i pulsanti Hue, la festa di
-  Halloween, la caccia al tesoro e le porte e finestre ne ascoltano il
-  flusso di eventi.
+  veloci, uno stream DTLS cifrato). I pulsanti Hue, la festa di Halloween e
+  la caccia al tesoro ne ascoltano il flusso di eventi.
 - **discovery.meethue.com**, un servizio di Signify (Philips Hue) che aiuta
   a trovare i Bridge sulla rete. La richiesta non contiene dati personali
   oltre a quelli di qualsiasi richiesta web (l'indirizzo IP pubblico). Puoi

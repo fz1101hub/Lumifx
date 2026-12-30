@@ -234,8 +234,8 @@ and each lamp's `equalization_factor`.
 - **What plays** (`NowPlayingSource`): on Android `NowPlayingChannel.kt`
   reads the active media sessions, the same title, artist, length, cover
   and position every music app gives the lock screen; Android requires
-  notification access for it, through the listener that Notification
-  lights already have. On iOS `NowPlayingBridge` (Songs.swift) reads the
+  notification access for it, so `NowPlayingListener` is a listener with
+  nothing in it: no notification is read. On iOS `NowPlayingBridge` (Songs.swift) reads the
   system music player, that is Apple's Music app alone. Nothing is read
   while no one listens to the stream. `NowPlaying.positionAt` goes on by
   itself between two messages.
@@ -381,21 +381,19 @@ the Halloween party's red eyes.
 Routines the bridge runs by itself, created and read back by the
 `HueHouseRoutines` extension (a part of `hue_bridge_client.dart`):
 
-- Away mode: two older-API schedules per room (on, off) with the
-  bridge's randomised times (`W127/T19:00:00A00:30:00`), rooms 15 minutes
-  apart; tagged `lumifx:<token>:away-on|away-off` in the description.
-  The off days move one day on for a window past midnight and one more
-  when the stagger pushes the time past midnight again.
-- Night path: two older-API rules on a `ZLLPresence` sensor, named
-  `lumifx:<token>:path-on|path-off`: presence true + changed inside the
-  night window switches the room on dim; presence false for N minutes
-  (`ddx`) switches it off, with the window extended a little.
 - Natural light: five scenes and a `smart_scene` (newer API) with week
   timeslots; the bridge does not say who made a smart scene, so LumiFX
   remembers the ids it created in the preferences.
 
 Everything is removed together, and a refused part removes what was
 already created.
+
+Earlier versions also made away modes, night paths and light reminders
+("What LumiFX never does"). They are schedules and rules of the bridge, so
+they go on by themselves with the app updated or gone: `fetchLeftovers`
+finds them by their mark (`lumifx:<token>:away-…`, `path-…`, `remind-…`)
+and Around the house lists them, only to be deleted. Nothing is deleted
+without asking.
 
 ### What is saved (`lib/src/features/library/preferences_controller.dart`)
 
@@ -632,48 +630,6 @@ is the second a line comes at: an update that moves a line of a story must
 - `test/core/nfc/nfc_writer_test.dart` covers the channel; the radio
   needs a device.
 
-### Notification lights, Android (`lib/src/features/notifications`, `NotificationLights.kt`, `NotificationLightsService.kt`)
-
-- The user's choices (`NotificationLightsSettings`: on or off, the room
-  or zone, a rule `package → #RRGGBB` per app, quiet hours from 22:00 to
-  07:00 by default) live in the preferences. The apps to choose from are
-  the launcher activities (a `<queries>` entry for MAIN/LAUNCHER, no
-  `QUERY_ALL_PACKAGES`).
-- `NotificationLightsSync`, created by the app, listens to the
-  preferences and the bridge and pushes `notificationConfig(...)` as JSON
-  to the native store (`com.lumifx/notification_lights`, `configure`):
-  the bridge's host and id, the certificate fingerprint pinned at
-  pairing, the application key, the lights of the chosen room with
-  whether each takes colour, each package's colour as CIE xy, and the
-  quiet hours. It sends only when the JSON changes; it sends null (which
-  clears the store) when the feature is off, has no apps or no bridge is
-  paired, and keeps the last copy while a paired bridge is out of reach.
-- `NotificationLightsStore` keeps the JSON in the app's private shared
-  preferences, encrypted with AES-GCM under a key generated in the
-  Android Keystore, since it holds the bridge key. A key lost with a
-  restore reads as nothing until the app sends the config again.
-- `NotificationLightsService` is a `NotificationListenerService`, bound
-  by Android only once the user allows notification access. On each
-  posted notification it reads the `packageName` and nothing else (never
-  the title, text or extras), skips LumiFX itself, ongoing notifications,
-  group summaries, apps without a rule and the quiet hours, and flashes
-  at most once per 15 s per app. It stores nothing.
-- `BridgeSignal.flash` PUTs to `/clip/v2/resource/light/<id>` for each
-  light: `signaling` with `on_off_color` in the app's xy (`on_off` for
-  white lights) for 3 s, or `alert: breathe` where the light refuses
-  signalling. It talks to the bridge over HTTPS with its own trust
-  manager, which accepts only a certificate whose CN is the bridge id and
-  whose SHA-256 matches the pinned fingerprint (the rule of
-  `BridgeCertificatePin` in Dart), and checks the host name. So the
-  service flashes with LumiFX closed, without the Flutter engine. "Try
-  it" runs the same flash with the stored config.
-- iOS has no equivalent: no app may see other apps' notifications.
-- The colour dots on the screen are named for screen readers in the
-  app's language: `NotificationLightsSettings.colorNames` maps each
-  colour offered to a `LearnColour`.
-- `test/features/notification_lights_test.dart` covers the settings, the
-  config and the sync; the service needs a device.
-
 ### Lock screen and background audio on iPhone (`lib/src/core/live_activity.dart`, `ios/Runner/AppDelegate.swift`, `ios/LumiFXWidget/PlayingLiveActivity.swift`)
 
 - While an effect plays or is paused on a room or zone (not the preview)
@@ -842,14 +798,15 @@ is the second a line comes at: an update that moves a line of a story must
 
 - `HueBridgeClient` reads the `data:` lines of the bridge's event stream
   (`/eventstream/clip/v2`) over one connection, for all who listen to
-  `buttonEvents()`, `contactEvents()` and `passageEvents()` (motion, or a
-  door opening); it closes at once as the last one stops, which an
-  `async*` would do only at the next event. A bridge that loses its power
-  does not close the connection: one silent for two minutes is opened again. `motionEventsOf` picks the `motion` resources, reads
+  `buttonEvents()` and `passageEvents()` (motion, or a door opening); it
+  closes at once as the last one stops, which an `async*` would do only
+  at the next event. A bridge that loses its power does not close the
+  connection: one silent for two minutes is opened again.
+  `motionEventsOf` picks the `motion` resources, reads
   `motion_report.motion` (newer firmware) or `motion.motion`, and names
   the sensor by the last part of its `id_v1` (`/sensors/<id>`): the
-  older-API id that `fetchMotionSensors` lists (`HueMotionSensor`, as
-  for the night path). `fetchPassageSensors` adds the contact sensors.
+  older-API id that `fetchMotionSensors` lists (`HueMotionSensor`).
+  `fetchPassageSensors` adds the contact sensors.
 - `HauntedPartyScreen` listens only while the party is started and the
   screen is open; when the stream fails or ends it listens again after
   5 s. Motion from the chosen sensor scares unless the last scare was
@@ -892,16 +849,20 @@ from EU Directive 2024/2853, for products put on the market from 9 December
 
 - No function whose failure can hurt somebody: no smoke, gas, burglar, fall
   or drowning alarms, no calls for help, no reminders for medicines, no
-  baby monitor. The light alerts for sounds had smoke and CO alarms once:
-  they were taken out for this.
+  baby monitor.
+- No function that somebody could count on to know that something is
+  happening, or to do something in time. These were made once and taken out
+  in December 2026: light alerts for sounds (smoke and CO alarms, then the
+  doorbell and a baby crying), doors and windows, notification lights, away
+  mode, the night path, light reminders, lights before appointments, and
+  the timer for cooking.
 - No text, name, icon, keyword or screenshot that promises safety, security
   or health: "a light tells you", never "protects", "guards" or "monitors".
-- Functions of the house that could be mistaken for one say what they are
-  not, always in sight (`LimitsNote`, `lib/src/features/common/limits.dart`):
-  light alerts for sounds (accepted once before the first use,
-  `soundAlertsUnderstood`), doors and windows, away mode, night path, light
-  reminders, notification lights. Settings › Safety and limits says it for
-  the whole app.
+- A new function that comes near these is not made with a notice on it: it is
+  not made. Settings › Safety and limits (`LimitsScreen`,
+  `lib/src/features/common/limits.dart`) says it for the whole app.
+- Sensors are for games (the Halloween party, the treasure hunt), where a
+  miss spoils nothing but the fun.
 - Softened flashes are "gentler", never "safe".
 - Translators: the ARB descriptions marked "Legal meaning" are translated in
   full.
@@ -1045,14 +1006,10 @@ iOS lists the languages in `CFBundleLocalizations`.
   the time (minutes since the epoch) and the warning, so the screen and
   the mini-player read it back. The screen checks the phase every second
   and speaks on a change.
-- Light reminders and night switch-off (`lib/src/core/hue/hue_reminders*.dart`,
-  a part of `hue_bridge_client.dart`): older-API schedules tagged
-  `lumifx:<token>:remind-on:<RRGGBB>`, `…:remind-off` and `…:nightoff`.
-  A reminder puts the group on in its colour with `alert: lselect`
-  (breathing about 15 s) and optionally off N minutes later (moved to the
-  next day past midnight); the night switch-off is one weekly schedule
-  per room with `on: false` and a transition of N minutes. Edited in
-  `lib/src/features/house/reminder_editors.dart`.
+- Night switch-off (`lib/src/core/hue/hue_reminders*.dart`, a part of
+  `hue_bridge_client.dart`): one weekly older-API schedule per room, tagged
+  `lumifx:<token>:nightoff`, with `on: false` and a transition of N
+  minutes. Edited in `lib/src/features/house/night_off_editor.dart`.
 - Feelings (`lib/src/features/calm/feelings*.dart`): one 15-minute effect
   per feeling; anger and worry ramp to `#8FD8FF` over 90 s. Also a kids
   mode activity (`KidsActivity.feelings`); in kids mode only breathing is
@@ -1168,14 +1125,6 @@ iOS lists the languages in `CFBundleLocalizations`.
   from `sceneFromSentence`, a dreamy palette when no word is known; the
   voice is a `VoiceRecordings` file under `dream-<id>`, dropped when the
   dream is not kept or is deleted; dreams are kept per child (60 each).
-- Lights before appointments (`lib/src/core/calendar/`,
-  `lib/src/features/house/calendar_lights*.dart`): a small channel,
-  `com.lumifx/calendar` (CalendarChannel.kt, `CalendarBridge` in
-  AppDelegate.swift), reads the next day's appointments; `CalendarLightsSync`
-  replaces this phone's one-time `cal<phone>` schedules (at most eight,
-  named "LumiFX calendar", no titles; `PreferencesController.phoneId`, a
-  random mark, tells the family's phones apart) when the bridge connects, the settings
-  change or the app comes back, at most every five minutes.
 - Several bridges (`BridgeController.otherBridges`, `switchTo`): the
   others are kept in the keychain next to the bridge in use
   (`CredentialStore.loadOthers`/`saveOthers`); pairing a new one keeps the
@@ -1184,14 +1133,6 @@ iOS lists the languages in `CFBundleLocalizations`.
 
 ### Round 14 notes
 
-- Light alerts for sounds (`lib/src/features/alerts/`): `SoundWatch` looks
-  at 2048-sample windows (FFT, Hann window): a pure tone at 0.4–2.2 kHz is
-  a chime, a voiced sound with a 250–750 Hz fundamental and two harmonics a
-  cry. Runs of the same kind become segments: two notes a third to a fifth
-  apart are a doorbell, three bursts in 12 s a baby crying; each sound rests
-  30 s after it is told. Smoke and gas alarms are left out on purpose ("What
-  LumiFX never does"), and a test keeps them from being taken for a doorbell.
-  The alert effect flashes at most twice a second.
 - Pages on the home Wi-Fi (`lib/src/core/net/home_page_server.dart`):
   `HomePageServer` is a `dart:io` HttpServer bound to the phone's private
   IPv4 address while a screen is open; every request carries the six-digit
@@ -1324,7 +1265,7 @@ iOS lists the languages in `CFBundleLocalizations`.
   screen is added there once. `PreferencesController.homePinned` (at most
   12, in order) come first on the home; `homeHidden` are left out of the
   lists but still found by `searchFeatures`, which also looks at what is
-  inside a screen (`contents`: night path is in Around the house).
+  inside a screen (`contents`: natural light is in Around the house).
 
 - Backup (`lib/src/features/backup/`): `BackupFile` writes one file, an
   entry at a time in another isolate (so an hour of recordings need not fit
@@ -1361,16 +1302,9 @@ iOS lists the languages in `CFBundleLocalizations`.
   and keys in it. `appVersion` must match pubspec.yaml (tested); releases
   pass `LUMIFX_BUILD`.
 
-- Doors and windows (`lib/src/core/hue/hue_contact.dart`,
-  `lib/src/features/house/door*.dart`): the `contact` resource exists
-  only in the v2 API, so unlike the night path no rule on the bridge can
-  use it, and `DoorWatch` does the work while LumiFX is open: it listens
-  only when there is a `DoorRule` or a screen `look`s. It listens first,
-  then asks what is open, so nothing between is missed. A welcome lights
-  the room only if `grouped_light` says it is off. A door left open is
-  told of once: an amber `flash` over what plays, else `breathe` on the
-  rooms with a lamp on, never where it is dark. In the treasure hunt a
-  contact sensor can be the box to open at the end.
+- Hue contact sensors (`lib/src/core/hue/hue_contact.dart`) are for the
+  treasure hunt alone: one can be a room to find or the box to open at the
+  end.
 
 - Control from anywhere (`lib/src/core/hue/hue_remote.dart`,
   `lib/src/features/bridge/remote_*.dart`): see REMOTE.md.
