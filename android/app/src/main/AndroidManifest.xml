@@ -195,12 +195,12 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
-        <!-- Notification lights: sees which chosen app posted a
-             notification (never what it says) and flashes the lights
-             through the bridge. Off until the user allows notification
-             access in Android's settings. -->
+        <!-- Follow the Song: Android tells what the phone plays only to an
+             app with notification access, which needs a listener. This one
+             does nothing with notifications. Off until the user allows it
+             in Android's settings. -->
         <service
-            android:name=".NotificationLightsService"
+            android:name=".NowPlayingListener"
             android:exported="false"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
@@ -249,11 +249,6 @@
         <!-- Stories read aloud: the system's text-to-speech engines. -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
-        </intent>
-        <!-- Notification lights: the apps to choose from. -->
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LAUNCHER" />
         </intent>
     </queries>
 </manifest>

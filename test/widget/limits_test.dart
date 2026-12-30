@@ -6,7 +6,6 @@ import 'package:lumifx/src/features/common/limits.dart';
 import 'package:lumifx/src/features/house/doors_screen.dart';
 import 'package:lumifx/src/features/house/house_screen.dart';
 import 'package:lumifx/src/features/house/reminder_editors.dart';
-import 'package:lumifx/src/features/notifications/notification_lights_screen.dart';
 import 'package:lumifx/src/features/settings/settings_screen.dart';
 
 import '../support/fake_bridge.dart';
@@ -30,7 +29,6 @@ void main() {
     (const AwayModeEditor(), 'it is not a burglar alarm'),
     (const NightPathEditor(sensors: []), 'the sensor can miss someone'),
     (const LightReminderEditor(), "Don't use it for medicines"),
-    (const NotificationLightsScreen(), "Don't rely on it for alarms"),
   ]) {
     testWidgets('${screen.runtimeType} says what it is not for',
         (tester) async {

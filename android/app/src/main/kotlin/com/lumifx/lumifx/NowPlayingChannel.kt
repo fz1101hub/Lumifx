@@ -3,6 +3,7 @@ package com.lumifx.lumifx
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.media.MediaMetadata
 import android.media.session.MediaController
@@ -12,12 +13,20 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.Settings
+import android.service.notification.NotificationListenerService
 import androidx.core.app.NotificationManagerCompat
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
+
+/**
+ * What Android asks of an app that wants to know the song the phone plays.
+ * It does nothing with the notifications it could see.
+ */
+class NowPlayingListener : NotificationListenerService()
 
 /**
  * The song the phone plays, whichever app plays it, for the Dart
@@ -41,7 +50,7 @@ class NowPlayingChannel(
     private val events = EventChannel(messenger, "$CHANNEL/events").also { it.setStreamHandler(this) }
     private val main = Handler(Looper.getMainLooper())
     private val context: Context = activity.applicationContext
-    private val listener = ComponentName(context, NotificationLightsService::class.java)
+    private val listener = ComponentName(context, NowPlayingListener::class.java)
     private val sessions = context.getSystemService(MediaSessionManager::class.java)
 
     private var sink: EventChannel.EventSink? = null
@@ -72,10 +81,28 @@ class NowPlayingChannel(
         when (call.method) {
             "hasAccess" -> result.success(hasAccess())
             "requestAccess" -> {
-                NotificationLightsChannel.openAccessSettings(activity)
+                openAccessSettings()
                 result.success(null)
             }
             else -> result.notImplemented()
+        }
+    }
+
+    /** Where Android gives an app notification access: ours at once, if it can. */
+    private fun openAccessSettings() {
+        val all = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+        val ours = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
+                Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+                listener.flattenToString(),
+            )
+        } else {
+            all
+        }
+        try {
+            activity.startActivity(ours)
+        } catch (e: Exception) {
+            activity.startActivity(all)
         }
     }
 

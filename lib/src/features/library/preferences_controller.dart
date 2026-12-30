@@ -19,7 +19,6 @@ import '../house/calendar_lights.dart';
 import '../house/door_rule.dart';
 import '../house/home_away.dart';
 import '../music_box/my_tune.dart';
-import '../notifications/notification_lights.dart';
 import '../playlists/playlist.dart';
 import '../routines/child.dart';
 import '../routines/custom_step.dart';
@@ -502,16 +501,6 @@ class PreferencesController extends ChangeNotifier {
       ..._routineSteps,
       _ofChild(child ?? activeChildId, routine): steps.take(20).toList(),
     };
-    return _changed();
-  }
-
-  var _notificationLights = const NotificationLightsSettings();
-
-  /// Which apps' notifications flash the lights, and how (Android).
-  NotificationLightsSettings get notificationLights => _notificationLights;
-
-  Future<void> setNotificationLights(NotificationLightsSettings settings) {
-    _notificationLights = settings;
     return _changed();
   }
 
@@ -1370,8 +1359,6 @@ class PreferencesController extends ChangeNotifier {
     };
     final rhythmLevel = json['rhythmLevel'];
     _rhythmLevel = rhythmLevel is String ? rhythmLevel : null;
-    _notificationLights =
-        NotificationLightsSettings.fromJson(json['notificationLights']);
     final activities = json['kidsActivities'];
     _kidsActivities =
         activities is List ? _strings(activities).take(10).toList() : null;
@@ -1956,7 +1943,6 @@ class PreferencesController extends ChangeNotifier {
         'rewards': [for (final r in _rewards) r.toJson()],
         'ritual': _ritual.toJson(),
         'customSteps': [for (final s in _customSteps) s.toJson()],
-        'notificationLights': _notificationLights.toJson(),
         'kidsLocked': _kidsLocked,
         'adventOpened': _adventOpened,
         'homePinned': _homePinned,

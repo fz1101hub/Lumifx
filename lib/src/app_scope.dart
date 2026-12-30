@@ -8,7 +8,6 @@ import 'core/cast/cast.dart';
 import 'core/hue/hue_discovery.dart';
 import 'core/live_activity.dart';
 import 'core/nfc/nfc_writer.dart';
-import 'core/notification_lights_platform.dart';
 import 'core/phone_files.dart';
 import 'core/photos/photo_picker.dart';
 import 'core/speech/speaker.dart';
@@ -43,7 +42,6 @@ class AppScope extends InheritedWidget {
     this.voicePlayer = const NoVoicePlayer(),
     this.speaker = const NoSpeaker(),
     this.nfc = const NoNfcWriter(),
-    this.notificationLights = const NoNotificationLights(),
     this.liveActivity = const NoLiveActivity(),
     this.calendar = const NoCalendar(),
     this.calendarLights,
@@ -99,9 +97,6 @@ class AppScope extends InheritedWidget {
   /// Writes links on NFC stickers.
   final NfcWriter nfc;
 
-  /// Flashes the lights for chosen apps' notifications (Android).
-  final NotificationLightsPlatform notificationLights;
-
   /// The effect playing on the iPhone's lock screen.
   final LiveActivity liveActivity;
 
@@ -153,7 +148,6 @@ class AppScope extends InheritedWidget {
       voicePlayer != oldWidget.voicePlayer ||
       speaker != oldWidget.speaker ||
       nfc != oldWidget.nfc ||
-      notificationLights != oldWidget.notificationLights ||
       liveActivity != oldWidget.liveActivity ||
       calendar != oldWidget.calendar ||
       calendarLights != oldWidget.calendarLights ||

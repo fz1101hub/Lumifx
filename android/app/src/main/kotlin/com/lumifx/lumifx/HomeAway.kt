@@ -196,7 +196,7 @@ object HomeAway {
         val host = config.getString("host")
         val key = config.getString("key")
         val sensor = config.getString("sensor")
-        val ssl = BridgeSignal.pinnedContext(
+        val ssl = BridgeTls.pinnedContext(
             config.getString("fingerprint").lowercase(),
             config.optString("bridgeId").lowercase(),
         )

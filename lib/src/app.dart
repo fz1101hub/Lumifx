@@ -16,7 +16,6 @@ import 'core/lamps/ble_radio.dart';
 import 'core/lamps/lamp_finder.dart';
 import 'core/live_activity.dart';
 import 'core/nfc/nfc_writer.dart';
-import 'core/notification_lights_platform.dart';
 import 'core/phone_files.dart';
 import 'core/photos/photo_picker.dart';
 import 'core/screen_wake.dart';
@@ -49,7 +48,6 @@ import 'features/library/effect_library.dart';
 import 'features/library/preferences_controller.dart';
 import 'features/links/app_link.dart';
 import 'features/links/link_handler.dart';
-import 'features/notifications/notification_lights_sync.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/shortcuts/app_shortcuts.dart';
 import 'features/shortcuts/home_widgets.dart';
@@ -85,7 +83,6 @@ class LumiFxApp extends StatefulWidget {
     this.voiceRecorder = const NoVoiceRecorder(),
     this.voicePlayer = const NoVoicePlayer(),
     this.nfc = const NoNfcWriter(),
-    this.notificationLights = const NoNotificationLights(),
     this.liveActivity = const NoLiveActivity(),
     this.calendar = const NoCalendar(),
     this.homeAway = const NoHomeAway(),
@@ -159,9 +156,6 @@ class LumiFxApp extends StatefulWidget {
   /// Writes links on NFC stickers (Android).
   final NfcWriter nfc;
 
-  /// Flashes the lights for chosen apps' notifications (Android).
-  final NotificationLightsPlatform notificationLights;
-
   /// The effect playing on the iPhone's lock screen.
   final LiveActivity liveActivity;
 
@@ -207,7 +201,6 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
   late final ReadAloud _readAloud;
   late final StickerWatch _stickers;
   late final StoryTv _storyTv;
-  late final NotificationLightsSync _notificationLights;
   late final CalendarLightsSync _calendarLights;
   late final HomeAwaySync _homeAway;
   StreamSubscription<PlaybackNotice>? _notices;
@@ -298,11 +291,6 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       library: _library,
       locale: _shownLocale,
       address: widget.tvAddress,
-    );
-    _notificationLights = NotificationLightsSync(
-      platform: widget.notificationLights,
-      preferences: widget.preferences,
-      bridge: widget.bridge,
     );
     _homeAway = HomeAwaySync(
       platform: widget.homeAway,
@@ -756,7 +744,6 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     _storyTv.dispose();
     _stickers.dispose();
     widget.preferences.onStickerPacket = null;
-    _notificationLights.dispose();
     _calendarLights.dispose();
     _homeAway.dispose();
     _playback.dispose();
@@ -804,7 +791,6 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       voicePlayer: widget.voicePlayer,
       speaker: widget.speaker,
       nfc: widget.nfc,
-      notificationLights: widget.notificationLights,
       liveActivity: widget.liveActivity,
       calendar: widget.calendar,
       calendarLights: _calendarLights,

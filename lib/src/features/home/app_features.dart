@@ -58,7 +58,6 @@ import '../links/nfc_stickers_screen.dart';
 import '../music/sing_colour_screen.dart';
 import '../music_box/light_piano_screen.dart';
 import '../music_box/music_box_screen.dart';
-import '../notifications/notification_lights_screen.dart';
 import '../playlists/playlists_screen.dart';
 import '../rooms/rooms_screen.dart';
 import '../routines/routines_screen.dart';
@@ -342,15 +341,6 @@ final List<AppFeature> appFeatures = [
       (l) => l.lightHealthSubtitle,
       () => const LightHealthScreen(),
       needs: _connected),
-  AppFeature(
-      'notificationLights',
-      FeatureGroup.house,
-      Icons.notifications_active_outlined,
-      (l) => l.notificationLights,
-      (l) => l.notificationLightsSubtitle,
-      () => const NotificationLightsScreen(),
-      needs: (scope) =>
-          _connected(scope) && scope.notificationLights.isSupported),
   AppFeature(
       'birthday',
       FeatureGroup.games,
