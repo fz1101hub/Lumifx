@@ -2,12 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lumifx/src/features/common/limits.dart';
-import 'package:lumifx/src/features/house/house_screen.dart';
-import 'package:lumifx/src/features/house/reminder_editors.dart';
 import 'package:lumifx/src/features/settings/settings_screen.dart';
 
-import '../support/fake_bridge.dart';
 import '../support/phone_window.dart';
 import '../support/pump_app.dart';
 
@@ -20,24 +16,6 @@ void main() {
         .push(MaterialPageRoute<void>(builder: (_) => screen)));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-  }
-
-  // docs/ARCHITECTURE.md, "What LumiFX never does".
-  for (final (screen, words) in <(Widget, String)>[
-    (const AwayModeEditor(), 'it is not a burglar alarm'),
-    (const NightPathEditor(sensors: []), 'the sensor can miss someone'),
-    (const LightReminderEditor(), "Don't use it for medicines"),
-  ]) {
-    testWidgets('${screen.runtimeType} says what it is not for',
-        (tester) async {
-      await pumpLumiFx(tester, bridge: await connectedBridge(tester));
-      await open(tester, screen);
-      final note = find.descendant(
-          of: find.byType(LimitsNote), matching: find.textContaining(words));
-      expect(note, findsOneWidget);
-      // In sight as the page opens, with nothing to scroll or to open.
-      expect(note.hitTestable(), findsOneWidget);
-    });
   }
 
   testWidgets('Settings has the safety and limits of the whole app',

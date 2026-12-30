@@ -67,8 +67,6 @@ class _AutomationsCalendarScreenState extends State<AutomationsCalendarScreen> {
         CalendarKind.okToWake => Icons.traffic_outlined,
         CalendarKind.wakeUp => Icons.wb_sunny_outlined,
         CalendarKind.goToSleep => Icons.bedtime_outlined,
-        CalendarKind.away => Icons.flight_takeoff,
-        CalendarKind.reminder => Icons.notifications_none,
         CalendarKind.nightOff => Icons.nights_stay_outlined,
       };
 
@@ -78,8 +76,6 @@ class _AutomationsCalendarScreenState extends State<AutomationsCalendarScreen> {
         CalendarKind.okToWake => l10n.okToWake,
         CalendarKind.wakeUp => l10n.routineWakeUp,
         CalendarKind.goToSleep => l10n.routineGoToSleep,
-        CalendarKind.away => l10n.awayMode,
-        CalendarKind.reminder => l10n.lightReminders,
         CalendarKind.nightOff => l10n.nightOff,
       };
 

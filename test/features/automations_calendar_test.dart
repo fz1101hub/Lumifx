@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/features/house/automations_calendar.dart';
 
 CalendarEntry _entry(String title, int hour, List<int> days) => CalendarEntry(
-      kind: CalendarKind.reminder,
+      kind: CalendarKind.effect,
       title: title,
       places: const [],
       hour: hour,

@@ -1,6 +1,6 @@
 part of 'hue_bridge_client.dart';
 
-/// Light reminders and the night switch-off: schedules the bridge runs by
+/// The night switch-off and the tooth fairy: schedules the bridge runs by
 /// itself, tagged `lumifx:<token>:<role>` in their description.
 extension HueReminderRoutines on HueBridgeClient {
   /// The schedules LumiFX made with [roles], by token.
@@ -38,121 +38,6 @@ extension HueReminderRoutines on HueBridgeClient {
             .firstMatch(address)
             ?.group(1)
         : null;
-  }
-
-  /// The light reminders LumiFX stored on the bridge.
-  Future<List<HueLightReminder>> fetchLightReminders() async {
-    final byToken = await _taggedSchedules((role) => role.startsWith('remind'));
-    final reminders = <HueLightReminder>[];
-    for (final MapEntry(key: token, value: parts) in byToken.entries) {
-      (String, String, Map<Object?, Object?>)? on;
-      (String, String, Map<Object?, Object?>)? off;
-      for (final part in parts) {
-        if (part.$1.startsWith('remind-on')) {
-          on = part;
-        } else if (part.$1 == 'remind-off') {
-          off = part;
-        }
-      }
-      if (on == null) {
-        continue;
-      }
-      final (role, id, value) = on;
-      final at = parseLocaltime('${value['localtime'] ?? ''}');
-      final group = _groupOf(value);
-      final hex = role.split(':').elementAtOrNull(1);
-      if (at == null || group == null || hex == null || hex.length != 6) {
-        continue;
-      }
-      int? offAfter;
-      if (off != null) {
-        final end = parseLocaltime('${off.$3['localtime'] ?? ''}');
-        if (end != null) {
-          offAfter = (end.hour * 60 + end.minute - at.hour * 60 - at.minute) %
-              (24 * 60);
-        }
-      }
-      reminders.add(HueLightReminder(
-        token: token,
-        name: '${value['name'] ?? ''}',
-        groupId: group,
-        hour: at.hour,
-        minute: at.minute,
-        days: at.days,
-        color: '#${hex.toUpperCase()}',
-        offAfterMinutes: offAfter,
-        enabled: value['status'] == 'enabled',
-        scheduleIds: [id, if (off != null) off.$2],
-      ));
-    }
-    reminders.sort(
-        (a, b) => (a.hour * 60 + a.minute).compareTo(b.hour * 60 + b.minute));
-    return reminders;
-  }
-
-  /// Stores a reminder: the room takes the colour (breathing in it for a
-  /// few seconds) at the time on the days chosen, and switches off
-  /// [HueLightReminderDraft.offAfterMinutes] later if set. Nothing is
-  /// left behind when a part is refused.
-  Future<void> createLightReminder(HueLightReminderDraft draft,
-      {DateTime? now}) async {
-    if (draft.days.isEmpty) {
-      throw const HueException('Choose at least one day');
-    }
-    final at = now ?? DateTime.now();
-    final token = at.microsecondsSinceEpoch.toRadixString(36);
-    final hex = draft.color.replaceFirst('#', '').toUpperCase();
-    final xy = LightColor.fromHex(draft.color).toXy();
-    final action = '/api/$applicationKey/groups/${draft.groupId}/action';
-    final created = <String>[];
-    try {
-      created.add(await _postSchedule({
-        'name': HueBridgeClient._clipName(draft.name),
-        'description': '${HueEffectSchedule.tag}$token:remind-on:$hex',
-        'command': {
-          'address': action,
-          'method': 'PUT',
-          'body': {
-            'on': true,
-            'bri': HueLightReminderDraft.brightness,
-            'xy': [
-              double.parse(xy.x.toStringAsFixed(4)),
-              double.parse(xy.y.toStringAsFixed(4)),
-            ],
-            'alert': 'lselect',
-          },
-        },
-        'localtime': scheduleLocaltime(
-            hour: draft.hour, minute: draft.minute, days: draft.days, now: at),
-        'status': 'enabled',
-        'autodelete': false,
-      }));
-      if (draft.offAfterMinutes case final minutes?) {
-        final end = draft.hour * 60 + draft.minute + minutes;
-        created.add(await _postSchedule({
-          'name': HueBridgeClient._clipName(draft.name),
-          'description': '${HueEffectSchedule.tag}$token:remind-off',
-          'command': {
-            'address': action,
-            'method': 'PUT',
-            'body': {'on': false, 'transitiontime': 20},
-          },
-          'localtime': scheduleLocaltime(
-            hour: end ~/ 60 % 24,
-            minute: end % 60,
-            days: stopDays(draft.days, nextDay: end >= 24 * 60),
-            now: at,
-          ),
-          'status': 'enabled',
-          'autodelete': false,
-        }));
-      }
-    } on Object {
-      for (final id in created) {
-        await _deleteV1('/schedules/$id').catchError((Object _) {});
-      }
-      rethrow;
-    }
   }
 
   /// The night switch-off LumiFX stored on the bridge, if any.
@@ -321,7 +206,7 @@ extension HueReminderRoutines on HueBridgeClient {
     ]);
   }
 
-  /// Switches a reminder or the night switch-off on or off.
+  /// Switches the night switch-off on or off.
   Future<void> setSchedulesEnabled(List<String> ids, bool enabled) async {
     for (final id in ids) {
       final response = await _client
@@ -335,7 +220,7 @@ extension HueReminderRoutines on HueBridgeClient {
     }
   }
 
-  /// Deletes a reminder or the night switch-off; schedules already gone
+  /// Deletes the night switch-off; schedules already gone
   /// (deleted in the Hue app) are skipped. Throws when the bridge refused
   /// one, after trying them all.
   Future<void> deleteSchedules(List<String> ids) =>

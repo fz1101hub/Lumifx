@@ -297,10 +297,7 @@ final List<AppFeature> appFeatures = [
       (l) => l.houseSubtitle, () => const HouseScreen(),
       needs: _connected,
       contents: (l) => [
-            l.awayMode,
-            l.nightPath,
             l.naturalLight,
-            l.lightReminders,
             l.nightOff,
           ]),
   AppFeature(

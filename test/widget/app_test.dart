@@ -4676,8 +4676,7 @@ void streamingTests() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets(
-      'around the house: away mode, night path, natural light, reminders',
+  testWidgets('around the house: natural light and the night switch-off',
       (tester) async {
     final puts = <String>[];
     final bridge = await _connectedBridge(tester, puts: puts);
@@ -4695,24 +4694,7 @@ void streamingTests() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Around the house'));
     await tester.pumpAndSettle();
-    expect(find.text('Away mode'), findsOneWidget);
-
-    await tester.tap(find.text('New away mode'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilterChip, 'Living room'));
-    await tester.pump();
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
-    expect(puts.where((p) => p == 'POST /api/key/schedules'), hasLength(2));
-
-    await tester.scrollUntilVisible(find.text('New night path'), 200,
-        scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.text('New night path'));
-    await tester.pumpAndSettle();
-    expect(find.text('Hallway sensor'), findsOneWidget);
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
-    expect(puts.where((p) => p == 'POST /api/key/rules'), hasLength(2));
+    expect(find.text('From earlier versions'), findsNothing);
 
     await tester.scrollUntilVisible(find.text('Natural light in a room'), 200,
         scrollable: find.byType(Scrollable).first);
@@ -4727,18 +4709,6 @@ void streamingTests() {
         reason: 'switched on at once');
     expect(preferences.naturalLightIds, {'s2'});
 
-    // A light reminder: a colour on Tuesdays, off half an hour later.
-    await tester.scrollUntilVisible(find.text('New light reminder'), 200,
-        scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.text('New light reminder'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Plastic out');
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Living room'));
-    await tester.pump();
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
-    expect(puts.where((p) => p == 'POST /api/key/schedules'), hasLength(4));
-
     // The night switch-off.
     await tester.scrollUntilVisible(find.text('Set the night switch-off'), 200,
         scrollable: find.byType(Scrollable).first);
@@ -4748,7 +4718,7 @@ void streamingTests() {
     await tester.pump();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    expect(puts.where((p) => p == 'POST /api/key/schedules'), hasLength(5));
+    expect(puts.where((p) => p == 'POST /api/key/schedules'), hasLength(1));
   });
 
   testWidgets('a playing effect can be saved as a Hue scene', (tester) async {

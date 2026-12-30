@@ -21,7 +21,7 @@ import 'package:lumifx/src/features/fun/surprise_editor_screen.dart';
 import 'package:lumifx/src/features/home/app_features.dart';
 import 'package:lumifx/src/features/home/home_customize_screen.dart';
 import 'package:lumifx/src/features/house/house_screen.dart';
-import 'package:lumifx/src/features/house/reminder_editors.dart';
+import 'package:lumifx/src/features/house/night_off_editor.dart';
 import 'package:lumifx/src/features/kids/kids_mode.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
 import 'package:lumifx/src/features/library/scene_editor.dart';
@@ -148,6 +148,7 @@ final Map<String, Widget Function()> _others = {
   'voices': () => const VoiceScreen(),
   'privacy': () => const PrivacyScreen(),
   'limits': () => const LimitsScreen(),
+  'around the house': () => const HouseScreen(),
   'welcome': () => const OnboardingScreen(),
   'bridge': () => const BridgeSetupScreen(),
   'areas': () => const EntertainmentAreasScreen(),
@@ -168,9 +169,6 @@ final Map<String, Widget Function()> _others = {
   'ok to wake': () => const OkToWakeEditor(),
   'automation': () => const AutomationEditor(),
   'area': () => const EntertainmentAreaEditor(),
-  'night path': () => const NightPathEditor(sensors: []),
-  'away': () => const AwayModeEditor(),
-  'reminder': () => const LightReminderEditor(),
   'night off': () => const NightOffEditor(),
 };
 

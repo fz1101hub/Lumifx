@@ -37,8 +37,8 @@ void main() {
     List<String> ids(AppLocalizations l10n, String query) =>
         [for (final f in searchFeatures(l10n, query)) f.id];
     expect(ids(en, 'star shop'), contains('starShop'));
-    expect(ids(en, 'night path'), ['house']);
-    expect(ids(fr, fr.nightPath), contains('house'));
+    expect(ids(en, 'night switch-off'), contains('house'));
+    expect(ids(fr, fr.nightOff), contains('house'));
     expect(ids(en, en.treasureHunt), contains('treasureHunt'));
     expect(ids(en, ''), isEmpty, reason: 'only the effects are browsed');
     expect(ids(en, 'zzzz'), isEmpty);

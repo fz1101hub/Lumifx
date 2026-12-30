@@ -3,40 +3,6 @@ import 'package:flutter/material.dart';
 import 'app_text.dart';
 import 'layout.dart';
 
-/// What a function of the house is not for, always in sight where it is set
-/// up: a light can come late or not at all, and nobody must count on it to
-/// be safe.
-class LimitsNote extends StatelessWidget {
-  const LimitsNote(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      color: theme.colorScheme.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.info_outline,
-                color: theme.colorScheme.onSecondaryContainer),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(text,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSecondaryContainer)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Safety and limits (Settings): what LumiFX is not, and what never to
 /// leave to it.
 class LimitsScreen extends StatelessWidget {

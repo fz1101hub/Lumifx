@@ -3005,7 +3005,7 @@
   "@house": {
     "description": "Home entry: routines for the house run by the bridge"
   },
-  "houseSubtitle": "Away mode, night path, natural light",
+  "houseSubtitle": "Natural light, night switch-off",
   "@houseSubtitle": {
     "description": "Subtitle of the house routines"
   },
@@ -3017,107 +3017,9 @@
   "@awayMode": {
     "description": "Lights that make the house look lived-in while away"
   },
-  "awayModeDescription": "While you are away, the rooms you choose light up in the evening and switch off at night, one after the other and at slightly different times every day, so the house looks lived-in. Stored on your Hue Bridge: it runs with your phone far away. Switch it on before leaving, off when you are back.",
-  "@awayModeDescription": {
-    "description": "Explains away mode"
-  },
-  "awayModeNew": "New away mode",
-  "@awayModeNew": {
-    "description": "Button: new away mode"
-  },
-  "awayModeRooms": "Rooms (up to 4)",
-  "@awayModeRooms": {
-    "description": "Which rooms take part, up to four"
-  },
-  "awayModeOnAt": "Lights on from",
-  "@awayModeOnAt": {
-    "description": "When the lights come on"
-  },
-  "awayModeOffAt": "Lights off at",
-  "@awayModeOffAt": {
-    "description": "When the lights go off"
-  },
-  "awayModeHint": "Each room starts 15 minutes after the one before, and the bridge adds up to 30 minutes at random every day.",
-  "@awayModeHint": {
-    "description": "How the times vary"
-  },
-  "awayModeSummary": "{rooms} · {on}–{off}",
-  "@awayModeSummary": {
-    "description": "Summary of an away mode; times like 19:00",
-    "placeholders": {
-      "rooms": {
-        "type": "String"
-      },
-      "on": {
-        "type": "String"
-      },
-      "off": {
-        "type": "String"
-      }
-    }
-  },
   "nightPath": "Night path",
   "@nightPath": {
     "description": "A dim light on a motion sensor at night"
-  },
-  "nightPathDescription": "At night, when a Hue motion sensor sees someone, a room lights up dim and warm, and goes off again a few minutes after the last movement. Stored on your Hue Bridge. If the sensor already does something at night in the Hue app, set it to do nothing during these hours.",
-  "@nightPathDescription": {
-    "description": "Explains the night path"
-  },
-  "nightPathNew": "New night path",
-  "@nightPathNew": {
-    "description": "Button: new night path"
-  },
-  "nightPathNoSensor": "No Hue motion sensor found on your bridge.",
-  "@nightPathNoSensor": {
-    "description": "No motion sensor on the bridge"
-  },
-  "nightPathSensor": "Motion sensor",
-  "@nightPathSensor": {
-    "description": "Field: the motion sensor"
-  },
-  "nightPathFrom": "Night from",
-  "@nightPathFrom": {
-    "description": "When the night starts"
-  },
-  "nightPathTo": "Until",
-  "@nightPathTo": {
-    "description": "When the night ends"
-  },
-  "nightPathStays": "Stays on after the last movement",
-  "@nightPathStays": {
-    "description": "How long the light stays after the last motion"
-  },
-  "nightPathHint": "During the night hours the room switches off after the last movement, even if someone switched it on by hand.",
-  "@nightPathHint": {
-    "description": "A caveat about the night path"
-  },
-  "nightPathTitle": "{sensor} → {room}",
-  "@nightPathTitle": {
-    "description": "A night path: sensor and room",
-    "placeholders": {
-      "sensor": {
-        "type": "String"
-      },
-      "room": {
-        "type": "String"
-      }
-    }
-  },
-  "nightPathSummary": "{from}–{to} · {minutes} min after the last movement",
-  "@nightPathSummary": {
-    "description": "Summary of a night path",
-    "placeholders": {
-      "from": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      },
-      "minutes": {
-        "type": "int"
-      }
-    }
   },
   "naturalLight": "Natural light",
   "@naturalLight": {
@@ -4967,57 +4869,6 @@
   "@lightReminders": {
     "description": "House: light reminders section"
   },
-  "lightRemindersDescription": "A room takes a colour at set times, even with the phone off: yellow when the plastic goes out, purple for the library books, green for the plants.",
-  "@lightRemindersDescription": {
-    "description": "House: under Light reminders"
-  },
-  "lightReminderNew": "New light reminder",
-  "@lightReminderNew": {
-    "description": "House: add a light reminder"
-  },
-  "lightReminderName": "What is it for?",
-  "@lightReminderName": {
-    "description": "Light reminder editor: what it is for"
-  },
-  "lightReminderNameHint": "Plastic out",
-  "@lightReminderNameHint": {
-    "description": "Light reminder editor: example of what it is for"
-  },
-  "lightReminderRoom": "Room",
-  "@lightReminderRoom": {
-    "description": "Light reminder editor: heading over the rooms"
-  },
-  "lightReminderColour": "Colour",
-  "@lightReminderColour": {
-    "description": "Light reminder editor: heading over the colours"
-  },
-  "lightReminderTime": "Time",
-  "@lightReminderTime": {
-    "description": "Light reminder editor: the time"
-  },
-  "lightReminderOffAfter": "Switch off after",
-  "@lightReminderOffAfter": {
-    "description": "Light reminder editor: heading over when the room switches off"
-  },
-  "lightReminderStays": "Stays on",
-  "@lightReminderStays": {
-    "description": "Light reminder editor: the room stays on"
-  },
-  "lightReminderSummary": "{room} · {time} · {days}",
-  "@lightReminderSummary": {
-    "description": "House: one light reminder, under its name",
-    "placeholders": {
-      "room": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      },
-      "days": {
-        "type": "String"
-      }
-    }
-  },
   "everyDay": "Every day",
   "@everyDay": {
     "description": "All seven days of the week"
@@ -6383,7 +6234,7 @@
   "@automationsCalendarSubtitle": {
     "description": "Home: what the automations calendar shows"
   },
-  "automationsCalendarDescription": "Scheduled effects, ok-to-wake lights, wake-up and go-to-sleep routines, away mode, light reminders and the night switch-off, by day. Switching one off pauses it on every day it runs.",
+  "automationsCalendarDescription": "Scheduled effects, ok-to-wake lights, wake-up and go-to-sleep routines and the night switch-off, by day. Switching one off pauses it on every day it runs.",
   "@automationsCalendarDescription": {
     "description": "Automations calendar: what it shows and what the switches do"
   },
@@ -8781,16 +8632,12 @@
   "@limitsFlashes": {
     "description": "Safety and limits page, about flashing lights. Never say that softened flashes are safe"
   },
-  "awayModeLimits": "It makes the house look lived-in, nothing more: it is not a burglar alarm and does not prevent break-ins.",
-  "@awayModeLimits": {
-    "description": "Always shown where away mode is set up. Legal meaning"
+  "houseLeftovers": "From earlier versions",
+  "@houseLeftovers": {
+    "description": "Around the house: automations an earlier version of the app left on the bridge"
   },
-  "nightPathLimits": "A courtesy light: the sensor can miss someone, and the light can come late. On stairs, and for anyone who could fall, keep a light on all night.",
-  "@nightPathLimits": {
-    "description": "Always shown where the night path is set up. Legal meaning"
-  },
-  "lightRemindersLimits": "For the small things of every day. Don't use it for medicines, or for anything that must not be missed.",
-  "@lightRemindersLimits": {
-    "description": "Always shown where a light reminder is set up. Legal meaning"
+  "houseLeftoversDescription": "LumiFX no longer makes these, but the bridge still runs them until you delete them.",
+  "@houseLeftoversDescription": {
+    "description": "Under houseLeftovers"
   }
 }
