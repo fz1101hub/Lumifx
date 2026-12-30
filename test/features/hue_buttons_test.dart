@@ -123,32 +123,16 @@ void main() {
           if (!here) {
             throw http.ClientException('no route');
           }
-          if (request.url.path == '/eventstream/clip/v2') {
-            open.add(StreamController());
-            return http.StreamedResponse(open.last.stream, 200);
-          }
-          return http.StreamedResponse(
-              Stream.value(utf8.encode(jsonEncode({
-                'data': [
-                  {
-                    'id': 'c1',
-                    'contact_report': {'state': 'no_contact'},
-                  },
-                ],
-              }))),
-              200);
+          open.add(StreamController());
+          return http.StreamedResponse(open.last.stream, 200);
         }),
       );
       final presses = <String>[];
-      final doors = <(String, bool)>[];
       Object? error;
       final buttons = client.buttonEvents().listen((e) => presses.add(e.event),
           onError: (Object e) => error = e);
-      final contacts = client.contactEvents().listen(
-          (e) => doors.add((e.sensorId, e.isOpen)),
-          onError: (Object _) {});
       time.flushMicrotasks();
-      expect(open, hasLength(1), reason: 'one for all who listen');
+      expect(open, hasLength(1));
 
       // As long as the bridge speaks, the connection stays.
       for (var i = 0; i < 5; i++) {
@@ -162,7 +146,6 @@ void main() {
       time.elapse(const Duration(minutes: 3));
       expect(open, hasLength(2));
       expect(open.first.hasListener, isFalse);
-      expect(doors, [('c1', true)], reason: 'what was missed is asked');
       open.last.add(utf8.encode('data: ${_press('b1', 'short_release')}\n\n'));
       time.flushMicrotasks();
       expect(presses.last, 'short_release');
@@ -172,7 +155,6 @@ void main() {
       expect(error, isA<http.ClientException>());
       expect(open.last.hasListener, isFalse);
       unawaited(buttons.cancel());
-      unawaited(contacts.cancel());
       time.flushMicrotasks();
       expect(time.pendingTimers, isEmpty);
     });

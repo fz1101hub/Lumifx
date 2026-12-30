@@ -14,7 +14,6 @@ import 'core/speech/speaker.dart';
 import 'core/speech/voice_recordings.dart';
 import 'core/weather/weather.dart';
 import 'features/house/calendar_lights.dart';
-import 'features/house/door_watch.dart';
 import 'features/bridge/bridge_controller.dart';
 import 'features/effects/playback_controller.dart';
 import 'features/lamps/lamps_controller.dart';
@@ -45,7 +44,6 @@ class AppScope extends InheritedWidget {
     this.liveActivity = const NoLiveActivity(),
     this.calendar = const NoCalendar(),
     this.calendarLights,
-    this.doors,
     this.homeAway = const NoHomeAway(),
     this.files = const NoPhoneFiles(),
     this.widgets = const NoHomeWidgets(),
@@ -104,9 +102,6 @@ class AppScope extends InheritedWidget {
   final CalendarSource calendar;
   final CalendarLightsSync? calendarLights;
 
-  /// The doors and windows with a Hue contact sensor.
-  final DoorWatch? doors;
-
   /// The phone's own geofencing, for leaving and coming home.
   final HomeAwayPlatform homeAway;
 
@@ -151,7 +146,6 @@ class AppScope extends InheritedWidget {
       liveActivity != oldWidget.liveActivity ||
       calendar != oldWidget.calendar ||
       calendarLights != oldWidget.calendarLights ||
-      doors != oldWidget.doors ||
       files != oldWidget.files ||
       widgets != oldWidget.widgets ||
       castDiscovery != oldWidget.castDiscovery ||

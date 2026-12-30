@@ -10,7 +10,6 @@ import 'core/background_playback.dart';
 import 'core/calendar/calendar_source.dart';
 import 'core/cast/cast.dart';
 import 'core/home_away_platform.dart';
-import 'core/hue/hue_contact.dart';
 import 'core/hue/hue_discovery.dart';
 import 'core/lamps/ble_radio.dart';
 import 'core/lamps/lamp_finder.dart';
@@ -40,7 +39,6 @@ import 'features/effects/playing_route.dart';
 import 'features/effects/read_aloud.dart';
 import 'features/home/home_screen.dart';
 import 'features/house/calendar_lights.dart';
-import 'features/house/door_watch.dart';
 import 'features/house/home_away.dart';
 import 'features/kids/kids_mode.dart';
 import 'features/lamps/lamps_controller.dart';
@@ -197,7 +195,6 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
   late final VoiceRecordings _voices = widget.voices ?? NoVoiceRecordings();
   late final LinkHandler _links;
   late final HueButtonListener _buttons;
-  late final DoorWatch _doors;
   late final ReadAloud _readAloud;
   late final StickerWatch _stickers;
   late final StoryTv _storyTv;
@@ -264,13 +261,6 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       preferences: widget.preferences,
       playback: _playback,
       library: _library,
-    )..start();
-    _doors = DoorWatch(
-      bridge: widget.bridge,
-      preferences: widget.preferences,
-      playback: _playback,
-      clock: widget.clock,
-      onLeftOpen: _showLeftOpen,
     )..start();
     _stickers =
         StickerWatch(playback: _playback, preferences: widget.preferences)
@@ -649,34 +639,6 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       ));
   }
 
-  void _showLeftOpen(HueContactSensor door) {
-    final context = _navigatorKey.currentContext;
-    final messenger = _messengerKey.currentState;
-    if (context == null || messenger == null) {
-      return;
-    }
-    final l10n = context.l10n;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        duration: const Duration(seconds: 10),
-        persist: _noticesStay(context),
-        content: Text(l10n.doorLeftOpen(door.name)),
-        action: SnackBarAction(
-          label: l10n.doorIKnow,
-          onPressed: () async {
-            final here = _navigatorKey.currentContext;
-            if (!widget.preferences.kidsLocked ||
-                here != null &&
-                    await GrownUpGate.ask(here,
-                        title: l10n.doorLeftOpen(door.name))) {
-              _doors.hush(door);
-            }
-          },
-        ),
-      ));
-  }
-
   @override
   void didChangeAccessibilityFeatures() {
     final features =
@@ -699,7 +661,6 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       if (_playback.status == PlaybackStatus.idle ||
           !_playback.keepPlayingInBackground) {
         _buttons.pause();
-        _doors.pause();
       }
     } else if (state == AppLifecycleState.resumed) {
       _isAway = false;
@@ -708,7 +669,6 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       _backgroundRefused = false;
       _syncBackground();
       _buttons.resume();
-      _doors.resume();
       _calendarLights.resumed();
       _lamps.resume();
       // Perhaps home again, or no longer.
@@ -739,7 +699,6 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     widget.bridge.removeListener(_maybeLightsLeft);
     unawaited(_notices?.cancel());
     _buttons.dispose();
-    _doors.dispose();
     _readAloud.dispose();
     _storyTv.dispose();
     _stickers.dispose();
@@ -794,7 +753,6 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       liveActivity: widget.liveActivity,
       calendar: widget.calendar,
       calendarLights: _calendarLights,
-      doors: _doors,
       homeAway: widget.homeAway,
       files: widget.files,
       widgets: widget.widgets,

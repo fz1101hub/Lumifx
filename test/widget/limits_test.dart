@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/features/common/limits.dart';
-import 'package:lumifx/src/features/house/doors_screen.dart';
 import 'package:lumifx/src/features/house/house_screen.dart';
 import 'package:lumifx/src/features/house/reminder_editors.dart';
 import 'package:lumifx/src/features/settings/settings_screen.dart';
@@ -25,7 +24,6 @@ void main() {
 
   // docs/ARCHITECTURE.md, "What LumiFX never does".
   for (final (screen, words) in <(Widget, String)>[
-    (const DoorsScreen(), 'Not a burglar alarm'),
     (const AwayModeEditor(), 'it is not a burglar alarm'),
     (const NightPathEditor(sensors: []), 'the sensor can miss someone'),
     (const LightReminderEditor(), "Don't use it for medicines"),

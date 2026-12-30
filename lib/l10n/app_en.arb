@@ -7473,93 +7473,6 @@
   "@recordingsDeleteAllText": {
     "description": "Asked before deleting them"
   },
-  "doors": "Doors and windows",
-  "@doors": {
-    "description": "Screen: doors and windows with a Hue contact sensor"
-  },
-  "doorsSubtitle": "A light that welcomes you, a word if a window stays open",
-  "@doorsSubtitle": {
-    "description": "Home: about doors and windows"
-  },
-  "doorsDescription": "With Hue contact sensors. LumiFX looks after them while it is open: a tablet on the wall panel is perfect. With LumiFX closed, use the Hue app's own automations.",
-  "@doorsDescription": {
-    "description": "Top of the doors screen"
-  },
-  "doorsNone": "No Hue contact sensor found on your bridge. Add one in the Hue app, then refresh.",
-  "@doorsNone": {
-    "description": "No contact sensor on the bridge"
-  },
-  "doorOpen": "Open",
-  "@doorOpen": {
-    "description": "State of a door or window: open"
-  },
-  "doorOpenSince": "Open since {time}",
-  "@doorOpenSince": {
-    "description": "State of a door or window: open since a time",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "doorClosed": "Closed",
-  "@doorClosed": {
-    "description": "State of a door or window: closed"
-  },
-  "doorUnknown": "Not known right now",
-  "@doorUnknown": {
-    "description": "State of a door or window: not known"
-  },
-  "doorWelcome": "Welcome light when it opens",
-  "@doorWelcome": {
-    "description": "Label: the room to light as this door opens"
-  },
-  "doorWelcomeNone": "None",
-  "@doorWelcomeNone": {
-    "description": "No room lights up"
-  },
-  "doorEvenings": "Only from {from} to {to}",
-  "@doorEvenings": {
-    "description": "Switch: only in the evening and at night",
-    "placeholders": {
-      "from": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      }
-    }
-  },
-  "doorWarn": "If it stays open",
-  "@doorWarn": {
-    "description": "Label: when to warn about a door left open"
-  },
-  "doorWarnNever": "No warning",
-  "@doorWarnNever": {
-    "description": "No warning about a door left open"
-  },
-  "doorWarnAfter": "The lamps that are on tell you after {minutes} min",
-  "@doorWarnAfter": {
-    "description": "Warn after some minutes",
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "doorLeftOpen": "{name}: still open",
-  "@doorLeftOpen": {
-    "description": "Notice: this door has been open for long",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "doorIKnow": "I know",
-  "@doorIKnow": {
-    "description": "Button: I know it is open, no more warnings"
-  },
   "treasureChest": "A real treasure chest",
   "@treasureChest": {
     "description": "Label: the box with the treasure"
@@ -8921,10 +8834,6 @@
   "limitsFlashes": "Some effects flash. Softened flashes are gentler, but not safe for everyone: anyone with photosensitive epilepsy should ask a doctor first. Stop at once if someone feels unwell.",
   "@limitsFlashes": {
     "description": "Safety and limits page, about flashing lights. Never say that softened flashes are safe"
-  },
-  "doorsLimits": "Not a burglar alarm: LumiFX does not guard the house, and a notice can be missed. Don't use it for the safety of children near doors, windows or pools.",
-  "@doorsLimits": {
-    "description": "Always shown on the doors and windows page. Legal meaning"
   },
   "awayModeLimits": "It makes the house look lived-in, nothing more: it is not a burglar alarm and does not prevent break-ins.",
   "@awayModeLimits": {

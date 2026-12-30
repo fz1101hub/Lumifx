@@ -1,39 +1,11 @@
 import 'hue_buttons.dart';
+import 'hue_house.dart';
 
-/// A Hue contact sensor on a door, a window or a box.
-class HueContactSensor {
-  const HueContactSensor({
-    required this.id,
-    required this.name,
-    this.isOpen,
-    this.since,
-  });
-
-  /// The `contact` resource's id: what the event stream reports.
-  final String id;
-  final String name;
-
-  /// Null when the bridge does not know (switched off, or not heard yet).
-  final bool? isOpen;
-
-  /// When it was opened or closed.
-  final DateTime? since;
-
-  HueContactSensor changed({required bool isOpen, required DateTime since}) =>
-      HueContactSensor(id: id, name: name, isOpen: isOpen, since: since);
-}
-
-/// A door opened or closed, as the event stream tells it.
-class HueContactEvent {
-  const HueContactEvent({required this.sensorId, required this.isOpen});
-
-  final String sensorId;
-  final bool isOpen;
-}
-
-/// The contact sensors, from the bridge's `contact` and `device`
-/// resources, by name.
-List<HueContactSensor> contactSensorsOf(
+/// The contact sensors (on a door, or on the box with the treasure), from
+/// the bridge's `contact` and `device` resources, by name: the games take
+/// an opening for someone going by. Only their `contact` id tells them in
+/// the event stream.
+List<HueMotionSensor> contactSensorsOf(
   List<Map<String, Object?>> contacts,
   List<Map<String, Object?>> devices,
 ) {
@@ -46,29 +18,24 @@ List<HueContactSensor> contactSensorsOf(
   return [
     for (final contact in contacts)
       if (contact['id'] case final String id)
-        HueContactSensor(
+        HueMotionSensor(
           id: id,
           name: switch (contact['owner']) {
                 {'rid': final String device} => names[device],
                 _ => null,
               } ??
               'Hue sensor',
-          isOpen: contact['enabled'] == false ? null : _openIn(contact),
-          since: switch (contact['contact_report']) {
-            {'changed': final String changed} =>
-              DateTime.tryParse(changed)?.toLocal(),
-            _ => null,
-          },
+          isContact: true,
         ),
   ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 }
 
 /// The openings and closings in one `data:` line of the event stream.
-List<HueContactEvent> contactEventsOf(String data) => [
+List<HueMotionEvent> contactEventsOf(String data) => [
       for (final change in changesOf(data, 'contact'))
         if ((change['id'], _openIn(change))
             case (final String id, final bool open))
-          HueContactEvent(sensorId: id, isOpen: open),
+          HueMotionEvent(sensorId: id, motion: open),
     ];
 
 /// The magnet beside the sensor is contact: closed.

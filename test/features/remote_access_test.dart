@@ -14,8 +14,6 @@ import 'package:lumifx/src/features/bridge/remote_access.dart';
 import 'package:lumifx/src/features/effects/catalog/builtin_scenes.dart';
 import 'package:lumifx/src/features/effects/catalog/effect_catalog.dart';
 import 'package:lumifx/src/features/effects/playback_controller.dart';
-import 'package:lumifx/src/features/house/door_rule.dart';
-import 'package:lumifx/src/features/house/door_watch.dart';
 import 'package:lumifx/src/features/library/preferences_controller.dart';
 import 'package:lumifx/src/features/links/app_link.dart';
 
@@ -408,76 +406,6 @@ void main() {
       expect(bridge.isAway, isFalse);
       await tester.pump(const Duration(seconds: 2));
       expect(bridge.isAway, isFalse);
-    });
-
-    test('from away, a door is asked about before it is said to be open',
-        () async {
-      Map<String, Object> door({required bool open}) => {
-            'id': 'c1',
-            'owner': {'rid': 'd1', 'rtype': 'device'},
-            'enabled': true,
-            'contact_report': {
-              'changed': now
-                  .subtract(const Duration(minutes: 10))
-                  .add(const Duration(milliseconds: 100))
-                  .toUtc()
-                  .toIso8601String(),
-              'state': open ? 'no_contact' : 'contact',
-            },
-          };
-      final resources = {
-        ...bridgeOfOneRoom(),
-        'device': [
-          {
-            'id': 'd1',
-            'metadata': {'name': 'Front door'},
-          },
-        ],
-      };
-      for (final closed in [true, false]) {
-        resources['contact'] = [door(open: true)];
-        cloud = FakeHueCloud(resources: resources);
-        store = InMemoryCredentialStore(_credentials);
-        remote = access();
-        await signIn();
-        await connect();
-        atHome = false;
-        await bridge.refresh();
-        expect(bridge.isAway, isTrue);
-        final preferences =
-            PreferencesController(store: InMemoryKeyValueStore());
-        await preferences.setDoorRule(
-            'c1', const DoorRule(warnAfter: Duration(minutes: 10)));
-        final playback = PlaybackController(
-          effect: ocean,
-          bridge: bridge,
-          preferences: preferences,
-          audioInput: FakeAudioInput(),
-          resolveEffect: effectById,
-        );
-        final told = <String>[];
-        final watch = DoorWatch(
-          bridge: bridge,
-          preferences: preferences,
-          playback: playback,
-          clock: () => now,
-          onLeftOpen: (door) => told.add(door.name),
-        )..start();
-        await pumpEventQueue();
-        expect(watch.doors.single.isOpen, isTrue);
-        if (closed) {
-          resources['contact'] = [door(open: false)];
-        }
-        final before = now;
-        now = now.add(const Duration(seconds: 1));
-        await Future<void>.delayed(const Duration(milliseconds: 300));
-        await pumpEventQueue();
-        expect(told, closed ? isEmpty : ['Front door']);
-        expect(watch.doors.single.isOpen, !closed);
-        now = before;
-        watch.dispose();
-        playback.dispose();
-      }
     });
 
     test('at home with a new address is found there', () async {
