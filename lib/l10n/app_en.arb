@@ -4914,7 +4914,7 @@
   "@voiceNeedsInternet": {
     "description": "Voice label: works only online"
   },
-  "storytellerVoiceBetterIos": "For a more natural voice, download one marked Enhanced or Premium in the iPhone Settings: Accessibility › Spoken Content › Voices. It shows up here when you come back.",
+  "storytellerVoiceBetterIos": "For a more natural voice, download one marked Enhanced or Premium in the iPhone Settings: Accessibility › Read & Speak (Spoken Content on earlier versions) › Voices. It shows up here when you come back.",
   "@storytellerVoiceBetterIos": {
     "description": "Tip on iPhone when only basic voices are installed"
   },

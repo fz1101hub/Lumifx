@@ -139,7 +139,7 @@ class _EffectSearchScreenState extends State<EffectSearchScreen> {
                     : l10n.searchEffects,
                 isDense: true,
                 contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
                 // The keyboard is already open on it.
                 focusedBorder:
                     Theme.of(context).inputDecorationTheme.enabledBorder,

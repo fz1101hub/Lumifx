@@ -167,7 +167,7 @@ needs attention; the Android half is independent.
 1. Create the app in [Play Console](https://play.google.com/console):
    name **LumiFX**, default language English (United Kingdom or United
    States), app, free.
-2. Fill in from `docs/STORE_LISTING.md`: store listing (both languages),
+2. Fill in from `docs/STORE_LISTING.md`: store listing (all eight languages),
    data safety, content rating, target audience, privacy policy URL
    (<https://fz1101hub.github.io/Lumifx/privacy.html>), category, contact
    e-mail.
@@ -277,9 +277,9 @@ last upload. For a build made by hand, pass `--build-number` to
   is asked today; when an upgrade of Flutter moves to 37, add the
   permission to the manifest and ask for it before looking for the bridge.
 - **Microphone.** Only requested when a Music Sync effect (or Follow the
-  Song, which works without it too) starts, when
-  "Blow on the phone" is tapped at a birthday party, or when the noise
-  light starts listening. Both
+  Song, which works without it too) starts, when "Blow on the phone" is
+  tapped at a birthday party, when the noise light, the sound alerts, Sing
+  and colour or a story that listens starts, or to record a voice. Both
   stores accept this as long as the purpose string explains it (it does).
 - **Location (background).** Asked only on Home › Your home › Leaving and
   coming home, after the text that says what for. On an iPhone it works

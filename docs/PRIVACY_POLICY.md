@@ -1,15 +1,17 @@
 # LumiFX Privacy Policy
 
-_Last updated: 29 December 2026_
+_Last updated: 30 December 2026_
 
 LumiFX is an app that plays lighting effects on Philips Hue lights. It is
 designed to work on your phone and your home network. We do not run
 servers, we do not have accounts, and we do not collect, store or sell any
-personal data. Only five things ever leave your home network, all
+personal data. Only seven things ever leave your home network, all
 described below: the search for your Hue Bridge, which asks a Philips Hue
-service; "Weather lights"; "Control from anywhere"; and, in "Follow the
-Song", looking for the words of a song and recognising it by its sound.
-The last four only if you use them.
+service; "Weather lights"; "Control from anywhere"; in "Follow the Song",
+looking for the words of a song and recognising it by its sound; the words
+of a story, if you choose a storyteller voice marked "Needs internet"; and
+what a Wear OS watch and your phone tell each other when they are not in
+Bluetooth reach. The last six only if you use them.
 
 ## What the app does with data
 
@@ -115,7 +117,8 @@ stories and game calls are read by your phone's own text-to-speech voice.
 LumiFX sends them nowhere. It picks a voice that works offline unless you
 choose one marked "Needs internet" in Settings › Storyteller voice: then
 your phone's speech engine (for example Google's) turns the words into
-speech online, under its own privacy terms.
+speech online, under its own privacy terms. Those words can hold a name:
+the hero's of a story you made up, or the child's in tonight's story.
 
 **Story maker, learning games and party games.** The story maker puts
 each story together on your phone from sentences written into the app;
@@ -132,11 +135,13 @@ text-to-speech voice, as described above.
 morning and evening routines, their names (as you type them), their
 routine steps, the stars they earn and spend, and the rewards and costs
 you set in the star shop are stored on your phone only, with the other
-preferences. They go to another phone only when you sync it with yours
-("Your family's other phone" below). On iPhone, like other app
+preferences. So is the time bedtime started on the last evenings (up to
+60 for each child), which the weekly report shows. Only the names go to
+another phone, when you sync it with yours ("Your family's other phone"
+below), and all of it is in a backup you save. On iPhone, like other app
 data, they may be part of your own iCloud device backup. Removing a
-child deletes their stars and steps; uninstalling the app deletes
-everything. The bedtime ritual puts the chosen child's name in
+child deletes their stars, steps, bedtimes, dreams and stickers;
+uninstalling the app deletes everything. The bedtime ritual puts the chosen child's name in
 tonight's story, on your phone.
 
 **Motion sensor (Halloween party).** At a Halloween party you can choose
@@ -281,7 +286,9 @@ phone; to withdraw it, remove LumiFX from the apps in your Hue account.
 names and colours of up to twelve favourite or recent effects, and the
 watch hands back what you tap. It passes between your own two devices with
 the systems' own means (Google Play services' Wearable Data Layer, Apple's
-WatchConnectivity), and nothing of it reaches us.
+WatchConnectivity), and nothing of it reaches us. When a Wear OS watch is
+not in Bluetooth reach, Google Play services may pass it through Google's
+servers, encrypted from one device to the other.
 
 **Routines and Hue scenes.** Wake-up and bedtime routines and saved Hue
 scenes are stored on your own Hue Bridge, like those made in the Hue app.
@@ -345,8 +352,7 @@ share them, save a backup or sync your family's phones.
   backup you make). Nothing goes to Philips Hue.
 - **Your family's other phone on your Wi-Fi**, only when you sync them:
   the two phones swap your own scenes, stories, playlists, favourites and
-  the children's profiles (names, routines and stars) directly over the
-  local network, encrypted with the code shown on the sharing phone, which
+  the children's names directly over the local network, encrypted with the code shown on the sharing phone, which
   the other phone must know before anything is sent; nothing goes over the
   internet.
 
@@ -360,7 +366,10 @@ The children's names you add to the routines stay on your phone, and on
 your family's other phone if you sync them.
 Weather lights send only a place name and its coordinates to Open-Meteo,
 and Follow the Song only what song is playing to LRCLIB or, as a
-fingerprint, to Apple: never anything that identifies a person.
+fingerprint, to Apple: never anything that identifies a person. The one
+way a child's name can go online is a storyteller voice marked "Needs
+internet" reading a story with that name in it; the voice LumiFX picks by
+itself works offline.
 
 ## Changes
 
@@ -375,16 +384,18 @@ Questions about privacy: fz1101hub@gmail.com
 
 # Informativa sulla privacy di LumiFX
 
-_Ultimo aggiornamento: 29 dicembre 2026_
+_Ultimo aggiornamento: 30 dicembre 2026_
 
 LumiFX è un'app che riproduce effetti luminosi sulle luci Philips Hue.
 Funziona sul telefono e sulla rete di casa. Non abbiamo server, non
 esistono account e non raccogliamo, conserviamo né vendiamo alcun dato
-personale. Solo cinque cose escono dalla rete di casa, descritte più sotto:
+personale. Solo sette cose escono dalla rete di casa, descritte più sotto:
 la ricerca del Bridge Hue, che interroga un servizio di Philips Hue;
-"Meteo in luce"; "Controllo da fuori casa"; e, in "Segui la canzone", la
-ricerca del testo di una canzone e il suo riconoscimento dal suono. Le
-ultime quattro solo se le usi.
+"Meteo in luce"; "Controllo da fuori casa"; in "Segui la canzone", la
+ricerca del testo di una canzone e il suo riconoscimento dal suono; le
+parole di una storia, se scegli una voce del narratore indicata con "Serve
+internet"; e ciò che si dicono un orologio Wear OS e il telefono quando non
+sono a portata di Bluetooth. Le ultime sei solo se le usi.
 
 ## Che cosa fa l'app con i dati
 
@@ -493,7 +504,9 @@ LumiFX non le invia da nessuna parte. Sceglie una voce che funziona offline,
 a meno che tu non scelga in Impostazioni › Voce del narratore una voce
 indicata con "Serve internet": in quel caso il motore vocale del telefono
 (per esempio quello di Google) trasforma le parole in voce online, secondo
-le proprie condizioni sulla privacy.
+le proprie condizioni sulla privacy. Quelle parole possono contenere un
+nome: quello del protagonista di una storia inventata da te, o quello del
+bambino nella storia della sera.
 
 **Inventa una storia, giochi per imparare e giochi di festa.** "Inventa
 una storia" compone ogni storia sul telefono con frasi scritte nell'app;
@@ -511,11 +524,15 @@ sintesi del telefono, come descritto sopra.
 alle routine del mattino e della sera, i loro nomi (come li scrivi), i
 passi delle loro routine, le stelline che guadagnano e spendono e i
 premi e i costi che imposti nel negozio delle stelle sono salvati solo
-sul telefono, insieme alle altre preferenze. Passano a un altro telefono
-solo quando lo sincronizzi con il tuo ("L'altro telefono della famiglia"
-più sotto). Su iPhone, come gli altri dati delle app, possono far
-parte del tuo backup iCloud del dispositivo. Rimuovere un bambino ne
-elimina le stelline e i passi; disinstallare l'app elimina tutto. Il
+sul telefono, insieme alle altre preferenze. Così anche l'ora in cui è
+iniziata la nanna nelle ultime sere (fino a 60 per ogni bambino), che il
+resoconto della settimana mostra. A un altro telefono passano solo i
+nomi, quando lo sincronizzi con il tuo ("L'altro telefono della famiglia"
+più sotto), e tutto è compreso in un backup che salvi tu. Su iPhone, come
+gli altri dati delle app, possono far parte del tuo backup iCloud del
+dispositivo. Rimuovere un bambino ne elimina le stelline, i passi, gli
+orari della nanna, i sogni e le figurine; disinstallare l'app elimina
+tutto. Il
 rituale della nanna mette il nome del bambino scelto nella storia della
 sera, sul telefono.
 
@@ -668,7 +685,9 @@ tuo account Hue.
 passa i nomi e i colori di al massimo dodici effetti preferiti o recenti, e
 l'orologio gli rimanda ciò che tocchi. Tutto passa fra i tuoi due
 dispositivi con i mezzi dei loro sistemi (il Wearable Data Layer di Google
-Play services, WatchConnectivity di Apple), e niente arriva a noi.
+Play services, WatchConnectivity di Apple), e niente arriva a noi. Quando un
+orologio Wear OS non è a portata di Bluetooth, Google Play services può
+farlo passare dai server di Google, cifrato da un dispositivo all'altro.
 
 **Routine e scene Hue.** Le routine di sveglia e buonanotte e le scene Hue
 salvate sono memorizzate sul tuo Hue Bridge, come quelle create nell'app Hue.
@@ -734,8 +753,8 @@ famiglia.
   che fai tu). A Philips Hue non arriva nulla.
 - **L'altro telefono della famiglia sul tuo Wi-Fi**, solo quando li
   sincronizzi: i due telefoni si scambiano direttamente sulla rete locale
-  le tue scene, storie, playlist, preferiti e i profili dei bambini (nomi,
-  routine e stelline), cifrati con il codice mostrato dal telefono che
+  le tue scene, storie, playlist, preferiti e i nomi dei bambini, cifrati
+  con il codice mostrato dal telefono che
   condivide, che l'altro deve conoscere prima che venga inviato qualcosa;
   niente passa da internet.
 
@@ -746,9 +765,13 @@ segnalazione automatica di crash né alcuna forma di tracciamento.
 
 LumiFX non raccoglie dati personali da nessuno, minori compresi. I nomi
 dei bambini che aggiungi alle routine restano sul telefono, e sull'altro
-telefono della famiglia se li sincronizzi. Meteo in luce invia a Open-Meteo solo il nome di un luogo e le sue
-coordinate, e Segui la canzone solo quale canzone suona, a LRCLIB o, come
-impronta, ad Apple: mai qualcosa che identifichi una persona.
+telefono della famiglia se li sincronizzi. Meteo in luce invia a Open-Meteo
+solo il nome di un luogo e le sue coordinate, e Segui la canzone solo quale
+canzone suona, a LRCLIB o, come impronta, ad Apple: mai qualcosa che
+identifichi una persona. L'unico modo in cui il nome di un bambino può
+andare online è una voce del narratore indicata con "Serve internet" che
+legge una storia con quel nome; la voce che LumiFX sceglie da sé funziona
+offline.
 
 ## Modifiche
 

@@ -1220,7 +1220,7 @@
   "voiceQualityBasic": "標準",
   "voiceQualityNovelty": "ロボット風",
   "voiceNeedsInternet": "ネット接続が必要",
-  "storytellerVoiceBetterIos": "より自然な声にするには、iPhoneの「設定」›「アクセシビリティ」›「読み上げコンテンツ」›「声」で「拡張」または「プレミアム」の声をダウンロードしてください。戻るとここに表示されます。",
+  "storytellerVoiceBetterIos": "より自然な声にするには、iPhoneの「設定」›「アクセシビリティ」›「リーダーと読み上げ」（以前のバージョンでは「読み上げコンテンツ」）›「声」で「拡張」または「プレミアム」の声をダウンロードしてください。戻るとここに表示されます。",
   "storytellerVoiceBetterAndroid": "より自然な声にするには、端末の設定で「テキスト読み上げの出力」を検索し、エンジンの設定から音声データをインストールしてください。戻るとここに表示されます。",
   "storytellerVoiceNone": "この端末には、まだこの言語の声がありません。",
   "lightClock": "ひかりの時計",

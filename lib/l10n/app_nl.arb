@@ -1220,7 +1220,7 @@
   "voiceQualityBasic": "Eenvoudig",
   "voiceQualityNovelty": "Robotachtig",
   "voiceNeedsInternet": "Internet nodig",
-  "storytellerVoiceBetterIos": "Voor een natuurlijkere stem download je een stem met ‘Verbeterd’ of ‘Premium’ in de iPhone-instellingen: Toegankelijkheid › Gesproken materiaal › Stemmen. Hij verschijnt hier als je terugkomt.",
+  "storytellerVoiceBetterIos": "Voor een natuurlijkere stem download je een stem met ‘Verbeterd’ of ‘Premium’ in de iPhone-instellingen: Toegankelijkheid › Lezen en spreken (Gesproken materiaal in eerdere versies) › Stemmen. Hij verschijnt hier als je terugkomt.",
   "storytellerVoiceBetterAndroid": "Voor een natuurlijkere stem installeer je meer stemmen in de instellingen van je telefoon: zoek op ‘Tekst-naar-spraakuitvoer’, open de instellingen van de engine en installeer de spraakgegevens. Hij verschijnt hier als je terugkomt.",
   "storytellerVoiceNone": "Deze telefoon heeft nog geen stem voor deze taal.",
   "lightClock": "Lichtklok",

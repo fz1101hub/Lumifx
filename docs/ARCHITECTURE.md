@@ -344,9 +344,10 @@ their end with a `finished` notice.
   the player's position.
 - `weatherEffect` (`lib/src/features/weather`) maps an Open-Meteo reading
   (WMO code, day or night, temperature) to a looping scene.
-  `OpenMeteoWeather` (`lib/src/core/weather`) is the only client of a
-  service outside the home besides Hue discovery; it sends only the
-  typed city and the chosen coordinates.
+  `OpenMeteoWeather` (`lib/src/core/weather`) sends only the typed city
+  and the chosen coordinates. The other clients of services outside the
+  home are Hue discovery, Hue's remote control and LRCLIB; a new one must
+  be added to the opening of `docs/PRIVACY_POLICY.md`, in both languages.
 
 More generated effects follow the same pattern: `PathStory` parts
 (`lib/src/features/paths`: a part with a turn waits ten minutes on its
@@ -559,9 +560,9 @@ is the second a line comes at: an update that moves a line of a story must
 
 ### Story maker (`lib/src/features/tales`)
 
-- A `Tale` is a `TaleHero` (six, each with a default name, a colour and
-  a description), a `TalePlace` (five, each with a palette), a
-  `TaleQuest` (five problems, each with its solution) and the name typed
+- A `Tale` is a `TaleHero` (eight, each with a default name, a colour and
+  a description), a `TalePlace` (seven, each with a palette), a
+  `TaleQuest` (seven problems, each with its solution) and the name typed
   (at most 24 characters: it is read five times). "Surprise me" draws the
   three at random and keeps a typed name.
 - The words are ARB strings with the name as a placeholder: intro,
@@ -1382,6 +1383,18 @@ iOS lists the languages in `CFBundleLocalizations`.
   "in use": it is never stopped, and one taken over while playing is told.
 - `colourNameOf` names any colour for screen readers, next to the number of
   the swatch.
+- `Announced` (`lib/src/features/common/announced.dart`) makes words a live
+  region only while the app's own voice is not saying them (`spoken`): use it
+  for every line that is also read aloud. `inkOn` gives the colour of words
+  on a lamp's colour.
+- `PlaybackController.fellAsleep` is true from the end of a sleep timer to
+  the next start: the night light goes black on it. `letScreenRest` lets the
+  phone's screen go off where the effect goes on without it (the player,
+  after ten minutes without a touch).
+- A pause with no sleep timer keeps the Android service for half an hour.
+- `test/widget/kept_promises_test.dart` guards what is easy to lose without
+  noticing: the microphone in the background, links in kids mode, the
+  screen's lock, one voice at a time.
 
 ### Lights in time with sound
 

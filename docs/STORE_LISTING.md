@@ -473,7 +473,12 @@ in the review notes if a reviewer asks about flashing content.
 > open Scenes, Stories, Interactive or Light shows, choose an effect and
 > press Play to see it on the virtual lamps on screen.
 >
-> Local network: to find and talk to the Hue Bridge.
+> Local network: to find and talk to the Hue Bridge; when the user sets
+> them up, also lamps of other makers, a TV that shows the story, the
+> phones that join the family quiz and the family's other phone.
+>
+> Bluetooth: only from Home › More › Lamps without a bridge, to find and
+> control Hue lamps with Bluetooth. Not used for location.
 >
 > Microphone, only after the user starts one of these; the sound is
 > analysed on the device, never recorded or sent: Music Sync and Follow
@@ -481,7 +486,7 @@ in the review notes if a reviewer asks about flashing content.
 > ShazamKit gets a fingerprint of the music); Light alerts
 > for sounds (Home › More: smoke alarm, doorbell, baby crying); in Parties
 > and games, Birthday party (blowing out the candles), Noise light, Sing
-> and colour. Only the recordings the user makes on purpose (their voice
+> and colour; Stories that listen (blow, clap or hush to help). Only the recordings the user makes on purpose (their voice
 > for a story, a dream in the Dream diary, a surprise behind a day of a
 > calendar) are kept, on the device.
 >
@@ -700,6 +705,16 @@ preview mode works for the player shots):
 
 > hue,philips hue,lampen,smarte lampen,szenen,stimmungslicht,music sync,party,ambiente,bridge
 
+**Neuigkeiten (1.0.0)**
+
+> Erste Version: 12 Szenen mit Farbvarianten, 40 Geschichten, 16 Lichtshows
+> mit Musik, 5 Music-Sync-Effekte, Entertainment-Streaming, eigene Szenen,
+> Playlists, Links für Automationen und NFC-Sticker, Zeit mit der Familie
+> (Einschlafritual, erfundene Geschichten, Schlaflieder, Profile und Sterne
+> für jedes Kind, Sternenladen, Spiele, Lichtklavier, Kindermodus),
+> Kinomodus, Benachrichtigungslichter auf Android, Siri auf dem iPhone und
+> acht Sprachen.
+
 ## Français
 
 **Sous-titre (App Store, 30 caractères max.)**
@@ -801,6 +816,17 @@ preview mode works for the player shots):
 **Mots-clés**
 
 > hue,philips hue,lampes,lumières connectées,scènes,ambiance,music sync,fête,lumière,bridge
+
+**Nouveautés (1.0.0)**
+
+> Première version : 12 scènes avec variantes de couleur, 40 histoires,
+> 16 spectacles de lumière en musique, 5 effets Music Sync, le streaming
+> Entertainment, vos propres scènes, des playlists, des liens pour les
+> automatisations et les autocollants NFC, des moments en famille (rituel
+> du coucher, histoires inventées, berceuses, profils et étoiles pour
+> chaque enfant, boutique d'étoiles, jeux, piano de lumière, mode enfant),
+> le mode cinéma, les lumières de notification sur Android, Siri sur
+> iPhone et huit langues.
 
 ## Español
 
@@ -905,6 +931,16 @@ preview mode works for the player shots):
 
 > hue,philips hue,luces,luces inteligentes,escenas,ambiente,music sync,fiesta,iluminación,bridge
 
+**Novedades (1.0.0)**
+
+> Primera versión: 12 escenas con variantes de color, 40 historias, 16
+> espectáculos de luz con música, 5 efectos Music Sync, streaming
+> Entertainment, escenas propias, playlists, enlaces para automatizaciones
+> y pegatinas NFC, momentos en familia (ritual de buenas noches, historias
+> inventadas, nanas, perfiles y estrellas para cada peque, tienda de
+> estrellas, juegos, piano de luz, modo infantil), modo cine, luces de
+> notificación en Android, Siri en iPhone y ocho idiomas.
+
 ## Nederlands
 
 **Ondertitel (App Store, max. 30 tekens)**
@@ -1003,6 +1039,16 @@ preview mode works for the player shots):
 **Trefwoorden**
 
 > hue,philips hue,lampen,slimme lampen,scènes,sfeerverlichting,music sync,feest,sfeer,bridge
+
+**Nieuw (1.0.0)**
+
+> Eerste versie: 12 scènes met kleurvarianten, 40 verhalen, 16 lichtshows
+> op muziek, 5 Music Sync-effecten, Entertainment-streaming, eigen scènes,
+> playlists, links voor automatiseringen en NFC-stickers, tijd met het
+> gezin (bedritueel, verzonnen verhalen, slaapliedjes, profielen en sterren
+> voor elk kind, sterrenwinkel, spelletjes, lichtpiano, kindermodus),
+> bioscoopmodus, meldingslampen op Android, Siri op de iPhone en acht
+> talen.
 
 ## Português (Brasil)
 

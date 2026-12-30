@@ -57,13 +57,20 @@ build before every store release.
       to its previous colour and brightness within ~2 s (check against
       the Hue app). Turn "Restore lights" off in Settings and check they
       stay as the effect left them.
-- [ ] Lock the phone while playing: the effect stops cleanly and lights
-      are restored; unlocking shows the Play button.
+- [ ] Settings › Keep playing with the screen off switched off: lock the
+      phone while playing; the effect stops cleanly and lights are
+      restored; unlocking shows the Play button. Switched on (as it comes
+      on Android) it goes on: see "Screen off" below.
 - [ ] Sleep timer: set 15 min on Fireplace; the button shows the minutes
       left; at the end the effect fades over ~20 s and the lights switch
       off (not back to their previous state), on a room and on an
       entertainment area alike.
-- [ ] Screen stays on while an effect plays.
+- [ ] Screen stays on while an effect plays. On Android, with Keep playing
+      with the screen off, the player lets it go off after ten minutes
+      without a touch, and the lights go on.
+- [ ] On Android pause an effect with no sleep timer and leave the phone
+      half an hour: the notification goes away by itself; Play brings both
+      back.
 
 ## Entertainment streaming
 
@@ -173,7 +180,8 @@ build before every store release.
       new source without stopping the lights.
 - [ ] Notification is in the phone's language (eight languages). On
       Android 13+ it is only visible when LumiFX may post notifications
-      (the app never asks for that; the capture works either way).
+      (asked the first time something plays in the background; the capture
+      works either way).
 
 ## Network edge cases
 
@@ -209,8 +217,8 @@ build before every store release.
 - [ ] Save as Hue scene while Aurora plays on a room: the scene appears in
       the Hue app and in Rooms & zones, and recalling it from the Hue app
       shows the same colours.
-- [ ] Lock the phone while a playlist plays: playback stops cleanly, as
-      for a single effect.
+- [ ] Lock the phone while a playlist plays: it stops or goes on as a
+      single effect does with the same setting.
 
 ## Screen off, routines, sharing, gradients, night light
 
@@ -235,6 +243,10 @@ build before every store release.
       strip; stopping brings back the gradient it had.
 - [ ] Night light: soft glows full screen, screen stays on, close returns
       to the player; with the effect playing on lights they follow the lights.
+      With a sleep timer it goes black when the lights do, and the phone's
+      screen switches off by itself soon after.
+- [ ] TalkBack or VoiceOver on, Read aloud on: a story is spoken once, by
+      the app's voice; with Read aloud off the screen reader says each line.
 - [ ] Between 1 Oct and 2 Nov the home starts with "Halloween is coming";
       between 20 Nov and 6 Jan with "Christmas time".
 
@@ -677,8 +689,9 @@ build before every store release.
 - [ ] Nap light: choose 90 min, go back, open it again: 90 min is
       chosen. Noise light: choose Quiet, leave, come back: Quiet. Light
       timers: switch the teeth tune off, leave, come back: still off.
-- [ ] Kids mode setup offers six games (piano, counting, colour words,
-      colour mixing, light memory, calm breathing); in kids mode they sit
+- [ ] Kids mode setup offers eleven activities (piano, play along,
+      counting, colour words, colour mixing, light memory, calm breathing,
+      feelings, farm, stories that listen, stickers); in kids mode they sit
       in one row that scrolls sideways above the effects; each opens and
       leads only back to kids mode.
 - [ ] Bedtime ritual with every step: after the monster spray, "Calm
@@ -1204,6 +1217,10 @@ build before every store release.
       are recognised from the next room.
 - [ ] Light board: a stroke from the top to the bottom paints the lamps and
       the page stays still.
+- [ ] iPhone, Settings › Storyteller voice: the path it gives to better
+      voices is the one in the iPhone's own Settings, in your language.
+- [ ] In German, French, Spanish and Dutch, the Settings and a game read as
+      one person speaking to one reader, and each thing has one name.
 
 ## The look
 

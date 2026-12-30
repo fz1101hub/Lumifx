@@ -1220,7 +1220,7 @@
   "voiceQualityBasic": "Base",
   "voiceQualityNovelty": "Robotica",
   "voiceNeedsInternet": "Serve internet",
-  "storytellerVoiceBetterIos": "Per una voce più naturale, scaricane una «Migliorata» o «Premium» nelle Impostazioni dell'iPhone: Accessibilità › Contenuto letto › Voci. La trovi qui quando torni.",
+  "storytellerVoiceBetterIos": "Per una voce più naturale, scaricane una «Migliorata» o «Premium» nelle Impostazioni dell'iPhone: Accessibilità › Lettura e voce (Contenuto letto nelle versioni precedenti) › Voci. La trovi qui quando torni.",
   "storytellerVoiceBetterAndroid": "Per una voce più naturale, installa altre voci nelle impostazioni del telefono: cerca «Output sintesi vocale», apri le impostazioni del motore e installa i dati vocali. La trovi qui quando torni.",
   "storytellerVoiceNone": "Questo telefono non ha ancora una voce per questa lingua.",
   "lightClock": "Orologio di luce",
