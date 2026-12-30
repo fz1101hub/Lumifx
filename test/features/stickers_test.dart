@@ -51,9 +51,9 @@ void main() {
     ]) {
       expect(ids, contains(Sticker.ofEffect(effect)), reason: effect.id);
     }
-    // Not halfway through a story with choices, nor for cooking.
+    // Not halfway through a story with choices, nor for a timer of your own.
     expect(Sticker.ofEffect(lostStar.effectOf(lostStar.start, l10n)), isNull);
-    expect(Sticker.ofEffect(LightTimer.cooking.effect(name: 'x')), isNull);
+    expect(Sticker.ofEffect(LightTimer.free.effect(name: 'x')), isNull);
     expect(Sticker.ofEffect(library.byId('ocean')!), isNull);
   });
 

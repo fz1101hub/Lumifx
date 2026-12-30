@@ -9,7 +9,7 @@ enum LightTimer {
   tidyUp(minutes: 10, from: '#7CFF6B', to: '#FFB23F', celebrate: true),
   homework(minutes: 20, from: '#9BE564', to: '#FFD36B', celebrate: true),
   focus(minutes: 25, from: '#FFF4E5', to: '#FF8A2B', celebrate: false),
-  cooking(minutes: 10, from: '#FFD36B', to: '#FF4F4F', celebrate: false);
+  free(minutes: 10, from: '#FFD36B', to: '#FF4F4F', celebrate: false);
 
   const LightTimer({
     required this.minutes,
@@ -18,7 +18,7 @@ enum LightTimer {
     required this.celebrate,
   });
 
-  /// The usual length; cooking lets the user choose.
+  /// The usual length; the free one lets the user choose.
   final int minutes;
   final String from;
   final String to;

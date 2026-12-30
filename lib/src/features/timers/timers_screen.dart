@@ -12,11 +12,11 @@ import 'light_timer.dart';
 import 'pomodoro.dart';
 import 'pomodoro_screen.dart';
 
-/// The light timers, each a tap away; cooking asks how long.
+/// The light timers, each a tap away; the free one asks how long.
 class TimersScreen extends StatefulWidget {
   const TimersScreen({super.key});
 
-  static const cookingChoices = [5, 10, 15, 20, 30, 45, 60];
+  static const freeChoices = [5, 10, 15, 20, 30, 45, 60];
 
   /// The timer's name in the app's language.
   static String nameOf(AppLocalizations l10n, LightTimer timer) =>
@@ -25,7 +25,7 @@ class TimersScreen extends StatefulWidget {
         LightTimer.tidyUp => l10n.timerTidyUp,
         LightTimer.homework => l10n.timerHomework,
         LightTimer.focus => l10n.timerFocus,
-        LightTimer.cooking => l10n.timerCooking,
+        LightTimer.free => l10n.timerFree,
       };
 
   @override
@@ -33,7 +33,7 @@ class TimersScreen extends StatefulWidget {
 }
 
 class _TimersScreenState extends State<TimersScreen> {
-  int _cookingMinutes = LightTimer.cooking.minutes;
+  int _freeMinutes = LightTimer.free.minutes;
   int _pomodoroRounds = 4;
 
   Future<void> _startPomodoro() async {
@@ -64,14 +64,14 @@ class _TimersScreenState extends State<TimersScreen> {
         LightTimer.tidyUp => Icons.toys_outlined,
         LightTimer.homework => Icons.menu_book_outlined,
         LightTimer.focus => Icons.center_focus_strong_outlined,
-        LightTimer.cooking => Icons.soup_kitchen_outlined,
+        LightTimer.free => Icons.timer_outlined,
       };
 
   Future<void> _start(LightTimer timer) async {
     final l10n = context.l10n;
     final playback = AppScope.of(context).playback;
     final length = Duration(
-      minutes: timer == LightTimer.cooking ? _cookingMinutes : timer.minutes,
+      minutes: timer == LightTimer.free ? _freeMinutes : timer.minutes,
     );
     final effect = timer.effect(
       name: TimersScreen.nameOf(l10n, timer),
@@ -123,28 +123,26 @@ class _TimersScreenState extends State<TimersScreen> {
                       ),
                       title: Text(TimersScreen.nameOf(l10n, timer)),
                       subtitle: Text(l10n.sleepTimerMinutes(
-                        timer == LightTimer.cooking
-                            ? _cookingMinutes
-                            : timer.minutes,
+                        timer == LightTimer.free ? _freeMinutes : timer.minutes,
                       )),
                       button: FilledButton(
                         onPressed: () => _start(timer),
                         child: Text(l10n.timerStart),
                       ),
                     ),
-                    if (timer == LightTimer.cooking)
+                    if (timer == LightTimer.free)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                         child: Wrap(
                           spacing: 6,
                           runSpacing: 4,
                           children: [
-                            for (final minutes in TimersScreen.cookingChoices)
+                            for (final minutes in TimersScreen.freeChoices)
                               ChoiceChip(
                                 label: Text(l10n.sleepTimerMinutes(minutes)),
-                                selected: _cookingMinutes == minutes,
+                                selected: _freeMinutes == minutes,
                                 onSelected: (_) =>
-                                    setState(() => _cookingMinutes = minutes),
+                                    setState(() => _freeMinutes = minutes),
                               ),
                           ],
                         ),
