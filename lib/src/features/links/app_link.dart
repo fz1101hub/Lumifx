@@ -185,7 +185,6 @@ enum AppScreen {
   treasureHunt('treasure-hunt'),
   familyQuiz('family-quiz'),
   dreamDiary('dream-diary'),
-  soundAlerts('sound-alerts'),
   familySync('family-sync'),
   whatNow('what-now'),
   countdowns('countdowns');

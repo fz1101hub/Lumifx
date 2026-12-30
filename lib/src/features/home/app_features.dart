@@ -4,7 +4,6 @@ import '../../core/lamps/lamp.dart';
 import '../lamps/lamps_screen.dart';
 import '../../app_scope.dart';
 import '../bridge/remote_screen.dart';
-import '../alerts/sound_alerts_screen.dart';
 import '../automations/automations_screen.dart';
 import '../backup/backup_screen.dart';
 import '../bedtime/bedtime_screen.dart';
@@ -257,13 +256,6 @@ final List<AppFeature> appFeatures = [
       (l) => l.guestRemote,
       (l) => l.guestRemoteSubtitle,
       () => const GuestRemoteScreen()),
-  AppFeature(
-      'soundAlerts',
-      FeatureGroup.more,
-      Icons.hearing_outlined,
-      (l) => l.soundAlerts,
-      (l) => l.soundAlertsSubtitle,
-      () => const SoundAlertsScreen()),
   AppFeature('weather', FeatureGroup.more, Icons.wb_sunny_outlined,
       (l) => l.weather, (l) => l.weatherSubtitle, () => const WeatherScreen()),
   AppFeature(

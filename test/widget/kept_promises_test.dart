@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumifx/src/app_scope.dart';
 import 'package:lumifx/src/core/effects/engine/light_frame.dart';
 import 'package:lumifx/src/core/screen_wake.dart';
-import 'package:lumifx/src/features/alerts/sound_alerts_screen.dart';
 import 'package:lumifx/src/features/common/announced.dart';
 import 'package:lumifx/src/features/effects/catalog/effect_catalog.dart';
 import 'package:lumifx/src/features/effects/night_light_screen.dart';
@@ -92,11 +91,10 @@ List<LightFrame> _glow(WidgetTester tester) => (tester
 /// screen off: nothing but the page itself closes the microphone then.
 Future<RoomMicrophone> _pumpListening(WidgetTester tester) async {
   final microphone = RoomMicrophone();
-  final preferences = await pumpLumiFx(tester,
+  await pumpLumiFx(tester,
       bridge: await connectedBridge(tester),
       background: FakeBackgroundPlayback(),
       microphone: microphone);
-  await preferences.setSoundAlertsUnderstood(true);
   await _playback(tester).changeTarget('group:r1');
   return microphone;
 }
@@ -106,11 +104,6 @@ void main() {
 
   group('the microphone closes when the app leaves the screen:', () {
     for (final (name, button, screen) in <(String, String, Widget)>[
-      (
-        'sound alerts',
-        'Start listening',
-        SoundAlertsScreen(screenWake: _Wake())
-      ),
       ('noise light', 'Start listening', const NoiseLightScreen()),
       ('singing', 'Start singing', const SingColourScreen()),
     ]) {

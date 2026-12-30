@@ -6891,58 +6891,6 @@
   "@addAnotherBridgeSubtitle": {
     "description": "Settings: what adding another bridge is for"
   },
-  "soundAlerts": "Light alerts for sounds",
-  "@soundAlerts": {
-    "description": "Home: lights that tell about sounds"
-  },
-  "soundAlertsSubtitle": "Doorbell, baby crying",
-  "@soundAlertsSubtitle": {
-    "description": "Home: which sounds"
-  },
-  "soundAlertsDescription": "While this screen is open, the phone listens for the sounds chosen and the lights flash in their colour: blue for the doorbell, pink for a baby crying. Leave the phone nearby and plugged in. The sound is recognised on the phone and never recorded or sent.",
-  "@soundAlertsDescription": {
-    "description": "Light alerts for sounds: how it works and its limits"
-  },
-  "alertDoorbell": "Doorbell",
-  "@alertDoorbell": {
-    "description": "Light alerts: the doorbell"
-  },
-  "alertBabyCrying": "Baby crying",
-  "@alertBabyCrying": {
-    "description": "Light alerts: a baby crying"
-  },
-  "soundAlertsStart": "Start listening",
-  "@soundAlertsStart": {
-    "description": "Light alerts: start listening"
-  },
-  "soundAlertsListening": "Listening… the lights will tell you.",
-  "@soundAlertsListening": {
-    "description": "Light alerts: listening now"
-  },
-  "soundAlertsHeard": "{sound} at {time}",
-  "@soundAlertsHeard": {
-    "description": "Light alerts: what was heard and when",
-    "placeholders": {
-      "sound": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "soundAlertsStopLights": "Stop the lights",
-  "@soundAlertsStopLights": {
-    "description": "Light alerts: stop the flashing"
-  },
-  "soundAlertsTry": "Try the lights",
-  "@soundAlertsTry": {
-    "description": "Light alerts: preview each alert on the lights"
-  },
-  "soundAlertsMicDenied": "LumiFX needs the microphone to hear these sounds. Allow it in the phone's settings.",
-  "@soundAlertsMicDenied": {
-    "description": "Light alerts: no microphone"
-  },
   "guestRemote": "Remote for guests",
   "@guestRemote": {
     "description": "Home: a remote for guests on their own phones"
@@ -9035,10 +8983,6 @@
   "@surpriseShut": {
     "description": "Read by a screen reader: this box or window of a calendar cannot be opened yet"
   },
-  "soundAlertsTryYours": "Doorbells don't all sound alike: ring yours, to see if it is recognised from where the phone is.",
-  "@soundAlertsTryYours": {
-    "description": "Light alerts for sounds: an invitation to try the real alarm and doorbell"
-  },
   "routineNeedsRoom": "Choose at least one room to save.",
   "@routineNeedsRoom": {
     "description": "Editing a wake-up or bedtime routine: why it cannot be saved yet"
@@ -9062,14 +9006,6 @@
   "limitsFlashes": "Some effects flash. Softened flashes are gentler, but not safe for everyone: anyone with photosensitive epilepsy should ask a doctor first. Stop at once if someone feels unwell.",
   "@limitsFlashes": {
     "description": "Safety and limits page, about flashing lights. Never say that softened flashes are safe"
-  },
-  "limitsUnderstood": "I understand",
-  "@limitsUnderstood": {
-    "description": "Button that accepts the limits before the microphone starts listening"
-  },
-  "soundAlertsLimits": "This is a convenience, not a safety system. It can miss a sound or take one for another, and it listens only while this screen is open. It is not a baby monitor and does not recognise smoke or gas alarms: keep real ones at home, and stay close to anyone who needs you.",
-  "@soundAlertsLimits": {
-    "description": "Always shown on the light alerts for sounds, and accepted before the first use. Legal meaning: keep every item"
   },
   "doorsLimits": "Not a burglar alarm: LumiFX does not guard the house, and a notice can be missed. Don't use it for the safety of children near doors, windows or pools.",
   "@doorsLimits": {

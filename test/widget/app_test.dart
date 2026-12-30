@@ -16,15 +16,12 @@ import 'package:lumifx/src/features/common/cover.dart';
 import 'package:lumifx/src/features/family/family_sync_screen.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:lumifx/src/features/guests/guest_remote_screen.dart';
-import 'package:lumifx/src/features/alerts/sound_alerts_screen.dart';
-import 'package:lumifx/src/features/alerts/sound_alerts.dart';
 import 'package:lumifx/src/app_scope.dart';
 import 'package:lumifx/src/core/audio/audio_input.dart';
 import 'package:lumifx/src/core/hue/hue_bridge_client.dart';
 import 'package:lumifx/src/core/hue/hue_discovery.dart';
 import 'package:lumifx/src/core/calendar/calendar_source.dart';
 import 'package:lumifx/src/core/home_away_platform.dart';
-import 'package:lumifx/src/core/screen_wake.dart';
 import 'package:lumifx/src/core/hue/hue_models.dart';
 import 'package:lumifx/src/core/photos/photo_picker.dart';
 import 'package:lumifx/src/core/weather/weather.dart';
@@ -2214,63 +2211,6 @@ void main() {
     expect(find.text('Start singing'), findsOneWidget);
   });
 
-  testWidgets('a doorbell heard flashes the lights blue', (tester) async {
-    // Ding, dong, then quiet.
-    const rate = 44100;
-    final beeps = ByteData(rate * 6);
-    for (var i = 0; i < rate; i++) {
-      final note = i < rate * 0.45 ? 880 : 698;
-      beeps.setInt16(
-          i * 2,
-          (0.4 * 32767 * math.sin(2 * math.pi * note * i / rate)).round(),
-          Endian.little);
-    }
-    final microphone = FakeAudioInput(pcm: beeps.buffer.asUint8List());
-    await _pumpApp(tester, audioInput: microphone);
-    unawaited(tester.state<NavigatorState>(find.byType(Navigator).first).push(
-        MaterialPageRoute<void>(
-            builder: (_) => const SoundAlertsScreen(screenWake: _NoWake()))));
-    await tester.pumpAndSettle();
-    final playback =
-        AppScope.of(tester.element(find.byType(SoundAlertsScreen))).playback;
-    // What it is not for is always there, and asked the first time.
-    final limits = find.textContaining('not a safety system');
-    expect(limits, findsOneWidget);
-    Future<void> start() async {
-      await tester.scrollUntilVisible(find.text('Start listening'), 200,
-          scrollable: find.byType(Scrollable).last);
-      await tester.tap(find.text('Start listening'));
-      await tester.pumpAndSettle();
-    }
-
-    await start();
-    expect(find.descendant(of: find.byType(AlertDialog), matching: limits),
-        findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(microphone.started, isFalse, reason: 'not accepted');
-    await start();
-    await tester.tap(find.text('I understand'));
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byType(AlertDialog), findsNothing);
-    expect(microphone.started, isTrue);
-    expect(SoundAlert.of(playback.effect), SoundAlert.doorbell);
-    expect(find.textContaining('Doorbell at'), findsOneWidget);
-    await tester.ensureVisible(find.text('Stop the lights'));
-    await tester.pump();
-    await tester.tap(find.text('Stop the lights'));
-    await tester.pump(const Duration(seconds: 2));
-    expect(playback.status, PlaybackStatus.idle);
-
-    await tester.scrollUntilVisible(find.text('Stop'), -200,
-        scrollable: find.byType(Scrollable).last);
-    expect(find.text('Listening… the lights will tell you.'), findsOneWidget);
-    await tester.tap(find.text('Stop'));
-    await tester.pump(const Duration(seconds: 2));
-    expect(microphone.stopped, isTrue);
-  });
-
   testWidgets('the guest remote shows its code and QR on the home network',
       (tester) async {
     await _pumpApp(tester);
@@ -4282,13 +4222,6 @@ class _FakeHomeAway implements HomeAwayPlatform {
   @override
   Future<void> configure(Map<String, Object?>? config) async =>
       configs.add(config);
-}
-
-class _NoWake implements ScreenWake {
-  const _NoWake();
-
-  @override
-  Future<void> keepOn(bool on) async {}
 }
 
 class _FakeCalendar implements CalendarSource {
