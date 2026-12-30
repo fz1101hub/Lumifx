@@ -8,6 +8,7 @@ import '../../core/hue/hue_reminders.dart';
 import '../automations/automations_screen.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../common/limits.dart';
 import '../effects/light_color_ui.dart';
 import '../learn/colour_words.dart';
 
@@ -92,6 +93,8 @@ class _LightReminderEditorState extends State<LightReminderEditor> {
         children: [
           Text(l10n.lightRemindersDescription,
               style: theme.textTheme.bodyMedium),
+          const SizedBox(height: 16),
+          LimitsNote(l10n.lightRemindersLimits),
           const SizedBox(height: 16),
           TextField(
             controller: _name,

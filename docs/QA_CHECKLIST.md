@@ -803,10 +803,12 @@ build before every store release.
 
 ## This round: the big ones (round 14)
 
-- [ ] Light alerts: start listening, play a smoke alarm test beep, a
-      doorbell and a recording of a baby crying near the phone: the lamps
-      flash red, blue, pink; "Stop the lights" stops them; a TV talking
-      does not set them off. Leave the screen: the microphone stops.
+- [ ] Light alerts: the first time, Start listening asks to accept what it
+      is not for; Cancel does not listen. Then play a doorbell and a
+      recording of a baby crying near the phone: the lamps flash blue, pink;
+      "Stop the lights" stops them; a TV talking does not set them off, nor
+      does the test button of a smoke or CO alarm. Leave the screen: the
+      microphone stops.
 - [ ] Remote for guests: another phone on the Wi-Fi scans the QR code;
       the page lists colours and calm effects; a pick plays at once and
       is listed on the host; an old link (screen closed and opened again)
@@ -1213,8 +1215,9 @@ build before every store release.
       comes, and goes off after the time chosen.
 - [ ] Treasure hunt in three rooms, closed halfway: the lamps go back to how
       they were. With a door sensor on the way, one opening finds one room.
-- [ ] Light alerts: the test button of a real smoke alarm, and of a CO one,
-      are recognised from the next room.
+- [ ] Safety and limits (Settings), and the notes on doors and windows, away
+      mode, night path, light reminders and notification lights: they can be
+      read whole on a small phone, in your language.
 - [ ] Light board: a stroke from the top to the bottom paints the lamps and
       the page stays still.
 - [ ] iPhone, Settings › Storyteller voice: the path it gives to better

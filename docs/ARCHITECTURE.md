@@ -881,6 +881,34 @@ is the second a line comes at: an update that moves a line of a story must
 
 Effects and visual assets should be original. Inspiration can come from broad themes and genres, but proprietary names, artwork, audio and authored sequences from third-party apps should not be copied.
 
+### What LumiFX never does
+
+LumiFX is for comfort and fun. Whoever is hurt by a product can claim from
+its maker, software included, and an agreement that excludes it is void
+(Italy: art. 124 of the Codice del consumo as rewritten by D.Lgs. 211/2026,
+from EU Directive 2024/2853, for products put on the market from 9 December
+2026). A product made to prevent harm is also judged on whether it does
+(art. 117). So a notice is not enough: some things are not made at all.
+
+- No function whose failure can hurt somebody: no smoke, gas, burglar, fall
+  or drowning alarms, no calls for help, no reminders for medicines, no
+  baby monitor. The light alerts for sounds had smoke and CO alarms once:
+  they were taken out for this.
+- No text, name, icon, keyword or screenshot that promises safety, security
+  or health: "a light tells you", never "protects", "guards" or "monitors".
+- Functions of the house that could be mistaken for one say what they are
+  not, always in sight (`LimitsNote`, `lib/src/features/common/limits.dart`):
+  light alerts for sounds (accepted once before the first use,
+  `soundAlertsUnderstood`), doors and windows, away mode, night path, light
+  reminders, notification lights. Settings › Safety and limits says it for
+  the whole app.
+- Softened flashes are "gentler", never "safe".
+- Translators: the ARB descriptions marked "Legal meaning" are translated in
+  full.
+
+A lawyer has not read these texts: have them read before the app is sold or
+published by a company.
+
 ### Localisation (`lib/l10n`)
 
 Strings are ARB files (`app_en.arb` is the template; Italian, German,
@@ -1157,13 +1185,12 @@ iOS lists the languages in `CFBundleLocalizations`.
 ### Round 14 notes
 
 - Light alerts for sounds (`lib/src/features/alerts/`): `SoundWatch` looks
-  at 2048-sample windows (FFT, Hann window): a loud tonal peak at
-  2.7–3.7 kHz is an alarm tone, a pure tone at 0.4–2.2 kHz a chime, a
-  voiced sound with a 250–750 Hz fundamental and two harmonics a cry. Runs
-  of the same kind become segments: three beeps in 5 s, eight short ones on
-  one note in 12 s (CO alarms: four, a pause, four) or 2 s of tone are an
-  alarm, two notes a third to a fifth apart a doorbell, three
-  bursts in 12 s a baby crying; each sound rests 30 s after it is told.
+  at 2048-sample windows (FFT, Hann window): a pure tone at 0.4–2.2 kHz is
+  a chime, a voiced sound with a 250–750 Hz fundamental and two harmonics a
+  cry. Runs of the same kind become segments: two notes a third to a fifth
+  apart are a doorbell, three bursts in 12 s a baby crying; each sound rests
+  30 s after it is told. Smoke and gas alarms are left out on purpose ("What
+  LumiFX never does"), and a test keeps them from being taken for a doorbell.
   The alert effect flashes at most twice a second.
 - Pages on the home Wi-Fi (`lib/src/core/net/home_page_server.dart`):
   `HomePageServer` is a `dart:io` HttpServer bound to the phone's private

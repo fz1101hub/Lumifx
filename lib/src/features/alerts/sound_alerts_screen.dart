@@ -10,13 +10,15 @@ import '../../core/problems.dart';
 import '../../core/screen_wake.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../common/limits.dart';
 import '../effects/light_color_ui.dart';
 import '../effects/playback_controller.dart';
 import 'sound_alerts.dart';
 
-/// Light alerts for sounds: while open, the microphone listens for a smoke
-/// alarm, the doorbell or a baby crying, and the lamps flash in that
-/// sound's colour. The screen stays on meanwhile.
+/// Light alerts for sounds: while open, the microphone listens for the
+/// doorbell or a baby crying, and the lamps flash in that sound's colour.
+/// The screen stays on meanwhile. What it is not for is always in sight, and
+/// accepted before the first time.
 class SoundAlertsScreen extends StatefulWidget {
   const SoundAlertsScreen({
     this.screenWake = const WakelockScreenWake(holder: 'sound_alerts'),
@@ -27,13 +29,11 @@ class SoundAlertsScreen extends StatefulWidget {
 
   static String nameOf(AppLocalizations l10n, SoundAlert alert) =>
       switch (alert) {
-        SoundAlert.smokeAlarm => l10n.alertSmokeAlarm,
         SoundAlert.doorbell => l10n.alertDoorbell,
         SoundAlert.babyCrying => l10n.alertBabyCrying,
       };
 
   static IconData iconOf(SoundAlert alert) => switch (alert) {
-        SoundAlert.smokeAlarm => Icons.local_fire_department_outlined,
         SoundAlert.doorbell => Icons.doorbell_outlined,
         SoundAlert.babyCrying => Icons.child_friendly_outlined,
       };
@@ -83,8 +83,41 @@ class _SoundAlertsScreenState extends State<SoundAlertsScreen>
     super.dispose();
   }
 
+  /// Whether the limits are known: asked once, the first time.
+  Future<bool> _limitsUnderstood() async {
+    final preferences = AppScope.of(context).preferences;
+    if (preferences.soundAlertsUnderstood) {
+      return true;
+    }
+    final l10n = context.l10n;
+    final understood = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        icon: const Icon(Icons.info_outline),
+        title: Text(l10n.limits),
+        content: Text(l10n.soundAlertsLimits),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.limitsUnderstood),
+          ),
+        ],
+      ),
+    );
+    if (understood != true) {
+      return false;
+    }
+    unawaited(preferences.setSoundAlertsUnderstood(true));
+    return true;
+  }
+
   Future<void> _start() async {
-    if (_starting) {
+    if (_starting || !await _limitsUnderstood() || !mounted || _starting) {
       return;
     }
     final l10n = context.l10n;
@@ -176,6 +209,8 @@ class _SoundAlertsScreenState extends State<SoundAlertsScreen>
           Text(l10n.soundAlertsDescription, style: theme.textTheme.bodyMedium),
           const SizedBox(height: 8),
           Text(l10n.soundAlertsTryYours, style: theme.textTheme.bodyMedium),
+          const SizedBox(height: 16),
+          LimitsNote(l10n.soundAlertsLimits),
           const SizedBox(height: 16),
           for (final alert in SoundAlert.values)
             CheckboxListTile(

@@ -341,8 +341,9 @@ Also done ahead of schedule:
   off; only the times reach the bridge.
 - **Several bridges**: a second home or a large flat, switched to from
   home like a room.
-- **Light alerts for sounds**: a smoke alarm, the doorbell or a baby
-  crying flashes the lights in its colour, recognised on the phone.
+- **Light alerts for sounds**: the doorbell or a baby crying flashes the
+  lights in its colour, recognised on the phone. A convenience, not a safety
+  system: LumiFX does not recognise smoke or gas alarms, on purpose.
 - **Stories on TV**: every line of a story gets a picture and its words on
   the television, while the lamps go along: on a Chromecast or Google TV
   found on the Wi-Fi, or in the browser of any TV, behind a code.

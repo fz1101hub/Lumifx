@@ -12,6 +12,7 @@ import '../bridge/bridge_setup_screen.dart';
 import '../bridge/forget_bridge_dialog.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../common/limits.dart';
 import '../entertainment/entertainment_areas_screen.dart';
 import '../languages/two_languages_screen.dart';
 import '../library/family_voices_screen.dart';
@@ -279,6 +280,13 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                       builder: (_) => const ProblemReportScreen()),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.health_and_safety_outlined),
+                title: Text(l10n.limits),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const LimitsScreen()),
                 ),
               ),
               ListTile(

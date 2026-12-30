@@ -7,6 +7,7 @@ import '../../core/color/light_color.dart';
 import '../../core/notification_lights_platform.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../common/limits.dart';
 import '../effects/light_color_ui.dart';
 import 'notification_lights.dart';
 
@@ -153,7 +154,9 @@ class _NotificationLightsScreenState extends State<NotificationLightsScreen> {
             children: [
               Text(l10n.notificationLightsDescription,
                   style: theme.textTheme.bodyMedium),
-              const SizedBox(height: 8),
+              const SizedBox(height: 16),
+              LimitsNote(l10n.notificationLightsLimits),
+              const SizedBox(height: 16),
               Row(
                 children: [
                   Icon(Icons.lock_outline,

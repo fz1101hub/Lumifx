@@ -2214,17 +2214,15 @@ void main() {
     expect(find.text('Start singing'), findsOneWidget);
   });
 
-  testWidgets('a smoke alarm heard flashes the lights red', (tester) async {
-    // Three beeps of a smoke alarm, then quiet.
+  testWidgets('a doorbell heard flashes the lights blue', (tester) async {
+    // Ding, dong, then quiet.
     const rate = 44100;
-    final beeps = ByteData(rate * 9);
-    for (var i = 0; i < rate * 3; i++) {
-      final beeping = (i ~/ (rate ~/ 2)).isEven;
+    final beeps = ByteData(rate * 6);
+    for (var i = 0; i < rate; i++) {
+      final note = i < rate * 0.45 ? 880 : 698;
       beeps.setInt16(
           i * 2,
-          beeping
-              ? (0.5 * 32767 * math.sin(2 * math.pi * 3150 * i / rate)).round()
-              : 0,
+          (0.4 * 32767 * math.sin(2 * math.pi * note * i / rate)).round(),
           Endian.little);
     }
     final microphone = FakeAudioInput(pcm: beeps.buffer.asUint8List());
@@ -2235,12 +2233,30 @@ void main() {
     await tester.pumpAndSettle();
     final playback =
         AppScope.of(tester.element(find.byType(SoundAlertsScreen))).playback;
-    await tester.tap(find.text('Start listening'));
-    await tester.pump();
+    // What it is not for is always there, and asked the first time.
+    final limits = find.textContaining('not a safety system');
+    expect(limits, findsOneWidget);
+    Future<void> start() async {
+      await tester.scrollUntilVisible(find.text('Start listening'), 200,
+          scrollable: find.byType(Scrollable).last);
+      await tester.tap(find.text('Start listening'));
+      await tester.pumpAndSettle();
+    }
+
+    await start();
+    expect(find.descendant(of: find.byType(AlertDialog), matching: limits),
+        findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(microphone.started, isFalse, reason: 'not accepted');
+    await start();
+    await tester.tap(find.text('I understand'));
     await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(AlertDialog), findsNothing);
     expect(microphone.started, isTrue);
-    expect(SoundAlert.of(playback.effect), SoundAlert.smokeAlarm);
-    expect(find.textContaining('Smoke alarm at'), findsOneWidget);
+    expect(SoundAlert.of(playback.effect), SoundAlert.doorbell);
+    expect(find.textContaining('Doorbell at'), findsOneWidget);
     await tester.ensureVisible(find.text('Stop the lights'));
     await tester.pump();
     await tester.tap(find.text('Stop the lights'));

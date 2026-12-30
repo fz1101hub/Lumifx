@@ -5,6 +5,7 @@ import '../../core/hue/hue_contact.dart';
 import '../../core/hue/hue_models.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../common/limits.dart';
 import 'door_rule.dart';
 import 'door_watch.dart';
 
@@ -78,6 +79,8 @@ class _DoorsScreenState extends State<DoorsScreen> {
                 children: [
                   Text(l10n.doorsDescription,
                       style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 16),
+                  LimitsNote(l10n.doorsLimits),
                   const SizedBox(height: 16),
                   if (!doors.isKnown)
                     const LinearProgressIndicator()

@@ -62,8 +62,7 @@ the app. Without the microphone a tap does the same.
 
 **Microphone (light alerts for sounds).** While the light alerts screen
 is open and listening, the app looks at the sound in the room moment by
-moment, on your phone, for the pattern of a smoke alarm, a doorbell or a
-baby crying, and flashes the lights when it finds one. Nothing is
+moment, on your phone, for the pattern of a doorbell or a baby crying, and flashes the lights when it finds one. Nothing is
 recorded, stored or transmitted, and the microphone is switched off when
 you tap Stop, leave the screen or the app goes to the background.
 
@@ -445,8 +444,8 @@ microfono basta un tocco.
 
 **Microfono (avvisi luminosi per i suoni).** Finché la schermata degli
 avvisi luminosi è aperta e in ascolto, l'app esamina il suono della stanza
-istante per istante, sul telefono, cercando l'andamento di un allarme fumo,
-di un campanello o del pianto di un bimbo, e fa lampeggiare le luci quando
+istante per istante, sul telefono, cercando l'andamento di un campanello o del
+pianto di un bimbo, e fa lampeggiare le luci quando
 lo trova. Nulla viene registrato, salvato o trasmesso, e il microfono si
 spegne quando tocchi Stop, lasci la schermata o l'app va in background.
 

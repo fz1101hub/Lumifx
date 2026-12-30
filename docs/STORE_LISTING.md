@@ -61,8 +61,7 @@ artifact, see RELEASE.md § 1b).
 > MAKE IT YOURS
 > Colour variants for every scene (Aurora in rose and gold, a blue
 > fireplace, neon disco), a sleep timer that fades the lights out and
-> switches them off, your Hue scenes one tap away, and a "soften flashes"
-> mode for anyone sensitive to flashing light.
+> switches them off, your Hue scenes one tap away, and softer flashes.
 >
 > YOUR OWN SCENES AND PLAYLISTS
 > Pick two to five colours and a motion to make a scene of your own. Line
@@ -115,7 +114,6 @@ artifact, see RELEASE.md § 1b).
 >   areas (50 updates per second).
 > • Create and edit Entertainment areas in the app, placing lights on a map
 >   of the room.
-> • Adjust brightness, intensity and speed while an effect plays.
 > • Favourites, recently played, and your lights are put back the way they
 >   were when an effect stops.
 > • Preview every effect on screen before playing it on real lights.
@@ -123,6 +121,9 @@ artifact, see RELEASE.md § 1b).
 > Requires a Philips Hue Bridge (square model) and colour or white-ambiance
 > Hue lights on the same Wi-Fi network. Entertainment areas need Hue lights
 > that support streaming.
+>
+> For comfort and fun: LumiFX is not an alarm, a safety or a medical
+> device. Some effects flash.
 >
 > LumiFX is an independent app and is not affiliated with Signify. Philips
 > Hue is a trademark of Signify Holding B.V.
@@ -172,8 +173,7 @@ artifact, see RELEASE.md § 1b).
 >
 > FALLA TUA
 > Varianti di colore per ogni scena, un timer di spegnimento che attenua le
-> luci e le spegne, le tue scene Hue a un tocco, e una modalità "attenua i
-> lampi" per chi è sensibile alle luci lampeggianti.
+> luci e le spegne, le tue scene Hue a un tocco, e lampi più dolci.
 >
 > LE TUE SCENE E LE PLAYLIST
 > Scegli da due a cinque colori e un movimento per creare una scena tua.
@@ -227,7 +227,6 @@ artifact, see RELEASE.md § 1b).
 > • Funziona su qualsiasi stanza o zona e invia gli effetti veloci alle
 >   aree Entertainment (50 aggiornamenti al secondo).
 > • Crea e modifica le aree Entertainment su una mappa della stanza.
-> • Regola luminosità, intensità e velocità mentre l'effetto è in corso.
 > • Preferiti, riprodotti di recente, e le luci tornano com'erano quando
 >   l'effetto si ferma.
 > • Anteprima di ogni effetto sullo schermo.
@@ -235,6 +234,9 @@ artifact, see RELEASE.md § 1b).
 > Richiede un Bridge Philips Hue (modello quadrato) e luci Hue a colori o
 > white ambiance sulla stessa rete Wi-Fi. Le aree Entertainment richiedono
 > luci Hue compatibili con lo streaming.
+>
+> Per il comfort e il divertimento: LumiFX non è un allarme né un dispositivo
+> di sicurezza o medico. Alcuni effetti lampeggiano.
 >
 > LumiFX è un'app indipendente e non è affiliata a Signify. Philips Hue è un
 > marchio di Signify Holding B.V.
@@ -483,12 +485,14 @@ in the review notes if a reviewer asks about flashing content.
 > Microphone, only after the user starts one of these; the sound is
 > analysed on the device, never recorded or sent: Music Sync and Follow
 > the Song (Interactive; with "Recognise songs by ear", off by default,
-> ShazamKit gets a fingerprint of the music); Light alerts
-> for sounds (Home › More: smoke alarm, doorbell, baby crying); in Parties
-> and games, Birthday party (blowing out the candles), Noise light, Sing
-> and colour; Stories that listen (blow, clap or hush to help). Only the recordings the user makes on purpose (their voice
-> for a story, a dream in the Dream diary, a surprise behind a day of a
-> calendar) are kept, on the device.
+> ShazamKit gets a fingerprint of the music); Light alerts for sounds
+> (Home › More: doorbell, baby crying; the screen says it is not a safety
+> system or a baby monitor, and asks to accept that first); in Parties and
+> games, Birthday party (blowing out the candles), Noise light, Sing and
+> colour; Stories that listen (blow, clap or hush to help). Only the
+> recordings the user makes on purpose (their voice for a story, a dream in
+> the Dream diary, a surprise behind a day of a calendar) are kept, on the
+> device.
 >
 > Camera: in TV Sync (Interactive › TV Sync), to average the colours of
 > the TV on the device, where nothing is recorded; and to take a photo for
@@ -690,13 +694,15 @@ preview mode works for the player shots):
 > • Deine Hue-Szenen mit einem Tipp, ein Schlaftimer, der das Licht ausblendet
 >   und ausschaltet, Favoriten, und deine Lampen werden nach jedem Effekt
 >   zurückgesetzt.
-> • „Blitze abschwächen" für alle, die empfindlich auf flackerndes Licht
->   reagieren.
+> • Blitze lassen sich abschwächen.
 > • Jeden Effekt auf dem Bildschirm ansehen, bevor er auf echten Lampen läuft.
 >
 > Benötigt eine Philips Hue Bridge (eckiges Modell) und Hue Lampen mit Farbe
 > oder White Ambiance im selben WLAN. Entertainment-Bereiche brauchen Hue
 > Lampen, die Streaming unterstützen.
+>
+> Für Komfort und Spaß: LumiFX ist kein Alarm und kein Sicherheits- oder
+> Medizinprodukt. Manche Effekte blitzen.
 >
 > LumiFX ist eine unabhängige App und steht in keiner Verbindung zu Signify.
 > Philips Hue ist eine Marke der Signify Holding B.V.
@@ -798,17 +804,18 @@ preview mode works for the player shots):
 >   vers les zones Entertainment (50 mises à jour par seconde).
 > • Créez et modifiez les zones Entertainment dans l'app, en plaçant les
 >   lampes sur un plan de la pièce.
-> • Réglez luminosité, intensité et vitesse pendant la lecture.
 > • Vos scènes Hue à portée de doigt, un minuteur de sommeil qui estompe
 >   puis éteint les lampes, des favoris, et vos lampes remises comme avant à
 >   la fin de chaque effet.
-> • Un mode « adoucir les flashs » pour les personnes sensibles aux lumières
->   clignotantes.
+> • Des flashs que l'on peut adoucir.
 > • Un aperçu de chaque effet à l'écran.
 >
 > Nécessite un Philips Hue Bridge (modèle carré) et des lampes Hue couleur
 > ou White Ambiance sur le même réseau Wi-Fi. Les zones Entertainment
 > demandent des lampes Hue compatibles avec le streaming.
+>
+> Pour le confort et le plaisir : LumiFX n'est ni une alarme ni un dispositif
+> de sécurité ou médical. Certains effets clignotent.
 >
 > LumiFX est une app indépendante sans lien avec Signify. Philips Hue est une
 > marque de Signify Holding B.V.
@@ -911,18 +918,19 @@ preview mode works for the player shots):
 >   a las áreas Entertainment (50 actualizaciones por segundo).
 > • Crea y edita áreas Entertainment en la app, colocando las luces en un
 >   plano de la habitación.
-> • Ajusta brillo, intensidad y velocidad mientras se reproduce un efecto.
 > • Tus escenas de Hue a un toque, un temporizador de apagado que atenúa y
 >   apaga las luces, favoritos, y tus luces vuelven a estar como antes al
 >   terminar cada efecto.
-> • Un modo "suavizar los destellos" para quien es sensible a las luces
->   parpadeantes.
+> • Destellos que se pueden suavizar.
 > • Vista previa de cada efecto en pantalla antes de reproducirlo en luces
 >   reales.
 >
 > Requiere un Philips Hue Bridge (modelo cuadrado) y luces Hue de color o
 > White Ambiance en la misma red Wi-Fi. Las áreas Entertainment necesitan
 > luces Hue compatibles con streaming.
+>
+> Para el confort y la diversión: LumiFX no es una alarma ni un producto de
+> seguridad o sanitario. Algunos efectos destellan.
 >
 > LumiFX es una app independiente sin relación con Signify. Philips Hue es
 > una marca de Signify Holding B.V.
@@ -1025,13 +1033,15 @@ preview mode works for the player shots):
 > • Je Hue-scènes met één tik, een slaaptimer die de lampen laat vervagen en
 >   uitzet, favorieten, en je lampen gaan na elk effect terug naar hoe ze
 >   waren.
-> • Een stand "flitsen verzachten" voor wie gevoelig is voor knipperend
->   licht.
+> • Flitsen die je kunt verzachten.
 > • Bekijk elk effect op het scherm voordat je het op echte lampen speelt.
 >
 > Vereist een Philips Hue Bridge (vierkant model) en Hue-kleurlampen of White
 > Ambiance-lampen op hetzelfde wifinetwerk. Entertainment-ruimtes hebben
 > Hue-lampen nodig die streaming ondersteunen.
+>
+> Voor comfort en plezier: LumiFX is geen alarm en geen beveiligings- of
+> medisch hulpmiddel. Sommige effecten flitsen.
 >
 > LumiFX is een onafhankelijke app en is niet verbonden aan Signify. Philips
 > Hue is een merk van Signify Holding B.V.
@@ -1131,11 +1141,14 @@ preview mode works for the player shots):
 > • Encontra e pareia com a sua Hue Bridge no Wi-Fi, sem conta.
 > • Toca em qualquer cômodo ou zona e transmite efeitos rápidos para áreas
 >   de entretenimento (50 atualizações por segundo).
-> • Modo "suavizar flashes" para pessoas sensíveis a luzes piscantes.
+> • Flashes que podem ser suavizados.
 > • As luzes voltam ao que eram quando o efeito para.
 >
 > Requer uma Philips Hue Bridge (modelo quadrado) e luzes Hue coloridas ou
 > white ambiance na mesma rede Wi-Fi.
+>
+> Para o conforto e a diversão: o LumiFX não é um alarme nem um dispositivo de
+> segurança ou médico. Alguns efeitos piscam.
 >
 > O LumiFX é um app independente e não tem vínculo com a Signify. Philips
 > Hue é uma marca registrada da Signify Holding B.V.
@@ -1218,11 +1231,14 @@ preview mode works for the player shots):
 > • アカウント不要。Wi-Fi 上の Hue ブリッジを見つけてペアリングします。
 > • どの部屋やゾーンでも再生でき、速い演出はエンターテインメントエリアにストリー
 >   ミング（毎秒 50 回更新）。
-> • 点滅する光に敏感な方のための「フラッシュを和らげる」モード。
+> • フラッシュは和らげることができます。
 > • 演出を止めると、照明は元の状態に戻ります。
 >
 > Philips Hue ブリッジ（四角いモデル）と、同じ Wi-Fi ネットワーク上の Hue カラー
 > またはホワイトアンビアンスの照明が必要です。
+>
+> くつろぎと楽しみのためのアプリです。警報器、安全装置、医療機器ではありま
+> せん。一部の演出は点滅します。
 >
 > LumiFX は独立したアプリであり、Signify とは関係ありません。Philips Hue は
 > Signify Holding B.V. の商標です。

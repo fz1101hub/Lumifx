@@ -61,7 +61,7 @@ Status: `todo`, `doing`, `done` (merged on `main`, with the PR number).
 
 | # | Feature | Status |
 |---|---------|--------|
-| 26 | Light alerts for sounds: a baby crying, the doorbell, a smoke alarm make the lights flash, recognised on the phone | done (#28) |
+| 26 | Light alerts for sounds: a baby crying or the doorbell make the lights flash, recognised on the phone | done (#28); smoke and CO alarms were taken out in round 22 |
 | 27 | Remote for guests: a QR code opens a page on the home Wi-Fi to pick a colour or effect from a safe list | done (#28) |
 | 28 | Family in sync through the bridge: scenes, stories, favourites and profiles the same on both parents' phones | done (#28): over the home Wi-Fi, phone to phone, as the bridge has no room for app data |
 | 29 | Switch off when leaving: the last one out switches the lights off, the hall lights up on coming home in the evening | done (#28) |
@@ -134,3 +134,9 @@ Gradle, watchOS needs an Xcode step like the iOS widget).
 | # | Feature | Status |
 |---|---------|--------|
 | 57 | The whole app read again by five independent reviewers (native code and stores; bridge, network and sound; playing and library; games, night and house; languages, accessibility, speed and documents), every finding proved and put right | done; what needs real devices is in QA_CHECKLIST.md, "After the full audit" |
+
+## Round 22: nothing that promises safety
+
+| # | Feature | Status |
+|---|---------|--------|
+| 58 | Alarms and sensors put right for the law: smoke and CO alarms no longer recognised, what each function of the house is not for always in sight, accepted once before the light alerts listen, "Safety and limits" in Settings | done; to be read by a lawyer before the app is sold (ARCHITECTURE.md, "What LumiFX never does") |

@@ -66,7 +66,7 @@
   "restoreLights": "Restore lights when an effect stops",
   "restoreLightsDescription": "Puts each light back to the colour and brightness it had before the effect started.",
   "softFlashes": "Soften flashes",
-  "softFlashesDescription": "Slows down sudden changes in brightness (lightning, beats, surprises). Recommended for people sensitive to flashing lights.",
+  "softFlashesDescription": "Slows down sudden changes in brightness (lightning, beats, surprises). Gentler on people sensitive to flashing lights, but no guarantee.",
   "about": "About",
   "aboutDescription": "Original scenes and stories for Philips Hue. Not affiliated with Signify or Philips.",
   "connectABridge": "Connect a Hue Bridge",
@@ -351,7 +351,7 @@
     }
   },
   "photosensitivityTitle": "Flashing lights",
-  "photosensitivityBody": "Some effects contain rapid flashes that may affect people with photosensitive epilepsy. You can soften the flashes now, or later in Settings.",
+  "photosensitivityBody": "Some effects contain rapid flashes that may affect people with photosensitive epilepsy. You can soften the flashes now, or later in Settings. Softened flashes are gentler, but not safe for everyone: if this concerns you, ask a doctor first.",
   "softenFlashes": "Soften flashes",
   "sleepTimer": "Sleep timer",
   "sleepTimerOff": "Off",
@@ -5052,7 +5052,7 @@
   "@lightReminders": {
     "description": "House: light reminders section"
   },
-  "lightRemindersDescription": "A room takes a colour at set times, even with the phone off: yellow when the plastic goes out, purple for the medicine, green for the plants.",
+  "lightRemindersDescription": "A room takes a colour at set times, even with the phone off: yellow when the plastic goes out, purple for the library books, green for the plants.",
   "@lightRemindersDescription": {
     "description": "House: under Light reminders"
   },
@@ -6895,17 +6895,13 @@
   "@soundAlerts": {
     "description": "Home: lights that tell about sounds"
   },
-  "soundAlertsSubtitle": "Smoke alarm, doorbell, baby crying",
+  "soundAlertsSubtitle": "Doorbell, baby crying",
   "@soundAlertsSubtitle": {
     "description": "Home: which sounds"
   },
-  "soundAlertsDescription": "While this screen is open, the phone listens for the sounds chosen and the lights flash in their colour: red for a smoke alarm, blue for the doorbell, pink for a baby crying. Leave the phone nearby and plugged in. The sound is recognised on the phone and never recorded or sent. It helps, but it is not a certified alarm.",
+  "soundAlertsDescription": "While this screen is open, the phone listens for the sounds chosen and the lights flash in their colour: blue for the doorbell, pink for a baby crying. Leave the phone nearby and plugged in. The sound is recognised on the phone and never recorded or sent.",
   "@soundAlertsDescription": {
     "description": "Light alerts for sounds: how it works and its limits"
-  },
-  "alertSmokeAlarm": "Smoke alarm",
-  "@alertSmokeAlarm": {
-    "description": "Light alerts: a smoke alarm"
   },
   "alertDoorbell": "Doorbell",
   "@alertDoorbell": {
@@ -7099,11 +7095,11 @@
   "@homeAwayNoLocation": {
     "description": "Leaving and coming home: the location could not be found"
   },
-  "homeAwayStop": "Stop watching",
+  "homeAwayStop": "Switch it off",
   "@homeAwayStop": {
     "description": "Leaving and coming home: stop watching"
   },
-  "homeAwayIsSet": "Home is set: the phone is watching.",
+  "homeAwayIsSet": "Home is set: the phone notices when you leave and come back.",
   "@homeAwayIsSet": {
     "description": "Leaving and coming home: home is set and watched"
   },
@@ -9039,12 +9035,60 @@
   "@surpriseShut": {
     "description": "Read by a screen reader: this box or window of a calendar cannot be opened yet"
   },
-  "soundAlertsTryYours": "Alarms and doorbells don't all sound alike: press the test button of yours, and ring the bell, to see that they are recognised from where the phone is.",
+  "soundAlertsTryYours": "Doorbells don't all sound alike: ring yours, to see if it is recognised from where the phone is.",
   "@soundAlertsTryYours": {
     "description": "Light alerts for sounds: an invitation to try the real alarm and doorbell"
   },
   "routineNeedsRoom": "Choose at least one room to save.",
   "@routineNeedsRoom": {
     "description": "Editing a wake-up or bedtime routine: why it cannot be saved yet"
+  },
+  "limits": "Safety and limits",
+  "@limits": {
+    "description": "Settings entry and page title: what the app is not for"
+  },
+  "limitsNotADevice": "LumiFX is made for comfort and fun. It is not a smoke or gas alarm, a burglar alarm, a baby monitor or a medical device, and it does not take the place of any of them.",
+  "@limitsNotADevice": {
+    "description": "Safety and limits page. Legal meaning: keep every item of the list"
+  },
+  "limitsMayFail": "Its lights and notices depend on the phone, the network, the bridge, the sensors and the lamps: they can come late, by mistake or not at all.",
+  "@limitsMayFail": {
+    "description": "Safety and limits page. Legal meaning: late, by mistake, or not at all"
+  },
+  "limitsNeverRely": "Never rely on it where a missed light could put people, animals or things in danger. Keep working smoke and gas alarms at home, and in an emergency call the emergency services.",
+  "@limitsNeverRely": {
+    "description": "Safety and limits page. Legal meaning: keep the whole sentence"
+  },
+  "limitsFlashes": "Some effects flash. Softened flashes are gentler, but not safe for everyone: anyone with photosensitive epilepsy should ask a doctor first. Stop at once if someone feels unwell.",
+  "@limitsFlashes": {
+    "description": "Safety and limits page, about flashing lights. Never say that softened flashes are safe"
+  },
+  "limitsUnderstood": "I understand",
+  "@limitsUnderstood": {
+    "description": "Button that accepts the limits before the microphone starts listening"
+  },
+  "soundAlertsLimits": "This is a convenience, not a safety system. It can miss a sound or take one for another, and it listens only while this screen is open. It is not a baby monitor and does not recognise smoke or gas alarms: keep real ones at home, and stay close to anyone who needs you.",
+  "@soundAlertsLimits": {
+    "description": "Always shown on the light alerts for sounds, and accepted before the first use. Legal meaning: keep every item"
+  },
+  "doorsLimits": "Not a burglar alarm: LumiFX does not guard the house, and a notice can be missed. Don't use it for the safety of children near doors, windows or pools.",
+  "@doorsLimits": {
+    "description": "Always shown on the doors and windows page. Legal meaning"
+  },
+  "awayModeLimits": "It makes the house look lived-in, nothing more: it is not a burglar alarm and does not prevent break-ins.",
+  "@awayModeLimits": {
+    "description": "Always shown where away mode is set up. Legal meaning"
+  },
+  "nightPathLimits": "A courtesy light: the sensor can miss someone, and the light can come late. On stairs, and for anyone who could fall, keep a light on all night.",
+  "@nightPathLimits": {
+    "description": "Always shown where the night path is set up. Legal meaning"
+  },
+  "lightRemindersLimits": "For the small things of every day. Don't use it for medicines, or for anything that must not be missed.",
+  "@lightRemindersLimits": {
+    "description": "Always shown where a light reminder is set up. Legal meaning"
+  },
+  "notificationLightsLimits": "A flash can be missed or come late. Don't rely on it for alarms, health apps or urgent messages.",
+  "@notificationLightsLimits": {
+    "description": "Always shown on the notification lights page. Legal meaning"
   }
 }

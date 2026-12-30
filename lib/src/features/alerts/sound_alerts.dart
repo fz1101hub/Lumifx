@@ -5,12 +5,14 @@ import '../../core/audio/fft.dart';
 import '../../core/effects/effect.dart';
 import '../../core/effects/effect_event.dart';
 
-/// A sound the lights can tell about.
+/// A sound the lights can tell about: small comforts, nothing anybody's
+/// safety hangs on.
+///
+/// Never add smoke, gas or burglar alarms, breaking glass, calls for help
+/// and the like: who counts on the lamps for those can be hurt when they
+/// stay dark, and no notice takes that responsibility away
+/// (docs/ARCHITECTURE.md, "What LumiFX never does").
 enum SoundAlert {
-  /// A smoke or CO alarm: a loud tone near 3 kHz, in long beeps by threes,
-  /// or short ones again and again.
-  smokeAlarm('#FF2020', 1.0),
-
   /// A doorbell: two clear notes, "ding-dong".
   doorbell('#1F6BFF', 0.5),
 
@@ -70,7 +72,7 @@ enum SoundAlert {
       : null;
 }
 
-enum _Kind { quiet, other, alarm, chime, cry }
+enum _Kind { quiet, other, chime, cry }
 
 class _Segment {
   _Segment(this.kind, this.start, this.frequency);
@@ -84,8 +86,7 @@ class _Segment {
   double get length => end - start;
 }
 
-/// Hears smoke alarms, doorbells and a baby crying in the microphone's
-/// sound (mono 16-bit PCM), on the phone: each window of about 46 ms is
+/// Hears doorbells and a baby crying in the microphone's sound (mono 16-bit PCM), on the phone: each window of about 46 ms is
 /// a tone, a voice or neither, and the pattern of those over the last
 /// seconds tells which sound it is. Nothing is kept beyond that.
 class SoundWatch {
@@ -219,9 +220,6 @@ class SoundWatch {
           magnitude(bin - 1), math.max(magnitude(bin), magnitude(bin + 1)));
     }
 
-    if (rms > 0.02 && tonal && frequency >= 2700 && frequency <= 3700) {
-      return (_Kind.alarm, frequency);
-    }
     // The fundamental of a cry: the strongest of the low partials.
     var f0 = 0.0;
     var f0Level = 0.0;
@@ -246,33 +244,9 @@ class SoundWatch {
 
   Iterable<_Segment> get _recent => [..._segments, if (_run case final r?) r];
 
-  /// Eight short beeps on the same note in 12 seconds: CO alarms (four, a
-  /// pause, four more) and the quicker smoke alarms. A bird, or a watch
-  /// that beeps once an hour, does not go on like that.
-  bool _beepsShortly() {
-    final short = [
-      for (final s in _segments)
-        if (s.kind == _Kind.alarm && s.end > _now - 12 && s.length < 0.25) s,
-    ];
-    if (short.length < 8) {
-      return false;
-    }
-    final notes = [for (final s in short) s.frequency]..sort();
-    final note = notes[notes.length ~/ 2];
-    return notes.where((n) => (n - note).abs() < 0.03 * note).length >= 8;
-  }
-
   bool _heard(SoundAlert alert) {
     final now = _now;
     switch (alert) {
-      case SoundAlert.smokeAlarm:
-        final beeps = _recent.where((s) =>
-            s.kind == _Kind.alarm &&
-            s.end > now - 5 &&
-            s.length >= 0.25 &&
-            s.length <= 1.2);
-        final long = _run?.kind == _Kind.alarm && (_run?.length ?? 0) >= 2.0;
-        return beeps.length >= 3 || long || _beepsShortly();
       case SoundAlert.doorbell:
         // Two notes in a row, the second lower or higher by a third to a
         // fifth, just finished.

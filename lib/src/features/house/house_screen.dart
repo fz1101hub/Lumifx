@@ -12,6 +12,7 @@ import '../effects/light_color_ui.dart';
 import '../automations/automations_screen.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
+import '../common/limits.dart';
 import 'reminder_editors.dart';
 
 /// Routines for the house that the bridge runs by itself: the lights
@@ -536,6 +537,8 @@ class _AwayModeEditorState extends State<AwayModeEditor> {
         children: [
           Text(l10n.awayModeDescription, style: theme.textTheme.bodyMedium),
           const SizedBox(height: 16),
+          LimitsNote(l10n.awayModeLimits),
+          const SizedBox(height: 16),
           Text(l10n.awayModeRooms, style: theme.textTheme.titleSmall),
           const SizedBox(height: 8),
           Wrap(
@@ -675,6 +678,8 @@ class _NightPathEditorState extends State<NightPathEditor> {
         padding: context.pageInsets(),
         children: [
           Text(l10n.nightPathDescription, style: theme.textTheme.bodyMedium),
+          const SizedBox(height: 16),
+          LimitsNote(l10n.nightPathLimits),
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             initialValue: _sensor,

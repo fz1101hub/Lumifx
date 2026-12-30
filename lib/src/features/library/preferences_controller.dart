@@ -79,6 +79,7 @@ class PreferencesController extends ChangeNotifier {
   bool _restoreLights = true;
   bool _softFlashes = false;
   bool _flashWarningShown = false;
+  bool _soundAlertsUnderstood = false;
   Map<String, String> _variants = const {};
   Map<String, List<String>> _excludedLights = const {};
   MusicSource _musicSource = MusicSource.microphone;
@@ -110,6 +111,10 @@ class PreferencesController extends ChangeNotifier {
 
   /// The one-time warning before a flashing effect has been shown.
   bool get flashWarningShown => _flashWarningShown;
+
+  /// What the light alerts for sounds are not for has been read and
+  /// accepted.
+  bool get soundAlertsUnderstood => _soundAlertsUnderstood;
 
   /// Where Music Sync listens; the phone's own audio only counts where
   /// the platform can capture it (the player falls back to the
@@ -1278,6 +1283,7 @@ class PreferencesController extends ChangeNotifier {
     _restoreLights = _flag(json['restoreLights'], or: true);
     _softFlashes = _flag(json['softFlashes'], or: false);
     _flashWarningShown = _flag(json['flashWarningShown'], or: false);
+    _soundAlertsUnderstood = _flag(json['soundAlertsUnderstood'], or: false);
     _onboardingDone = _flag(json['onboardingDone'], or: true);
     _keepPlayingScreenOff = _flag(json['keepPlayingScreenOff'], or: true);
     _gentleStart = _flag(json['gentleStart'], or: true);
@@ -1620,6 +1626,11 @@ class PreferencesController extends ChangeNotifier {
     return _changed();
   }
 
+  Future<void> setSoundAlertsUnderstood(bool value) {
+    _soundAlertsUnderstood = value;
+    return _changed();
+  }
+
   Future<void> setFlashWarningShown(bool value) {
     _flashWarningShown = value;
     return _changed();
@@ -1910,6 +1921,7 @@ class PreferencesController extends ChangeNotifier {
         'restoreLights': _restoreLights,
         'softFlashes': _softFlashes,
         'flashWarningShown': _flashWarningShown,
+        'soundAlertsUnderstood': _soundAlertsUnderstood,
         'onboardingDone': _onboardingDone,
         'keepPlayingScreenOff': _keepPlayingScreenOff,
         'gentleStart': _gentleStart,

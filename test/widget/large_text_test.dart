@@ -9,6 +9,7 @@ import 'package:lumifx/src/features/automations/ok_to_wake_editor.dart';
 import 'package:lumifx/src/features/bedtime/dream_diary.dart';
 import 'package:lumifx/src/features/bedtime/dream_diary_screen.dart';
 import 'package:lumifx/src/features/bridge/bridge_setup_screen.dart';
+import 'package:lumifx/src/features/common/limits.dart';
 import 'package:lumifx/src/features/effects/catalog/effect_catalog.dart';
 import 'package:lumifx/src/features/effects/effect_list_screen.dart';
 import 'package:lumifx/src/features/effects/effect_player_screen.dart';
@@ -146,6 +147,7 @@ final Map<String, Widget Function()> _others = {
   'customise': () => const HomeCustomizeScreen(),
   'voices': () => const VoiceScreen(),
   'privacy': () => const PrivacyScreen(),
+  'limits': () => const LimitsScreen(),
   'welcome': () => const OnboardingScreen(),
   'bridge': () => const BridgeSetupScreen(),
   'areas': () => const EntertainmentAreasScreen(),

@@ -92,10 +92,11 @@ List<LightFrame> _glow(WidgetTester tester) => (tester
 /// screen off: nothing but the page itself closes the microphone then.
 Future<RoomMicrophone> _pumpListening(WidgetTester tester) async {
   final microphone = RoomMicrophone();
-  await pumpLumiFx(tester,
+  final preferences = await pumpLumiFx(tester,
       bridge: await connectedBridge(tester),
       background: FakeBackgroundPlayback(),
       microphone: microphone);
+  await preferences.setSoundAlertsUnderstood(true);
   await _playback(tester).changeTarget('group:r1');
   return microphone;
 }
