@@ -92,7 +92,8 @@ class AdventScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.advent),
+        // Whole beside two signs, on a small phone too.
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(l10n.advent)),
         actions: [
           HealthSign(l10n.healthNoteFlashes),
           IconButton(
