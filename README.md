@@ -57,8 +57,7 @@ Also done ahead of schedule:
   tried on a real phone.
 - **Everyday use**: the scenes saved in the Hue app can be recalled from
   Rooms & zones; a sleep timer fades an effect out and switches the lights
-  off; a one-time warning and a "soften flashes" mode for photosensitive
-  users; lights can be left out of an effect per room; favourites as
+  off; lights can be left out of an effect per room; favourites as
   home-screen shortcuts; eight languages (English, Italian, German, French,
   Spanish, Dutch, Brazilian Portuguese, Japanese).
 - **Light shows**: sixteen pieces (Mountain King, Can-can, William Tell,
@@ -93,6 +92,12 @@ Also done ahead of schedule:
 - **Accessibility**: screen-reader labels, Material tap-target and contrast
   guidelines checked by a test, and the phone's reduce-motion setting
   softens flashes. Welcome pages on the first launch.
+- **Health warnings**: LumiFX opens with them, once, before anything plays:
+  flashing lights and epilepsy, migraine, frights, whom to ask, what to do if
+  someone feels unwell. A second warning comes before the first effect with
+  fast flashes, which can be softened or left out; every effect and game that
+  flashes, goes dark or asks an effort says so on its page. Nothing is asked
+  about anybody's health.
 - **iPad and tablets**: the home, the effect lists and the player use
   wider layouts (tiles, grids, two panes) from 720 logical pixels up;
   the other screens keep a reading width.

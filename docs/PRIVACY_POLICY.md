@@ -254,6 +254,10 @@ servers, encrypted from one device to the other.
 **Routines and Hue scenes.** Wake-up and bedtime routines and saved Hue
 scenes are stored on your own Hue Bridge, like those made in the Hue app.
 
+**Health warnings.** LumiFX shows its health warnings and never asks about
+your health. Your phone keeps only that the page was read and whether
+flashes are softened; neither is in a backup or sent anywhere.
+
 **Preferences.** Favourites, recently played effects, playback settings,
 the stars and steps of the morning and evening routines, the children's
 names, the star shop's rewards, the bedtime ritual's choices, and the
@@ -609,6 +613,11 @@ farlo passare dai server di Google, cifrato da un dispositivo all'altro.
 
 **Routine e scene Hue.** Le routine di sveglia e buonanotte e le scene Hue
 salvate sono memorizzate sul tuo Hue Bridge, come quelle create nell'app Hue.
+
+**Avvertenze per la salute.** LumiFX mostra le sue avvertenze e non ti chiede
+mai nulla sulla tua salute. Sul telefono resta solo che la pagina è stata
+letta e se i lampi sono attenuati; nessuna delle due cose finisce in un
+backup o viene inviata altrove.
 
 **Preferenze.** Preferiti, effetti recenti, impostazioni di riproduzione,
 le stelline e i passi delle routine del mattino e della sera, i nomi dei

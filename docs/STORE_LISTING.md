@@ -120,8 +120,9 @@ artifact, see RELEASE.md § 1b).
 > Hue lights on the same Wi-Fi network. Entertainment areas need Hue lights
 > that support streaming.
 >
-> For comfort and fun: LumiFX is not an alarm, a safety or a medical
-> device. Some effects flash.
+> For comfort and fun: not an alarm, a safety or a medical device.
+> HEALTH: some effects flash and can trigger seizures in people with
+> photosensitive epilepsy. Ask a doctor first.
 >
 > LumiFX is an independent app and is not affiliated with Signify. Philips
 > Hue is a trademark of Signify Holding B.V.
@@ -233,8 +234,9 @@ artifact, see RELEASE.md § 1b).
 > white ambiance sulla stessa rete Wi-Fi. Le aree Entertainment richiedono
 > luci Hue compatibili con lo streaming.
 >
-> Per il comfort e il divertimento: LumiFX non è un allarme né un dispositivo
-> di sicurezza o medico. Alcuni effetti lampeggiano.
+> Per il comfort e il divertimento: non è un allarme né un dispositivo di
+> sicurezza o medico. SALUTE: alcuni effetti lampeggiano e possono scatenare
+> crisi in chi ha un'epilessia fotosensibile. Chiedi prima al medico.
 >
 > LumiFX è un'app indipendente e non è affiliata a Signify. Philips Hue è un
 > marchio di Signify Holding B.V.
@@ -442,10 +444,11 @@ tested microphone and local-network access on a Mac.
 
 **Age rating:** answer "None" to every question → 4+.
 
-**Photosensitivity:** effects with lightning or beats show a one-time
-warning before they first play, with a "Soften flashes" choice that is also
-a switch in Settings (it limits how fast brightness may change). Mention it
-in the review notes if a reviewer asks about flashing content.
+**Photosensitivity:** the app opens with its health warnings, once, before
+anything else; effects with lightning or beats warn again before the first
+one plays, with "Do not play" and "Soften flashes" (also a switch in
+Settings: it limits how fast brightness may change); and every effect or game
+that flashes says so on its page. The review notes mention it.
 
 ## Review notes
 
@@ -456,6 +459,10 @@ in the review notes if a reviewer asks about flashing content.
 > Philips Hue's own page. Without a Hue Bridge the app works in preview mode:
 > open Scenes, Stories, Interactive or Light shows, choose an effect and
 > press Play to see it on the virtual lamps on screen.
+>
+> Flashing lights: the app opens once with its health warnings (epilepsy,
+> migraine, frights; Settings › Health warnings), warns again before the
+> first flashing effect and marks each one that flashes.
 >
 > Local network: to find and talk to the Hue Bridge; when the user sets
 > them up, also lamps of other makers, a TV that shows the story, the
@@ -659,8 +666,9 @@ preview mode works for the player shots):
 > oder White Ambiance im selben WLAN. Entertainment-Bereiche brauchen Hue
 > Lampen, die Streaming unterstützen.
 >
-> Für Komfort und Spaß: LumiFX ist kein Alarm und kein Sicherheits- oder
-> Medizinprodukt. Manche Effekte blitzen.
+> Für Komfort und Spaß: kein Alarm, kein Sicherheits- oder Medizinprodukt.
+> GESUNDHEIT: Manche Effekte blitzen und können bei photosensitiver
+> Epilepsie Anfälle auslösen. Hol vorher ärztlichen Rat ein.
 >
 > LumiFX ist eine unabhängige App und steht in keiner Verbindung zu Signify.
 > Philips Hue ist eine Marke der Signify Holding B.V.
@@ -770,8 +778,9 @@ preview mode works for the player shots):
 > ou White Ambiance sur le même réseau Wi-Fi. Les zones Entertainment
 > demandent des lampes Hue compatibles avec le streaming.
 >
-> Pour le confort et le plaisir : LumiFX n'est ni une alarme ni un dispositif
-> de sécurité ou médical. Certains effets clignotent.
+> Pour le confort et le plaisir : ni alarme, ni dispositif de sécurité ou
+> médical. SANTÉ : certains effets clignotent et peuvent déclencher des
+> crises en cas d'épilepsie photosensible. Demandez d'abord à un médecin.
 >
 > LumiFX est une app indépendante sans lien avec Signify. Philips Hue est une
 > marque de Signify Holding B.V.
@@ -884,8 +893,9 @@ preview mode works for the player shots):
 > White Ambiance en la misma red Wi-Fi. Las áreas Entertainment necesitan
 > luces Hue compatibles con streaming.
 >
-> Para el confort y la diversión: LumiFX no es una alarma ni un producto de
-> seguridad o sanitario. Algunos efectos destellan.
+> Para el confort y la diversión: no es una alarma ni un producto de
+> seguridad o sanitario. SALUD: algunos efectos destellan y pueden provocar
+> crisis en personas con epilepsia fotosensible. Consulta antes a un médico.
 >
 > LumiFX es una app independiente sin relación con Signify. Philips Hue es
 > una marca de Signify Holding B.V.
@@ -995,8 +1005,9 @@ preview mode works for the player shots):
 > Ambiance-lampen op hetzelfde wifinetwerk. Entertainment-ruimtes hebben
 > Hue-lampen nodig die streaming ondersteunen.
 >
-> Voor comfort en plezier: LumiFX is geen alarm en geen beveiligings- of
-> medisch hulpmiddel. Sommige effecten flitsen.
+> Voor comfort en plezier: geen alarm en geen beveiligings- of medisch
+> hulpmiddel. GEZONDHEID: sommige effecten flitsen en kunnen aanvallen
+> uitlokken bij lichtgevoelige epilepsie. Vraag eerst een arts om raad.
 >
 > LumiFX is een onafhankelijke app en is niet verbonden aan Signify. Philips
 > Hue is een merk van Signify Holding B.V.
@@ -1101,8 +1112,9 @@ preview mode works for the player shots):
 > Requer uma Philips Hue Bridge (modelo quadrado) e luzes Hue coloridas ou
 > white ambiance na mesma rede Wi-Fi.
 >
-> Para o conforto e a diversão: o LumiFX não é um alarme nem um dispositivo de
-> segurança ou médico. Alguns efeitos piscam.
+> Para o conforto e a diversão: não é um alarme nem um dispositivo de
+> segurança ou médico. SAÚDE: alguns efeitos piscam e podem provocar crises
+> em pessoas com epilepsia fotossensível. Consulte um médico antes.
 >
 > O LumiFX é um app independente e não tem vínculo com a Signify. Philips
 > Hue é uma marca registrada da Signify Holding B.V.
@@ -1192,7 +1204,8 @@ preview mode works for the player shots):
 > またはホワイトアンビアンスの照明が必要です。
 >
 > くつろぎと楽しみのためのアプリです。警報器、安全装置、医療機器ではありま
-> せん。一部の演出は点滅します。
+> せん。健康に関する注意：一部の演出は点滅し、光感受性てんかんの方の発作の引き
+> 金になることがあります。先に医師にご相談ください。
 >
 > LumiFX は独立したアプリであり、Signify とは関係ありません。Philips Hue は
 > Signify Holding B.V. の商標です。

@@ -134,7 +134,9 @@ the scenes made in the Hue app (`PUT scene/{id}` with `recall: active`).
   flashes a second: after a clear rise in light, colour-weighted light or
   redness the next one waits 400 ms, whatever the speed slider says. It is
   off only for effects with `hasRapidFlashes` (lightning, beats, music),
-  which warn before they play, and on for those too with "Soften flashes".
+  which warn before they play, and on for those too with "Soften flashes"
+  or until that warning was read, however they were started
+  (`EffectPlayer.softRapidFlashes`).
   `flash_safety_test.dart` plays every other built-in effect at three times
   its speed and counts.
 - Hue Entertainment streaming is just another `LightOutput`, so effects do
@@ -869,6 +871,37 @@ from EU Directive 2024/2853, for products put on the market from 9 December
 
 A lawyer has not read these texts: have them read before the app is sold or
 published by a company.
+
+### Health warnings (`lib/src/features/common/health.dart`)
+
+- At the opening: `HealthScreen(asked: true)`, before the welcome pages and
+  for who had the app already, until `PreferencesController.healthRead`.
+  Back does not close it, links and Hue buttons wait for it, and a child in
+  kids mode is not asked. Raise `healthVersion` when the words change in a
+  way everybody should read.
+- Before the first effect with fast flashes: `confirmFlashingLights`, with
+  "Do not play", "Continue" and, standing out, "Soften flashes".
+- Always in sight: `HealthNote` on the page of every effect with a flash
+  (`LightingEffect.hasFlashes`, single ones too) and of every game, timer or
+  story maker that flashes the lamps (`HealthSign` in the bar where there is
+  no room: light piano, Advent calendar), and of TV Sync and the functions
+  with a risk of their own (Halloween party, games in the dark, breathing,
+  interval training, lullabies near a baby). A new function that flashes,
+  frightens, darkens or tires gets one: `health_test.dart` fails for a
+  screen that calls `playback.flash` with none. The lists mark the effects
+  with fast flashes.
+- What was read, and "Soften flashes", stay on the phone and out of the
+  backups and of the problem report (a child in kids mode cannot change
+  them): another phone may be another person's. Nothing is asked about
+  anybody's health, which would be health data.
+- The facts, read on 30 December 2026: Epilepsy Action, photosensitive
+  epilepsy (3 to 60 flashes a second, a lit room, tiredness, turn away and
+  cover one eye, do not close the eyes); the NHS, seizures (what to do, the
+  5 minutes) and long QT syndrome (sudden noise); the Migraine Trust
+  (flickering light); the National Autistic Society (sensory differences);
+  the Epilepsy Foundation's first-aid flyer (do not hold the person down,
+  nothing in the mouth); the warnings of PlayStation and Nintendo (seizures
+  in people who never had one). A doctor has not read these texts.
 
 ### Localisation (`lib/l10n`)
 

@@ -146,3 +146,9 @@ Gradle, watchOS needs an Xcode step like the iOS widget).
 | # | Feature | Status |
 |---|---------|--------|
 | 59 | What somebody could count on is taken out, each on its own commit: light alerts for sounds, notification lights, doors and windows, lights before appointments (with the calendar permission), away mode, night path, light reminders, the cooking timer (now a free one). What earlier versions left on the bridge is listed, to be deleted | done; the rest is still to be read by a lawyer before the app is sold (ARCHITECTURE.md, "What LumiFX never does") |
+
+## Round 24: health warnings
+
+| # | Feature | Status |
+|---|---------|--------|
+| 60 | Health warnings at the opening (epilepsy, migraine, vertigo, sensitive senses, frights, what to do), again before the first fast flashes, and a note wherever the lamps flash, the room goes dark or an effort is asked | done; to be read by a doctor and a lawyer before the app is sold (ARCHITECTURE.md, "Health warnings") |

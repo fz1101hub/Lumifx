@@ -7,6 +7,12 @@ build before every store release.
 
 ## Pairing
 
+- [ ] First launch: the health warnings come first, in your language; back
+      does not close them; "I have read this" leads to the welcome pages,
+      and they do not come again. The same once after an update from a
+      version without them.
+- [ ] Before reading them, open an NFC sticker or a link that plays an
+      effect: nothing plays until they are read.
 - [ ] First launch: the home shows "Connect your Hue Bridge"; opening it
       finds the bridge within ~5 s (iOS asks for local network access
       first; allow it).
@@ -51,8 +57,9 @@ build before every store release.
 - [ ] Halloween: Vampire's Castle on an entertainment area (footsteps
       coming closer, lightning, crimson flash); Trick or Treat on a room.
 - [ ] First Play on Thunderstorm shows the "Flashing lights" warning once;
-      "Soften flashes" turns the strikes into soft pulses (also as a switch
-      in Settings); Ocean never shows the warning.
+      "Do not play" plays nothing and asks again next time; "Soften
+      flashes" turns the strikes into soft pulses (also as a switch in
+      Settings); Ocean never shows the warning.
 - [ ] Pause then Play resumes without a jump; Stop puts every light back
       to its previous colour and brightness within ~2 s (check against
       the Hue app). Turn "Restore lights" off in Settings and check they
