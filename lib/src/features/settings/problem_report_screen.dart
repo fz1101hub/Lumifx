@@ -85,7 +85,6 @@ class _ProblemReportScreenState extends State<ProblemReportScreen> {
         'sounds': preferences.soundOn,
         'sound delay': '${preferences.soundDelay.inMilliseconds} ms',
         'read aloud': preferences.readAloud,
-        'soft flashes': preferences.softFlashes,
         'gentle start': preferences.gentleStart,
         'play with the screen off': preferences.keepPlayingScreenOff,
       },

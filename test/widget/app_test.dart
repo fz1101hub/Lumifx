@@ -293,6 +293,7 @@ Future<void> _pumpApp(
   // In the test's own zone: the store answers at once, and later writes
   // must chain onto futures of this zone to complete in fake time.
   await preferences.setOnboardingDone();
+  await preferences.setHealthRead();
   await preferences.load();
   await tester.pumpWidget(
     LumiFxApp(
@@ -396,10 +397,11 @@ void main() {
 
     await tester.tap(find.text('Emerald Trickster'));
     await tester.pumpAndSettle();
-    expect(find.text('Preview only'), findsOneWidget);
     expect(find.text('Lamp 1'), findsOneWidget);
+    await _showInPlayer(tester, find.text('Preview only'));
+    expect(find.text('Preview only'), findsOneWidget);
 
-    await tester.tap(find.text('Play'));
+    await _tapInList(tester, find.text('Play'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Pause'), findsOneWidget);
 
@@ -422,6 +424,7 @@ void main() {
     const opening = 'Shh… something small and green is hiding in this room.';
     expect(find.text(opening), findsOneWidget);
 
+    await _showInPlayer(tester, find.text('Play'));
     await tester.tap(find.text('Play'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text(opening), findsOneWidget, reason: 'the story begins');
@@ -806,8 +809,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Calm breathing'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Square breathing'));
-    await tester.tap(find.text('1 min'));
+    await _tapInList(tester, find.text('Square breathing'));
+    await _tapInList(tester, find.text('1 min'));
     await tester.pump();
     await tester.scrollUntilVisible(find.text('Start'), 100,
         scrollable: find.byType(Scrollable).last);
@@ -1140,6 +1143,7 @@ void main() {
     await tester.runAsync(bridge.initialize);
     final preferences = PreferencesController(store: InMemoryKeyValueStore());
     await preferences.setOnboardingDone();
+    await preferences.setHealthRead();
     await preferences.setKidsLocked(true);
     await preferences.load();
     await tester.pumpWidget(LumiFxApp(
@@ -1158,6 +1162,7 @@ void main() {
     await tester.runAsync(bridge.initialize);
     final preferences = PreferencesController(store: InMemoryKeyValueStore());
     await preferences.setOnboardingDone();
+    await preferences.setHealthRead();
     await preferences.setKidsLocked(true);
     await preferences.load();
     await tester.pumpWidget(LumiFxApp(
@@ -1285,6 +1290,9 @@ void main() {
     await tester.ensureVisible(find.text('Morning and evening'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Morning and evening'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('No stars yet'), 100,
+        scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     expect(find.text('No stars yet'), findsOneWidget);
 
@@ -1693,9 +1701,7 @@ void main() {
         MaterialPageRoute<void>(
             builder: (_) => const FamilyQuizScreen(seed: 3))));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Start the quiz'), 200,
-        scrollable: find.byType(Scrollable).last);
-    await tester.tap(find.text('Start the quiz'));
+    await _tapInList(tester, find.text('Start the quiz'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Question 1 of 10'), findsOneWidget);
@@ -1862,9 +1868,9 @@ void main() {
     unawaited(tester.state<NavigatorState>(find.byType(Navigator).first).push(
         MaterialPageRoute<void>(builder: (_) => const HideAndSeekScreen())));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, '10'));
+    await _tapInList(tester, find.widgetWithText(ChoiceChip, '10'));
     await tester.pump();
-    await tester.tap(find.text('Start counting'));
+    await _tapInList(tester, find.text('Start counting'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     final playback =
@@ -1938,9 +1944,9 @@ void main() {
         .state<NavigatorState>(find.byType(Navigator).first)
         .push(MaterialPageRoute<void>(builder: (_) => const GoalScreen())));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Brazil'));
+    await _tapInList(tester, find.text('Brazil'));
     await tester.pump();
-    await tester.tap(find.text('GOAL!'));
+    await _tapInList(tester, find.text('GOAL!'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     final scope = AppScope.of(tester.element(find.byType(GoalScreen)));
@@ -1974,11 +1980,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Interval training'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Tabata'));
+    await _tapInList(tester, find.text('Tabata'));
     await tester.pump();
-    await tester.tap(find.widgetWithText(ChoiceChip, '4'));
+    await _tapInList(tester, find.widgetWithText(ChoiceChip, '4'));
     await tester.pump();
-    await tester.tap(find.text('Start training'));
+    await _tapInList(tester, find.text('Start training'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     final playback =
@@ -2000,6 +2006,8 @@ void main() {
     expect(find.text('Round 1 of 4'), findsOneWidget);
     await tester.tap(find.text('Stop'));
     await tester.pump(const Duration(seconds: 2));
+    await tester.scrollUntilVisible(find.text('Start training'), 100,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('Start training'), findsOneWidget);
   });
 
@@ -2297,7 +2305,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Monster spray'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Start'));
+    await _tapInList(tester, find.text('Start'));
     await tester.pump(const Duration(milliseconds: 500));
     final playback =
         AppScope.of(tester.element(find.byType(MonsterSprayScreen))).playback;
@@ -2453,7 +2461,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'hi');
     await tester.pump();
-    await tester.tap(find.text('Send with the lights'));
+    await _tapInList(tester, find.text('Send with the lights'));
     await tester.pump(const Duration(milliseconds: 500));
     final playback =
         AppScope.of(tester.element(find.byType(MorseScreen))).playback;
@@ -2800,6 +2808,9 @@ void main() {
                   sensors: const [HueMotionSensor(id: '5', name: 'Hallway')],
                 ))));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Start the party'), 100,
+        scrollable: find.byType(Scrollable).last);
+    await tester.pumpAndSettle();
     expect(find.text('Hallway'), findsOneWidget);
     await tester.tap(find.text('Start the party'));
     await tester.pump(const Duration(milliseconds: 500));
@@ -3145,8 +3156,10 @@ void main() {
     expect(find.textContaining('night glow at'), findsOneWidget);
 
     await say('Stop');
-    expect(find.text('Play'), findsOneWidget);
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Play'), 100,
+        scrollable: find.byType(Scrollable).last);
+    expect(find.text('Play'), findsOneWidget);
   });
 
   testWidgets('in kids mode, the voice plays only the chosen effects',
@@ -3186,6 +3199,7 @@ void main() {
     final store = InMemoryKeyValueStore();
     final earlier = PreferencesController(store: store);
     await earlier.setOnboardingDone();
+    await earlier.setHealthRead();
     await earlier.saveUserScene(const UserScene(
       id: 'user:mine',
       name: 'My glow',
@@ -3240,6 +3254,10 @@ void main() {
     }
 
     await launch();
+    // The health warnings first.
+    expect(find.text('Light that tells stories'), findsNothing);
+    await tester.tap(find.text('I have read this'));
+    await tester.pumpAndSettle();
     expect(find.text('Light that tells stories'), findsOneWidget);
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
@@ -3274,6 +3292,9 @@ void main() {
       preferences: preferences,
       audioInput: FakeAudioInput(),
     ));
+    await tester.pumpAndSettle();
+    // They read the health warnings, once.
+    await tester.tap(find.text('I have read this'));
     await tester.pumpAndSettle();
     expect(find.text('Light that tells stories'), findsNothing);
     expect(find.text('Favorites'), findsOneWidget);
@@ -3809,6 +3830,7 @@ void main() {
     expect(find.text('Follow the Song'), findsOneWidget);
     await tester.tap(find.text('Beat Pulse'));
     await tester.pumpAndSettle();
+    await _showInPlayer(tester, find.text('Sensitivity'));
     expect(find.text('Sensitivity'), findsOneWidget);
     expect(find.text('Speed'), findsNothing);
 
@@ -3950,7 +3972,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Thunderstorm'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Play'));
+    await _tapInList(tester, find.text('Play'));
     await tester.pumpAndSettle();
     expect(find.text('Flashing lights'), findsOneWidget);
     // Nothing plays until the user has chosen.
@@ -4115,6 +4137,7 @@ void main() {
     await tester.tap(find.text('Il Burlone di Smeraldo'));
     await tester.pumpAndSettle();
     expect(find.text('Lampada 1'), findsOneWidget);
+    await _showInPlayer(tester, find.text('Riproduci'));
     expect(find.text('Riproduci'), findsOneWidget);
     await _showInPlayer(tester, find.text('Solo anteprima'));
     expect(find.text('Solo anteprima'), findsOneWidget);
@@ -4614,6 +4637,7 @@ void streamingTests() {
         await _connectedBridge(tester, puts: puts, fingerprint: 'ab' * 32);
     final preferences = PreferencesController(store: InMemoryKeyValueStore());
     await preferences.setOnboardingDone();
+    await preferences.setHealthRead();
     await preferences.load();
     final platform = _FakeHomeAway();
     await tester.pumpWidget(LumiFxApp(
@@ -4774,6 +4798,7 @@ void streamingTests() {
       await preferences.toggleFavorite(id);
     }
     await preferences.setLastTarget('group:r1');
+    await preferences.setHealthRead();
     await preferences.setKeepPlayingScreenOff(keepPlaying);
     final background = FakeBackgroundPlayback();
     await tester.pumpWidget(LumiFxApp(
@@ -5031,6 +5056,16 @@ void streamingTests() {
 }
 
 /// Scrolls the player down to [text], below its picture.
+/// Taps what the notes about health can push below the edge, with the wide
+/// letters of the tests.
+Future<void> _tapInList(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(finder, 100,
+      scrollable: find.byType(Scrollable).first);
+  await tester.ensureVisible(finder);
+  await tester.pump();
+  await tester.tap(finder);
+}
+
 Future<void> _showInPlayer(WidgetTester tester, Finder text) async {
   final page = find
       .descendant(
@@ -5152,6 +5187,7 @@ Future<(BridgeController, PreferencesController)> _pumpWithBridge(
       await _connectedBridge(tester, puts: puts, fingerprint: 'ab' * 32);
   final preferences = PreferencesController(store: InMemoryKeyValueStore());
   await preferences.setOnboardingDone();
+  await preferences.setHealthRead();
   await preferences.load();
   await tester.pumpWidget(LumiFxApp(
     clock: () => DateTime(2026, 6, 15, 12),
@@ -5171,6 +5207,7 @@ void _auditTests() {
     await tester.runAsync(bridge.initialize);
     final preferences = PreferencesController(store: InMemoryKeyValueStore());
     await preferences.setOnboardingDone();
+    await preferences.setHealthRead();
     await preferences.setKidsLocked(true);
     await preferences.load();
     await tester.pumpWidget(LumiFxApp(
@@ -5315,6 +5352,7 @@ void _auditTests() {
     await tester.runAsync(bridge.initialize);
     final preferences = PreferencesController(store: InMemoryKeyValueStore());
     await preferences.setOnboardingDone();
+    await preferences.setHealthRead();
     await preferences.load();
     await preferences.addChild('Anna');
     final leo = await preferences.addChild('Leo');

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../common/app_text.dart';
@@ -263,6 +264,7 @@ class _RhythmScreenState extends State<RhythmScreen>
         children: [
           const FeatureBanner('rhythm'),
           Text(l10n.rhythmRules, style: theme.textTheme.bodyLarge),
+          HealthNote(l10n.healthNoteFlashes),
           if (!_preferences.soundOn) ...[
             const SizedBox(height: 12),
             FilledButton.tonalIcon(

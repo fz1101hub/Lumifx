@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/effects/effect.dart';
@@ -106,6 +107,7 @@ class _BreathingScreenState extends State<BreathingScreen> {
         const PageBanner(
             LightMotif.sea, [Color(0xFF5FD4E8), Color(0xFF3C7BFF)]),
         Text(l10n.breatheDescription, style: theme.textTheme.bodyMedium),
+        HealthNote(l10n.healthNoteBreathing),
         const SizedBox(height: 16),
         RadioGroup<BreathingPattern>(
           groupValue: _pattern,

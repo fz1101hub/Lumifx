@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/sound/melody.dart';
@@ -354,7 +355,10 @@ class _LightPianoScreenState extends State<LightPianoScreen> {
     final language = Localizations.localeOf(context).languageCode;
     final lesson = _lesson;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.piano)),
+      appBar: AppBar(
+        title: Text(l10n.piano),
+        actions: [HealthSign(l10n.healthNoteFlashes)],
+      ),
       body: ListenableBuilder(
         listenable: preferences,
         builder: (context, _) => SafeArea(

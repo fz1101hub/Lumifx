@@ -162,8 +162,10 @@ class HueButtonListener {
         );
       default:
         final effect = library.byId(action);
-        // A flashing effect waits until the warning was seen in the app.
+        // Any effect waits until the health warnings were read in the app,
+        // and a flashing one for its own.
         if (effect == null ||
+            !preferences.healthSettled ||
             (effect.hasRapidFlashes && !preferences.flashWarningShown) ||
             !kidsModeAllows(preferences, library, effect)) {
           return;

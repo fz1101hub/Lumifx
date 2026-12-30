@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
 import '../../core/effects/engine/light_frame.dart';
@@ -153,6 +154,7 @@ class _TaleMakerScreenState extends State<TaleMakerScreen> {
         const PageBanner(LightMotif.castle,
             [Color(0xFFFF9A5C), Color(0xFFB36BFF), Color(0xFFFFD27A)]),
         Text(l10n.storyMakerDescription, style: theme.textTheme.bodyMedium),
+        HealthNote(l10n.healthNoteFlashes, compact: true),
         section(l10n.storyMakerHero, [
           for (final hero in TaleHero.values)
             ChoiceChip(

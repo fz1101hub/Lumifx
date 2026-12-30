@@ -61,6 +61,13 @@ class EffectPlayer {
   /// soft pulses instead of flashes (for photosensitive users).
   bool softFlashes = false;
 
+  /// The same for the effects with rapid flashes alone: until the user has
+  /// read the warning about them, however they were started.
+  bool softRapidFlashes = false;
+
+  bool get _softens =>
+      softFlashes || (softRapidFlashes && effect.hasRapidFlashes);
+
   /// Never more than three flashes a second, at any speed: for every effect
   /// that is not announced as flashing, and for those too when softened.
   final _flashGuard = FlashGuard();
@@ -370,10 +377,10 @@ class EffectPlayer {
       }
     }
     final frameTime = wallTime == Duration.zero ? tick : wallTime;
-    var shown = softFlashes
+    var shown = _softens
         ? softenFrames(_shown, rendered, frameTime.inMicroseconds / 1e6)
         : rendered;
-    if (softFlashes || !effect.hasRapidFlashes) {
+    if (_softens || !effect.hasRapidFlashes) {
       shown = _flashGuard.apply(shown, wallTime);
     }
     _shown = shown;

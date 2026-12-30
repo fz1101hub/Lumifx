@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/effects/effect.dart';
@@ -63,6 +64,7 @@ class RoutinesScreen extends StatelessWidget {
                   [Color(0xFFFFB08A), Color(0xFF7FA8E8), Color(0xFFFFE0A8)]),
               Text(l10n.kidRoutinesDescription,
                   style: theme.textTheme.bodyMedium),
+              HealthNote(l10n.healthNoteFlashes, compact: true),
               const SizedBox(height: 12),
               const ChildPicker(),
               const SizedBox(height: 12),

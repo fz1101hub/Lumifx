@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/hue/hue_buttons.dart';
@@ -175,6 +176,7 @@ class _HauntedPartyScreenState extends State<HauntedPartyScreen> {
           const SizedBox(height: 16),
           if (!_armed) ...[
             Text(l10n.hauntedDescription, style: theme.textTheme.bodyMedium),
+            HealthNote(l10n.healthNoteScares),
             const SizedBox(height: 16),
           ],
           if (sensors == null)

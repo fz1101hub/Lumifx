@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
 import '../../core/sound/melodies.dart';
@@ -140,6 +141,9 @@ class _MusicBoxScreenState extends State<MusicBoxScreen> {
                     : l10n.lullabiesDescription,
                 style: theme.textTheme.bodyMedium,
               ),
+              HealthNote(widget.festive
+                  ? l10n.healthNoteFlashes
+                  : l10n.healthNoteVolume),
               if (!preferences.soundOn) ...[
                 const SizedBox(height: 12),
                 Card(

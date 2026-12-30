@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/audio/audio_input.dart';
 import '../../core/problems.dart';
@@ -158,6 +159,7 @@ class _SingColourScreenState extends State<SingColourScreen>
             Color(0xFFB36BFF)
           ]),
           Text(l10n.singDescription, style: theme.textTheme.bodyMedium),
+          HealthNote(l10n.healthNoteFlashes, compact: true),
           const SizedBox(height: 24),
           if (_listening != null) ...[
             Center(

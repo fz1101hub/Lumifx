@@ -290,6 +290,12 @@ class _EffectCard extends StatelessWidget {
                                 )
                               : const SizedBox.shrink(),
                         ),
+                      if (effect.hasRapidFlashes)
+                        Tooltip(
+                          message: l10n.photosensitivityTitle,
+                          child:
+                              const Icon(Icons.warning_amber_rounded, size: 20),
+                        ),
                       if (effect.prefersStreaming)
                         Tooltip(
                           message: l10n.bestOnEntertainmentArea,

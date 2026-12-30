@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/effects/effect.dart';
@@ -106,6 +107,7 @@ class _TimersScreenState extends State<TimersScreen> {
         padding: context.pageInsets(),
         children: [
           Text(l10n.timersDescription, style: theme.textTheme.bodyMedium),
+          HealthNote(l10n.healthNoteFlashes, compact: true),
           const SizedBox(height: 16),
           for (final timer in LightTimer.values)
             Card(

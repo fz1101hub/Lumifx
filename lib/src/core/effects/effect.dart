@@ -105,6 +105,13 @@ class LightingEffect {
         EffectEventTypes.music,
       }.contains(event.type));
 
+  /// Has flashes of any kind, a single one or slow ones too: somebody
+  /// sensitive to them has to know before it plays.
+  bool get hasFlashes =>
+      hasRapidFlashes ||
+      kind == EffectKind.show ||
+      events.any((event) => event.type == EffectEventTypes.magicFlash);
+
   /// This effect with every `palette` parameter replaced: ambient
   /// backgrounds, beats and Music Sync all follow the new colours; flashes
   /// and travels keep their own `color`.

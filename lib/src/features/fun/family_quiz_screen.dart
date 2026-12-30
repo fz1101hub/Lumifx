@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/net/home_page_server.dart';
@@ -406,6 +407,7 @@ class _FamilyQuizScreenState extends State<FamilyQuizScreen> {
       children: [
         const FeatureBanner('familyQuiz'),
         Text(l10n.familyQuizDescription, style: theme.textTheme.bodyMedium),
+        HealthNote(l10n.healthNoteFlashes, compact: true),
         const SizedBox(height: 16),
         Text(l10n.quizPack, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),

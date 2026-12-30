@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/effects/effect.dart';
@@ -124,6 +125,7 @@ class _GameScreenState extends State<GameScreen> {
         FeatureBanner(widget.game.name, tall: true),
         Text(GameScreen.rulesOf(l10n, widget.game),
             style: theme.textTheme.bodyLarge),
+        HealthNote(l10n.healthNoteFlashes, compact: true),
         const SizedBox(height: 16),
         ListenableBuilder(
           listenable: preferences,

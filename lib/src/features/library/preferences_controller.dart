@@ -76,6 +76,7 @@ class PreferencesController extends ChangeNotifier {
   bool _restoreLights = true;
   bool _softFlashes = false;
   bool _flashWarningShown = false;
+  int _healthRead = 0;
   Map<String, String> _variants = const {};
   Map<String, List<String>> _excludedLights = const {};
   MusicSource _musicSource = MusicSource.microphone;
@@ -107,6 +108,24 @@ class PreferencesController extends ChangeNotifier {
 
   /// The one-time warning before a flashing effect has been shown.
   bool get flashWarningShown => _flashWarningShown;
+
+  /// Raised when the health warnings change in a way everybody should read:
+  /// they are shown again at the next opening.
+  static const healthVersion = 1;
+
+  /// The health warnings have been read on this phone. Nothing is asked, or
+  /// kept, about anybody's health.
+  bool get healthRead => _healthRead >= healthVersion;
+
+  /// Nothing starts, from a link, a Hue button or a notification, before the
+  /// health warnings are read. A child in kids mode is not asked: it has no
+  /// fast flashes, and a grown-up chose what plays.
+  bool get healthSettled => healthRead || _kidsLocked;
+
+  Future<void> setHealthRead() {
+    _healthRead = healthVersion;
+    return _changed();
+  }
 
   /// Where Music Sync listens; the phone's own audio only counts where
   /// the platform can capture it (the player falls back to the
@@ -1237,6 +1256,8 @@ class PreferencesController extends ChangeNotifier {
     _restoreLights = _flag(json['restoreLights'], or: true);
     _softFlashes = _flag(json['softFlashes'], or: false);
     _flashWarningShown = _flag(json['flashWarningShown'], or: false);
+    final healthRead = json['healthRead'];
+    _healthRead = healthRead is int ? healthRead : 0;
     _onboardingDone = _flag(json['onboardingDone'], or: true);
     _keepPlayingScreenOff = _flag(json['keepPlayingScreenOff'], or: true);
     _gentleStart = _flag(json['gentleStart'], or: true);
@@ -1482,6 +1503,10 @@ class PreferencesController extends ChangeNotifier {
     'homeAway',
     'homeAwayLeftover',
     'kidsLocked',
+    // Another phone may be another person's: it is warned, and asked, anew.
+    'healthRead',
+    'flashWarningShown',
+    'softFlashes',
   ];
 
   /// Everything for a backup.
@@ -1856,6 +1881,7 @@ class PreferencesController extends ChangeNotifier {
         'restoreLights': _restoreLights,
         'softFlashes': _softFlashes,
         'flashWarningShown': _flashWarningShown,
+        'healthRead': _healthRead,
         'onboardingDone': _onboardingDone,
         'keepPlayingScreenOff': _keepPlayingScreenOff,
         'gentleStart': _gentleStart,

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
@@ -136,6 +137,7 @@ class SurpriseBoxesScreen extends StatelessWidget {
                   style: theme.textTheme.titleLarge),
               const SizedBox(height: 6),
               Text(l10n.surprisesIntro, style: theme.textTheme.bodyMedium),
+              HealthNote(l10n.healthNoteFlashes, compact: true),
               const SizedBox(height: 14),
               for (var i = 0; i < nights.length; i += columns)
                 _Shelf(

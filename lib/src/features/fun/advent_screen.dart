@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/effects/engine/effect_player.dart';
 import '../../core/effects/engine/light_frame.dart';
@@ -93,6 +94,7 @@ class AdventScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(l10n.advent),
         actions: [
+          HealthSign(l10n.healthNoteFlashes),
           IconButton(
             tooltip: l10n.surprisesPrepare,
             icon: const Icon(Icons.edit_outlined),

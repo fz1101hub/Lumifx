@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/audio/audio_input.dart';
 import '../../core/color/light_color.dart';
@@ -41,6 +42,7 @@ class ListeningStoriesScreen extends StatelessWidget {
           const FeatureBanner('listeningStories'),
           Text(l10n.listeningStoriesDescription,
               style: Theme.of(context).textTheme.bodyLarge),
+          HealthNote(l10n.healthNoteFlashes, compact: true),
           const SizedBox(height: 16),
           for (final story in listeningStories)
             MergeSemantics(

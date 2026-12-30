@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/speech/speaker.dart';
@@ -156,6 +157,7 @@ class _CountingScreenState extends State<CountingScreen> {
               children: [
                 const FeatureBanner('countLights', tall: true),
                 Text(l10n.countLightsRules, style: theme.textTheme.bodyLarge),
+                HealthNote(l10n.healthNoteFlashes, compact: true),
                 if (AppScope.of(context).preferences.countingBest > 0) ...[
                   const SizedBox(height: 12),
                   Text(

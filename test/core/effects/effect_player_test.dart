@@ -275,7 +275,7 @@ void main() {
     });
 
     test('a thunderstorm never jumps when flashes are softened', () {
-      double largestStep({required bool soft}) {
+      double largestStep({required bool soft, bool unwarned = false}) {
         final output = _RecordingOutput();
         final player = EffectPlayer(
           effect: thunderstorm,
@@ -283,7 +283,9 @@ void main() {
           output: output,
           seed: 7,
           tick: const Duration(milliseconds: 20),
-        )..softFlashes = soft;
+        )
+          ..softFlashes = soft
+          ..softRapidFlashes = unwarned;
         player.advance(Duration.zero);
         for (var i = 0; i < 45 * 50; i++) {
           player.advance(const Duration(milliseconds: 20));
@@ -306,6 +308,9 @@ void main() {
           reason: 'lightning should strike within one 20 ms tick');
       expect(largestStep(soft: true),
           lessThanOrEqualTo(EffectPlayer.softFlashRate * 0.02 + 1e-9));
+      expect(largestStep(soft: false, unwarned: true),
+          lessThanOrEqualTo(EffectPlayer.softFlashRate * 0.02 + 1e-9),
+          reason: 'nobody has read the warning yet');
     });
   });
 

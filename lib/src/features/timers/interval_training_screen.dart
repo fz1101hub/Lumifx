@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../../core/speech/speaker.dart';
@@ -121,6 +122,8 @@ class _IntervalTrainingScreenState extends State<IntervalTrainingScreen> {
       padding: context.pageInsets(),
       children: [
         Text(l10n.intervalsDescription, style: theme.textTheme.bodyMedium),
+        HealthNote(l10n.healthNoteWorkout),
+        HealthNote(l10n.healthNoteFlashes, compact: true),
         const SizedBox(height: 16),
         for (final preset in WorkoutPreset.values)
           Card(

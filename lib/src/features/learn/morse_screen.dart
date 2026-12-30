@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/effects/effect.dart';
@@ -182,6 +183,7 @@ class _MorseScreenState extends State<MorseScreen> {
               // Guessing, the letters take the room.
               if (!_guessing) const FeatureBanner('morse'),
               Text(l10n.morseDescription, style: theme.textTheme.bodyMedium),
+              if (!_guessing) HealthNote(l10n.healthNoteFlashes),
               const SizedBox(height: 12),
               SegmentedButton<bool>(
                 segments: [

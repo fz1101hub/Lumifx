@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/audio/audio_input.dart';
 import '../../core/color/light_color.dart';
@@ -464,6 +465,8 @@ class _EffectPlayerScreenState extends State<EffectPlayerScreen> {
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ],
+            if (HealthNote.of(l10n, effect) case final note?)
+              HealthNote(note, compact: true),
             if (effect.variants.isNotEmpty) ...[
               const SizedBox(height: 14),
               Wrap(
@@ -1409,14 +1412,20 @@ class _FlashWarningDialog extends StatelessWidget {
       icon: const Icon(Icons.flash_on_outlined),
       title: Text(l10n.photosensitivityTitle),
       content: Text(l10n.photosensitivityBody),
+      scrollable: true,
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(l10n.softenFlashes),
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.healthDoNotPlay),
         ),
-        FilledButton(
+        TextButton(
           onPressed: () => Navigator.of(context).pop(false),
           child: Text(l10n.continueAction),
+        ),
+        // The gentler choice stands out.
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.softenFlashes),
         ),
       ],
     );

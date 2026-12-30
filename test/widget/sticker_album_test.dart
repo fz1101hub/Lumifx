@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lumifx/src/features/effects/effect_player_screen.dart';
 import 'package:lumifx/src/features/stickers/sticker_album_screen.dart';
 import 'package:lumifx/src/features/stickers/sticker_art.dart';
 
@@ -75,6 +76,9 @@ void main() {
         findsOneWidget);
     await tester.tap(find.text("Let's go"));
     await tester.pumpAndSettle();
+    expect(find.byType(EffectPlayerScreen), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Play'), 100,
+        scrollable: find.byType(Scrollable).last);
     expect(find.text('Play'), findsOneWidget);
     semantics.dispose();
   });

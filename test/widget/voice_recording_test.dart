@@ -56,6 +56,7 @@ Future<void> _open(
   await tester.runAsync(bridge.initialize);
   final preferences = PreferencesController(store: InMemoryKeyValueStore());
   await preferences.setOnboardingDone();
+  await preferences.setHealthRead();
   await preferences.load();
   await preferences.saveUserStory(_story);
   await tester.pumpWidget(LumiFxApp(
@@ -288,6 +289,7 @@ void dreamTests() {
     await tester.runAsync(bridge.initialize);
     final preferences = PreferencesController(store: InMemoryKeyValueStore());
     await preferences.setOnboardingDone();
+    await preferences.setHealthRead();
     await preferences.load();
     await tester.pumpWidget(LumiFxApp(
       clock: () => DateTime(2026, 6, 16, 7, 30),
@@ -354,6 +356,7 @@ void dreamTests() {
     await tester.runAsync(bridge.initialize);
     final preferences = PreferencesController(store: InMemoryKeyValueStore());
     await preferences.setOnboardingDone();
+    await preferences.setHealthRead();
     await preferences.load();
     await tester.pumpWidget(LumiFxApp(
       bridge: bridge,

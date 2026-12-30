@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/effects/effect.dart';
 import '../../core/effects/engine/light_frame.dart';
@@ -23,6 +24,7 @@ class PathStoriesScreen extends StatelessWidget {
         children: [
           Text(l10n.pathStoriesDescription,
               style: Theme.of(context).textTheme.bodyMedium),
+          HealthNote(l10n.healthNoteFlashes, compact: true),
           const SizedBox(height: 16),
           for (final story in pathStories)
             Card(

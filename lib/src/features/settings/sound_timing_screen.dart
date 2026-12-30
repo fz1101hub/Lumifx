@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
@@ -155,6 +156,7 @@ class _SoundTimingScreenState extends State<SoundTimingScreen> {
             children: switch (_stage) {
               _Stage.intro => [
                   text(l10n.timingIntro),
+                  HealthNote(l10n.healthNoteFlashes, compact: true),
                   const SizedBox(height: 16),
                   if (!_preferences.soundOn)
                     Card(

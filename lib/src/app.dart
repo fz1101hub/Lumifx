@@ -24,6 +24,7 @@ import 'core/sound/sound_player.dart';
 import 'core/speech/speaker.dart';
 import 'core/speech/voice_recordings.dart';
 import 'core/weather/weather.dart';
+import 'features/common/health.dart';
 import 'features/bridge/bridge_controller.dart';
 import 'features/bridge/credential_store.dart';
 import 'features/buttons/hue_button_listener.dart';
@@ -229,6 +230,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     _playback.addListener(_syncBackground);
     widget.preferences.addListener(_syncBackground);
     widget.preferences.addListener(_maybeWelcome);
+    widget.preferences.addListener(_maybeLightsLeft);
     widget.preferences.addListener(_maybeKidsMode);
     widget.bridge.addListener(_maybeWelcome);
     widget.bridge.addListener(_maybeLightsLeft);
@@ -248,6 +250,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
       preferences: widget.preferences,
       bridge: widget.bridge,
       navigatorKey: _navigatorKey,
+      first: _healthFirst,
     );
     _buttons = HueButtonListener(
       bridge: widget.bridge,
@@ -422,7 +425,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
         if (_library.byId(id) case final effect?)
           if (kidsModeAllows(widget.preferences, _library, effect)) effect,
     ];
-    if (favorites.isEmpty) {
+    if (favorites.isEmpty || !widget.preferences.healthSettled) {
       return;
     }
     final at = favorites.indexWhere((e) => e.id == _playback.effect.id);
@@ -473,12 +476,40 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
     unawaited(live.update(state));
   }
 
+  Future<void>? _health;
+
+  /// The health warnings, before anything else, until they are read on this
+  /// phone. Not to a child: kids mode has no fast flashes, and the grown-up
+  /// who leaves it finds them.
+  Future<void> _healthFirst() async {
+    final preferences = widget.preferences;
+    if (!preferences.isLoaded || preferences.healthSettled) {
+      return;
+    }
+    if (_navigatorKey.currentState == null) {
+      // A link that opened the app can come before its first frame.
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) {
+      return;
+    }
+    await (_health ??= navigator.push(MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => const HealthScreen(asked: true),
+    )));
+  }
+
   bool _welcomed = false;
 
   /// The welcome pages, once, right after installing: only when nothing
   /// was stored before and no bridge is paired (so updates never show it).
   void _maybeWelcome() {
     final preferences = widget.preferences;
+    if (!preferences.healthRead) {
+      unawaited(_healthFirst());
+      return;
+    }
     final bridge = widget.bridge;
     if (_welcomed ||
         !preferences.isLoaded ||
@@ -505,6 +536,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
   /// as it left them, and can be put back.
   Future<void> _maybeLightsLeft() async {
     if (_lightsAsked ||
+        !widget.preferences.healthRead ||
         !widget.bridge.isConnected ||
         widget.bridge.isAway ||
         widget.preferences.kidsLocked) {
@@ -669,6 +701,7 @@ class _LumiFxAppState extends State<LumiFxApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     widget.preferences.removeListener(_maybeWelcome);
+    widget.preferences.removeListener(_maybeLightsLeft);
     widget.preferences.removeListener(_maybeKidsMode);
     widget.preferences.removeListener(_syncBackground);
     _playback.removeListener(_syncBackground);

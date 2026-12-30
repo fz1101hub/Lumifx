@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/effects/effect.dart';
@@ -171,6 +172,8 @@ class _MonsterSprayScreenState extends State<MonsterSprayScreen> {
       children: [
         const FeatureBanner('monsterSpray', tall: true),
         Text(l10n.monsterSprayDescription, style: theme.textTheme.bodyLarge),
+        HealthNote(l10n.healthNoteDark),
+        HealthNote(l10n.healthNoteFlashes, compact: true),
         const SizedBox(height: 24),
         FilledButton.icon(
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),

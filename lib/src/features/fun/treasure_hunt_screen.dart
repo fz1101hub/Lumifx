@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/hue/hue_buttons.dart';
@@ -334,6 +335,7 @@ class _TreasureHuntScreenState extends State<TreasureHuntScreen> {
         const PageBanner(LightMotif.island,
             [Color(0xFFFFC46B), Color(0xFF3FD0C9), Color(0xFFFF8A5C)]),
         Text(l10n.treasureHuntDescription, style: theme.textTheme.bodyMedium),
+        HealthNote(l10n.healthNoteDark),
         const SizedBox(height: 16),
         Text(l10n.treasureRooms, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),

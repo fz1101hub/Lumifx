@@ -57,6 +57,7 @@ Future<PreferencesController> pumpLumiFx(
   // zone to complete in fake time.
   final preferences = PreferencesController(store: InMemoryKeyValueStore());
   await preferences.setOnboardingDone();
+  await preferences.setHealthRead();
   await preferences.load();
   await tester.pumpWidget(LumiFxApp(
     bridge: controller,

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../common/app_text.dart';
@@ -173,6 +174,7 @@ class _SimonScreenState extends State<SimonScreen> {
               children: [
                 const FeatureBanner('gameSimon', tall: true),
                 Text(l10n.gameSimonRules, style: theme.textTheme.bodyLarge),
+                HealthNote(l10n.healthNoteFlashes),
                 if (best > 0) ...[
                   const SizedBox(height: 12),
                   Text(l10n.simonBest(best),

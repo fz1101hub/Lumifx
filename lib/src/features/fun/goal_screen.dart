@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../common/app_text.dart';
@@ -94,6 +95,7 @@ class _GoalScreenState extends State<GoalScreen> {
           ),
           const SizedBox(height: 16),
           Text(l10n.goalDescription, style: theme.textTheme.bodyMedium),
+          HealthNote(l10n.healthNoteFlashes),
           const SizedBox(height: 16),
           Wrap(
             spacing: 8,

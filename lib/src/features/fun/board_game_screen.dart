@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/color/light_color.dart';
 import '../../core/effects/engine/light_frame.dart';
@@ -135,6 +136,7 @@ class _BoardGameScreenState extends State<BoardGameScreen> {
       children: [
         const FeatureBanner('boardGame'),
         Text(l10n.boardGameDescription, style: theme.textTheme.bodyMedium),
+        HealthNote(l10n.healthNoteFlashes, compact: true),
         const SizedBox(height: 16),
         Text(l10n.boardPlayers, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),

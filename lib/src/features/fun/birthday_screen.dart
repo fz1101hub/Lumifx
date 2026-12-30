@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/audio/audio_input.dart';
 import '../../core/effects/effect.dart';
@@ -285,6 +286,7 @@ class _BirthdayScreenState extends State<BirthdayScreen>
       ),
       children: [
         Text(l10n.birthdayDescription, style: theme.textTheme.bodyMedium),
+        HealthNote(l10n.healthNoteFlashes, compact: true),
         const SizedBox(height: 20),
         TextField(
           controller: _name,

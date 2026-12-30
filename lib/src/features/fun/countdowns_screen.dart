@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../common/app_text.dart';
 import '../common/layout.dart';
@@ -112,6 +113,7 @@ class CountdownsScreen extends StatelessWidget {
                 const FeatureBanner('countdowns', tall: true),
               Text(l10n.countdownsDescription,
                   style: theme.textTheme.bodyMedium),
+              HealthNote(l10n.healthNoteFlashes, compact: true),
               const SizedBox(height: 16),
               if (countdowns.isEmpty)
                 Padding(

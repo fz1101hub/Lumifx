@@ -351,7 +351,7 @@
     }
   },
   "photosensitivityTitle": "Flashing lights",
-  "photosensitivityBody": "Some effects contain rapid flashes that may affect people with photosensitive epilepsy. You can soften the flashes now, or later in Settings. Softened flashes are gentler, but not safe for everyone: if this concerns you, ask a doctor first.",
+  "photosensitivityBody": "The lamps are about to flash fast. In people with photosensitive epilepsy this can trigger a seizure, even in someone who has never had one; it can also make people with migraine or sensitive to light unwell. If that may be you, or anyone in the room, do not play it. Softened flashes are gentler, but not safe for everyone.",
   "softenFlashes": "Soften flashes",
   "sleepTimer": "Sleep timer",
   "sleepTimerOff": "Off",
@@ -3078,7 +3078,7 @@
   "@kidsModeSubtitle": {
     "description": "Subtitle of kids mode"
   },
-  "kidsModeDescription": "Children get big buttons for the effects you choose, and a big stop. Nothing flashes, and they cannot change settings or leave: to exit, a grown-up answers a sum. Kids mode stays on even if LumiFX is closed and opened again.",
+  "kidsModeDescription": "Children get big buttons for the effects you choose, and a big stop. Effects with fast flashes are left out, and they cannot change settings or leave: to exit, a grown-up answers a sum. Kids mode stays on even if LumiFX is closed and opened again.",
   "@kidsModeDescription": {
     "description": "Explains kids mode"
   },
@@ -8639,5 +8639,105 @@
   "houseLeftoversDescription": "LumiFX no longer makes these, but the bridge still runs them until you delete them.",
   "@houseLeftoversDescription": {
     "description": "Under houseLeftovers"
+  },
+  "healthTitle": "Health warnings",
+  "@healthTitle": {
+    "description": "Page with the health warnings, and its title"
+  },
+  "healthSubtitle": "Epilepsy, migraine and other conditions",
+  "@healthSubtitle": {
+    "description": "Under healthTitle, in Settings and on the home"
+  },
+  "healthIntro": "For a grown-up to read, before the first light.",
+  "@healthIntro": {
+    "description": "Health warnings. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthFlashesTitle": "Flashing lights and epilepsy",
+  "@healthFlashesTitle": {
+    "description": "Health warnings. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthFlashes": "Many effects make the lamps and the screen flash or change suddenly. In people with photosensitive epilepsy this can trigger a seizure, even in someone who has never had one. It often begins in childhood or the teenage years.",
+  "@healthFlashes": {
+    "description": "Health warnings. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthOthersTitle": "Other conditions",
+  "@healthOthersTitle": {
+    "description": "Health warnings. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthOthers": "Flashing or bright lights, sudden sounds and frights can also make people unwell who have migraine, vertigo, sensitive eyes or senses (as some autistic people do), a recent concussion, post-traumatic stress, or a heart condition that a shock can set off, such as long QT syndrome.",
+  "@healthOthers": {
+    "description": "Health warnings. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthDoctorTitle": "Ask a doctor first",
+  "@healthDoctorTitle": {
+    "description": "Health warnings. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthDoctor": "If you, or anyone who will be in the room, have ever had a seizure or have one of these conditions, ask a doctor before using LumiFX. Before a party, tell your guests too.",
+  "@healthDoctor": {
+    "description": "Health warnings. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthSaferTitle": "To lower the risk",
+  "@healthSaferTitle": {
+    "description": "Health warnings. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthSafer": "Keep another light on, stay away from the lamps, and do not stare at them or at the screen. Take breaks, and leave out the flashing effects when you are tired. None of this makes them safe for everyone.",
+  "@healthSafer": {
+    "description": "Health warnings. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthStopTitle": "If someone feels unwell",
+  "@healthStopTitle": {
+    "description": "Health warnings. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthStop": "Dizziness, changed sight, twitching eyes or muscles, confusion: stop the effect at once and switch on a normal light. Turn away from the flashing and cover one eye with a hand; do not close your eyes, that can make it flicker more. Do not start again without asking a doctor.",
+  "@healthStop": {
+    "description": "Health warnings. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthSeizureTitle": "If someone has a seizure",
+  "@healthSeizureTitle": {
+    "description": "Health warnings. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthSeizure": "Move hard things away and put something soft under their head. Do not hold them down, and put nothing in their mouth. When it stops, turn them on their side. Call the emergency number (112, 911 or 999) if it is their first seizure, if it lasts more than 5 minutes, or if afterwards they do not come round or have trouble breathing.",
+  "@healthSeizure": {
+    "description": "Health warnings. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthNotAdvice": "This page does not take the place of a doctor's advice. LumiFX does not ask about your health and keeps nothing about it. You can read this again in Settings.",
+  "@healthNotAdvice": {
+    "description": "Health warnings. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthRead": "I have read this",
+  "@healthRead": {
+    "description": "Button that closes the health warnings of the first opening"
+  },
+  "healthDoNotPlay": "Do not play",
+  "@healthDoNotPlay": {
+    "description": "Button of the warning before the first flashing effect"
+  },
+  "healthNoteFlashes": "The lamps flash here: not for anyone sensitive to flashing lights.",
+  "@healthNoteFlashes": {
+    "description": "Note in an effect or a game with flashes. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthNoteTv": "The lamps follow the TV: when the picture flashes, they do too. Not for anyone sensitive to flashing lights.",
+  "@healthNoteTv": {
+    "description": "Note in TV Sync. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthNoteScares": "Sudden flashes and loud sounds in the dark: not for anyone sensitive to flashing lights, or whom a fright could harm. Ask your guests first.",
+  "@healthNoteScares": {
+    "description": "Note in the Halloween party. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthNoteDark": "The room gets dark: first clear the floor of anything to trip over.",
+  "@healthNoteDark": {
+    "description": "Note in the games played in a dark room"
+  },
+  "healthNoteBreathing": "If you feel dizzy or unwell, stop and breathe as you normally do. This is for relaxing, not a treatment: with a heart or lung condition, or in pregnancy, ask a doctor first.",
+  "@healthNoteBreathing": {
+    "description": "Note in calm breathing. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthNoteWorkout": "If you have a health condition, or have not exercised for a long time, ask a doctor first. Stop if you feel pain, dizziness or short of breath.",
+  "@healthNoteWorkout": {
+    "description": "Note in interval training. Legal meaning: translate the whole of it, softening nothing"
+  },
+  "healthNoteVolume": "Near a baby, keep the volume low and the phone away from the cot.",
+  "@healthNoteVolume": {
+    "description": "Note in the lullabies"
   }
 }

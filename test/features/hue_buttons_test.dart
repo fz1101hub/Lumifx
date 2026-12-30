@@ -186,6 +186,7 @@ void main() {
       );
       await bridge.initialize();
       preferences = PreferencesController(store: InMemoryKeyValueStore());
+      await preferences.setHealthRead();
       playback = PlaybackController(
         effect: ocean,
         bridge: bridge,
@@ -253,6 +254,24 @@ void main() {
       expect(playback.effect.id, preferences.bedtimeStory);
       await press('b3');
       expect(playback.status, PlaybackStatus.idle);
+    });
+
+    test('nothing plays before the health warnings are read', () async {
+      final unread = PreferencesController(store: InMemoryKeyValueStore());
+      await unread.setButtonAction('b1', 'aurora');
+      listener.dispose();
+      listener = HueButtonListener(
+        bridge: bridge,
+        preferences: unread,
+        playback: playback,
+        library: EffectLibrary(unread),
+        events: (_) => (stream = StreamController<HueButtonEvent>()).stream,
+      )..start();
+      await press('b1');
+      expect(playback.status, PlaybackStatus.idle);
+      await unread.setHealthRead();
+      await press('b1');
+      expect(playback.effect.id, 'aurora');
     });
 
     test('a flashing effect waits for the warning to be seen', () async {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../common/health.dart';
 import '../../core/lamps/lamp.dart';
 import '../lamps/lamps_screen.dart';
 import '../../app_scope.dart';
@@ -477,6 +478,9 @@ final List<AppFeature> appFeatures = [
       (l) => l.soundTiming,
       (l) => l.timingGuidedSubtitle,
       () => const SoundTimingScreen()),
+  AppFeature('health', FeatureGroup.elsewhere, Icons.health_and_safety_outlined,
+      (l) => l.healthTitle, (l) => l.healthSubtitle, () => const HealthScreen(),
+      contents: (l) => [l.healthFlashesTitle, l.healthSeizureTitle, l.limits]),
   AppFeature(
       'report',
       FeatureGroup.elsewhere,

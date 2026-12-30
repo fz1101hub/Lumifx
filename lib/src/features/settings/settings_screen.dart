@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../common/health.dart';
 import '../buttons/hue_buttons_screen.dart';
 import '../../app_scope.dart';
 import '../lamps/lamps_screen.dart';
@@ -284,6 +285,15 @@ class SettingsScreen extends StatelessWidget {
               ),
               ListTile(
                 leading: const Icon(Icons.health_and_safety_outlined),
+                title: Text(l10n.healthTitle),
+                subtitle: Text(l10n.healthSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const HealthScreen()),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.rule),
                 title: Text(l10n.limits),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(builder: (_) => const LimitsScreen()),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/effects/engine/light_frame.dart';
 import '../../core/speech/speaker.dart';
@@ -123,6 +124,8 @@ class _HideAndSeekScreenState extends State<HideAndSeekScreen> {
       children: [
         const FeatureBanner('hideSeek', tall: true),
         Text(l10n.hideSeekDescription, style: theme.textTheme.bodyMedium),
+        HealthNote(l10n.healthNoteDark),
+        HealthNote(l10n.healthNoteFlashes, compact: true),
         const SizedBox(height: 16),
         Text(l10n.hideSeekCount, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),

@@ -1562,6 +1562,7 @@ class PlaybackController extends ChangeNotifier {
         screen: () => _effect.usesCamera ? _tv?.colors : null,
       )
         ..softFlashes = softFlashes
+        ..softRapidFlashes = !_preferences.flashWarningShown
         ..soundDelay = _preferences.soundDelay;
       if (_preferences.gentleStart) {
         player.fadeInFrom(
@@ -2242,6 +2243,7 @@ class PlaybackController extends ChangeNotifier {
   /// dialog): apply them to the running player.
   void _onPreferencesChanged() {
     _player?.softFlashes = softFlashes;
+    _player?.softRapidFlashes = !_preferences.flashWarningShown;
     _player?.soundDelay = _preferences.soundDelay;
     _applySoundPreferences();
     _allowSong();

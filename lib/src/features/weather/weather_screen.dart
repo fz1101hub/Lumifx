@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../common/health.dart';
 import '../../app_scope.dart';
 import '../../core/problems.dart';
 import '../../core/weather/weather.dart';
@@ -126,6 +127,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
       const PageBanner(
           LightMotif.hills, [Color(0xFFFFD36B), Color(0xFF7FC8FF)]),
       Text(l10n.weatherDescription, style: theme.textTheme.bodyMedium),
+      HealthNote(l10n.healthNoteFlashes, compact: true),
       const SizedBox(height: 16),
       TextField(
         controller: _city,

@@ -67,6 +67,7 @@ Future<(PlaybackController, PreferencesController, List<String>)> _pump(
       PreferencesController(store: store ?? InMemoryKeyValueStore());
   await preferences.load();
   await preferences.setOnboardingDone();
+  await preferences.setHealthRead();
   await preferences.setLastTarget('group:r1');
   await tester.pumpWidget(LumiFxApp(
     bridge: bridge,

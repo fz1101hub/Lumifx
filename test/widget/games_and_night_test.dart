@@ -186,6 +186,9 @@ void main() {
         (tester) async {
       await pumpLumiFx(tester);
       await _open(tester, const MonsterSprayScreen());
+      await tester.scrollUntilVisible(find.byType(FilledButton), 100,
+          scrollable: find.byType(Scrollable).first);
+      await tester.pump();
       await tester.tap(find.byType(FilledButton).first);
       await _settle(tester);
       final playback = _scope(tester).playback;

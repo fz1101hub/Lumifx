@@ -32,6 +32,7 @@ class LinkHandler {
     required this.bridge,
     required this.navigatorKey,
     this.bridgeWait = const Duration(seconds: 10),
+    this.first,
   });
 
   final PlaybackController playback;
@@ -42,6 +43,10 @@ class LinkHandler {
 
   /// How long a link waits for the bridge on a cold start.
   final Duration bridgeWait;
+
+  /// What a link waits for before anything is played or opened: the health
+  /// warnings, until they are read.
+  final Future<void> Function()? first;
 
   /// Handles [link]; false when it names nothing that exists.
   Future<bool> handle(AppLink link) async {
@@ -436,6 +441,11 @@ class LinkHandler {
   /// for both, or the effect would play on the preview instead of the
   /// lights and the user's scenes and playlists would not be found yet.
   Future<void> _ready() async {
+    await _loadedAndFound();
+    await first?.call();
+  }
+
+  Future<void> _loadedAndFound() async {
     bool ready() =>
         preferences.isLoaded &&
         bridge.status != BridgeStatus.initializing &&

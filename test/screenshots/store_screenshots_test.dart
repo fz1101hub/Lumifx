@@ -72,6 +72,7 @@ Future<void> _capture(WidgetTester tester, String device, Locale locale) async {
   await preferences.recordPlayed('emerald_trickster');
   await preferences.recordPlayed('fireplace');
   await preferences.setFlashWarningShown(true);
+  await preferences.setHealthRead();
   await preferences.setLastTarget('group:r1');
   await preferences.setVariant('aurora', 'rose_gold');
 
